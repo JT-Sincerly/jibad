@@ -4,26 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD - Home</title>
-
 <style>
 * {
 margin: 0;
 padding: 0;
 box-sizing: border-box;
 }
-
 html, body {
 width: 100%;
 min-height: 100%;
 overflow-x: hidden;
 }
-
 body {
 font-family: Arial, Helvetica, sans-serif;
 background: #f2faf5;
 color: #073d2c;
 }
-
 .page {
 width: 100%;
 min-height: 100vh;
@@ -31,7 +27,6 @@ position: relative;
 overflow: hidden;
 padding-bottom: 45px;
 }
-
 .header {
 width: 100%;
 height: 320px;
@@ -41,28 +36,18 @@ position: relative;
 padding: 30px 22px;
 overflow: hidden;
 }
-
 .brand {
 display: flex;
 align-items: center;
-gap: 12px;
 position: relative;
 z-index: 2;
 }
-
-.brand img {
-width: 70px;
-height: 70px;
-object-fit: contain;
-}
-
 .brand h1 {
 color: white;
 font-size: 38px;
 font-weight: 800;
 letter-spacing: 1px;
 }
-
 .header h2 {
 color: #f3fff6;
 font-size: 20px;
@@ -71,7 +56,6 @@ margin-top: 65px;
 position: relative;
 z-index: 2;
 }
-
 .header-decoration {
 position: absolute;
 width: 190px;
@@ -79,17 +63,14 @@ height: 190px;
 border: 35px solid rgba(28, 164, 91, 0.25);
 border-radius: 50%;
 }
-
 .decoration-left {
 top: -100px;
 left: -110px;
 }
-
 .decoration-right {
 right: -110px;
 bottom: -100px;
 }
-
 .content {
 position: relative;
 z-index: 3;
@@ -98,7 +79,6 @@ max-width: 900px;
 margin: -55px auto 0;
 padding: 0 18px;
 }
-
 .search-box {
 width: 100%;
 min-height: 85px;
@@ -112,13 +92,11 @@ gap: 15px;
 box-shadow: 0 3px 10px rgba(0,0,0,0.03);
 margin-bottom: 25px;
 }
-
 .search-icon {
 font-size: 32px;
 color: #59666a;
 flex-shrink: 0;
 }
-
 .search-box input {
 border: none;
 outline: none;
@@ -128,18 +106,15 @@ width: 100%;
 min-width: 0;
 color: #263b32;
 }
-
 .search-box input::placeholder {
 color: #68737b;
 }
-
 .grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
 gap: 14px;
 width: 100%;
 }
-
 .card {
 width: 100%;
 min-width: 0;
@@ -155,11 +130,9 @@ position: relative;
 cursor: pointer;
 overflow: hidden;
 }
-
 .card:active {
 transform: scale(0.98);
 }
-
 .icon-box {
 width: 75px;
 height: 78px;
@@ -172,13 +145,11 @@ align-items: center;
 font-size: 39px;
 flex-shrink: 0;
 }
-
 .card-info {
 flex: 1;
 min-width: 0;
 padding-right: 10px;
 }
-
 .card h3 {
 font-size: clamp(15px, 2.5vw, 21px);
 font-weight: 750;
@@ -186,14 +157,12 @@ color: #092f24;
 margin-bottom: 8px;
 overflow-wrap: anywhere;
 }
-
 .card p {
 font-size: clamp(11px, 1.9vw, 15px);
 line-height: 1.55;
 color: #77817e;
 overflow-wrap: anywhere;
 }
-
 .arrow {
 position: absolute;
 right: 8px;
@@ -203,7 +172,6 @@ font-size: 29px;
 color: #173c30;
 pointer-events: none;
 }
-
 .leaf {
 position: fixed;
 width: 130px;
@@ -213,71 +181,53 @@ border-radius: 100% 0 100% 0;
 pointer-events: none;
 z-index: 0;
 }
-
 .leaf-bottom-left {
 bottom: 35px;
 left: -40px;
 transform: rotate(-30deg);
 }
-
 .leaf-bottom-right {
 bottom: 30px;
 right: -40px;
 transform: rotate(30deg);
 }
-
 @media (max-width: 420px) {
-
 .header {
 height: 300px;
 padding: 25px 18px;
 }
-
-.brand img {
-width: 60px;
-height: 60px;
-}
-
 .brand h1 {
 font-size: 33px;
 }
-
 .header h2 {
 font-size: 18px;
 margin-top: 65px;
 }
-
 .content {
 padding: 0 12px;
 margin-top: -45px;
 }
-
 .search-box {
 min-height: 75px;
 padding: 0 16px;
 gap: 10px;
 margin-bottom: 20px;
 }
-
 .search-icon {
 font-size: 27px;
 }
-
 .search-box input {
 font-size: 14px;
 }
-
 .grid {
 gap: 10px;
 }
-
 .card {
 min-height: 145px;
 padding: 12px 8px;
 gap: 8px;
 border-radius: 15px;
 }
-
 .icon-box {
 width: 55px;
 min-width: 55px;
@@ -285,21 +235,17 @@ height: 60px;
 font-size: 29px;
 border-radius: 15px;
 }
-
 .card-info {
 padding-right: 9px;
 }
-
 .card h3 {
 font-size: 14px;
 margin-bottom: 6px;
 }
-
 .card p {
 font-size: 10px;
 line-height: 1.5;
 }
-
 .arrow {
 right: 5px;
 font-size: 24px;
@@ -307,34 +253,22 @@ font-size: 24px;
 }
 </style>
 </head>
-
 <body>
-
 <div class="page">
-
 <header class="header">
-
 <div class="header-decoration decoration-left"></div>
 <div class="header-decoration decoration-right"></div>
-
 <div class="brand">
-<img src="https://img0918.vercel.app" alt="JIBAD Logo">
 <h1>JIBAD</h1>
 </div>
-
 <h2>What would you like to do today?</h2>
-
 </header>
-
 <main class="content">
-
 <div class="search-box">
 <span class="search-icon">⌕</span>
 <input type="text" id="searchInput" placeholder="Search Services, People, Companies">
 </div>
-
 <div class="grid" id="serviceGrid">
-
 <div class="card">
 <div class="icon-box">👛</div>
 <div class="card-info">
@@ -343,7 +277,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">📚</div>
 <div class="card-info">
@@ -352,7 +285,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">💼</div>
 <div class="card-info">
@@ -361,7 +293,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">🛒</div>
 <div class="card-info">
@@ -370,7 +301,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">🎮</div>
 <div class="card-info">
@@ -379,7 +309,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">✉️</div>
 <div class="card-info">
@@ -388,7 +317,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">🎁</div>
 <div class="card-info">
@@ -397,7 +325,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">📱</div>
 <div class="card-info">
@@ -406,7 +333,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">👤</div>
 <div class="card-info">
@@ -415,7 +341,6 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 <div class="card">
 <div class="icon-box">⚙️</div>
 <div class="card-info">
@@ -424,36 +349,23 @@ font-size: 24px;
 </div>
 <span class="arrow">›</span>
 </div>
-
 </div>
-
 </main>
-
 <div class="leaf leaf-bottom-left"></div>
 <div class="leaf leaf-bottom-right"></div>
-
 </div>
-
 <script>
 const searchInput = document.getElementById("searchInput");
 const cards = document.querySelectorAll(".card");
-
 searchInput.addEventListener("input", function() {
-
 const searchValue = this.value.toLowerCase();
-
 cards.forEach(function(card) {
-
 const cardText = card.innerText.toLowerCase();
-
 card.style.display = cardText.includes(searchValue)
 ? "flex"
 : "none";
-
 });
-
 });
 </script>
-
 </body>
 </html>
