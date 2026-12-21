@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD - Send Internally</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F2F9F4;
+    color: #193F2C;
+    min-height: 100vh;
+    padding-bottom: 35px;
+}
+
+.header {
+    background: linear-gradient(135deg, #245D3D, #123E29);
+    color: white;
+    padding: 25px 20px 35px;
+    border-radius: 0 0 28px 28px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header h1 {
+    font-size: 27px;
+    margin-top: 30px;
+}
+
+.header p {
+    color: #D4EBDD;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.container {
+    max-width: 520px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #F9FDFB;
+    border: 2px solid #DDEBE1;
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 17px 0 9px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 16px;
+    background: #F3FAF5;
+    border: 1.5px solid #DCE9E0;
+    border-radius: 13px;
+    outline: none;
+    font-size: 15px;
+    color: #193F2C;
+}
+
+input:focus, textarea:focus {
+    border-color: #159B5B;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.recipient-icon {
+    width: 65px;
+    height: 65px;
+    background: #A9E7AE;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.amount-box {
+    background: #E5F5E9;
+    border: 2px solid #D4E9D9;
+    border-radius: 17px;
+    padding: 20px;
+    margin-top: 12px;
+}
+
+.amount-box input {
+    background: transparent;
+    border: none;
+    font-size: 32px;
+    font-weight: bold;
+    padding: 8px 0;
+}
+
+.currency {
+    font-size: 13px;
+    color: #63806D;
+}
+
+.balance {
+    font-size: 12px;
+    color: #819187;
+    margin-top: 10px;
+}
+
+.review-button {
+    width: 100%;
+    padding: 19px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #07894D, #006638);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.review-button:active {
+    transform: scale(.98);
+}
+
+.security {
+    text-align: center;
+    color: #809187;
+    font-size: 12px;
+    margin-top: 20px;
+    line-height: 1.6;
+}
+
+/* REVIEW SCREEN */
+
+.review-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #F2F9F4;
+    z-index: 10;
+    overflow-y: auto;
+    padding: 25px 20px;
+}
+
+.review-content {
+    max-width: 480px;
+    margin: auto;
+}
+
+.review-content h2 {
+    margin: 25px 0 8px;
+}
+
+.review-content p {
+    color: #819187;
+    font-size: 13px;
+}
+
+.detail {
+    background: #F9FDFB;
+    border: 1px solid #DDEBE1;
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 12px;
+}
+
+.detail span {
+    display: block;
+    font-size: 12px;
+    color: #809187;
+    margin-bottom: 7px;
+}
+
+.detail strong {
+    font-size: 16px;
+    word-break: break-word;
+}
+
+.amount-total {
+    text-align: center;
+    padding: 30px 10px;
+    background: #E2F4E7;
+    border-radius: 20px;
+    margin-top: 20px;
+}
+
+.amount-total h1 {
+    font-size: 34px;
+    margin-top: 8px;
+}
+
+.secondary-button {
+    width: 100%;
+    padding: 17px;
+    margin-top: 12px;
+    border-radius: 14px;
+    border: 1px solid #CFE4D4;
+    background: transparent;
+    color: #245D3D;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="wallet.html" class="back">← Back to Wallet</a>
+
+    <h1>Send Internally</h1>
+
+    <p>Transfer funds to another JIBAD user.</p>
+
+</header>
+
+
+<main class="container">
+
+    <section class="card">
+
+        <div class="card-title">Recipient Information</div>
+
+        <div class="recipient-icon">👤</div>
+
+        <label>Recipient JIBAD ID</label>
+
+        <input
+            type="text"
+            id="recipientId"
+            placeholder="Enter recipient's JIBAD ID"
+        >
+
+        <label>Recipient Name</label>
+
+        <input
+            type="text"
+            id="recipientName"
+            placeholder="Enter recipient's name"
+        >
+
+        <label>Amount</label>
+
+        <div class="amount-box">
+
+            <span class="currency">Amount in NGN</span>
+
+            <input
+                type="number"
+                id="amount"
+                placeholder="0.00"
+                min="0"
+                step="0.01"
+            >
+
+            <div class="balance">
+                Available balance: Not connected
+            </div>
+
+        </div>
+
+        <label>Description (Optional)</label>
+
+        <textarea
+            id="description"
+            placeholder="What's this payment for?"
+        ></textarea>
+
+    </section>
+
+
+    <button class="review-button" onclick="reviewTransfer()">
+        Review Transfer →
+    </button>
+
+    <div class="security">
+        🔒 Your transfer details will be reviewed before submission.
+        <br>
+        JIBAD Internal Transfer
+    </div>
+
+</main>
+
+
+<!-- REVIEW SCREEN -->
+
+<div class="review-screen" id="reviewScreen">
+
+    <div class="review-content">
+
+        <a href="#" class="back" style="color:#245D3D"
+           onclick="backToForm(); return false;">
+            ← Edit details
+        </a>
+
+        <h2>Review Transfer</h2>
+
+        <p>Check the information before proceeding.</p>
+
+        <div class="amount-total">
+            <span>Transfer Amount</span>
+            <h1 id="reviewAmount">₦0.00</h1>
+        </div>
+
+        <div class="detail">
+            <span>Recipient Name</span>
+            <strong id="reviewName"></strong>
+        </div>
+
+        <div class="detail">
+            <span>Recipient JIBAD ID</span>
+            <strong id="reviewId"></strong>
+        </div>
+
+        <div class="detail">
+            <span>Description</span>
+            <strong id="reviewDescription"></strong>
+        </div>
+
+        <button class="review-button" onclick="submitTransfer()">
+            Confirm Transfer
+        </button>
+
+        <button class="secondary-button" onclick="backToForm()">
+            Go Back
+        </button>
+
+        <p id="transferStatus" style="margin-top:18px;text-align:center;"></p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function reviewTransfer() {
+
+    const id = document.getElementById("recipientId").value.trim();
+    const name = document.getElementById("recipientName").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const description = document.getElementById("description").value.trim();
+
+    if (!id || !name || !amount || amount <= 0) {
+        alert("Please enter a valid JIBAD ID, recipient name and amount.");
+        return;
+    }
+
+    document.getElementById("reviewId").textContent = id;
+    document.getElementById("reviewName").textContent = name;
+    document.getElementById("reviewAmount").textContent =
+        "₦" + amount.toLocaleString("en-NG", {
+            minimumFractionDigits: 2
+        });
+
+    document.getElementById("reviewDescription").textContent =
+        description || "No description";
+
+    document.getElementById("reviewScreen").style.display = "block";
+
+    window.scrollTo(0, 0);
+}
+
+function backToForm() {
+    document.getElementById("reviewScreen").style.display = "none";
+}
+
+function submitTransfer() {
+
+    document.getElementById("transferStatus").textContent =
+        "Internal transfers are not connected yet. Connect the JIBAD backend before processing payments.";
+
+}
+
+</script>
+
+</body>
+</html>
