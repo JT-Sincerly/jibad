@@ -3,99 +3,429 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIBAD | Coming Soon</title>
+<meta name="theme-color" content="#080d0b">
+<title>JIBAD Gaming</title>
+
 <style>
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-body {
     font-family: Arial, sans-serif;
-    background: linear-gradient(145deg, #e8f8ee, #ffffff);
-    color: #06452d;
+}
+
+body {
+    background: #080d0b;
+    color: #fff;
     min-height: 100vh;
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+    color: #00e68a;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.welcome {
+    margin-bottom: 22px;
+}
+
+.welcome h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #929e96;
+    font-size: 13px;
+}
+
+.balance {
+    background: linear-gradient(135deg, #063d2a, #08784c);
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+}
+
+.balance p {
+    color: #c4e8d7;
+    font-size: 13px;
+}
+
+.balance h1 {
+    margin-top: 12px;
+    font-size: 32px;
+}
+
+.balance-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.balance button {
+    padding: 12px 20px;
+    background: #00e68a;
+    color: #002b19;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 17px;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.category {
+    background: #151e19;
+    padding: 17px 5px;
+    border-radius: 12px;
+    text-align: center;
+    color: #dce7df;
+    font-size: 11px;
+    border: 1px solid #202c24;
+}
+
+.category span {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.featured {
+    background: linear-gradient(120deg, #183c2c, #10251b);
+    border-radius: 18px;
+    padding: 25px;
+    border: 1px solid #245b3d;
+}
+
+.featured small {
+    color: #00e68a;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.featured h2 {
+    margin-top: 15px;
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+.featured p {
+    color: #b4c5ba;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.play {
+    background: #00e68a;
+    color: #002b19;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 23px;
+    font-weight: bold;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.game {
+    background: #141c17;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #202c24;
+}
+
+.game-image {
+    height: 125px;
     display: flex;
     justify-content: center;
     align-items: center;
-    text-align: center;
-    padding: 20px;
+    font-size: 55px;
+    background: linear-gradient(135deg, #1b3023, #253a2b);
 }
-.container {
-    max-width: 450px;
-    width: 100%;
-    padding: 45px 25px;
-    border: 1px solid #d3ecdc;
-    border-radius: 28px;
-    background: white;
-    box-shadow: 0 15px 45px rgba(0, 80, 40, 0.08);
+
+.game-info {
+    padding: 14px;
 }
-.logo {
-    font-size: 38px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: #008b4b;
-    margin-bottom: 35px;
+
+.game-info h3 {
+    font-size: 14px;
+    margin-bottom: 7px;
 }
-h1 {
-    font-size: 34px;
-    margin-bottom: 15px;
-    color: #006b3c;
-}
-p {
-    font-size: 15px;
-    line-height: 1.7;
-    color: #648071;
-    margin-bottom: 30px;
-}
-.status {
-    display: inline-block;
-    padding: 10px 20px;
-    border-radius: 30px;
-    background: #e0f5e8;
-    color: #008b4b;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 30px;
-}
-.home-button {
-    display: block;
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(110deg, #008b4b, #00b56b);
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    text-decoration: none;
-}
-.home-button:active {
-    transform: scale(0.97);
-}
-.footer {
-    margin-top: 30px;
+
+.game-info p {
     font-size: 11px;
-    color: #9aafa2;
+    color: #9ba99f;
+    line-height: 1.5;
+}
+
+.game-info button {
+    margin-top: 14px;
+    width: 100%;
+    padding: 11px;
+    background: #00e68a;
+    color: #002b19;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.game-info button:hover,
+.play:hover {
+    background: #00c879;
+}
+
+.competition {
+    background: #151e19;
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #26352b;
+}
+
+.competition h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.competition p {
+    font-size: 12px;
+    color: #9ba99f;
+    line-height: 1.6;
+}
+
+.competition button {
+    margin-top: 15px;
+    background: transparent;
+    color: #00e68a;
+    border: 1px solid #00e68a;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+}
+
+.footer {
+    text-align: center;
+    color: #78847c;
+    font-size: 12px;
+    padding: 25px 0;
+    border-top: 1px solid #1b2820;
+}
+
+@media (max-width: 380px) {
+    body {
+        padding: 14px;
+    }
+
+    .categories {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 </style>
 </head>
+
 <body>
-<div class="container">
-    <div class="logo">JIBAD</div>
-    <div class="status">● UNDER DEVELOPMENT</div>
-    <h1>Coming Soon</h1>
-    <p>
-        We're working on something exciting.
-        This section of JIBAD is currently being developed
-        and will be available soon.
-    </p>
-    <a href="index.html" class="home-button">
-        ← Back to Homepage
-    </a>
-    <div class="footer">
-        © 2026 JIBAD. All rights reserved.
-    </div>
+
+<header class="header">
+    <div class="logo">JIBAD.</div>
+    <a href="index.html" class="back">← Back</a>
+</header>
+
+<main>
+
+<div class="welcome">
+    <h2>Gaming Hub 🎮</h2>
+    <p>Welcome to the JIBAD gaming experience.</p>
 </div>
+
+<section class="balance">
+    <p>YOUR GAMING BALANCE</p>
+    <h1>₦0.00</h1>
+    <div class="balance-actions">
+        <button onclick="addFunds()">Add Funds +</button>
+        <button onclick="viewHistory()">History</button>
+    </div>
+</section>
+
+<section class="section">
+    <h2 class="section-title">Gaming Categories</h2>
+
+    <div class="categories">
+        <div class="category"><span>🎮</span>Arcade</div>
+        <div class="category"><span>⚽</span>Sports</div>
+        <div class="category"><span>🏎️</span>Racing</div>
+        <div class="category"><span>♟️</span>Strategy</div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="featured">
+        <small>JIBAD FEATURED</small>
+        <h2>Enter The Gaming World</h2>
+        <p>
+            Discover exciting games, challenge your friends,
+            compete with other players and enjoy your favourite
+            gaming experiences.
+        </p>
+
+        <button class="play" onclick="exploreGames()">
+            Explore Games →
+        </button>
+    </div>
+</section>
+
+<section class="section" id="game-section">
+    <h2 class="section-title">Popular Games</h2>
+
+    <div class="games">
+
+        <div class="game">
+            <div class="game-image">🏎️</div>
+            <div class="game-info">
+                <h3>Racing Games</h3>
+                <p>Speed, competition and racing challenges.</p>
+                <button onclick="launchGame('games/racing/index.html')">
+                    Launch Game →
+                </button>
+            </div>
+        </div>
+
+        <div class="game">
+            <div class="game-image">⚽</div>
+            <div class="game-info">
+                <h3>Football</h3>
+                <p>Enjoy football gaming challenges.</p>
+                <button onclick="launchGame('games/football/index.html')">
+                    Launch Game →
+                </button>
+            </div>
+        </div>
+
+        <div class="game">
+            <div class="game-image">🎯</div>
+            <div class="game-info">
+                <h3>Arcade</h3>
+                <p>Discover classic and modern arcade games.</p>
+                <button onclick="launchGame('games/arcade/index.html')">
+                    Launch Game →
+                </button>
+            </div>
+        </div>
+
+        <div class="game">
+            <div class="game-image">♟️</div>
+            <div class="game-info">
+                <h3>Chess</h3>
+                <p>Challenge your mind and compete.</p>
+                <button onclick="launchGame('games/chess/index.html')">
+                    Launch Game →
+                </button>
+            </div>
+        </div>
+
+        <div class="game">
+            <div class="game-image">🚀</div>
+            <div class="game-info">
+                <h3>Adventure</h3>
+                <p>Explore exciting adventure experiences.</p>
+                <button onclick="launchGame('games/adventure/index.html')">
+                    Launch Game →
+                </button>
+            </div>
+        </div>
+
+        <div class="game">
+            <div class="game-image">🧩</div>
+            <div class="game-info">
+                <h3>Puzzle</h3>
+                <p>Test your intelligence and creativity.</p>
+                <button onclick="launchGame('games/puzzle/index.html')">
+                    Launch Game →
+                </button>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="section">
+    <div class="competition">
+        <h3>🏆 Gaming Competitions</h3>
+        <p>
+            Compete with other JIBAD users, participate in
+            tournaments and discover new gaming experiences.
+        </p>
+
+        <button onclick="comingSoon('Competitions')">
+            View Competitions →
+        </button>
+    </div>
+</section>
+
+</main>
+
+<footer class="footer">
+    Powered by JIBAD Ecosystem © 2026
+</footer>
+
+<script>
+
+function launchGame(gameUrl) {
+    window.location.href = gameUrl;
+}
+
+function comingSoon(game) {
+    alert(game + " is coming soon to JIBAD Gaming.");
+}
+
+function addFunds() {
+    alert("Gaming wallet funding will be available soon.");
+}
+
+function viewHistory() {
+    alert("Your gaming transaction history will appear here.");
+}
+
+function exploreGames() {
+    document.getElementById("game-section").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+</script>
+
 </body>
 </html>
