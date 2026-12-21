@@ -354,11 +354,12 @@ body {
     </div>
     <div class="language-box">
     <select id="languageSelect" class="language-select">
-        <option value="en">🇬🇧 English</option>
-        <option value="pcm">🇳🇬 Nigerian Pidgin</option>
-        <option value="yo">🇳🇬 Yoruba</option>
-        <option value="fr">🇫🇷 French</option>
-    </select>
+    <option value="en">🇬🇧 English</option>
+    <option value="pcm">🇳🇬 Nigerian Pidgin</option>
+    <option value="yo">🇳🇬 Yoruba</option>
+    <option value="fr">🇫🇷 French</option>
+    <option value="es">🇪🇸 Spanish</option>
+</select>
 </div>
     <div class="grid" id="serviceGrid">
         <a href="wallet.html" class="card">
@@ -447,16 +448,152 @@ body {
 <div class="leaf leaf-bottom-right"></div>
 </div>
 <script>
-const searchInput = document.getElementById("searchInput");
-const cards = document.querySelectorAll(".card");
-searchInput.addEventListener("input", function() {
-    const searchValue = this.value.toLowerCase();
-    cards.forEach(function(card) {
-        const cardText = card.innerText.toLowerCase();
-        card.style.display = cardText.includes(searchValue)
-            ? "flex"
-            : "none";
-    });
+document.addEventListener("DOMContentLoaded", function () {
+    // JIBAD LANGUAGE TRANSLATIONS
+    const translations = {
+        en: {
+            heading: "What would you like to do today?",
+            search: "Search Services, People, Companies",
+            names: [
+                "Wallet", "Study & Chat", "Jobs", "Market",
+                "Gaming", "Mail", "Donations", "Services",
+                "Profile", "Settings"
+            ],
+            descriptions: [
+                "Send • Receive • Pay | Convert • Swap",
+                "Chats • Books • Learning | Communities • AI Study",
+                "Find jobs • Post jobs • Grow your career",
+                "Buy, sell, shop | Global & Local",
+                "Play games • Compete | Have fun",
+                "Send • Receive | Manage your mails",
+                "Give help • Make impacts | Support causes",
+                "Pay bills • Utilities | More services",
+                "Manage Account • Security",
+                "Preferences • Privacy • Support"
+            ]
+        },
+        pcm: {
+            heading: "Wetin you wan do today?",
+            search: "Search services, people and companies",
+            names: [
+                "Wallet", "Study & Chat", "Jobs", "Market",
+                "Gaming", "Mail", "Donations", "Services",
+                "Profile", "Settings"
+            ],
+            descriptions: [
+                "Send • Receive • Pay | Convert • Swap",
+                "Chat • Books • Learn | Communities • AI Study",
+                "Find work • Post jobs • Grow your career",
+                "Buy • Sell • Shop | Everywhere",
+                "Play games • Compete | Enjoy yourself",
+                "Send • Receive | Manage your messages",
+                "Help people • Support good causes",
+                "Pay bills • Utilities | Other services",
+                "Manage your account • Security",
+                "Preferences • Privacy • Support"
+            ]
+        },
+        yo: {
+            heading: "Kini o fe se loni?",
+            search: "Wa awon iṣẹ, eniyan ati ile-iṣẹ",
+            names: [
+                "Apamọwọ", "Ẹkọ ati Ibaraẹnisọrọ", "Iṣẹ",
+                "Ọja", "Ere", "Ifiranṣẹ", "Ẹbun",
+                "Awọn iṣẹ", "Profaili", "Eto"
+            ],
+            descriptions: [
+                "Fi ranṣẹ • Gba • Sanwo | Yipada",
+                "Ibaraẹnisọrọ • Iwe • Ẹkọ",
+                "Wa iṣẹ • Fi iṣẹ ranṣẹ",
+                "Ra • Ta • Ṣe iṣowo",
+                "Ṣere ere • Dije • Gbadun",
+                "Fi ranṣẹ • Gba ifiranṣẹ",
+                "Ran eniyan lọwọ • Ṣe atilẹyin",
+                "San owo • Awọn iṣẹ miiran",
+                "Ṣakoso akọọlẹ • Aabo",
+                "Awọn ayanfẹ • Asiri • Atilẹyin"
+            ]
+        },
+        fr: {
+            heading: "Que souhaitez-vous faire aujourd'hui ?",
+            search: "Rechercher des services, personnes et entreprises",
+            names: [
+                "Portefeuille", "Études et discussions", "Emplois",
+                "Marché", "Jeux", "Courrier", "Dons",
+                "Services", "Profil", "Paramètres"
+            ],
+            descriptions: [
+                "Envoyer • Recevoir • Payer | Convertir",
+                "Discussions • Livres • Apprentissage",
+                "Trouver un emploi • Publier une offre",
+                "Acheter • Vendre • Faire du shopping",
+                "Jouer • Concourir • S'amuser",
+                "Envoyer • Recevoir • Gérer vos messages",
+                "Aider • Soutenir des causes",
+                "Payer les factures • Autres services",
+                "Gérer le compte • Sécurité",
+                "Préférences • Confidentialité • Assistance"
+            ]
+        },
+        es: {
+            heading: "¿Qué te gustaría hacer hoy?",
+            search: "Buscar servicios, personas y empresas",
+            names: [
+                "Billetera", "Estudiar y chatear", "Empleos",
+                "Mercado", "Juegos", "Correo", "Donaciones",
+                "Servicios", "Perfil", "Configuración"
+            ],
+            descriptions: [
+                "Enviar • Recibir • Pagar | Convertir",
+                "Chats • Libros • Aprendizaje",
+                "Buscar empleo • Publicar ofertas",
+                "Comprar • Vender • Tienda",
+                "Jugar • Competir • Divertirse",
+                "Enviar • Recibir • Gestionar correos",
+                "Ayudar • Apoyar causas",
+                "Pagar facturas • Servicios",
+                "Gestionar cuenta • Seguridad",
+                "Preferencias • Privacidad • Ayuda"
+            ]
+        }
+    };
+    const languageSelect = document.getElementById("languageSelect");
+    const searchInput = document.getElementById("searchInput");
+    function changeLanguage(language) {
+        const t = translations[language];
+        if (!t) return;
+        document.querySelector(".header h2").textContent = t.heading;
+        searchInput.placeholder = t.search;
+        const cards = document.querySelectorAll(".grid .card");
+        cards.forEach((card, index) => {
+            if (t.names[index]) {
+                card.querySelector("h3").textContent = t.names[index];
+                card.querySelector("p").textContent =
+                    t.descriptions[index].replace(" | ", "<br>");
+            }
+        });
+        localStorage.setItem("jibadLanguage", language);
+    }
+    if (languageSelect) {
+        const savedLanguage =
+            localStorage.getItem("jibadLanguage") || "en";
+        languageSelect.value = savedLanguage;
+        changeLanguage(savedLanguage);
+        languageSelect.addEventListener("change", function () {
+            changeLanguage(this.value);
+        });
+    }
+    // HOMEPAGE SEARCH
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            const searchValue = this.value.toLowerCase();
+            document.querySelectorAll(".grid .card").forEach(card => {
+                const cardText = card.innerText.toLowerCase();
+                card.style.display =
+                    cardText.includes(searchValue) ? "flex" : "none";
+            });
+        });
+    }
 });
 </script>
 </body>
