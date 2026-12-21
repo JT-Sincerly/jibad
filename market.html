@@ -1,1 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD Market</title>
 
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f8f5;
+color:#173d2c;
+min-height:100vh;
+}
+
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:18px 6%;
+background:white;
+border-bottom:1px solid #e4eee7;
+}
+
+.logo{
+width:105px;
+height:auto;
+object-fit:contain;
+}
+
+.header-title{
+font-size:21px;
+font-weight:700;
+}
+
+.profile{
+background:#e7f5eb;
+color:#155c3b;
+padding:10px 15px;
+border-radius:20px;
+font-weight:600;
+font-size:13px;
+}
+
+.container{
+width:90%;
+max-width:1150px;
+margin:30px auto;
+}
+
+.hero{
+background:linear-gradient(120deg,#104b31,#238052);
+border-radius:22px;
+padding:35px;
+color:white;
+position:relative;
+overflow:hidden;
+}
+
+.hero h1{
+font-size:30px;
+margin-bottom:12px;
+}
+
+.hero p{
+font-size:15px;
+line-height:1.6;
+color:#e0f4e7;
+max-width:550px;
+}
+
+.hero-buttons{
+display:flex;
+gap:12px;
+margin-top:22px;
+flex-wrap:wrap;
+}
+
+.hero button{
+padding:13px 22px;
+border:none;
+border-radius:10px;
+font-weight:700;
+cursor:pointer;
+}
+
+.buy-btn{
+background:white;
+color:#155c3b;
+}
+
+.sell-btn{
+background:#b9edc9;
+color:#104b31;
+}
+
+.leaf{
+position:absolute;
+right:30px;
+top:5px;
+font-size:130px;
+opacity:.12;
+}
+
+.search-box{
+display:flex;
+gap:10px;
+margin:25px 0;
+}
+
+.search-box input{
+flex:1;
+padding:16px;
+border:1px solid #dce9df;
+border-radius:12px;
+outline:none;
+background:white;
+font-size:14px;
+}
+
+.search-box button{
+background:#17643e;
+color:white;
+border:none;
+border-radius:12px;
+padding:0 22px;
+font-weight:600;
+cursor:pointer;
+}
+
+.section-title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:30px 0 16px;
+}
+
+.section-title h2{
+font-size:20px;
+}
+
+.section-title a{
+color:#238052;
+text-decoration:none;
+font-size:13px;
+font-weight:600;
+}
+
+.categories{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:13px;
+}
+
+.category{
+background:white;
+padding:19px 8px;
+border-radius:15px;
+text-align:center;
+border:1px solid #e6eee8;
+cursor:pointer;
+transition:.2s;
+}
+
+.category:hover{
+transform:translateY(-3px);
+border-color:#72b98c;
+}
+
+.category .icon{
+font-size:27px;
+margin-bottom:10px;
+}
+
+.category p{
+font-size:12px;
+font-weight:600;
+}
+
+.quick-actions{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+}
+
+.action-card{
+background:white;
+padding:20px;
+border-radius:15px;
+border:1px solid #e4eee7;
+cursor:pointer;
+}
+
+.action-card .icon{
+font-size:25px;
+margin-bottom:12px;
+}
+
+.action-card h3{
+font-size:15px;
+margin-bottom:7px;
+}
+
+.action-card p{
+color:#718276;
+font-size:12px;
+line-height:1.5;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:17px;
+}
+
+.product{
+background:white;
+border-radius:15px;
+overflow:hidden;
+border:1px solid #e4eee7;
+}
+
+.product-image{
+height:145px;
+background:#e9f3eb;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:45px;
+}
+
+.product-info{
+padding:14px;
+}
+
+.product-info h3{
+font-size:14px;
+margin-bottom:8px;
+}
+
+.price{
+font-size:17px;
+font-weight:700;
+color:#17643e;
+margin-bottom:7px;
+}
+
+.location{
+color:#829087;
+font-size:11px;
+margin-bottom:12px;
+}
+
+.product button{
+width:100%;
+padding:10px;
+border:none;
+background:#e7f5eb;
+color:#17643e;
+border-radius:8px;
+font-weight:700;
+cursor:pointer;
+}
+
+.seller-banner{
+background:#e5f4e9;
+padding:25px;
+border-radius:17px;
+margin-top:35px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:20px;
+}
+
+.seller-banner h2{
+font-size:19px;
+margin-bottom:8px;
+}
+
+.seller-banner p{
+color:#607968;
+font-size:13px;
+line-height:1.5;
+}
+
+.seller-banner button{
+background:#17643e;
+color:white;
+border:none;
+border-radius:10px;
+padding:13px 20px;
+font-weight:700;
+white-space:nowrap;
+cursor:pointer;
+}
+
+footer{
+text-align:center;
+padding:30px 10px;
+color:#849187;
+font-size:12px;
+}
+
+button{
+font-family:Arial,sans-serif;
+}
+
+@media(max-width:850px){
+.categories{
+grid-template-columns:repeat(3,1fr);
+}
+
+.quick-actions{
+grid-template-columns:repeat(2,1fr);
+}
+
+.products{
+grid-template-columns:repeat(2,1fr);
+}
+}
+
+@media(max-width:500px){
+header{
+padding:15px 5%;
+}
+
+.logo{
+width:85px;
+}
+
+.header-title{
+font-size:17px;
+}
+
+.container{
+width:92%;
+margin:20px auto;
+}
+
+.hero{
+padding:25px 20px;
+}
+
+.hero h1{
+font-size:24px;
+}
+
+.hero p{
+font-size:13px;
+}
+
+.categories{
+gap:9px;
+}
+
+.category{
+padding:15px 5px;
+}
+
+.category p{
+font-size:10px;
+}
+
+.quick-actions{
+gap:10px;
+}
+
+.action-card{
+padding:15px;
+}
+
+.products{
+gap:10px;
+}
+
+.product-image{
+height:115px;
+}
+
+.product-info{
+padding:10px;
+}
+
+.product-info h3{
+font-size:12px;
+}
+
+.price{
+font-size:15px;
+}
+
+.seller-banner{
+flex-direction:column;
+align-items:flex-start;
+}
+
+.search-box button{
+padding:0 15px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<img class="logo" src="https://img0918.vercel.app" alt="JIBAD">
+<div class="header-title">Market</div>
+<div class="profile">My Account</div>
+</header>
+
+<main class="container">
+
+<section class="hero">
+<div class="leaf">🍃</div>
+<h1>Welcome to JIBAD Market</h1>
+<p>
+Discover products, connect with sellers, explore businesses
+and shop from people around you or anywhere in the world.
+</p>
+
+<div class="hero-buttons">
+<button class="buy-btn" onclick="scrollToProducts()">Explore Market</button>
+<button class="sell-btn" onclick="alert('Seller registration coming soon')">Start Selling</button>
+</div>
+</section>
+
+<div class="search-box">
+<input type="search" id="marketSearch" placeholder="Search products, shops or categories...">
+<button onclick="searchMarket()">Search</button>
+</div>
+
+<section>
+<div class="section-title">
+<h2>Explore Categories</h2>
+<a href="#" onclick="showAllCategories()">View all</a>
+</div>
+
+<div class="categories">
+
+<div class="category" onclick="filterProducts('Electronics')">
+<div class="icon">📱</div>
+<p>Electronics</p>
+</div>
+
+<div class="category" onclick="filterProducts('Fashion')">
+<div class="icon">👕</div>
+<p>Fashion</p>
+</div>
+
+<div class="category" onclick="filterProducts('Food')">
+<div class="icon">🍎</div>
+<p>Food & Groceries</p>
+</div>
+
+<div class="category" onclick="filterProducts('Home')">
+<div class="icon">🛋️</div>
+<p>Home & Furniture</p>
+</div>
+
+<div class="category" onclick="filterProducts('Vehicles')">
+<div class="icon">🚗</div>
+<p>Vehicles</p>
+</div>
+
+<div class="category" onclick="filterProducts('Beauty')">
+<div class="icon">💄</div>
+<p>Beauty</p>
+</div>
+
+<div class="category" onclick="filterProducts('Property')">
+<div class="icon">🏠</div>
+<p>Property</p>
+</div>
+
+<div class="category" onclick="filterProducts('Services')">
+<div class="icon">🛠️</div>
+<p>Services</p>
+</div>
+
+<div class="category" onclick="filterProducts('Computers')">
+<div class="icon">💻</div>
+<p>Computers</p>
+</div>
+
+<div class="category" onclick="filterProducts('Sports')">
+<div class="icon">⚽</div>
+<p>Sports</p>
+</div>
+
+<div class="category" onclick="filterProducts('Books')">
+<div class="icon">📚</div>
+<p>Books</p>
+</div>
+
+<div class="category" onclick="filterProducts('Other')">
+<div class="icon">🛍️</div>
+<p>Others</p>
+</div>
+
+</div>
+</section>
+
+<section>
+<div class="section-title">
+<h2>Market Services</h2>
+</div>
+
+<div class="quick-actions">
+
+<div class="action-card" onclick="alert('Product marketplace coming soon')">
+<div class="icon">🛒</div>
+<h3>Buy Products</h3>
+<p>Discover products from different sellers.</p>
+</div>
+
+<div class="action-card" onclick="alert('Create your seller account')">
+<div class="icon">🏪</div>
+<h3>Sell Products</h3>
+<p>List your products and reach more customers.</p>
+</div>
+
+<div class="action-card" onclick="alert('Nearby markets coming soon')">
+<div class="icon">📍</div>
+<h3>Nearby Markets</h3>
+<p>Discover shops and sellers around you.</p>
+</div>
+
+<div class="action-card" onclick="alert('Business directory coming soon')">
+<div class="icon">🏢</div>
+<h3>Businesses</h3>
+<p>Discover businesses and service providers.</p>
+</div>
+
+</div>
+</section>
+
+<section id="marketProducts">
+<div class="section-title">
+<h2>Featured Products</h2>
+<a href="#" onclick="showAllProducts()">View all</a>
+</div>
+
+<div class="products">
+
+<div class="product" data-category="Electronics">
+<div class="product-image">📱</div>
+<div class="product-info">
+<h3>Smartphone</h3>
+<div class="price">₦250,000</div>
+<div class="location">📍 Lagos, Nigeria</div>
+<button onclick="viewProduct('Smartphone')">View Product</button>
+</div>
+</div>
+
+<div class="product" data-category="Fashion">
+<div class="product-image">👟</div>
+<div class="product-info">
+<h3>Fashion Sneakers</h3>
+<div class="price">₦45,000</div>
+<div class="location">📍 Abuja, Nigeria</div>
+<button onclick="viewProduct('Fashion Sneakers')">View Product</button>
+</div>
+</div>
+
+<div class="product" data-category="Computers">
+<div class="product-image">💻</div>
+<div class="product-info">
+<h3>Laptop Computer</h3>
+<div class="price">₦380,000</div>
+<div class="location">📍 Ibadan, Nigeria</div>
+<button onclick="viewProduct('Laptop Computer')">View Product</button>
+</div>
+</div>
+
+<div class="product" data-category="Home">
+<div class="product-image">🪑</div>
+<div class="product-info">
+<h3>Modern Furniture</h3>
+<div class="price">₦120,000</div>
+<div class="location">📍 Port Harcourt</div>
+<button onclick="viewProduct('Modern Furniture')">View Product</button>
+</div>
+</div>
+
+</div>
+</section>
+
+<section>
+<div class="section-title">
+<h2>My Market</h2>
+</div>
+
+<div class="quick-actions">
+
+<div class="action-card" onclick="alert('Your listings will appear here')">
+<div class="icon">📦</div>
+<h3>My Listings</h3>
+<p>Manage products you have listed for sale.</p>
+</div>
+
+<div class="action-card" onclick="alert('Your orders will appear here')">
+<div class="icon">🧾</div>
+<h3>My Orders</h3>
+<p>Track purchases and order history.</p>
+</div>
+
+<div class="action-card" onclick="alert('Your saved products will appear here')">
+<div class="icon">❤️</div>
+<h3>Saved Products</h3>
+<p>Keep your favourite products in one place.</p>
+</div>
+
+<div class="action-card" onclick="alert('Buyer messages coming soon')">
+<div class="icon">💬</div>
+<h3>Buyer Messages</h3>
+<p>Communicate with buyers and sellers.</p>
+</div>
+
+</div>
+</section>
+
+<section class="seller-banner">
+<div>
+<h2>Grow Your Business with JIBAD</h2>
+<p>
+Create your online shop, showcase your products
+and connect with customers across the JIBAD ecosystem.
+</p>
+</div>
+
+<button onclick="alert('Seller registration coming soon')">
+Become a Seller
+</button>
+</section>
+
+</main>
+
+<footer>
+© 2026 JIBAD Market. All rights reserved.
+</footer>
+
+<script>
+function scrollToProducts(){
+document.getElementById("marketProducts").scrollIntoView({
+behavior:"smooth"
+});
+}
+
+function viewProduct(name){
+alert("You selected: " + name + ". Product details will appear here.");
+}
+
+function searchMarket(){
+const input = document.getElementById("marketSearch").value.toLowerCase();
+const products = document.querySelectorAll(".product");
+
+products.forEach(product=>{
+const text = product.innerText.toLowerCase();
+product.style.display = text.includes(input) ? "" : "none";
+});
+
+scrollToProducts();
+}
+
+function filterProducts(category){
+const products = document.querySelectorAll(".product");
+
+products.forEach(product=>{
+const productCategory = product.dataset.category;
+product.style.display =
+productCategory === category ? "" : "none";
+});
+
+scrollToProducts();
+}
+
+function showAllProducts(){
+document.querySelectorAll(".product").forEach(product=>{
+product.style.display = "";
+});
+scrollToProducts();
+}
+
+function showAllCategories(){
+alert("All market categories will appear here.");
+}
+</script>
+
+</body>
+</html>
