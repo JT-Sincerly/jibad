@@ -43,7 +43,7 @@ body {
 }
 
 .container {
-    max-width: 600px;
+    max-width: 650px;
     margin: auto;
     padding: 14px;
 }
@@ -55,6 +55,18 @@ body {
     border-radius: 18px;
     overflow: hidden;
     position: relative;
+    transition: .2s;
+}
+
+.stream-video:fullscreen {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: #101813;
+}
+
+.stream-video:fullscreen #cameraVideo {
+    object-fit: contain;
 }
 
 #cameraVideo {
@@ -77,7 +89,7 @@ body {
     background: #101813;
 }
 
-.video-placeholder .camera-icon {
+.camera-icon {
     font-size: 55px;
     margin-bottom: 15px;
 }
@@ -100,6 +112,7 @@ body {
     font-size: 11px;
     font-weight: bold;
     display: none;
+    z-index: 5;
 }
 
 .viewer-count {
@@ -111,6 +124,7 @@ body {
     padding: 8px 12px;
     border-radius: 20px;
     font-size: 12px;
+    z-index: 5;
 }
 
 .camera-controls {
@@ -118,28 +132,47 @@ body {
     bottom: 15px;
     right: 15px;
     display: none;
-    gap: 10px;
+    gap: 8px;
+    z-index: 6;
 }
 
 .camera-switch {
-    position: static;
     background: rgba(0,0,0,.75);
     color: white;
     border: 1px solid rgba(255,255,255,.2);
-    padding: 12px;
+    padding: 11px;
     border-radius: 50%;
-    font-size: 20px;
-    width: 46px;
-    height: 46px;
+    font-size: 18px;
+    width: 44px;
+    height: 44px;
+}
+
+.screen-controls {
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+    display: flex;
+    gap: 8px;
+    z-index: 6;
+}
+
+.screen-btn {
+    background: rgba(0,0,0,.75);
+    color: white;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    padding: 10px 12px;
+    font-size: 11px;
 }
 
 .reaction-area {
     position: absolute;
     bottom: 55px;
-    right: 20px;
+    right: 15px;
     width: 65px;
     height: 210px;
     pointer-events: none;
+    z-index: 4;
 }
 
 .floating-emoji {
@@ -157,6 +190,61 @@ body {
     100% {
         opacity: 0;
         transform: translateY(-190px) scale(1.6);
+    }
+}
+
+/* FLOATING CHAT COMMENTS */
+
+.floating-comments {
+    position: absolute;
+    left: 12px;
+    right: 85px;
+    bottom: 65px;
+    height: 240px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.floating-comment {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    max-width: 100%;
+    background: rgba(0,0,0,.68);
+    color: white;
+    padding: 8px 11px;
+    border-radius: 14px;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    animation: commentRise 5s linear forwards;
+}
+
+.floating-comment strong {
+    color: #A7E8B2;
+    margin-right: 5px;
+}
+
+.floating-comment .tag {
+    color: #80D9FF;
+    font-weight: bold;
+}
+
+@keyframes commentRise {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+    10% {
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-230px);
     }
 }
 
@@ -270,7 +358,7 @@ button {
 }
 
 .chat-box {
-    height: 220px;
+    height: 260px;
     overflow-y: auto;
     background: white;
     border: 1px solid #E2ECE5;
@@ -288,6 +376,11 @@ button {
 .chat-message strong {
     color: #32824C;
     margin-right: 5px;
+}
+
+.chat-message .tag {
+    color: #1686BD;
+    font-weight: bold;
 }
 
 .chat-input-area {
@@ -328,6 +421,82 @@ button {
     display: none;
 }
 
+.form-input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DDEBE1;
+    border-radius: 10px;
+    outline: none;
+    margin: 8px 0;
+}
+
+.action-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.action-row button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.green-btn {
+    background: #1F4D30;
+    color: white;
+}
+
+.grey-btn {
+    background: #E4F3E8;
+    color: #214B35;
+}
+
+.request-item {
+    background: white;
+    border: 1px solid #E2ECE5;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 9px;
+    font-size: 13px;
+}
+
+.request-item p {
+    color: #7B8981;
+    margin: 5px 0;
+}
+
+.request-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.request-actions button {
+    padding: 9px 12px;
+    border-radius: 8px;
+}
+
+.accept-btn {
+    background: #1F4D30;
+    color: white;
+}
+
+.decline-btn {
+    background: #FCE6E6;
+    color: #B52D2D;
+}
+
+.status-box {
+    background: #E8F7EC;
+    color: #214B35;
+    padding: 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-top: 10px;
+    display: none;
+}
+
 @media(max-width:400px) {
     .stream-video {
         height: 400px;
@@ -340,6 +509,10 @@ button {
     .emoji-btn {
         width: 39px;
         height: 39px;
+    }
+
+    .floating-comments {
+        height: 210px;
     }
 }
 </style>
@@ -356,7 +529,9 @@ button {
 
 <main class="container">
 
-    <div class="stream-video">
+    <!-- VIDEO AREA -->
+
+    <div class="stream-video" id="streamVideo">
 
         <video id="cameraVideo" autoplay playsinline muted></video>
 
@@ -374,21 +549,35 @@ button {
             👁 <span id="viewerCount">0</span>
         </div>
 
+        <!-- COMMENTS RISE AND DISAPPEAR HERE -->
+
+        <div class="floating-comments" id="floatingComments"></div>
+
+        <div class="reaction-area" id="reactionArea"></div>
+
         <div class="camera-controls" id="cameraControls">
 
             <button class="camera-switch"
                 id="switchCamera"
-                onclick="switchCamera()"
-                title="Switch camera">🔄</button>
+                onclick="switchCamera()">🔄</button>
 
             <button class="camera-switch"
                 id="toggleCamera"
-                onclick="toggleCamera()"
-                title="Turn camera off">📷</button>
+                onclick="toggleCamera()">📷</button>
 
         </div>
 
-        <div class="reaction-area" id="reactionArea"></div>
+        <div class="screen-controls">
+
+            <button class="screen-btn" onclick="toggleFullscreen()">
+                ⛶ Full screen
+            </button>
+
+            <button class="screen-btn" onclick="toggleOrientation()">
+                ↔ Orientation
+            </button>
+
+        </div>
 
     </div>
 
@@ -411,9 +600,67 @@ button {
         END LIVE BROADCAST
     </button>
 
+
+    <!-- INVITE GUEST -->
+
+    <div class="card">
+
+        <h3 class="section-title">👥 Invite Someone to Your Live</h3>
+
+        <p class="notice">
+            Enter the person's JIBAD ID to send an invitation.
+        </p>
+
+        <input
+            class="form-input"
+            id="inviteId"
+            type="text"
+            placeholder="Enter guest JIBAD ID"
+        >
+
+        <button class="primary-btn" onclick="inviteGuest()">
+            Send Guest Invitation
+        </button>
+
+        <div class="status-box" id="inviteStatus"></div>
+
+        <h3 class="section-title" style="margin-top:18px;">
+            🎤 Guest Requests
+        </h3>
+
+        <div id="guestRequests">
+            <p class="notice">No guest requests yet.</p>
+        </div>
+
+        <div class="status-box" id="guestStatus"></div>
+
+    </div>
+
+
+    <!-- VIEWER JOIN REQUEST -->
+
+    <div class="card">
+
+        <h3 class="section-title">🙋 Join This Live</h3>
+
+        <p class="notice">
+            Viewers can request to appear with the host.
+            The host must accept the request.
+        </p>
+
+        <button class="primary-btn" onclick="requestToJoin()">
+            Request to Join Live
+        </button>
+
+        <div class="status-box" id="joinStatus"></div>
+
+    </div>
+
+
     <!-- GIFTS -->
 
     <div class="card">
+
         <h3 class="section-title">🎁 Send a Gift</h3>
 
         <div class="gifts">
@@ -473,14 +720,17 @@ button {
         <p class="notice">
             Gift prices are displayed in JBD demo credits.
         </p>
+
     </div>
+
 
     <!-- EMOJI REACTIONS -->
 
     <div class="card">
+
         <h3 class="section-title">😂 Drop a Reaction</h3>
 
-        <p style="font-size:12px;color:#7B8981;">
+        <p class="notice">
             Tap an emoji to send a reaction during the stream.
         </p>
 
@@ -492,25 +742,31 @@ button {
             <button class="emoji-btn" onclick="dropEmoji('👏')">👏</button>
             <button class="emoji-btn" onclick="dropEmoji('🥳')">🥳</button>
         </div>
+
     </div>
 
-    <!-- LIVE CHAT -->
+
+    <!-- CHAT AND MESSAGE HISTORY -->
 
     <div class="card">
-        <h3 class="section-title">💬 Live Chat</h3>
+
+        <h3 class="section-title">💬 Live Chat & Message History</h3>
 
         <div class="chat-box" id="chatBox">
+
             <div class="chat-message">
                 <strong>JIBAD:</strong>
                 Welcome to the live stream!
             </div>
+
         </div>
 
         <div class="chat-input-area">
+
             <input
                 type="text"
                 id="chatInput"
-                placeholder="Write a message..."
+                placeholder="Write a message or tag @JIBAD-ID..."
                 maxlength="300"
                 onkeydown="if(event.key==='Enter') sendMessage()"
             >
@@ -518,14 +774,18 @@ button {
             <button class="send-chat" onclick="sendMessage()">
                 Send
             </button>
+
         </div>
 
         <p class="notice">
-            Messages are currently stored in this browser session.
+            Messages rise across the video and remain in this history panel.
+            Use @JIBAD-ID to tag someone.
         </p>
+
     </div>
 
 </main>
+
 
 <script>
 
@@ -540,6 +800,7 @@ if (!Number.isFinite(balance) || balance < 0) {
 }
 
 function updateBalance() {
+
     document.getElementById("walletBalance").textContent =
         balance.toLocaleString("en-NG");
 
@@ -550,7 +811,7 @@ updateBalance();
 
 
 // ---------------------------------
-// CAMERA AND LIVE BROADCAST
+// CAMERA
 // ---------------------------------
 
 const video = document.getElementById("cameraVideo");
@@ -564,6 +825,7 @@ async function startCamera() {
 
     if (!navigator.mediaDevices ||
         !navigator.mediaDevices.getUserMedia) {
+
         alert("Camera access requires HTTPS and a supported browser.");
         return false;
     }
@@ -575,19 +837,19 @@ async function startCamera() {
         }
 
         cameraStream = await navigator.mediaDevices.getUserMedia({
+
             video: {
                 facingMode: { ideal: facingMode }
             },
+
             audio: true
+
         });
 
         video.srcObject = cameraStream;
 
         await video.play();
 
-        video.style.display = "block";
-
-        // Preserve camera ON/OFF state when switching cameras.
         const videoTrack = cameraStream.getVideoTracks()[0];
 
         if (videoTrack) {
@@ -604,7 +866,7 @@ async function startCamera() {
 
         console.error(error);
 
-        alert("Unable to access camera or microphone. Please check your browser permissions.");
+        alert("Unable to access camera or microphone. Check your permissions.");
 
         return false;
     }
@@ -614,14 +876,13 @@ async function startCamera() {
 function updateCameraDisplay() {
 
     const placeholder = document.getElementById("placeholder");
-    const toggleButton = document.getElementById("toggleCamera");
 
     if (cameraEnabled) {
 
         placeholder.style.display = "none";
         video.style.display = "block";
-        toggleButton.textContent = "📷";
-        toggleButton.title = "Turn camera off";
+
+        document.getElementById("toggleCamera").textContent = "📷";
 
     } else {
 
@@ -634,29 +895,25 @@ function updateCameraDisplay() {
         document.getElementById("placeholderText").textContent =
             "Your microphone is still active.";
 
-        toggleButton.textContent = "🚫";
-        toggleButton.title = "Turn camera on";
+        document.getElementById("toggleCamera").textContent = "🚫";
     }
 }
 
-
-// ---------------------------------
-// CAMERA ON / OFF
-// ---------------------------------
 
 function toggleCamera() {
 
     if (!cameraStream) return;
 
-    const videoTrack = cameraStream.getVideoTracks()[0];
+    const track = cameraStream.getVideoTracks()[0];
 
-    if (!videoTrack) return;
+    if (!track) return;
 
     cameraEnabled = !cameraEnabled;
 
-    videoTrack.enabled = cameraEnabled;
+    track.enabled = cameraEnabled;
 
     if (cameraEnabled) {
+
         document.getElementById("placeholderTitle").textContent =
             "Welcome to JIBAD LIVE";
 
@@ -668,9 +925,15 @@ function toggleCamera() {
 }
 
 
-// ---------------------------------
-// START LIVE
-// ---------------------------------
+async function switchCamera() {
+
+    if (!cameraStream) return;
+
+    facingMode = facingMode === "user" ? "environment" : "user";
+
+    await startCamera();
+}
+
 
 async function startLive() {
 
@@ -688,32 +951,13 @@ async function startLive() {
 
     addMessage("JIBAD", "🔴 The host has started a live broadcast!");
 
-    alert("Camera started. This is a local preview, not yet a public broadcast.");
+    alert("Camera started. This is a local preview, not a public broadcast.");
 }
 
-
-// ---------------------------------
-// SWITCH CAMERA
-// ---------------------------------
-
-async function switchCamera() {
-
-    if (!cameraStream) return;
-
-    facingMode = facingMode === "user" ? "environment" : "user";
-
-    await startCamera();
-}
-
-
-// ---------------------------------
-// END LIVE
-// ---------------------------------
 
 function endLive() {
 
     isLive = false;
-    cameraEnabled = true;
 
     if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
@@ -722,6 +966,8 @@ function endLive() {
 
     video.srcObject = null;
     video.style.display = "none";
+
+    cameraEnabled = true;
 
     document.getElementById("placeholder").style.display = "flex";
 
@@ -742,7 +988,78 @@ function endLive() {
 
 
 // ---------------------------------
-// VIEWERS AND LIKES
+// FULL SCREEN
+// ---------------------------------
+
+async function toggleFullscreen() {
+
+    const stream = document.getElementById("streamVideo");
+
+    try {
+
+        if (!document.fullscreenElement) {
+
+            if (stream.requestFullscreen) {
+                await stream.requestFullscreen();
+            } else {
+                alert("Fullscreen is not supported by this browser.");
+            }
+
+        } else {
+
+            await document.exitFullscreen();
+
+        }
+
+    } catch (error) {
+
+        alert("Your browser did not allow fullscreen mode.");
+
+    }
+}
+
+
+// ---------------------------------
+// PORTRAIT / LANDSCAPE
+// ---------------------------------
+
+let currentOrientation = "portrait";
+
+async function toggleOrientation() {
+
+    currentOrientation =
+        currentOrientation === "portrait" ? "landscape" : "portrait";
+
+    try {
+
+        if (screen.orientation && screen.orientation.lock) {
+
+            await screen.orientation.lock(currentOrientation);
+
+            alert("Orientation requested: " + currentOrientation);
+
+        } else {
+
+            alert(
+                "Your browser does not support automatic orientation locking. " +
+                "Please rotate your phone manually."
+            );
+
+        }
+
+    } catch (error) {
+
+        alert(
+            "Please enter fullscreen and rotate your phone manually. " +
+            "Your browser may not allow orientation locking."
+        );
+
+    }
+}
+
+
+// ---------------------------------
+// LIKES
 // ---------------------------------
 
 let likes = 0;
@@ -756,12 +1073,9 @@ function sendLike() {
     dropEmoji("❤️");
 }
 
-// Viewer count is illustrative only.
-document.getElementById("viewerCount").textContent = "0";
-
 
 // ---------------------------------
-// FLOATING EMOJI REACTIONS
+// FLOATING EMOJIS
 // ---------------------------------
 
 function dropEmoji(emoji) {
@@ -778,6 +1092,96 @@ function dropEmoji(emoji) {
     area.appendChild(item);
 
     setTimeout(() => item.remove(), 2600);
+}
+
+
+// ---------------------------------
+// FLOATING CHAT COMMENTS
+// ---------------------------------
+
+function floatComment(name, message) {
+
+    const area = document.getElementById("floatingComments");
+
+    const item = document.createElement("div");
+
+    item.className = "floating-comment";
+
+    const username = document.createElement("strong");
+    username.textContent = name + ":";
+
+    const content = document.createElement("span");
+    content.textContent = " " + message;
+
+    item.appendChild(username);
+    item.appendChild(content);
+
+    item.style.bottom = "0";
+    area.appendChild(item);
+
+    setTimeout(() => item.remove(), 5100);
+}
+
+
+// ---------------------------------
+// MESSAGE HISTORY AND TAGGING
+// ---------------------------------
+
+function addMessage(name, message) {
+
+    const chatBox = document.getElementById("chatBox");
+
+    const row = document.createElement("div");
+    row.className = "chat-message";
+
+    const username = document.createElement("strong");
+    username.textContent = name + ":";
+
+    const content = document.createElement("span");
+
+    // Highlight @tags without treating user text as HTML.
+    const parts = message.split(/(@[A-Za-z0-9_-]+)/g);
+
+    parts.forEach(part => {
+
+        if (/^@[A-Za-z0-9_-]+$/.test(part)) {
+
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = part;
+
+            content.appendChild(tag);
+
+        } else {
+
+            content.appendChild(document.createTextNode(part));
+
+        }
+
+    });
+
+    row.appendChild(username);
+    row.appendChild(content);
+
+    chatBox.appendChild(row);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    floatComment(name, message);
+}
+
+
+function sendMessage() {
+
+    const input = document.getElementById("chatInput");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage("You", message);
+
+    input.value = "";
 }
 
 
@@ -823,45 +1227,177 @@ function sendGift(name, emoji, price) {
 
 
 // ---------------------------------
-// CHAT SYSTEM
+// INVITE GUEST BY JIBAD ID
 // ---------------------------------
 
-function addMessage(name, message) {
+function inviteGuest() {
 
-    const chatBox = document.getElementById("chatBox");
+    const input = document.getElementById("inviteId");
 
-    const row = document.createElement("div");
-    row.className = "chat-message";
+    const id = input.value.trim();
 
-    const username = document.createElement("strong");
-    username.textContent = name + ":";
+    if (!id) {
+        alert("Enter a JIBAD ID first.");
+        return;
+    }
 
-    const text = document.createTextNode(" " + message);
+    if (!isLive) {
+        alert("Start your live broadcast before inviting a guest.");
+        return;
+    }
 
-    row.appendChild(username);
-    row.appendChild(text);
+    const status = document.getElementById("inviteStatus");
 
-    chatBox.appendChild(row);
+    status.style.display = "block";
 
-    chatBox.scrollTop = chatBox.scrollHeight;
-}
+    status.textContent =
+        "Invitation prepared for " + id +
+        ". Real invitations require JIBAD account and notification services.";
 
-function sendMessage() {
-
-    const input = document.getElementById("chatInput");
-
-    const message = input.value.trim();
-
-    if (!message) return;
-
-    addMessage("You", message);
+    addMessage("JIBAD", "Guest invitation prepared for @" + id);
 
     input.value = "";
 }
 
 
 // ---------------------------------
-// CLEAN UP CAMERA WHEN LEAVING
+// GUEST REQUESTS
+// ---------------------------------
+
+let guestRequestList = [];
+
+function requestToJoin() {
+
+    const status = document.getElementById("joinStatus");
+
+    status.style.display = "block";
+
+    if (!isLive) {
+
+        status.textContent =
+            "The host is not live at the moment. Try again when the broadcast starts.";
+
+        return;
+    }
+
+    const demoId = prompt("Enter your JIBAD ID to request to join:");
+
+    if (!demoId || !demoId.trim()) return;
+
+    const id = demoId.trim();
+
+    guestRequestList.push({
+        id: id,
+        state: "pending"
+    });
+
+    renderGuestRequests();
+
+    status.textContent =
+        "Your request has been added to the demo guest request list.";
+}
+
+
+function renderGuestRequests() {
+
+    const box = document.getElementById("guestRequests");
+
+    box.innerHTML = "";
+
+    const pending = guestRequestList.filter(
+        request => request.state === "pending"
+    );
+
+    if (pending.length === 0) {
+
+        box.innerHTML =
+            '<p class="notice">No pending guest requests.</p>';
+
+        return;
+    }
+
+    pending.forEach(request => {
+
+        const item = document.createElement("div");
+
+        item.className = "request-item";
+
+        const title = document.createElement("strong");
+        title.textContent = "JIBAD ID: " + request.id;
+
+        const description = document.createElement("p");
+        description.textContent = "Requested to join your live broadcast.";
+
+        const actions = document.createElement("div");
+        actions.className = "request-actions";
+
+        const accept = document.createElement("button");
+        accept.className = "accept-btn";
+        accept.textContent = "Accept";
+
+        accept.onclick = () => respondToRequest(request.id, true);
+
+        const decline = document.createElement("button");
+        decline.className = "decline-btn";
+        decline.textContent = "Decline";
+
+        decline.onclick = () => respondToRequest(request.id, false);
+
+        actions.appendChild(accept);
+        actions.appendChild(decline);
+
+        item.appendChild(title);
+        item.appendChild(description);
+        item.appendChild(actions);
+
+        box.appendChild(item);
+
+    });
+}
+
+
+function respondToRequest(id, accepted) {
+
+    const request = guestRequestList.find(
+        item => item.id === id && item.state === "pending"
+    );
+
+    if (!request) return;
+
+    request.state = accepted ? "accepted" : "declined";
+
+    renderGuestRequests();
+
+    const status = document.getElementById("guestStatus");
+
+    status.style.display = "block";
+
+    if (accepted) {
+
+        status.textContent =
+            "You accepted " + id +
+            "'s request. A real guest video connection still needs to be established.";
+
+        addMessage("JIBAD", "@" + id + " has been accepted as a guest.");
+
+    } else {
+
+        status.textContent =
+            "You declined the request from " + id + ".";
+
+    }
+}
+
+
+// ---------------------------------
+// VIEWER COUNT DEMO
+// ---------------------------------
+
+document.getElementById("viewerCount").textContent = "0";
+
+
+// ---------------------------------
+// CLEAN UP CAMERA
 // ---------------------------------
 
 window.addEventListener("pagehide", () => {
