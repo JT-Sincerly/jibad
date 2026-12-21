@@ -6,231 +6,110 @@
 <title>JIBAD - Home</title>
 <style>
 * {
-margin: 0;
-padding: 0;
-box-sizing: border-box;
-}
-html, body {
-width: 100%;
-min-height: 100%;
-overflow-x: hidden;
-}
-body {
-font-family: Arial, Helvetica, sans-serif;
-background: #f2faf5;
-color: #073d2c;
-}
-.page {
-width: 100%;
-min-height: 100vh;
-position: relative;
-overflow: hidden;
-padding-bottom: 45px;
-}
-.header {
-width: 100%;
-height: 320px;
-background: linear-gradient(135deg, #006035, #003c25);
-border-radius: 0 0 32px 32px;
-position: relative;
-padding: 30px 22px;
-overflow: hidden;
-}
-.brand {
-display: flex;
-align-items: center;
-position: relative;
-z-index: 2;
-}
-.brand h1 {
-color: white;
-font-size: 38px;
-font-weight: 800;
-letter-spacing: 1px;
-}
-.header h2 {
-color: #f3fff6;
-font-size: 20px;
-font-weight: 500;
-margin-top: 65px;
-position: relative;
-z-index: 2;
-}
-.header-decoration {
-position: absolute;
-width: 190px;
-height: 190px;
-border: 35px solid rgba(28, 164, 91, 0.25);
-border-radius: 50%;
-}
-.decoration-left {
-top: -100px;
-left: -110px;
-}
-.decoration-right {
-right: -110px;
-bottom: -100px;
-}
-.content {
-position: relative;
-z-index: 3;
-width: 100%;
-max-width: 900px;
-margin: -55px auto 0;
-padding: 0 18px;
-}
-.search-box {
-width: 100%;
-min-height: 85px;
-background: #f8fffa;
-border: 2px solid #e0eee5;
-border-radius: 60px;
-display: flex;
-align-items: center;
-padding: 0 22px;
-gap: 15px;
-box-shadow: 0 3px 10px rgba(0,0,0,0.03);
-margin-bottom: 25px;
-}
-.search-icon {
-font-size: 32px;
-color: #59666a;
-flex-shrink: 0;
-}
-.search-box input {
-border: none;
-outline: none;
-background: transparent;
-font-size: 17px;
-width: 100%;
-min-width: 0;
-color: #263b32;
-}
-.search-box input::placeholder {
-color: #68737b;
-}
-
-.card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 145px;
-    padding: 15px;
-    border: 2px solid #dcece3;
-    border-radius: 23px;
-    background: rgba(255,255,255,0.2);
-    text-decoration: none;
-    color: #06452d;
-    position: relative;
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
-
-.card::after {
-    content: "›";
-    font-size: 30px;
-    margin-left: auto;
-    color: #06452d;
+html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
 }
-
-.card {
-width: 100%;
-min-width: 0;
-min-height: 155px;
-border: 2px solid #e3eee7;
-border-radius: 19px;
-background: rgba(255,255,255,0.35);
-display: flex;
-align-items: center;
-padding: 15px 12px;
-gap: 12px;
-position: relative;
-cursor: pointer;
-overflow: hidden;
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f2faf5;
+    color: #073d2c;
 }
-.card:active {
-transform: scale(0.98);
+.page {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 45px;
 }
-
-.icon-box {
-    width: 55px;
-    height: 60px;
-    min-width: 55px;
-    border-radius: 18px;
-    background: #96e9a9;
+.header {
+    width: 100%;
+    height: 320px;
+    background: linear-gradient(135deg, #006035, #003c25);
+    border-radius: 0 0 32px 32px;
+    position: relative;
+    padding: 30px 22px;
+    overflow: hidden;
+}
+.brand {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 32px;
-}
-
-.card-info {
-flex: 1;
-min-width: 0;
-padding-right: 10px;
-}
-
-.card h3,
-.card p {
-    text-decoration: none;
-}
-
-.arrow {
-position: absolute;
-right: 8px;
-top: 50%;
-transform: translateY(-50%);
-font-size: 29px;
-color: #173c30;
-pointer-events: none;
-}
-.leaf {
-position: fixed;
-width: 130px;
-height: 65px;
-background: rgba(109, 208, 133, 0.16);
-border-radius: 100% 0 100% 0;
-pointer-events: none;
-z-index: 0;
-}
-.leaf-bottom-left {
-bottom: 35px;
-left: -40px;
-transform: rotate(-30deg);
-}
-.leaf-bottom-right {
-bottom: 30px;
-right: -40px;
-transform: rotate(30deg);
-}
-@media (max-width: 420px) {
-.header {
-height: 300px;
-padding: 25px 18px;
+    position: relative;
+    z-index: 2;
 }
 .brand h1 {
-font-size: 33px;
+    color: white;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 .header h2 {
-font-size: 18px;
-margin-top: 65px;
+    color: #f3fff6;
+    font-size: 20px;
+    font-weight: 500;
+    margin-top: 65px;
+    position: relative;
+    z-index: 2;
+}
+.header-decoration {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border: 35px solid rgba(28, 164, 91, 0.25);
+    border-radius: 50%;
+}
+.decoration-left {
+    top: -100px;
+    left: -110px;
+}
+.decoration-right {
+    right: -110px;
+    bottom: -100px;
 }
 .content {
-padding: 0 12px;
-margin-top: -45px;
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 900px;
+    margin: -55px auto 0;
+    padding: 0 18px;
 }
 .search-box {
-min-height: 75px;
-padding: 0 16px;
-gap: 10px;
-margin-bottom: 20px;
+    width: 100%;
+    min-height: 85px;
+    background: #f8fffa;
+    border: 2px solid #e0eee5;
+    border-radius: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    gap: 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+    margin-bottom: 25px;
 }
 .search-icon {
-font-size: 27px;
+    font-size: 32px;
+    color: #59666a;
+    flex-shrink: 0;
 }
 .search-box input {
-font-size: 14px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 17px;
+    width: 100%;
+    min-width: 0;
+    color: #263b32;
 }
-
+.search-box input::placeholder {
+    color: #68737b;
+}
+/* TWO-COLUMN CARD GRID */
 .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -238,144 +117,247 @@ font-size: 14px;
     width: 100%;
     align-items: stretch;
 }
-
+/* SERVICE CARDS */
 .card {
     width: 100%;
-    min-height: 145px;
+    min-width: 0;
+    min-height: 155px;
+    border: 2px solid #e3eee7;
+    border-radius: 23px;
+    background: rgba(255,255,255,0.35);
     display: flex;
     align-items: center;
+    padding: 15px 10px;
+    gap: 10px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
 }
-
+.card:active {
+    transform: scale(0.98);
+}
 .icon-box {
-width: 55px;
-min-width: 55px;
-height: 60px;
-font-size: 29px;
-border-radius: 15px;
+    width: 65px;
+    height: 68px;
+    min-width: 65px;
+    background: #9ae9a9;
+    border-radius: 19px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    flex-shrink: 0;
 }
 .card-info {
-padding-right: 9px;
+    flex: 1;
+    min-width: 0;
+    padding-right: 15px;
 }
 .card h3 {
-font-size: 14px;
-margin-bottom: 6px;
+    font-size: clamp(14px, 2.5vw, 21px);
+    font-weight: 750;
+    color: #092f24;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
 }
 .card p {
-font-size: 10px;
-line-height: 1.5;
+    font-size: clamp(11px, 1.8vw, 15px);
+    line-height: 1.55;
+    color: #77817e;
+    overflow-wrap: anywhere;
 }
 .arrow {
-right: 5px;
-font-size: 24px;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 29px;
+    color: #173c30;
+    pointer-events: none;
 }
+.leaf {
+    position: fixed;
+    width: 130px;
+    height: 65px;
+    background: rgba(109, 208, 133, 0.16);
+    border-radius: 100% 0 100% 0;
+    pointer-events: none;
+    z-index: 0;
+}
+.leaf-bottom-left {
+    bottom: 35px;
+    left: -40px;
+    transform: rotate(-30deg);
+}
+.leaf-bottom-right {
+    bottom: 30px;
+    right: -40px;
+    transform: rotate(30deg);
+}
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 420px) {
+    .header {
+        height: 300px;
+        padding: 25px 18px;
+    }
+    .brand h1 {
+        font-size: 33px;
+    }
+    .header h2 {
+        font-size: 18px;
+        margin-top: 65px;
+    }
+    .content {
+        padding: 0 12px;
+        margin-top: -45px;
+    }
+    .search-box {
+        min-height: 75px;
+        padding: 0 16px;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .search-icon {
+        font-size: 27px;
+    }
+    .search-box input {
+        font-size: 14px;
+    }
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .card {
+        min-height: 145px;
+        padding: 12px 8px;
+        gap: 8px;
+        border-radius: 20px;
+    }
+    .icon-box {
+        width: 55px;
+        min-width: 55px;
+        height: 60px;
+        font-size: 29px;
+        border-radius: 15px;
+    }
+    .card-info {
+        padding-right: 12px;
+    }
+    .card h3 {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+    .card p {
+        font-size: 10px;
+        line-height: 1.5;
+    }
+    .arrow {
+        right: 5px;
+        font-size: 24px;
+    }
 }
 </style>
 </head>
 <body>
 <div class="page">
 <header class="header">
-<div class="header-decoration decoration-left"></div>
-<div class="header-decoration decoration-right"></div>
-<div class="brand">
-<h1>JIBAD</h1>
-</div>
-<h2>What would you like to do today?</h2>
+    <div class="header-decoration decoration-left"></div>
+    <div class="header-decoration decoration-right"></div>
+    <div class="brand">
+        <h1>JIBAD</h1>
+    </div>
+    <h2>What would you like to do today?</h2>
 </header>
 <main class="content">
-<div class="search-box">
-<span class="search-icon">⌕</span>
-<input type="text" id="searchInput" placeholder="Search Services, People, Companies">
-</div>
-  <a href="wallet.html" class="card">
-    <div class="icon-box">👛</div>
-    <div class="card-info">
-        <h3>Wallet</h3>
-        <p>Send • Receive • Pay<br>Convert • Swap</p>
+    <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput"
+        placeholder="Search Services, People, Companies">
     </div>
-</a>
-<span class="arrow">›</span>
-</div><a href="study%26chat.html" class="card">
-    <div class="icon-box">📚</div>
-    <div class="card-info">
-        <h3>Study & Chat</h3>
-        <p>Chats • Books • Learning<br>Communities • AI Study</p>
+    <div class="grid" id="serviceGrid">
+        <a href="wallet.html" class="card">
+            <div class="icon-box">👛</div>
+            <div class="card-info">
+                <h3>Wallet</h3>
+                <p>Send • Receive • Pay<br>Convert • Swap</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="study%26chat.html" class="card">
+            <div class="icon-box">📚</div>
+            <div class="card-info">
+                <h3>Study & Chat</h3>
+                <p>Chats • Books • Learning<br>Communities • AI Study</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="jobs.html" class="card">
+            <div class="icon-box">💼</div>
+            <div class="card-info">
+                <h3>Jobs</h3>
+                <p>Find jobs • Post jobs • Grow your career</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="market.html" class="card">
+            <div class="icon-box">🛒</div>
+            <div class="card-info">
+                <h3>Market</h3>
+                <p>Buy, sell, shop<br>Global & Local</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="gaming.html" class="card">
+            <div class="icon-box">🎮</div>
+            <div class="card-info">
+                <h3>Gaming</h3>
+                <p>Play games • Compete<br>Have fun</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="mail.html" class="card">
+            <div class="icon-box">✉️</div>
+            <div class="card-info">
+                <h3>Mail</h3>
+                <p>Send • Receive<br>Manage your mails</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="donations.html" class="card">
+            <div class="icon-box">🎁</div>
+            <div class="card-info">
+                <h3>Donations</h3>
+                <p>Give help • Make impacts<br>Support causes</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="services.html" class="card">
+            <div class="icon-box">📱</div>
+            <div class="card-info">
+                <h3>Services</h3>
+                <p>Pay bills • Utilities<br>More services</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="profile.html" class="card">
+            <div class="icon-box">👤</div>
+            <div class="card-info">
+                <h3>Profile</h3>
+                <p>Manage Account • Security</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+        <a href="settings.html" class="card">
+            <div class="icon-box">⚙️</div>
+            <div class="card-info">
+                <h3>Settings</h3>
+                <p>Preferences • Privacy • Support</p>
+            </div>
+            <span class="arrow">›</span>
+        </a>
     </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="jobs.html" class="card">
-    <div class="icon-box">💼</div>
-    <div class="card-info">
-        <h3>Jobs</h3>
-        <p>Find jobs • Post jobs • Grow your career</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="market.html" class="card">
-    <div class="icon-box">🛒</div>
-    <div class="card-info">
-        <h3>Market</h3>
-        <p>Buy, sell, shop<br>Global & Local</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="gaming.html" class="card">
-    <div class="icon-box">🎮</div>
-    <div class="card-info">
-        <h3>Gaming</h3>
-        <p>Play games • Compete<br>Have fun</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="mail.html" class="card">
-    <div class="icon-box">✉️</div>
-    <div class="card-info">
-        <h3>Mail</h3>
-        <p>Send • Receive<br>Manage your mails</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="donations.html" class="card">
-    <div class="icon-box">🎁</div>
-    <div class="card-info">
-        <h3>Donations</h3>
-        <p>Give help • Make impacts<br>Support causes</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="services.html" class="card">
-    <div class="icon-box">📱</div>
-    <div class="card-info">
-        <h3>Services</h3>
-        <p>Pay bills • Utilities<br>More services</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="profile.html" class="card">
-    <div class="icon-box">👤</div>
-    <div class="card-info">
-        <h3>Profile</h3>
-        <p>Manage Account • Security</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-<a href="settings.html" class="card">
-    <div class="icon-box">⚙️</div>
-    <div class="card-info">
-        <h3>Settings</h3>
-        <p>Preferences • Privacy • Support</p>
-    </div>
-</a>
-<span class="arrow">›</span>
-</div>
-</div>
 </main>
 <div class="leaf leaf-bottom-left"></div>
 <div class="leaf leaf-bottom-right"></div>
@@ -384,13 +366,13 @@ font-size: 24px;
 const searchInput = document.getElementById("searchInput");
 const cards = document.querySelectorAll(".card");
 searchInput.addEventListener("input", function() {
-const searchValue = this.value.toLowerCase();
-cards.forEach(function(card) {
-const cardText = card.innerText.toLowerCase();
-card.style.display = cardText.includes(searchValue)
-? "flex"
-: "none";
-});
+    const searchValue = this.value.toLowerCase();
+    cards.forEach(function(card) {
+        const cardText = card.innerText.toLowerCase();
+        card.style.display = cardText.includes(searchValue)
+            ? "flex"
+            : "none";
+    });
 });
 </script>
 </body>
