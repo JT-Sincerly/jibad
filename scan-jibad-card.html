@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Scan JIBAD Card</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding: 20px;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header a {
+    color: #ABE7AE;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header h2 {
+    margin-top: 18px;
+    font-size: 23px;
+}
+
+.header p {
+    color: #D6E8DB;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.scanner-box {
+    background: #EAF5ED;
+    border: 1px dashed #79A987;
+    padding: 15px;
+    border-radius: 15px;
+    min-height: 230px;
+}
+
+#reader {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+#reader video {
+    border-radius: 12px;
+}
+
+.button {
+    width: 100%;
+    padding: 15px;
+    background: #245D3D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.stop-button {
+    background: #E6F2E9;
+    color: #245D3D;
+}
+
+.result {
+    display: none;
+    background: #EAF5ED;
+    border: 1px solid #D5E8DA;
+    padding: 18px;
+    border-radius: 14px;
+    margin-top: 18px;
+}
+
+.result-label {
+    color: #7B8981;
+    font-size: 12px;
+}
+
+.result-id {
+    color: #245D3D;
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    background: #FFF2D5;
+    color: #805B12;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.info {
+    font-size: 12px;
+    color: #7B8981;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <a href="wallet.html">← Back to Wallet</a>
+        <h2>Scan JIBAD Card</h2>
+        <p>Scan a JIBAD QR code to identify the receiving account.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="section-title">QR Code Scanner</div>
+
+        <div class="scanner-box">
+            <div id="reader"></div>
+        </div>
+
+        <button class="button" id="startButton" onclick="startScanner()">
+            Open Camera Scanner
+        </button>
+
+        <button class="button stop-button" id="stopButton"
+                onclick="stopScanner()" disabled>
+            Stop Scanner
+        </button>
+
+        <p class="info">
+            Allow camera access when requested. Position the JIBAD QR code
+            inside the scanning area.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <div class="section-title">Scanned Account</div>
+
+        <div class="result" id="resultBox">
+
+            <div class="result-label">Scanned Information</div>
+
+            <div class="result-id" id="resultID"></div>
+
+            <span class="status" id="resultStatus">
+                Awaiting account verification
+            </span>
+
+            <button class="button" onclick="copyResult()">
+                Copy Scanned Information
+            </button>
+
+            <button class="button stop-button" onclick="resetScanner()">
+                Scan Another Card
+            </button>
+
+        </div>
+
+        <p class="info" id="emptyMessage">
+            Your scanned JIBAD account information will appear here.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <div class="section-title">Manual JIBAD ID Entry</div>
+
+        <input
+            type="text"
+            id="manualID"
+            placeholder="Enter JIBAD ID manually"
+            style="width:100%;padding:15px;border:1px solid #DDEBE1;border-radius:12px;font-size:14px;"
+        >
+
+        <button class="button" onclick="manualSearch()">
+            Continue
+        </button>
+
+        <p class="info">
+            Manual entry is available if the QR code cannot be scanned.
+        </p>
+
+    </div>
+
+    <div class="footer">
+        JIBAD Card Scanner
+    </div>
+
+</div>
+
+<script>
+
+let scanner = null;
+let scannerRunning = false;
+let scannedValue = "";
+
+async function startScanner() {
+
+    if (scannerRunning) return;
+
+    try {
+        if (!scanner) {
+            scanner = new Html5Qrcode("reader");
+        }
+
+        await scanner.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: { width: 230, height: 230 }
+            },
+            function(decodedText) {
+                showResult(decodedText);
+                stopScanner();
+            },
+            function() {}
+        );
+
+        scannerRunning = true;
+
+        document.getElementById("startButton").disabled = true;
+        document.getElementById("stopButton").disabled = false;
+
+    } catch(error) {
+        alert("Unable to open camera. Please allow camera permission and try again.");
+    }
+}
+
+async function stopScanner() {
+
+    if (!scanner || !scannerRunning) return;
+
+    try {
+        await scanner.stop();
+        scannerRunning = false;
+
+        document.getElementById("startButton").disabled = false;
+        document.getElementById("stopButton").disabled = true;
+
+    } catch(error) {
+        console.log(error);
+    }
+}
+
+function showResult(value) {
+
+    scannedValue = value;
+
+    document.getElementById("resultID").textContent = value;
+    document.getElementById("resultBox").style.display = "block";
+    document.getElementById("emptyMessage").style.display = "none";
+
+    document.getElementById("resultStatus").textContent =
+        "Scanned — account not yet verified";
+}
+
+function manualSearch() {
+
+    const value = document.getElementById("manualID").value.trim();
+
+    if (!value) {
+        alert("Please enter a JIBAD ID.");
+        return;
+    }
+
+    showResult(value);
+}
+
+function copyResult() {
+
+    if (!scannedValue) return;
+
+    navigator.clipboard.writeText(scannedValue)
+    .then(() => alert("Scanned information copied!"))
+    .catch(() => alert("Unable to copy information."));
+}
+
+function resetScanner() {
+
+    scannedValue = "";
+
+    document.getElementById("resultBox").style.display = "none";
+    document.getElementById("emptyMessage").style.display = "block";
+    document.getElementById("manualID").value = "";
+
+}
+
+</script>
+
+</body>
+</html>
