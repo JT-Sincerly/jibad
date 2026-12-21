@@ -296,6 +296,24 @@ body {
     mix-blend-mode: screen;
     flex-shrink: 0;
 }
+    .language-box {
+    width: 100%;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.language-select {
+    padding: 12px 16px;
+    border: 2px solid #dcece3;
+    border-radius: 25px;
+    background: #f8fffa;
+    color: #06452d;
+    font-size: 14px;
+    font-weight: bold;
+    outline: none;
+    cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -334,6 +352,14 @@ body {
         <input type="text" id="searchInput"
         placeholder="Search Services, People, Companies">
     </div>
+    <div class="language-box">
+    <select id="languageSelect" class="language-select">
+        <option value="en">🇬🇧 English</option>
+        <option value="pcm">🇳🇬 Nigerian Pidgin</option>
+        <option value="yo">🇳🇬 Yoruba</option>
+        <option value="fr">🇫🇷 French</option>
+    </select>
+</div>
     <div class="grid" id="serviceGrid">
         <a href="wallet.html" class="card">
             <div class="icon-box">👛</div>
