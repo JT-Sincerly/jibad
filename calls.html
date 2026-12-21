@@ -9,17 +9,17 @@
 body{font-family:Arial,sans-serif;background:#F3FAF5;color:#18382A}
 button,input{font:inherit}
 button{cursor:pointer}
-.header{background:linear-gradient(135deg,#1F4D30,#1B452C);color:white;padding:20px}
+.header{background:linear-gradient(135deg,#1F4D30,#1B452C);color:white;padding:18px}
 .header-inner{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center}
 .brand{font-size:23px;font-weight:bold}
 .brand span{color:#ABE7AE}
 .back{color:white;text-decoration:none;border:1px solid #ffffff55;padding:10px 14px;border-radius:9px}
 .container{max-width:1000px;margin:25px auto;padding:0 15px}
 .intro{background:linear-gradient(135deg,#245D3D,#123E29);color:white;padding:24px;border-radius:17px;margin-bottom:20px}
-.intro h1{margin-bottom:8px}
-.intro p{color:#d9eadf;line-height:1.5}
+.intro p{color:#d9eadf;margin-top:8px;line-height:1.5}
+.primary{background:#1F4D30;color:white;border:0;border-radius:10px;padding:13px 17px}
 .search{width:100%;padding:14px;border:1px solid #DDEBE1;border-radius:12px;margin:15px 0;background:white;outline:none}
-.tabs{display:flex;gap:9px;overflow-x:auto;margin-bottom:18px}
+.tabs{display:flex;gap:9px;overflow-x:auto;margin:15px 0}
 .tab{border:1px solid #DDEBE1;background:white;padding:10px 16px;border-radius:22px;white-space:nowrap;color:#365443}
 .tab.active{background:#1F4D30;color:white}
 .section-title{font-size:18px;margin:20px 0 13px}
@@ -30,31 +30,55 @@ button{cursor:pointer}
 .contact-info p{font-size:12px;color:#7B8981}
 .actions{display:flex;gap:8px}
 .icon-btn{border:0;background:#E4F3E7;color:#245D3D;border-radius:50%;width:39px;height:39px;font-size:17px}
-.call-type{font-size:12px;color:#7B8981}
-.green{color:#21834A}
-.red{color:#D74747}
 .empty{text-align:center;color:#7B8981;padding:25px;background:white;border-radius:12px}
-.call-screen{display:none;position:fixed;inset:0;background:linear-gradient(145deg,#173F29,#0D2819);z-index:10;color:white;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center}
-.call-avatar{width:120px;height:120px;border-radius:50%;background:#ABE7AE;color:#1F4D30;display:flex;align-items:center;justify-content:center;font-size:45px;margin-bottom:22px}
-.call-screen h2{font-size:25px;margin-bottom:10px}
+.small-note{font-size:12px;color:#7B8981;line-height:1.5;margin-top:15px}
+
+/* CALL SCREEN */
+.call-screen{display:none;position:fixed;inset:0;background:linear-gradient(145deg,#173F29,#0D2819);z-index:10;color:white;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:auto}
+.call-avatar{width:95px;height:95px;border-radius:50%;background:#ABE7AE;color:#1F4D30;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:15px}
+.call-screen h2{font-size:24px;margin-bottom:8px}
 .call-status{color:#C7E0CF}
-.call-controls{display:flex;gap:20px;margin-top:65px;flex-wrap:wrap;justify-content:center}
-.control{width:62px;height:62px;border:0;border-radius:50%;background:#ffffff25;color:white;font-size:23px}
+.call-controls{display:flex;gap:17px;margin-top:25px;flex-wrap:wrap;justify-content:center}
+.control-wrap{display:flex;flex-direction:column;align-items:center}
+.control{width:55px;height:55px;border:0;border-radius:50%;background:#ffffff25;color:white;font-size:21px}
 .control.active{background:#ABE7AE;color:#18382A}
 .end{background:#E84141}
-.accept{background:#27A65B}
-.call-control-label{font-size:11px;margin-top:8px}
-.control-wrap{display:flex;flex-direction:column;align-items:center}
-.incoming-buttons{display:none;gap:45px;margin-top:65px}
-.incoming-buttons .control-wrap{display:flex}
-.small-note{font-size:12px;color:#7B8981;line-height:1.5;margin-top:15px}
+.call-control-label{font-size:11px;margin-top:7px}
+.incoming-buttons{display:none;gap:40px;margin-top:35px}
+
+/* VIDEO PREVIEW */
+.video-stage{display:none;position:relative;width:min(100%,360px);height:300px;background:#22352A;border-radius:20px;overflow:hidden;margin:18px auto}
+.video-stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#faceOverlay{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:center;align-items:center;font-size:75px}
+#faceOverlay span{transform:translateY(-10px)}
+.video-label{position:absolute;bottom:10px;left:10px;background:#0009;padding:7px 10px;border-radius:8px;font-size:11px}
+
+/* EFFECTS PANEL */
+.effects-panel{display:none;width:min(100%,450px);background:#ffffff12;border:1px solid #ffffff25;border-radius:17px;padding:14px;margin:8px auto;text-align:left}
+.effect-tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:13px}
+.effect-tab{border:1px solid #ffffff44;background:transparent;color:white;padding:9px 12px;border-radius:20px;white-space:nowrap}
+.effect-tab.active{background:#ABE7AE;color:#18382A}
+.effect-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.effect-option{border:1px solid #ffffff35;background:#ffffff12;color:white;padding:12px 5px;border-radius:11px;font-size:12px}
+.effect-option.active{background:#ABE7AE;color:#18382A;border-color:#ABE7AE}
+.effect-option span{display:block;font-size:22px;margin-bottom:6px}
+.effects-heading{font-size:13px;margin-bottom:12px;color:#D9EADF}
+.custom-upload{display:none;margin-top:10px;font-size:12px}
+.custom-upload input{width:100%;margin-top:8px}
+#voiceStatus{font-size:11px;color:#C7E0CF;margin-top:10px}
+
+/* DIAL MODAL */
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal-box{background:white;border-radius:16px;padding:22px;width:100%;max-width:400px}
 .modal-box input{width:100%;padding:13px;border:1px solid #DDEBE1;border-radius:9px;margin:12px 0}
 .modal-box button{padding:12px;border:0;border-radius:9px}
-.primary{background:#1F4D30;color:white}
 .secondary{background:#E4F3E7;color:#245D3D}
-@media(max-width:500px){.actions{gap:5px}.icon-btn{width:35px;height:35px}.header{padding:16px}}
+@media(max-width:500px){
+ .header{padding:15px}
+ .icon-btn{width:35px;height:35px}
+ .video-stage{height:280px}
+ .effect-options{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
@@ -69,11 +93,10 @@ button{cursor:pointer}
 <main class="container">
  <section class="intro">
   <h1>Stay connected.</h1>
-  <p>Make voice and video calls, reconnect with friends and manage your call history.</p>
+  <p>Voice calls, video calls and creative effects. Make every conversation your own.</p>
  </section>
 
- <button class="primary" style="padding:13px 17px;border:0;border-radius:10px" onclick="openDial()">＋ New Call</button>
-
+ <button class="primary" onclick="openDial()">＋ New Call</button>
  <input class="search" id="search" placeholder="Search name or JIBAD ID..." oninput="renderContacts()">
 
  <div class="tabs">
@@ -88,16 +111,73 @@ button{cursor:pointer}
 
  <h2 class="section-title">Recent Calls</h2>
  <div id="history"></div>
-
- <p class="small-note">JIBAD Calls demo: actual internet calling between users requires authentication, a backend and real-time audio/video infrastructure.</p>
+ <p class="small-note">Real calls between devices and shared effects require a calling service and backend connection.</p>
 </main>
 
-<!-- ACTIVE CALL SCREEN -->
+<!-- CALL SCREEN -->
 <div class="call-screen" id="callScreen">
  <div class="call-avatar" id="callAvatar">D</div>
  <h2 id="callName">Daniel</h2>
  <p class="call-status" id="callStatus">Calling...</p>
- <p id="callTimer" style="margin-top:12px;font-size:18px"></p>
+ <p id="callTimer" style="margin-top:10px"></p>
+
+ <div class="video-stage" id="videoStage">
+  <video id="cameraVideo" autoplay muted playsinline></video>
+  <div id="faceOverlay"><span></span></div>
+  <div class="video-label">Your camera preview</div>
+ </div>
+
+ <button class="control" id="effectsToggle" onclick="toggleEffects()" style="margin-top:14px;width:auto;padding:0 18px;border-radius:20px;font-size:13px">
+  ✨ Call Effects
+ </button>
+
+ <div class="effects-panel" id="effectsPanel">
+  <div class="effect-tabs">
+   <button class="effect-tab active" onclick="showEffectTab('background',this)">🌄 Background</button>
+   <button class="effect-tab" onclick="showEffectTab('face',this)">😊 Face</button>
+   <button class="effect-tab" onclick="showEffectTab('voice',this)">🎙 Voice</button>
+  </div>
+
+  <div id="backgroundOptions">
+   <p class="effects-heading">Choose your background</p>
+   <div class="effect-options">
+    <button class="effect-option active" onclick="setBackground('none',this)"><span>📷</span>Original</button>
+    <button class="effect-option" onclick="setBackground('blur',this)"><span>🌫️</span>Soft Blur</button>
+    <button class="effect-option" onclick="setBackground('nature',this)"><span>🌳</span>Nature</button>
+    <button class="effect-option" onclick="setBackground('office',this)"><span>🏢</span>Office</button>
+    <button class="effect-option" onclick="setBackground('space',this)"><span>🌌</span>Space</button>
+    <button class="effect-option" onclick="setBackground('custom',this)"><span>🖼️</span>My Photo</button>
+   </div>
+   <div class="custom-upload" id="customUpload">
+    Upload a background image:
+    <input type="file" accept="image/*" onchange="loadCustomBackground(event)">
+   </div>
+  </div>
+
+  <div id="faceOptions" style="display:none">
+   <p class="effects-heading">Choose your face effect</p>
+   <div class="effect-options">
+    <button class="effect-option active" onclick="setFace('normal',this)"><span>🙂</span>Normal</button>
+    <button class="effect-option" onclick="setFace('beauty',this)"><span>✨</span>Beauty</button>
+    <button class="effect-option" onclick="setFace('gray',this)"><span>⚫</span>Grayscale</button>
+    <button class="effect-option" onclick="setFace('sunglasses',this)"><span>😎</span>Shades</button>
+    <button class="effect-option" onclick="setFace('mask',this)"><span>🎭</span>Mask</button>
+    <button class="effect-option" onclick="setFace('fun',this)"><span>🐱</span>Cat</button>
+   </div>
+  </div>
+
+  <div id="voiceOptions" style="display:none">
+   <p class="effects-heading">Choose your voice effect</p>
+   <div class="effect-options">
+    <button class="effect-option active" onclick="setVoice('normal',this)"><span>🎙️</span>Normal</button>
+    <button class="effect-option" onclick="setVoice('deep',this)"><span>👹</span>Deep</button>
+    <button class="effect-option" onclick="setVoice('bright',this)"><span>🐿️</span>Bright</button>
+    <button class="effect-option" onclick="setVoice('robot',this)"><span>🤖</span>Robot</button>
+    <button class="effect-option" onclick="setVoice('telephone',this)"><span>☎️</span>Telephone</button>
+   </div>
+   <p id="voiceStatus">Voice effects are applied to the local microphone preview.</p>
+  </div>
+ </div>
 
  <div class="call-controls" id="activeControls">
   <div class="control-wrap">
@@ -109,12 +189,12 @@ button{cursor:pointer}
    <span class="call-control-label">Speaker</span>
   </div>
   <div class="control-wrap">
-   <button class="control" onclick="toggleCamera()">📷</button>
-   <span class="call-control-label">Camera</span>
+   <button class="control" onclick="switchCamera()">🔄</button>
+   <span class="call-control-label">Flip camera</span>
   </div>
   <div class="control-wrap">
    <button class="control end" onclick="endCall()">📞</button>
-   <span class="call-control-label">End call</span>
+   <span class="call-control-label">End</span>
   </div>
  </div>
 
@@ -130,7 +210,6 @@ button{cursor:pointer}
  </div>
 </div>
 
-<!-- NEW CALL -->
 <div class="modal" id="dialModal">
  <div class="modal-box">
   <h2>Start a Call</h2>
@@ -154,25 +233,27 @@ const contacts=[
 let history=[];
 let currentContact=null;
 let currentType="voice";
-let currentDirection="outgoing";
 let currentFilter="all";
 let callInterval=null;
 let seconds=0;
 let muted=false;
 let speaker=false;
-let cameraOn=true;
+let cameraStream=null;
+let facingMode="user";
+let audioContext=null;
+let micSource=null;
+let audioFilter=null;
+let audioDestination=null;
+let currentVoice="normal";
+let currentFace="normal";
+let currentBackground="none";
 
 function renderContacts(){
  const box=document.getElementById("contacts");
  const q=document.getElementById("search").value.toLowerCase();
  box.innerHTML="";
- const filtered=contacts.filter(c=>
-  c.name.toLowerCase().includes(q)||c.id.toLowerCase().includes(q)
- );
- if(!filtered.length){
-  box.innerHTML="<div class='empty'>No contacts found.</div>";
-  return;
- }
+ const filtered=contacts.filter(c=>c.name.toLowerCase().includes(q)||c.id.toLowerCase().includes(q));
+ if(!filtered.length){box.innerHTML="<div class='empty'>No contacts found.</div>";return}
  filtered.forEach(c=>{
   const row=document.createElement("div");
   row.className="contact";
@@ -209,14 +290,8 @@ function setTab(filter,button){
  renderHistory();
 }
 
-function addHistory(contact,type,direction,status){
- history.unshift({
-  name:contact.name,
-  id:contact.id,
-  avatar:contact.avatar,
-  type,direction,status,
-  time:new Date().toLocaleString()
- });
+function addHistory(c,type,direction,status){
+ history.unshift({name:c.name,id:c.id,avatar:c.avatar,type,direction,status,time:new Date().toLocaleString()});
  renderHistory();
 }
 
@@ -228,10 +303,7 @@ function renderHistory(){
   if(currentFilter==="missed")return h.status==="missed";
   return h.direction===currentFilter;
  });
- if(!items.length){
-  box.innerHTML="<div class='empty'>No calls in this section yet.</div>";
-  return;
- }
+ if(!items.length){box.innerHTML="<div class='empty'>No calls in this section yet.</div>";return}
  items.forEach(h=>{
   const row=document.createElement("div");
   row.className="call-row";
@@ -243,16 +315,13 @@ function renderHistory(){
   const name=document.createElement("h3");
   name.textContent=h.name;
   const detail=document.createElement("p");
-  detail.textContent=(h.direction==="incoming"?"Incoming": "Outgoing")+" "+(h.type==="video"?"video":"voice")+" · "+h.time;
+  detail.textContent=(h.direction==="incoming"?"Incoming":"Outgoing")+" "+h.type+" · "+h.time;
   if(h.status==="missed")detail.style.color="#D74747";
   info.append(name,detail);
   const btn=document.createElement("button");
   btn.className="icon-btn";
   btn.textContent=h.type==="video"?"📹":"📞";
-  btn.onclick=()=>{
-   const c=contacts.find(x=>x.id===h.id);
-   if(c)startCall(c,h.type);
-  };
+  btn.onclick=()=>{const c=contacts.find(x=>x.id===h.id);if(c)startCall(c,h.type)};
   row.append(avatar,info,btn);
   box.appendChild(row);
  });
@@ -264,33 +333,30 @@ function closeDial(){document.getElementById("dialModal").style.display="none"}
 function dialById(type){
  const id=document.getElementById("dialId").value.trim().toUpperCase();
  const c=contacts.find(x=>x.id===id);
- if(!c){
-  alert("This JIBAD ID is not in the demo contact list.");
-  return;
- }
+ if(!c){alert("This JIBAD ID is not in the demo contact list.");return}
  closeDial();
  startCall(c,type);
 }
 
-function startCall(contact,type){
+async function startCall(contact,type){
  currentContact=contact;
  currentType=type;
- currentDirection="outgoing";
  seconds=0;
  muted=false;
  speaker=false;
- cameraOn=true;
+ currentVoice="normal";
+ currentFace="normal";
+ currentBackground="none";
 
  document.getElementById("callAvatar").textContent=contact.avatar;
  document.getElementById("callName").textContent=contact.name;
- document.getElementById("callStatus").textContent=
-  (type==="video"?"Video":"Voice")+" calling...";
+ document.getElementById("callStatus").textContent=type==="video"?"Starting video preview...":"Calling...";
  document.getElementById("callTimer").textContent="";
- document.getElementById("incomingControls").style.display="none";
- document.getElementById("activeControls").style.display="flex";
  document.getElementById("callScreen").style.display="flex";
-
- addHistory(contact,type,"outgoing","completed");
+ document.getElementById("activeControls").style.display="flex";
+ document.getElementById("incomingControls").style.display="none";
+ document.getElementById("videoStage").style.display=type==="video"?"block":"none";
+ document.getElementById("effectsPanel").style.display="none";
 
  clearInterval(callInterval);
  callInterval=setInterval(()=>{
@@ -298,15 +364,169 @@ function startCall(contact,type){
   document.getElementById("callTimer").textContent=formatTime(seconds);
  },1000);
 
- alert("Demo call started. Real users cannot hear or see each other until JIBAD calling is connected to a calling service.");
+ if(type==="video"){
+  await openCamera();
+ }else{
+  document.getElementById("callStatus").textContent="Voice call demo";
+ }
+ addHistory(contact,type,"outgoing","completed");
 }
 
-function formatTime(s){
- return Math.floor(s/60).toString().padStart(2,"0")+":"+ (s%60).toString().padStart(2,"0");
+async function openCamera(){
+ try{
+  stopCamera();
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:facingMode},
+   audio:true
+  });
+  document.getElementById("cameraVideo").srcObject=cameraStream;
+  document.getElementById("callStatus").textContent="Camera preview active · Demo call";
+  setupVoiceProcessing();
+ }catch(e){
+  document.getElementById("callStatus").textContent="Camera permission unavailable";
+  alert("Please allow camera and microphone access. Use your secure Vercel website.");
+ }
+}
+
+function stopCamera(){
+ if(cameraStream){
+  cameraStream.getTracks().forEach(track=>track.stop());
+  cameraStream=null;
+ }
+ document.getElementById("cameraVideo").srcObject=null;
+ stopVoiceProcessing();
+}
+
+async function switchCamera(){
+ if(currentType!=="video")return;
+ facingMode=facingMode==="user"?"environment":"user";
+ await openCamera();
+}
+
+function toggleEffects(){
+ const panel=document.getElementById("effectsPanel");
+ panel.style.display=panel.style.display==="block"?"none":"block";
+}
+
+function showEffectTab(tab,button){
+ document.querySelectorAll(".effect-tab").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ ["background","face","voice"].forEach(name=>{
+  document.getElementById(name+"Options").style.display=name===tab?"block":"none";
+ });
+}
+
+function markActive(button){
+ button.parentElement.querySelectorAll(".effect-option").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function setBackground(type,button){
+ currentBackground=type;
+ markActive(button);
+ document.getElementById("customUpload").style.display=type==="custom"?"block":"none";
+ const video=document.getElementById("cameraVideo");
+ video.style.filter="";
+ if(type==="blur")video.style.filter="blur(2px)";
+ if(type==="nature")video.style.filter="saturate(1.4) hue-rotate(15deg)";
+ if(type==="office")video.style.filter="contrast(1.15) saturate(.85)";
+ if(type==="space")video.style.filter="hue-rotate(220deg) saturate(1.5)";
+ if(type==="none")video.style.filter="";
+}
+
+function loadCustomBackground(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  document.getElementById("videoStage").style.backgroundImage="url('"+reader.result+"')";
+  document.getElementById("videoStage").style.backgroundSize="cover";
+  document.getElementById("videoStage").style.backgroundPosition="center";
+  document.getElementById("cameraVideo").style.opacity=".85";
+ };
+ reader.readAsDataURL(file);
+}
+
+function setFace(type,button){
+ currentFace=type;
+ markActive(button);
+ const video=document.getElementById("cameraVideo");
+ const overlay=document.querySelector("#faceOverlay span");
+ video.style.filter="";
+ overlay.textContent="";
+ if(type==="beauty")video.style.filter="brightness(1.12) contrast(.92) saturate(1.1)";
+ if(type==="gray")video.style.filter="grayscale(1)";
+ if(type==="sunglasses")overlay.textContent="😎";
+ if(type==="mask")overlay.textContent="🎭";
+ if(type==="fun")overlay.textContent="🐱";
+}
+
+function setupVoiceProcessing(){
+ if(!cameraStream||!cameraStream.getAudioTracks().length)return;
+ stopVoiceProcessing();
+ try{
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  micSource=audioContext.createMediaStreamSource(cameraStream);
+  audioFilter=audioContext.createBiquadFilter();
+  audioDestination=audioContext.createMediaStreamDestination();
+  audioFilter.type="allpass";
+  micSource.connect(audioFilter);
+  audioFilter.connect(audioDestination);
+  applyVoiceEffect(currentVoice);
+ }catch(e){
+  document.getElementById("voiceStatus").textContent="Voice processing is not supported in this browser.";
+ }
+}
+
+function setVoice(type,button){
+ currentVoice=type;
+ markActive(button);
+ applyVoiceEffect(type);
+}
+
+function applyVoiceEffect(type){
+ if(!audioFilter||!audioContext)return;
+ audioFilter.type="allpass";
+ audioFilter.frequency.value=1000;
+ audioFilter.Q.value=1;
+ if(type==="deep"){
+  audioFilter.type="lowshelf";
+  audioFilter.frequency.value=500;
+  audioFilter.gain.value=12;
+ }
+ if(type==="bright"){
+  audioFilter.type="highshelf";
+  audioFilter.frequency.value=1500;
+  audioFilter.gain.value=10;
+ }
+ if(type==="robot"){
+  audioFilter.type="bandpass";
+  audioFilter.frequency.value=900;
+  audioFilter.Q.value=4;
+ }
+ if(type==="telephone"){
+  audioFilter.type="bandpass";
+  audioFilter.frequency.value=1200;
+  audioFilter.Q.value=1.2;
+ }
+ document.getElementById("voiceStatus").textContent="Selected effect: "+type+". Basic audio filtering preview.";
+}
+
+function stopVoiceProcessing(){
+ if(audioContext){
+  audioContext.close().catch(()=>{});
+  audioContext=null;
+  micSource=null;
+  audioFilter=null;
+  audioDestination=null;
+ }
 }
 
 function toggleMute(){
  muted=!muted;
+ if(cameraStream){
+  cameraStream.getAudioTracks().forEach(t=>t.enabled=!muted);
+ }
  document.getElementById("muteBtn").classList.toggle("active",muted);
  document.getElementById("muteBtn").textContent=muted?"🔇":"🎙";
 }
@@ -316,51 +536,29 @@ function toggleSpeaker(){
  document.getElementById("speakerBtn").classList.toggle("active",speaker);
 }
 
-function toggleCamera(){
- cameraOn=!cameraOn;
- alert("Camera "+(cameraOn?"enabled":"disabled")+" in this demo interface.");
+function formatTime(s){
+ return Math.floor(s/60).toString().padStart(2,"0")+":"+(s%60).toString().padStart(2,"0");
 }
 
 function endCall(){
  clearInterval(callInterval);
+ stopCamera();
  document.getElementById("callScreen").style.display="none";
-}
-
-function simulateIncoming(){
- const c=contacts[0];
- currentContact=c;
- currentType="voice";
- currentDirection="incoming";
- document.getElementById("callAvatar").textContent=c.avatar;
- document.getElementById("callName").textContent=c.name;
- document.getElementById("callStatus").textContent="Incoming voice call...";
- document.getElementById("callTimer").textContent="";
- document.getElementById("activeControls").style.display="none";
- document.getElementById("incomingControls").style.display="flex";
- document.getElementById("callScreen").style.display="flex";
 }
 
 function acceptCall(){
- addHistory(currentContact,currentType,"incoming","completed");
  document.getElementById("incomingControls").style.display="none";
  document.getElementById("activeControls").style.display="flex";
  document.getElementById("callStatus").textContent="Connected (demo)";
- seconds=0;
- clearInterval(callInterval);
- callInterval=setInterval(()=>{
-  seconds++;
-  document.getElementById("callTimer").textContent=formatTime(seconds);
- },1000);
 }
 
 function declineCall(){
- addHistory(currentContact,currentType,"incoming","missed");
- document.getElementById("callScreen").style.display="none";
+ if(currentContact)addHistory(currentContact,currentType,"incoming","missed");
+ endCall();
 }
 
 renderContacts();
 renderHistory();
 </script>
-
 </body>
 </html>
