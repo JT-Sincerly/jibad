@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD POS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding-bottom: 35px;
+}
+
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 25px 20px 35px;
+    border-radius: 0 0 25px 25px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.status {
+    font-size: 12px;
+    background: #D9F7DF;
+    color: #1F6B37;
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+.header p {
+    margin-top: 20px;
+    color: #D6EBDD;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 550px;
+    margin: auto;
+    padding: 18px;
+}
+
+.section-title {
+    font-size: 15px;
+    margin: 15px 0;
+    color: #214B35;
+}
+
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 17px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.amount-label {
+    color: #7B8981;
+    font-size: 13px;
+}
+
+.amount-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 35px;
+    font-weight: bold;
+    color: #18382A;
+    margin: 15px 0;
+}
+
+.currency {
+    font-size: 13px;
+    color: #7B8981;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 14px 0 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #DDEBE1;
+    background: white;
+    border-radius: 11px;
+    outline: none;
+    color: #18382A;
+    font-size: 14px;
+}
+
+.methods {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.method {
+    border: 1px solid #DDEBE1;
+    background: white;
+    padding: 17px 10px;
+    border-radius: 13px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.method.active {
+    border: 2px solid #32824C;
+    background: #E9F8ED;
+}
+
+.method .icon {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.method strong {
+    font-size: 13px;
+}
+
+.method small {
+    display: block;
+    color: #7B8981;
+    margin-top: 5px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.pay-btn {
+    width: 100%;
+    background: #1F4D30;
+    color: white;
+    padding: 17px;
+    border-radius: 13px;
+    font-size: 15px;
+    margin-top: 20px;
+}
+
+.secondary-btn {
+    width: 100%;
+    background: #E7F5EA;
+    color: #214B35;
+    padding: 13px;
+    border-radius: 11px;
+    margin-top: 10px;
+}
+
+.info {
+    font-size: 12px;
+    color: #7B8981;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.transaction {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid #E8F0EA;
+    font-size: 13px;
+}
+
+.transaction:last-child {
+    border-bottom: none;
+}
+
+.hidden {
+    display: none;
+}
+
+.back {
+    background: transparent;
+    color: #214B35;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.receipt {
+    text-align: center;
+    padding: 20px 10px;
+}
+
+.receipt-icon {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.receipt h2 {
+    margin-bottom: 8px;
+}
+
+.receipt p {
+    color: #7B8981;
+    font-size: 13px;
+    line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="top">
+        <div class="brand">JIBAD POS</div>
+        <div class="status">● Terminal Ready</div>
+    </div>
+
+    <p>Point of Sale · Merchant Payment Terminal</p>
+</header>
+
+<main class="container">
+
+    <div id="paymentPage">
+
+        <h3 class="section-title">New Transaction</h3>
+
+        <div class="card">
+            <div class="amount-label">Enter payment amount</div>
+            <input
+                type="number"
+                id="amount"
+                class="amount-input"
+                placeholder="0.00"
+                min="1"
+                step="0.01"
+            >
+            <div class="currency">Nigerian Naira (NGN · ₦)</div>
+        </div>
+
+        <div class="card">
+            <label>Customer JIBAD ID (optional)</label>
+            <input
+                type="text"
+                id="customer"
+                placeholder="Enter customer's JIBAD ID"
+            >
+
+            <label>Payment description</label>
+            <input
+                type="text"
+                id="description"
+                placeholder="e.g. Purchase of goods"
+            >
+        </div>
+
+        <h3 class="section-title">Select Payment Method</h3>
+
+        <div class="methods">
+
+            <div class="method active" onclick="selectMethod(this, 'JIBAD Wallet')">
+                <div class="icon">💚</div>
+                <strong>JIBAD Wallet</strong>
+                <small>Wallet payment</small>
+            </div>
+
+            <div class="method" onclick="selectMethod(this, 'QR Payment')">
+                <div class="icon">▦</div>
+                <strong>QR Payment</strong>
+                <small>Scan to pay</small>
+            </div>
+
+            <div class="method" onclick="selectMethod(this, 'Bank Transfer')">
+                <div class="icon">🏦</div>
+                <strong>Bank Transfer</strong>
+                <small>Pay from bank</small>
+            </div>
+
+            <div class="method" onclick="selectMethod(this, 'Card Payment')">
+                <div class="icon">💳</div>
+                <strong>Card Payment</strong>
+                <small>Debit or credit card</small>
+            </div>
+
+        </div>
+
+        <button class="pay-btn" onclick="reviewPayment()">
+            Continue to Payment →
+        </button>
+
+        <p class="info">
+            JIBAD POS is a merchant payment interface. Real payment
+            processing will require a connected payment provider and backend.
+        </p>
+
+        <h3 class="section-title">Terminal Information</h3>
+
+        <div class="card">
+            <div class="transaction">
+                <span>Terminal</span>
+                <strong>JIBAD POS</strong>
+            </div>
+            <div class="transaction">
+                <span>Currency</span>
+                <strong>NGN</strong>
+            </div>
+            <div class="transaction">
+                <span>Connection</span>
+                <strong style="color:#32824C;">Interface Ready</strong>
+            </div>
+            <div class="transaction">
+                <span>Payment processing</span>
+                <strong>Not connected</strong>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div id="reviewPage" class="hidden">
+
+        <button class="back" onclick="goBack()">← Back</button>
+
+        <h3 class="section-title">Review Transaction</h3>
+
+        <div class="card">
+
+            <p class="amount-label">Customer payment amount</p>
+
+            <h1 id="reviewAmount" style="font-size:35px; margin:15px 0;">
+                ₦0.00
+            </h1>
+
+            <div class="transaction">
+                <span>Customer</span>
+                <strong id="reviewCustomer">Not provided</strong>
+            </div>
+
+            <div class="transaction">
+                <span>Description</span>
+                <strong id="reviewDescription">Payment</strong>
+            </div>
+
+            <div class="transaction">
+                <span>Payment method</span>
+                <strong id="reviewMethod">JIBAD Wallet</strong>
+            </div>
+
+            <div class="transaction">
+                <span>Transaction status</span>
+                <strong style="color:#B87922;">Awaiting connection</strong>
+            </div>
+
+        </div>
+
+        <button class="pay-btn" onclick="confirmPayment()">
+            Request Payment
+        </button>
+
+        <p class="info">
+            This demo cannot debit a wallet, charge a bank card,
+            or confirm a bank transfer.
+        </p>
+
+    </div>
+
+
+    <div id="resultPage" class="hidden">
+
+        <div class="card receipt">
+
+            <div class="receipt-icon">🛠️</div>
+
+            <h2>Payment Not Connected</h2>
+
+            <p>
+                Your POS interface is working, but payment processing
+                has not been connected yet.
+            </p>
+
+            <p style="margin-top:15px;">
+                No money has been collected or transferred.
+            </p>
+
+            <button class="pay-btn" onclick="newPayment()">
+                New Transaction
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+let selectedMethod = "JIBAD Wallet";
+
+function selectMethod(element, method) {
+
+    document.querySelectorAll(".method").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    element.classList.add("active");
+
+    selectedMethod = method;
+}
+
+function reviewPayment() {
+
+    const amount = Number(document.getElementById("amount").value);
+
+    const customer = document.getElementById("customer").value.trim();
+
+    const description = document.getElementById("description").value.trim();
+
+    if (!amount || amount <= 0) {
+        alert("Please enter a valid payment amount.");
+        return;
+    }
+
+    document.getElementById("reviewAmount").textContent =
+        "₦" + amount.toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    document.getElementById("reviewCustomer").textContent =
+        customer || "Not provided";
+
+    document.getElementById("reviewDescription").textContent =
+        description || "Payment";
+
+    document.getElementById("reviewMethod").textContent =
+        selectedMethod;
+
+    document.getElementById("paymentPage").classList.add("hidden");
+    document.getElementById("reviewPage").classList.remove("hidden");
+}
+
+function goBack() {
+
+    document.getElementById("reviewPage").classList.add("hidden");
+    document.getElementById("paymentPage").classList.remove("hidden");
+}
+
+function confirmPayment() {
+
+    document.getElementById("reviewPage").classList.add("hidden");
+    document.getElementById("resultPage").classList.remove("hidden");
+}
+
+function newPayment() {
+
+    document.getElementById("resultPage").classList.add("hidden");
+    document.getElementById("paymentPage").classList.remove("hidden");
+
+    document.getElementById("amount").value = "";
+    document.getElementById("customer").value = "";
+    document.getElementById("description").value = "";
+
+    selectedMethod = "JIBAD Wallet";
+
+    document.querySelectorAll(".method").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    document.querySelector(".method").classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
