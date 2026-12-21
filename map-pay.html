@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Map Pay</title>
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding: 20px;
+}
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+}
+.header a {
+    color: #ABE7AE;
+    text-decoration: none;
+    font-size: 14px;
+}
+.header h2 {
+    margin-top: 18px;
+    font-size: 24px;
+}
+.header p {
+    color: #D6E8DB;
+    font-size: 13px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+.title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+#map {
+    height: 260px;
+    width: 100%;
+    border-radius: 14px;
+    z-index: 1;
+}
+.location-status {
+    background: #EAF5ED;
+    padding: 13px;
+    border-radius: 10px;
+    margin-top: 13px;
+    color: #245D3D;
+    font-size: 12px;
+    line-height: 1.5;
+}
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+input, select {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #DDEBE1;
+    background: white;
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+    color: #18382A;
+}
+input:focus, select:focus {
+    border-color: #34834E;
+}
+.button {
+    width: 100%;
+    padding: 15px;
+    background: #245D3D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 15px;
+    cursor: pointer;
+}
+.secondary {
+    background: #E6F2E9;
+    color: #245D3D;
+}
+.details {
+    display: none;
+    background: #EAF5ED;
+    padding: 18px;
+    border-radius: 14px;
+    margin-top: 18px;
+}
+.details p {
+    font-size: 13px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+.warning {
+    background: #FFF5DD;
+    color: #805B12;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+.info {
+    font-size: 12px;
+    color: #7B8981;
+    line-height: 1.6;
+    margin-top: 13px;
+}
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 25px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="wallet.html">← Back to Wallet</a>
+        <h2>Map Pay</h2>
+        <p>Discover payment locations and prepare payments using location-based identification.</p>
+    </div>
+    <div class="card">
+        <div class="title">Your Current Location</div>
+        <div id="map"></div>
+        <div class="location-status" id="locationStatus">
+            Your location has not been detected yet.
+        </div>
+        <button class="button" onclick="getLocation()">
+            Detect My Location
+        </button>
+        <button class="button secondary" onclick="shareLocation()">
+            Share My Location
+        </button>
+    </div>
+    <div class="card">
+        <div class="title">Payment Recipient</div>
+        <label for="recipient">Recipient JIBAD ID</label>
+        <input
+            type="text"
+            id="recipient"
+            placeholder="Enter merchant or recipient JIBAD ID"
+        >
+        <label for="merchant">Payment Location / Business</label>
+        <input
+            type="text"
+            id="merchant"
+            placeholder="Enter business or payment location"
+        >
+        <label for="amount">Payment Amount (₦)</label>
+        <input
+            type="number"
+            id="amount"
+            placeholder="Enter amount"
+            min="1"
+            step="0.01"
+        >
+        <label for="purpose">Payment Purpose</label>
+        <select id="purpose">
+            <option value="">Select payment purpose</option>
+            <option>Shopping</option>
+            <option>Restaurant / Food</option>
+            <option>Transportation</option>
+            <option>Services</option>
+            <option>Hotel / Accommodation</option>
+            <option>Other</option>
+        </select>
+        <button class="button" onclick="reviewPayment()">
+            Review Map Payment
+        </button>
+    </div>
+    <div class="card details" id="reviewBox">
+        <div class="title">Payment Review</div>
+        <p><strong>Recipient:</strong> <span id="reviewRecipient"></span></p>
+        <p><strong>Location:</strong> <span id="reviewLocation"></span></p>
+        <p><strong>Amount:</strong> <span id="reviewAmount"></span></p>
+        <p><strong>Purpose:</strong> <span id="reviewPurpose"></span></p>
+        <p><strong>GPS Coordinates:</strong> <span id="reviewCoordinates"></span></p>
+        <div class="warning">
+            This is a frontend demonstration. The recipient has not been
+            authenticated and no money will be debited or transferred.
+        </div>
+        <button class="button" onclick="confirmPayment()">
+            Confirm Payment
+        </button>
+        <button class="button secondary" onclick="editPayment()">
+            Edit Payment
+        </button>
+    </div>
+    <div class="card">
+        <div class="title">How Map Pay Works</div>
+        <p class="info">01. Allow JIBAD to detect your current location.</p>
+        <p class="info">02. Find or identify the business or recipient.</p>
+        <p class="info">03. Enter the recipient's JIBAD ID and payment amount.</p>
+        <p class="info">04. Review the payment information.</p>
+        <p class="info">05. Complete payment after recipient verification and authorisation are connected.</p>
+    </div>
+    <div class="footer">
+        JIBAD Map Pay
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map("map").setView([9.0820, 8.6753], 6);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+let userMarker = null;
+let userCoordinates = null;
+function getLocation() {
+    const status = document.getElementById("locationStatus");
+    if (!navigator.geolocation) {
+        status.textContent = "Your browser does not support location services.";
+        return;
+    }
+    status.textContent = "Detecting your location...";
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            userCoordinates = { lat, lng };
+            if (userMarker) {
+                map.removeLayer(userMarker);
+            }
+            userMarker = L.marker([lat, lng])
+                .addTo(map)
+                .bindPopup("Your current location")
+                .openPopup();
+            map.setView([lat, lng], 16);
+            status.textContent =
+                "Location detected successfully. Coordinates: " +
+                lat.toFixed(6) + ", " + lng.toFixed(6);
+        },
+        function(error) {
+            if (error.code === 1) {
+                status.textContent = "Location permission was denied. Please allow location access.";
+            } else if (error.code === 2) {
+                status.textContent = "Your current location is unavailable.";
+            } else {
+                status.textContent = "Location request timed out. Please try again.";
+            }
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+}
+function shareLocation() {
+    if (!userCoordinates) {
+        alert("Please detect your location first.");
+        return;
+    }
+    const url = "https://www.google.com/maps?q=" +
+        userCoordinates.lat + "," + userCoordinates.lng;
+    if (navigator.share) {
+        navigator.share({
+            title: "My JIBAD Payment Location",
+            text: "My current payment location:",
+            url: url
+        });
+    } else {
+        navigator.clipboard.writeText(url)
+            .then(() => alert("Location link copied!"))
+            .catch(() => alert("Unable to copy location link."));
+    }
+}
+function reviewPayment() {
+    const recipient = document.getElementById("recipient").value.trim();
+    const merchant = document.getElementById("merchant").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const purpose = document.getElementById("purpose").value;
+    if (!recipient || !merchant || !amount || amount <= 0 || !purpose) {
+        alert("Please complete all payment details.");
+        return;
+    }
+    if (!userCoordinates) {
+        alert("Please detect your location before reviewing the payment.");
+        return;
+    }
+    document.getElementById("reviewRecipient").textContent = recipient;
+    document.getElementById("reviewLocation").textContent = merchant;
+    document.getElementById("reviewAmount").textContent =
+        "₦" + amount.toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    document.getElementById("reviewPurpose").textContent = purpose;
+    document.getElementById("reviewCoordinates").textContent =
+        userCoordinates.lat.toFixed(6) + ", " +
+        userCoordinates.lng.toFixed(6);
+    document.getElementById("reviewBox").style.display = "block";
+    document.getElementById("reviewBox").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+function confirmPayment() {
+    alert(
+        "Map Pay is not connected to JIBAD payment services yet. No money has been transferred."
+    );
+}
+function editPayment() {
+    document.getElementById("reviewBox").style.display = "none";
+}
+</script>
+</body>
+</html>
