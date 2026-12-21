@@ -3,99 +3,440 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIBAD | Coming Soon</title>
+<title>JIBAD Settings</title>
+
 <style>
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-body {
     font-family: Arial, sans-serif;
-    background: linear-gradient(145deg, #e8f8ee, #ffffff);
-    color: #06452d;
+}
+
+body {
+    background: #071b12;
+    color: white;
     min-height: 100vh;
+    padding-bottom: 40px;
+}
+
+.header {
+    background: linear-gradient(135deg, #064c2b, #087a42);
+    padding: 25px 20px;
+    border-radius: 0 0 25px 25px;
+}
+
+.header-top {
     display: flex;
-    justify-content: center;
     align-items: center;
-    text-align: center;
+    gap: 15px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.header h1 {
+    font-size: 27px;
+    margin-top: 25px;
+}
+
+.header p {
+    color: #c4f4d8;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.container {
+    max-width: 550px;
+    margin: auto;
     padding: 20px;
 }
-.container {
-    max-width: 450px;
-    width: 100%;
-    padding: 45px 25px;
-    border: 1px solid #d3ecdc;
-    border-radius: 28px;
-    background: white;
-    box-shadow: 0 15px 45px rgba(0, 80, 40, 0.08);
-}
-.logo {
-    font-size: 38px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: #008b4b;
-    margin-bottom: 35px;
-}
-h1 {
-    font-size: 34px;
-    margin-bottom: 15px;
-    color: #006b3c;
-}
-p {
-    font-size: 15px;
-    line-height: 1.7;
-    color: #648071;
-    margin-bottom: 30px;
-}
-.status {
-    display: inline-block;
-    padding: 10px 20px;
-    border-radius: 30px;
-    background: #e0f5e8;
-    color: #008b4b;
+
+.section-title {
+    color: #7ee8a9;
     font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 30px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 25px 5px 12px;
 }
-.home-button {
-    display: block;
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(110deg, #008b4b, #00b56b);
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    text-decoration: none;
+
+.settings-card {
+    background: #10291c;
+    border: 1px solid #1e4931;
+    border-radius: 17px;
+    overflow: hidden;
 }
-.home-button:active {
-    transform: scale(0.97);
+
+.setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 15px;
+    border-bottom: 1px solid #1d3c2b;
+    gap: 12px;
 }
-.footer {
-    margin-top: 30px;
+
+.setting:last-child {
+    border-bottom: none;
+}
+
+.setting-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    flex: 1;
+}
+
+.icon {
+    width: 40px;
+    height: 40px;
+    background: #17462d;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.setting h3 {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.setting p {
     font-size: 11px;
-    color: #9aafa2;
+    color: #92a99a;
+    line-height: 1.4;
+}
+
+.arrow {
+    color: #6bdc98;
+    font-size: 20px;
+}
+
+select {
+    background: #173b28;
+    color: white;
+    border: 1px solid #28613f;
+    border-radius: 9px;
+    padding: 9px;
+    max-width: 125px;
+}
+
+.toggle {
+    width: 45px;
+    height: 25px;
+    appearance: none;
+    background: #385143;
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+
+.toggle::before {
+    content: "";
+    width: 19px;
+    height: 19px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: 0.2s;
+}
+
+.toggle:checked {
+    background: #18c66b;
+}
+
+.toggle:checked::before {
+    transform: translateX(20px);
+}
+
+.logout {
+    width: 100%;
+    background: #351c20;
+    border: 1px solid #71313a;
+    color: #ff8585;
+    padding: 17px;
+    border-radius: 14px;
+    margin-top: 25px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.footer {
+    text-align: center;
+    color: #718c7b;
+    font-size: 11px;
+    margin-top: 25px;
 }
 </style>
 </head>
+
 <body>
-<div class="container">
-    <div class="logo">JIBAD</div>
-    <div class="status">● UNDER DEVELOPMENT</div>
-    <h1>Coming Soon</h1>
-    <p>
-        We're working on something exciting.
-        This section of JIBAD is currently being developed
-        and will be available soon.
-    </p>
-    <a href="index.html" class="home-button">
-        ← Back to Homepage
-    </a>
-    <div class="footer">
-        © 2026 JIBAD. All rights reserved.
+
+<header class="header">
+
+    <div class="header-top">
+        <a href="index.html" class="back">← Back to JIBAD</a>
     </div>
-</div>
+
+    <h1>Settings ⚙️</h1>
+    <p>Manage your JIBAD experience and preferences.</p>
+
+</header>
+
+<main class="container">
+
+    <div class="section-title">Account</div>
+
+    <div class="settings-card">
+
+        <div class="setting" onclick="openPage('profile.html')">
+            <div class="setting-info">
+                <div class="icon">👤</div>
+                <div>
+                    <h3>Personal Information</h3>
+                    <p>Manage your name and profile details</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+        <div class="setting" onclick="alert('Account management will be connected to your backend.')">
+            <div class="setting-info">
+                <div class="icon">🪪</div>
+                <div>
+                    <h3>Account Management</h3>
+                    <p>Account details and preferences</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+        <div class="setting" onclick="alert('Password management requires account authentication.')">
+            <div class="setting-info">
+                <div class="icon">🔐</div>
+                <div>
+                    <h3>Password & Login</h3>
+                    <p>Manage your login credentials</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+    </div>
+
+
+    <div class="section-title">Preferences</div>
+
+    <div class="settings-card">
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="icon">🌍</div>
+                <div>
+                    <h3>Language</h3>
+                    <p>Choose your preferred language</p>
+                </div>
+            </div>
+
+            <select id="language">
+                <option value="English">English</option>
+                <option value="Pidgin">Nigerian Pidgin</option>
+                <option value="Yoruba">Yoruba</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+            </select>
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="icon">🌙</div>
+                <div>
+                    <h3>Dark Mode</h3>
+                    <p>Use a darker appearance</p>
+                </div>
+            </div>
+            <input type="checkbox" class="toggle" id="darkMode" checked>
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="icon">🔔</div>
+                <div>
+                    <h3>Notifications</h3>
+                    <p>Receive updates and alerts</p>
+                </div>
+            </div>
+            <input type="checkbox" class="toggle" id="notifications" checked>
+        </div>
+
+        <div class="setting">
+            <div class="setting-info">
+                <div class="icon">📧</div>
+                <div>
+                    <h3>Email Updates</h3>
+                    <p>Receive updates by email</p>
+                </div>
+            </div>
+            <input type="checkbox" class="toggle" id="emailUpdates">
+        </div>
+
+    </div>
+
+
+    <div class="section-title">Privacy & Security</div>
+
+    <div class="settings-card">
+
+        <div class="setting" onclick="alert('Privacy controls will be available when your account system is connected.')">
+            <div class="setting-info">
+                <div class="icon">🛡️</div>
+                <div>
+                    <h3>Privacy Settings</h3>
+                    <p>Manage your privacy preferences</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+        <div class="setting" onclick="alert('Two-factor authentication requires backend integration.')">
+            <div class="setting-info">
+                <div class="icon">🔒</div>
+                <div>
+                    <h3>Two-Factor Authentication</h3>
+                    <p>Add another layer of account security</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+        <div class="setting" onclick="alert('Your connected devices will appear here after account integration.')">
+            <div class="setting-info">
+                <div class="icon">📱</div>
+                <div>
+                    <h3>Connected Devices</h3>
+                    <p>Manage devices accessing your account</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+    </div>
+
+
+    <div class="section-title">Support</div>
+
+    <div class="settings-card">
+
+        <div class="setting" onclick="alert('JIBAD Help Centre coming soon.')">
+            <div class="setting-info">
+                <div class="icon">❓</div>
+                <div>
+                    <h3>Help Centre</h3>
+                    <p>Find answers and assistance</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+        <div class="setting" onclick="alert('Contact JIBAD Support.')">
+            <div class="setting-info">
+                <div class="icon">💬</div>
+                <div>
+                    <h3>Contact Support</h3>
+                    <p>Get help from our support team</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+        <div class="setting" onclick="alert('JIBAD Version 1.0')">
+            <div class="setting-info">
+                <div class="icon">ℹ️</div>
+                <div>
+                    <h3>About JIBAD</h3>
+                    <p>Information about JIBAD</p>
+                </div>
+            </div>
+            <span class="arrow">›</span>
+        </div>
+
+    </div>
+
+    <button class="logout" onclick="alert('Connect your authentication system before enabling logout.')">
+        Log Out
+    </button>
+
+    <div class="footer">
+        JIBAD Ecosystem · Version 1.0
+    </div>
+
+</main>
+
+<script>
+
+// Save preferences on this device
+const controls = [
+    "language",
+    "darkMode",
+    "notifications",
+    "emailUpdates"
+];
+
+controls.forEach(id => {
+
+    const element = document.getElementById(id);
+    const saved = localStorage.getItem("jibad_" + id);
+
+    if (saved !== null) {
+        if (element.type === "checkbox") {
+            element.checked = saved === "true";
+        } else {
+            element.value = saved;
+        }
+    }
+
+    element.addEventListener("change", () => {
+        const value = element.type === "checkbox"
+            ? element.checked
+            : element.value;
+
+        localStorage.setItem("jibad_" + id, value);
+    });
+
+});
+
+function openPage(page) {
+    window.location.href = page;
+}
+
+// Basic appearance preference
+const darkMode = document.getElementById("darkMode");
+
+function applyTheme() {
+    if (darkMode.checked) {
+        document.body.style.background = "#071b12";
+        document.body.style.color = "white";
+    } else {
+        document.body.style.background = "#edf7f0";
+        document.body.style.color = "#10291c";
+    }
+}
+
+darkMode.addEventListener("change", applyTheme);
+applyTheme();
+
+</script>
+
 </body>
 </html>
