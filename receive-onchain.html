@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Receive On-Chain</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding: 20px;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header a {
+    color: #ABE7AE;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header h2 {
+    margin-top: 18px;
+    font-size: 23px;
+}
+
+.header p {
+    color: #D6E8DB;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+
+select {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #DDEBE1;
+    background: white;
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+    color: #18382A;
+}
+
+select:focus {
+    border-color: #34834E;
+}
+
+.address-box {
+    background: #EAF5ED;
+    border: 1px dashed #79A987;
+    padding: 18px;
+    border-radius: 14px;
+    margin-top: 20px;
+    display: none;
+}
+
+.address-title {
+    font-size: 12px;
+    color: #7B8981;
+    margin-bottom: 10px;
+}
+
+.address {
+    font-size: 14px;
+    font-weight: bold;
+    color: #245D3D;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.button {
+    width: 100%;
+    padding: 15px;
+    background: #245D3D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+.share-button {
+    background: #E6F2E9;
+    color: #245D3D;
+}
+
+.warning {
+    background: #FFF5DD;
+    color: #805B12;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+.info {
+    font-size: 12px;
+    color: #7B8981;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <a href="wallet.html">← Back to Wallet</a>
+        <h2>Receive On-Chain</h2>
+        <p>Receive cryptocurrency from external wallets.</p>
+    </div>
+
+    <div class="card">
+
+        <label for="network">Select Blockchain</label>
+        <select id="network">
+            <option value="">Choose blockchain</option>
+            <option value="bsc">BNB Smart Chain</option>
+            <option value="ethereum">Ethereum</option>
+            <option value="polygon">Polygon</option>
+            <option value="arbitrum">Arbitrum</option>
+            <option value="optimism">Optimism</option>
+            <option value="base">Base</option>
+            <option value="solana">Solana</option>
+            <option value="core">Core Blockchain</option>
+            <option value="tron">TRON</option>
+            <option value="avalanche">Avalanche C-Chain</option>
+        </select>
+
+        <label for="coin">Select Coin</label>
+        <select id="coin" disabled>
+            <option value="">Select blockchain first</option>
+        </select>
+
+        <div class="address-box" id="addressBox">
+
+            <div class="address-title">
+                Your Receiving Wallet Address
+            </div>
+
+            <div class="address" id="walletAddress">
+                Wallet address will appear here.
+            </div>
+
+            <button class="button" onclick="copyAddress()">
+                Copy Wallet Address
+            </button>
+
+            <button class="button share-button" onclick="shareAddress()">
+                Share Receiving Details
+            </button>
+
+        </div>
+
+        <div class="warning">
+            Only send the selected coin through the selected blockchain.
+            Sending assets through an unsupported network may result in
+            permanent loss of funds.
+        </div>
+
+        <p class="info">
+            Your actual receiving address will appear here once JIBAD wallet
+            infrastructure is connected.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h3 style="font-size:15px; margin-bottom:12px;">
+            How to Receive
+        </h3>
+
+        <p class="info">01. Select your blockchain.</p>
+        <p class="info">02. Select the coin you want to receive.</p>
+        <p class="info">03. Copy or share your receiving address.</p>
+        <p class="info">04. Ask the sender to transfer using the correct network.</p>
+        <p class="info">05. Your deposit can be credited after blockchain confirmation and wallet integration.</p>
+
+    </div>
+
+    <div class="footer">
+        JIBAD On-Chain Receiving
+    </div>
+
+</div>
+
+<script>
+
+const network = document.getElementById("network");
+const coin = document.getElementById("coin");
+const addressBox = document.getElementById("addressBox");
+const walletAddress = document.getElementById("walletAddress");
+
+const networks = {
+    bsc: {
+        name: "BNB Smart Chain",
+        coins: ["BNB", "USDT (BEP-20)", "USDC (BEP-20)", "CAKE"]
+    },
+
+    ethereum: {
+        name: "Ethereum",
+        coins: ["ETH", "USDT (ERC-20)", "USDC (ERC-20)", "DAI"]
+    },
+
+    polygon: {
+        name: "Polygon",
+        coins: ["POL", "USDT", "USDC"]
+    },
+
+    arbitrum: {
+        name: "Arbitrum",
+        coins: ["ETH", "USDT", "USDC", "ARB"]
+    },
+
+    optimism: {
+        name: "Optimism",
+        coins: ["ETH", "USDT", "USDC", "OP"]
+    },
+
+    base: {
+        name: "Base",
+        coins: ["ETH", "USDC"]
+    },
+
+    solana: {
+        name: "Solana",
+        coins: ["SOL", "USDT (SPL)", "USDC (SPL)"]
+    },
+
+    core: {
+        name: "Core Blockchain",
+        coins: ["CORE", "USDT (if supported)"]
+    },
+
+    tron: {
+        name: "TRON",
+        coins: ["TRX", "USDT (TRC-20)", "USDC (if supported)"]
+    },
+
+    avalanche: {
+        name: "Avalanche C-Chain",
+        coins: ["AVAX", "USDT", "USDC"]
+    }
+};
+
+// Placeholder addresses for demonstration only.
+// Never use these as real receiving addresses.
+const demoAddresses = {
+    bsc: "DEMO_BSC_ADDRESS_NOT_CONNECTED",
+    ethereum: "DEMO_ETHEREUM_ADDRESS_NOT_CONNECTED",
+    polygon: "DEMO_POLYGON_ADDRESS_NOT_CONNECTED",
+    arbitrum: "DEMO_ARBITRUM_ADDRESS_NOT_CONNECTED",
+    optimism: "DEMO_OPTIMISM_ADDRESS_NOT_CONNECTED",
+    base: "DEMO_BASE_ADDRESS_NOT_CONNECTED",
+    solana: "DEMO_SOLANA_ADDRESS_NOT_CONNECTED",
+    core: "DEMO_CORE_ADDRESS_NOT_CONNECTED",
+    tron: "DEMO_TRON_ADDRESS_NOT_CONNECTED",
+    avalanche: "DEMO_AVALANCHE_ADDRESS_NOT_CONNECTED"
+};
+
+network.addEventListener("change", function() {
+
+    coin.innerHTML = "";
+    addressBox.style.display = "none";
+
+    const selected = networks[network.value];
+
+    if (!selected) {
+        coin.disabled = true;
+        coin.innerHTML = '<option value="">Select blockchain first</option>';
+        return;
+    }
+
+    coin.disabled = false;
+    coin.innerHTML = '<option value="">Choose coin</option>';
+
+    selected.coins.forEach(function(item) {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        coin.appendChild(option);
+    });
+});
+
+coin.addEventListener("change", function() {
+
+    addressBox.style.display = "none";
+
+    if (!coin.value) return;
+
+    walletAddress.textContent =
+        "No receiving wallet connected yet.";
+
+    addressBox.style.display = "block";
+});
+
+function copyAddress() {
+    alert("A real receiving address is not connected yet. No address has been copied.");
+}
+
+function shareAddress() {
+    alert("Connect a real JIBAD wallet before sharing receiving details.");
+}
+
+</script>
+
+</body>
+</html>
