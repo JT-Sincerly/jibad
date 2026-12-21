@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Receive Bank</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding: 20px;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header a {
+    color: #ABE7AE;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header h2 {
+    margin-top: 18px;
+    font-size: 23px;
+}
+
+.header p {
+    color: #D6E8DB;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.account-card {
+    background: linear-gradient(135deg, #245D3D, #123E29);
+    color: white;
+    padding: 22px;
+    border-radius: 16px;
+}
+
+.account-card .small {
+    font-size: 12px;
+    color: #D6E8DB;
+}
+
+.account-number {
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 14px 0;
+    overflow-wrap: anywhere;
+}
+
+.account-name {
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+.bank-name {
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.copy-button {
+    border: none;
+    background: #ABE7AE;
+    color: #18382A;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 17px;
+}
+
+.button {
+    width: 100%;
+    padding: 15px;
+    background: #245D3D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+.share-button {
+    background: #E6F2E9;
+    color: #245D3D;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #E2ECE5;
+    font-size: 13px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span:last-child {
+    font-weight: bold;
+    text-align: right;
+}
+
+.status {
+    color: #A66B13;
+    background: #FFF2D5;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.info {
+    font-size: 12px;
+    color: #7B8981;
+    line-height: 1.7;
+    margin-top: 13px;
+}
+
+.warning {
+    background: #FFF5DD;
+    color: #805B12;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <a href="wallet.html">← Back to Wallet</a>
+        <h2>Receive from Bank</h2>
+        <p>Receive money directly into your JIBAD account.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="section-title">Your JIBAD Bank Details</div>
+
+        <div class="account-card">
+
+            <div class="small">YOUR JIBAD VIRTUAL ACCOUNT</div>
+
+            <div class="account-number" id="accountNumber">
+                NOT ISSUED YET
+            </div>
+
+            <div class="small">Account Name</div>
+            <div class="account-name" id="accountName">
+                Your JIBAD Account Name
+            </div>
+
+            <div class="small" style="margin-top:15px;">Bank</div>
+            <div class="bank-name" id="bankName">
+                Awaiting bank integration
+            </div>
+
+            <button class="copy-button" onclick="copyAccount()">
+                Copy Account Number
+            </button>
+
+        </div>
+
+        <button class="button share-button" onclick="shareDetails()">
+            Share Bank Details
+        </button>
+
+        <p class="info">
+            Share these details with anyone who wants to send money to your
+            JIBAD account.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <div class="section-title">Account Information</div>
+
+        <div class="detail-row">
+            <span>Account Type</span>
+            <span>Virtual Account</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Currency</span>
+            <span>NGN (₦)</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Country</span>
+            <span>Nigeria</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Account Status</span>
+            <span class="status">Not Issued</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Transfer Fee</span>
+            <span>To be determined</span>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="section-title">How to Receive Money</div>
+
+        <div class="detail-row">
+            <span>01.</span>
+            <span>Copy your JIBAD bank account details.</span>
+        </div>
+
+        <div class="detail-row">
+            <span>02.</span>
+            <span>Open your banking application.</span>
+        </div>
+
+        <div class="detail-row">
+            <span>03.</span>
+            <span>Transfer money to your JIBAD account.</span>
+        </div>
+
+        <div class="detail-row">
+            <span>04.</span>
+            <span>Wait for payment confirmation and account credit.</span>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="warning">
+            Your dedicated bank account has not been issued yet.
+            This is a demonstration interface. Do not send money using
+            these placeholder details.
+        </div>
+
+    </div>
+
+    <div class="footer">
+        JIBAD Bank Receiving
+    </div>
+
+</div>
+
+<script>
+
+const accountDetails = {
+    accountNumber: "",
+    accountName: "",
+    bankName: ""
+};
+
+function copyAccount() {
+
+    if (!accountDetails.accountNumber) {
+        alert("Your JIBAD virtual account has not been issued yet.");
+        return;
+    }
+
+    navigator.clipboard.writeText(accountDetails.accountNumber)
+    .then(() => alert("Account number copied!"))
+    .catch(() => alert("Unable to copy account number."));
+}
+
+function shareDetails() {
+
+    if (!accountDetails.accountNumber) {
+        alert("Your JIBAD bank account has not been issued yet.");
+        return;
+    }
+
+    const details =
+        "My JIBAD Bank Details\n" +
+        "Account Name: " + accountDetails.accountName + "\n" +
+        "Account Number: " + accountDetails.accountNumber + "\n" +
+        "Bank: " + accountDetails.bankName;
+
+    if (navigator.share) {
+        navigator.share({
+            title: "JIBAD Receiving Details",
+            text: details
+        });
+    } else {
+        navigator.clipboard.writeText(details)
+        .then(() => alert("Bank details copied!"))
+        .catch(() => alert("Unable to share details."));
+    }
+}
+
+</script>
+
+</body>
+</html>
