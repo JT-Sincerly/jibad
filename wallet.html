@@ -4,616 +4,443 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD Wallet</title>
-
 <style>
 * {
-margin: 0;
-padding: 0;
-box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
 }
-
 body {
-font-family: Arial, Helvetica, sans-serif;
-background: #effaf3;
-color: #06452d;
-overflow-x: hidden;
+    background: #F2F9F4;
+    color: #19452F;
+    padding: 20px 14px 45px;
 }
-
-.page {
-width: 100%;
-min-height: 100vh;
-padding: 22px 15px 55px;
-position: relative;
-overflow: hidden;
-background: linear-gradient(150deg, #e9f9ef, #f4fbf6);
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 8px;
 }
-
-.wallet-content {
-width: 100%;
-max-width: 650px;
-margin: auto;
-position: relative;
-z-index: 2;
+.header a {
+    color: #24583A;
+    text-decoration: none;
+    font-weight: bold;
 }
-
-.section {
-width: 100%;
-border: 2px solid #d6ecdf;
-border-radius: 25px;
-padding: 20px;
-margin-bottom: 17px;
-background: rgba(255,255,255,0.20);
+.header h2 {
+    font-size: 22px;
 }
-
-.action-row {
-display: flex;
-align-items: center;
-gap: 20px;
+.container {
+    max-width: 650px;
+    margin: auto;
 }
-
-.main-tile {
-width: 42%;
-min-height: 210px;
-border-radius: 25px;
-background: linear-gradient(145deg, #008b4b, #00552e);
-color: white;
-display: flex;
-flex-direction: column;
-justify-content: center;
-align-items: center;
-position: relative;
-overflow: hidden;
-flex-shrink: 0;
+/* SEND, RECEIVE AND PAY CARDS */
+.wallet-card {
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 28px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 230px;
 }
-
-.main-tile::before,
-.main-tile::after {
-content: "";
-position: absolute;
-width: 120px;
-height: 120px;
-border-radius: 100% 0 100% 0;
-background: rgba(83, 220, 119, 0.16);
+.hero {
+    width: 43%;
+    height: 185px;
+    flex-shrink: 0;
+    border-radius: 27px;
+    background:
+        radial-gradient(circle at top left, #07894D, transparent 45%),
+        linear-gradient(145deg, #078047, #005C35);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
-
-.main-tile::before {
-top: -55px;
-left: -45px;
+.hero:active {
+    transform: scale(.97);
 }
-
-.main-tile::after {
-bottom: -65px;
-right: -45px;
+.hero-icon {
+    font-size: 55px;
+    margin-bottom: 18px;
 }
-
-.main-icon {
-font-size: 65px;
-position: relative;
-z-index: 1;
-margin-bottom: 20px;
+.hero h2 {
+    font-size: 27px;
 }
-
-.main-tile h2 {
-font-size: 27px;
-font-weight: 800;
-position: relative;
-z-index: 1;
-}
-
-.divider {
-width: 2px;
-height: 175px;
-background: #d5e9dc;
-flex-shrink: 0;
-}
-
 .options {
-flex: 1;
-display: flex;
-flex-direction: column;
-gap: 18px;
-min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transform: translateX(-12px);
+    border-left: 3px solid #DCEBE1;
+    padding-left: 0;
+    transition:
+        max-height .45s ease,
+        opacity .35s ease,
+        transform .35s ease,
+        padding .35s ease;
 }
-
+.wallet-card.expanded .options {
+    max-height: 230px;
+    opacity: 1;
+    transform: translateX(0);
+    padding-left: 15px;
+}
 .option {
-display: flex;
-align-items: center;
-gap: 14px;
-font-size: 16px;
-font-weight: 600;
-color: #155c3b;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    text-decoration: none;
+    color: #24583A;
+    font-size: 14px;
+    font-weight: bold;
 }
-
 .option-icon {
-width: 65px;
-height: 65px;
-min-width: 65px;
-border-radius: 17px;
-background: #d7f3e1;
-display: flex;
-justify-content: center;
-align-items: center;
-font-size: 32px;
+    width: 49px;
+    height: 49px;
+    border-radius: 15px;
+    background: #D9F3E2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    flex-shrink: 0;
 }
-
-.receive-row {
-flex-direction: row;
+/* RECEIVE CARD */
+.receive-card {
+    flex-direction: row;
 }
-
-.receive-row .options {
-order: 1;
+.receive-card .options {
+    order: 1;
+    border-left: none;
+    border-right: 3px solid #DCEBE1;
+    padding-right: 0;
+    padding-left: 0;
+    transform: translateX(12px);
 }
-
-.receive-row .divider {
-order: 2;
+.receive-card.expanded .options {
+    padding-right: 15px;
+    padding-left: 0;
+    transform: translateX(0);
 }
-
-.receive-row .main-tile {
-order: 3;
+.receive-card .hero {
+    order: 2;
 }
-
-.pay-row {
-display: flex;
-align-items: center;
-gap: 22px;
+/* PAY CARD */
+.pay-card .options {
+    border-left: none;
 }
-
-.pay-row .main-tile {
-width: 40%;
-min-height: 190px;
+/* SWAP SECTION */
+.swap-card {
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 28px;
+    padding: 28px;
+    margin-bottom: 20px;
 }
-
-.pay-options {
-flex: 1;
-display: flex;
-flex-direction: column;
-gap: 20px;
-color: #111;
-font-size: 21px;
-}
-
-.pay-options div {
-cursor: pointer;
-}
-
-.swap-section {
-padding: 15px 20px;
-}
-
 .swap-button {
-width: 100%;
-min-height: 105px;
-border: none;
-border-radius: 50px;
-background: linear-gradient(120deg, #008c4b, #00632f);
-color: white;
-font-size: clamp(28px, 7vw, 48px);
-font-weight: 400;
-cursor: pointer;
+    width: 100%;
+    padding: 28px 10px;
+    border: none;
+    border-radius: 60px;
+    background: linear-gradient(120deg, #07884C, #006638);
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
 }
-
+.swap-button:active {
+    transform: scale(.98);
+}
+/* CURRENCY CONVERTER */
 .converter {
-padding: 20px;
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 25px;
+    overflow: hidden;
+    margin-bottom: 25px;
 }
-
 .currency-row {
-display: flex;
-align-items: center;
-gap: 10px;
-margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 22px 15px;
 }
-
 .currency-select {
-flex: 1;
-min-width: 0;
-height: 55px;
-border: 1px solid #d5e7dc;
-border-radius: 12px;
-background: #f8fffa;
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 0 10px;
+    width: 43%;
+    padding: 15px 8px;
+    background: #F9FDFB;
+    border: 2px solid #DCE9E0;
+    border-radius: 15px;
+    color: #214B35;
+    font-weight: bold;
+    font-size: 12px;
 }
-
-.currency-select select {
-width: 100%;
-border: none;
-background: transparent;
-outline: none;
-font-size: 14px;
-color: #172d23;
+.swap-icon {
+    background: #079E64;
+    color: white;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+    flex-shrink: 0;
 }
-
-.exchange-button {
-width: 55px;
-height: 55px;
-min-width: 55px;
-border-radius: 50%;
-border: none;
-background: #00a765;
-color: white;
-font-size: 27px;
-cursor: pointer;
-}
-
 .amount-row {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 12px;
+    display: flex;
+    gap: 10px;
+    padding: 0 15px 20px;
 }
-
 .amount-box {
-width: 100%;
-height: 65px;
-border: 1px solid #d5e7dc;
-border-radius: 12px;
-background: #f8fffa;
-display: flex;
-align-items: center;
-padding: 0 12px;
-gap: 5px;
+    width: 50%;
+    background: #F9FDFB;
+    border: 2px solid #DCE9E0;
+    border-radius: 17px;
+    padding: 15px 10px;
+    display: flex;
+    align-items: center;
 }
-
 .amount-box input {
-width: 100%;
-min-width: 0;
-border: none;
-outline: none;
-background: transparent;
-font-size: 20px;
-font-weight: bold;
-color: #172d23;
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #214B35;
+    font-size: 18px;
+    font-weight: bold;
 }
-
 .amount-box span {
-background: #e2f1e7;
-padding: 5px;
-border-radius: 6px;
-font-size: 12px;
+    font-size: 12px;
+    color: #24583A;
 }
-
-.amount-box.output {
-background: #e0f5e9;
+.output-box {
+    background: #E0F4E8;
 }
-
-.rate-info {
-display: flex;
-justify-content: space-between;
-gap: 8px;
-background: #edf1ef;
-margin: 18px -20px 15px;
-padding: 13px 20px;
-font-size: 12px;
-color: #7a8580;
+.rate {
+    display: flex;
+    justify-content: space-between;
+    background: #EDF1EE;
+    padding: 18px;
+    color: #87918A;
+    font-size: 12px;
 }
-
 .convert-button {
-width: 100%;
-height: 55px;
-background: linear-gradient(100deg, #00a96b, #00bd79);
-border: none;
-border-radius: 12px;
-color: white;
-font-size: 19px;
-cursor: pointer;
+    width: calc(100% - 30px);
+    margin: 15px;
+    padding: 19px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #08A66B, #00C58A);
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
 }
-
-.leaf {
-position: fixed;
-width: 120px;
-height: 65px;
-background: rgba(102, 204, 132, 0.16);
-border-radius: 100% 0 100% 0;
-z-index: 1;
-pointer-events: none;
+.footer {
+    text-align: center;
+    color: #829589;
+    font-size: 12px;
+    margin-top: 30px;
 }
-
-.leaf-one {
-bottom: 0;
-left: -35px;
-transform: rotate(-25deg);
-}
-
-.leaf-two {
-bottom: 0;
-right: -35px;
-transform: rotate(25deg);
-}
-
-@media (max-width: 420px) {
-.page {
-padding: 15px 12px 45px;
-}
-
-.section {
-padding: 15px;
-border-radius: 20px;
-margin-bottom: 13px;
-}
-
-.main-tile {
-min-height: 165px;
-border-radius: 20px;
-}
-
-.main-icon {
-font-size: 50px;
-margin-bottom: 15px;
-}
-
-.main-tile h2 {
-font-size: 22px;
-}
-
-.divider {
-height: 145px;
-}
-
-.options {
-gap: 13px;
-}
-
-.option {
-font-size: 12px;
-gap: 8px;
-}
-
-.option-icon {
-width: 43px;
-height: 45px;
-min-width: 43px;
-font-size: 23px;
-border-radius: 12px;
-}
-
-.receive-row .divider {
-height: 165px;
-}
-
-.pay-row .main-tile {
-min-height: 155px;
-}
-
-.pay-options {
-font-size: 17px;
-gap: 17px;
-}
-
-.swap-button {
-min-height: 80px;
-}
-
-.converter {
-padding: 14px;
-}
-
-.currency-select {
-height: 48px;
-}
-
-.currency-select select {
-font-size: 11px;
-}
-
-.exchange-button {
-width: 43px;
-height: 43px;
-min-width: 43px;
-font-size: 22px;
-}
-
-.amount-box {
-height: 55px;
-padding: 0 7px;
-}
-
-.amount-box input {
-font-size: 16px;
-}
-
-.rate-info {
-margin-left: -14px;
-margin-right: -14px;
-font-size: 10px;
-padding: 12px;
-}
+@media(max-width:390px) {
+    .wallet-card {
+        padding: 15px;
+        gap: 12px;
+    }
+    .hero {
+        width: 42%;
+        height: 165px;
+    }
+    .hero h2 {
+        font-size: 23px;
+    }
+    .hero-icon {
+        font-size: 43px;
+    }
+    .option {
+        font-size: 12px;
+        gap: 7px;
+    }
+    .option-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 19px;
+    }
+    .wallet-card.expanded .options {
+        padding-left: 10px;
+    }
+    .receive-card.expanded .options {
+        padding-right: 10px;
+        padding-left: 0;
+    }
+    .swap-button {
+        font-size: 24px;
+    }
 }
 </style>
 </head>
-
 <body>
-
-<div class="page">
-
-<main class="wallet-content">
-
-<section class="section">
-<div class="action-row">
-
-<div class="main-tile">
-<div class="main-icon">➤</div>
-<h2>SEND</h2>
-</div>
-
-<div class="divider"></div>
-
-<div class="options">
-<div class="option">
-<div class="option-icon">➤</div>
-<span>Send internally</span>
-</div>
-
-<div class="option">
-<div class="option-icon">🔗</div>
-<span>Send on-chain</span>
-</div>
-
-<div class="option">
-<div class="option-icon">🏦</div>
-<span>Send to bank</span>
-</div>
-</div>
-
-</div>
+<header class="header">
+    <a href="index.html">← Dashboard</a>
+    <h2>JIBAD Wallet</h2>
+    <span>👛</span>
+</header>
+<main class="container">
+<!-- SEND -->
+<section class="wallet-card" id="sendCard">
+    <div class="hero" onclick="toggleCard('sendCard')">
+        <div class="hero-icon">➤</div>
+        <h2>SEND</h2>
+    </div>
+    <div class="options">
+        <a href="send-internally.html" class="option">
+            <div class="option-icon">➤</div>
+            Send internally
+        </a>
+        <a href="send-onchain.html" class="option">
+            <div class="option-icon">🔗</div>
+            Send on-chain
+        </a>
+        <a href="send-bank.html" class="option">
+            <div class="option-icon">🏦</div>
+            Send to bank
+        </a>
+    </div>
 </section>
-
-<section class="section">
-<div class="action-row receive-row">
-
-<div class="options">
-<div class="option">
-<div class="option-icon">📥</div>
-<span>Receive internally</span>
-</div>
-
-<div class="option">
-<div class="option-icon">🔗</div>
-<span>Receive on-chain</span>
-</div>
-
-<div class="option">
-<div class="option-icon">🏦</div>
-<span>Receive from bank</span>
-</div>
-</div>
-
-<div class="divider"></div>
-
-<div class="main-tile">
-<div class="main-icon">⇩</div>
-<h2>RECEIVE</h2>
-</div>
-
-</div>
+<!-- RECEIVE -->
+<section class="wallet-card receive-card" id="receiveCard">
+    <div class="options">
+        <a href="receive-internally.html" class="option">
+            <div class="option-icon">📥</div>
+            Receive internally
+        </a>
+        <a href="receive-onchain.html" class="option">
+            <div class="option-icon">🔗</div>
+            Receive on-chain
+        </a>
+        <a href="receive-bank.html" class="option">
+            <div class="option-icon">🏦</div>
+            Receive from bank
+        </a>
+    </div>
+    <div class="hero" onclick="toggleCard('receiveCard')">
+        <div class="hero-icon">⇩</div>
+        <h2>RECEIVE</h2>
+    </div>
 </section>
-
-<section class="section">
-<div class="pay-row">
-
-<div class="main-tile">
-<div class="main-icon">👛</div>
-<h2>PAY</h2>
-</div>
-
-<div class="pay-options">
-<div>Scan Jibad Card</div>
-<div>Map Pay</div>
-<div>JPOS</div>
-</div>
-
-</div>
+<!-- PAY -->
+<section class="wallet-card pay-card" id="payCard">
+    <div class="hero" onclick="toggleCard('payCard')">
+        <div class="hero-icon">👛</div>
+        <h2>PAY</h2>
+    </div>
+    <div class="options">
+        <a href="scan-jibad-card.html" class="option">
+            <div class="option-icon">💳</div>
+            Scan JIBAD Card
+        </a>
+        <a href="map-pay.html" class="option">
+            <div class="option-icon">📍</div>
+            Map Pay
+        </a>
+        <a href="jpos.html" class="option">
+            <div class="option-icon">🏧</div>
+            JPOS
+        </a>
+    </div>
 </section>
-
-<section class="section swap-section">
-<button class="swap-button" onclick="alert('Swap / Bridge selected')">
-Swap / Bridge
-</button>
+<!-- SWAP / BRIDGE: ALWAYS VISIBLE -->
+<section class="swap-card">
+    <button class="swap-button" onclick="window.location.href='swap.html'">
+        Swap / Bridge
+    </button>
 </section>
-
-<section class="section converter">
-
-<div class="currency-row">
-
-<div class="currency-select">
-<select id="fromCurrency">
-<option value="NGN">🇳🇬 NGN · Nigerian Naira</option>
-<option value="USD">🇺🇸 USD · US Dollar</option>
-<option value="GBP">🇬🇧 GBP · British Pound</option>
-<option value="EUR">🇪🇺 EUR · Euro</option>
-<option value="GHS">🇬🇭 GHS · Ghana Cedi</option>
-</select>
-</div>
-
-<button class="exchange-button" onclick="swapCurrencies()">⇄</button>
-
-<div class="currency-select">
-<select id="toCurrency">
-<option value="USD">🇺🇸 USD · United States</option>
-<option value="NGN">🇳🇬 NGN · Nigerian Naira</option>
-<option value="GBP">🇬🇧 GBP · British Pound</option>
-<option value="EUR">🇪🇺 EUR · Euro</option>
-<option value="GHS">🇬🇭 GHS · Ghana Cedi</option>
-</select>
-</div>
-
-</div>
-
-<div class="amount-row">
-
-<div class="amount-box">
-<input type="number" id="amountInput" placeholder="Enter amount" min="0">
-<span id="fromLabel">NGN</span>
-</div>
-
-<div class="amount-box output">
-<input type="text" id="resultInput" placeholder="0.00" readonly>
-<span id="toLabel">USD</span>
-</div>
-
-</div>
-
-<div class="rate-info">
-<span>Mid-market rate</span>
-<span id="rateText">Rate not connected</span>
-</div>
-
-<button class="convert-button" onclick="convertCurrency()">
-Convert&nbsp; ➜
-</button>
-
+<!-- CURRENCY CONVERTER: ALWAYS VISIBLE -->
+<section class="converter">
+    <div class="currency-row">
+        <select class="currency-select" id="fromCurrency">
+            <option value="NGN">🇳🇬 NGN · Nigerian Naira</option>
+            <option value="USD">🇺🇸 USD · US Dollar</option>
+            <option value="EUR">🇪🇺 EUR · Euro</option>
+            <option value="GBP">🇬🇧 GBP · British Pound</option>
+            <option value="GHS">🇬🇭 GHS · Ghana Cedi</option>
+        </select>
+        <button class="swap-icon" onclick="switchCurrencies()">⇄</button>
+        <select class="currency-select" id="toCurrency">
+            <option value="USD">🇺🇸 USD · US Dollar</option>
+            <option value="NGN">🇳🇬 NGN · Nigerian Naira</option>
+            <option value="EUR">🇪🇺 EUR · Euro</option>
+            <option value="GBP">🇬🇧 GBP · British Pound</option>
+            <option value="GHS">🇬🇭 GHS · Ghana Cedi</option>
+        </select>
+    </div>
+    <div class="amount-row">
+        <div class="amount-box">
+            <input type="number" id="amount" placeholder="Enter amount">
+            <span id="fromLabel">NGN</span>
+        </div>
+        <div class="amount-box output-box">
+            <input type="text" id="result" value="0.00" readonly>
+            <span id="toLabel">USD</span>
+        </div>
+    </div>
+    <div class="rate">
+        <span>Mid-market rate</span>
+        <span id="rateStatus">Rate not connected</span>
+    </div>
+    <button class="convert-button" onclick="convertCurrency()">
+        Convert ➜
+    </button>
 </section>
-
+<div class="footer">
+    jibad-one.vercel.app
+</div>
 </main>
-
-<div class="leaf leaf-one"></div>
-<div class="leaf leaf-two"></div>
-
-</div>
-
 <script>
-const amountInput = document.getElementById("amountInput");
-const resultInput = document.getElementById("resultInput");
+// Only SEND, RECEIVE and PAY expand
+function toggleCard(cardId) {
+    const selected = document.getElementById(cardId);
+    const wasOpen = selected.classList.contains("expanded");
+    document.querySelectorAll(".wallet-card").forEach(card => {
+        card.classList.remove("expanded");
+    });
+    if (!wasOpen) {
+        selected.classList.add("expanded");
+    }
+}
+// Currency converter interface
 const fromCurrency = document.getElementById("fromCurrency");
 const toCurrency = document.getElementById("toCurrency");
-const fromLabel = document.getElementById("fromLabel");
-const toLabel = document.getElementById("toLabel");
-
+const amount = document.getElementById("amount");
 function updateLabels() {
-fromLabel.textContent = fromCurrency.value;
-toLabel.textContent = toCurrency.value;
+    document.getElementById("fromLabel").textContent = fromCurrency.value;
+    document.getElementById("toLabel").textContent = toCurrency.value;
+    document.getElementById("result").value = "0.00";
 }
-
-function swapCurrencies() {
-const oldFrom = fromCurrency.value;
-fromCurrency.value = toCurrency.value;
-toCurrency.value = oldFrom;
-updateLabels();
-resultInput.value = "";
-document.getElementById("rateText").textContent = "Rate not connected";
-}
-
-function convertCurrency() {
-updateLabels();
-
-if (!amountInput.value || Number(amountInput.value) <= 0) {
-alert("Please enter an amount first.");
-return;
-}
-
-if (fromCurrency.value === toCurrency.value) {
-resultInput.value = Number(amountInput.value).toFixed(2);
-return;
-}
-
-alert("Connect your currency exchange API to enable live conversion.");
-}
-
 fromCurrency.addEventListener("change", updateLabels);
 toCurrency.addEventListener("change", updateLabels);
-
-updateLabels();
+function switchCurrencies() {
+    const previous = fromCurrency.value;
+    fromCurrency.value = toCurrency.value;
+    toCurrency.value = previous;
+    updateLabels();
+}
+function convertCurrency() {
+    alert("Live exchange rates are not connected yet. Connect an exchange-rate API to enable real conversions.");
+}
 </script>
-
 </body>
 </html>
