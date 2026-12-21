@@ -1,1 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIBAD Scanner</title>
 
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071b12;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .back {
+            color: #9cffc5;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #a5b8ad;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .scanner-box {
+            background: #10291c;
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid #245b3c;
+        }
+
+        #reader {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        #reader video {
+            border-radius: 12px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .start {
+            background: #19c66a;
+            color: #061b10;
+            flex: 1;
+        }
+
+        .stop {
+            background: #263c30;
+            color: white;
+            flex: 1;
+        }
+
+        .result {
+            background: #10291c;
+            border: 1px solid #245b3c;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 22px;
+            display: none;
+        }
+
+        .result h3 {
+            color: #54e99a;
+            margin-bottom: 12px;
+        }
+
+        #scanResult {
+            background: #071b12;
+            padding: 14px;
+            border-radius: 10px;
+            word-break: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .copy {
+            width: 100%;
+            margin-top: 12px;
+            background: #19c66a;
+            color: #061b10;
+        }
+
+        .status {
+            text-align: center;
+            color: #9cffc5;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .note {
+            color: #82988b;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+        <a href="index.html" class="back">← Back</a>
+        <img src="jibad-logo.png" class="logo" alt="JIBAD">
+    </div>
+
+    <h1>JIBAD Scanner</h1>
+
+    <p class="subtitle">
+        Scan QR codes, barcodes and JIBAD identification codes
+        using your phone camera.
+    </p>
+
+    <div class="scanner-box">
+
+        <div id="reader"></div>
+
+        <div class="buttons">
+            <button class="start" onclick="startScanner()">
+                Start Scanning
+            </button>
+
+            <button class="stop" onclick="stopScanner()">
+                Stop
+            </button>
+        </div>
+
+        <p class="status" id="status">
+            Camera is currently off.
+        </p>
+
+    </div>
+
+    <div class="result" id="resultBox">
+
+        <h3>Scan Successful ✓</h3>
+
+        <div id="scanResult"></div>
+
+        <button class="copy" onclick="copyResult()">
+            Copy Scanned Information
+        </button>
+
+    </div>
+
+    <p class="note">
+        Allow camera access when your browser requests permission.
+        Your camera must be used on a secure HTTPS website.
+    </p>
+
+</div>
+
+<script>
+
+    let scanner = null;
+    let scanning = false;
+    let lastResult = "";
+
+    const statusText = document.getElementById("status");
+    const resultBox = document.getElementById("resultBox");
+    const scanResult = document.getElementById("scanResult");
+
+    async function startScanner() {
+
+        if (scanning) return;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusText.textContent =
+                "Camera access is unavailable. Open the HTTPS website in a supported browser.";
+            return;
+        }
+
+        try {
+
+            scanner = new Html5Qrcode("reader", {
+                formatsToSupport: [
+                    Html5QrcodeSupportedFormats.QR_CODE,
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.CODE_93,
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.ITF,
+                    Html5QrcodeSupportedFormats.DATA_MATRIX,
+                    Html5QrcodeSupportedFormats.PDF_417,
+                    Html5QrcodeSupportedFormats.AZTEC
+                ]
+            });
+
+            statusText.textContent = "Starting camera...";
+
+            await scanner.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 1.0
+                },
+                onScanSuccess,
+                () => {}
+            );
+
+            scanning = true;
+            statusText.textContent = "Camera active. Point it at a code.";
+
+        } catch (error) {
+
+            statusText.textContent =
+                "Unable to start camera. Check your camera permission and try again.";
+
+            console.error(error);
+        }
+    }
+
+    function onScanSuccess(decodedText) {
+
+        if (decodedText === lastResult) return;
+
+        lastResult = decodedText;
+
+        scanResult.textContent = decodedText;
+        resultBox.style.display = "block";
+
+        statusText.textContent = "Code successfully scanned!";
+
+        stopScanner();
+    }
+
+    async function stopScanner() {
+
+        if (scanner && scanning) {
+
+            try {
+                await scanner.stop();
+                scanner.clear();
+            } catch (error) {
+                console.error(error);
+            }
+
+            scanning = false;
+            statusText.textContent = "Camera stopped.";
+        }
+    }
+
+    async function copyResult() {
+
+        try {
+            await navigator.clipboard.writeText(lastResult);
+            alert("Scanned information copied!");
+        } catch (error) {
+            alert("Unable to copy. Please select and copy the result manually.");
+        }
+    }
+
+</script>
+
+</body>
+</html>
