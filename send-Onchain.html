@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Send On-Chain</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding: 20px;
+}
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+.header a {
+    color: #ABE7AE;
+    text-decoration: none;
+    font-size: 14px;
+}
+.header h2 {
+    margin-top: 18px;
+    font-size: 23px;
+}
+.header p {
+    color: #d6e8db;
+    font-size: 13px;
+    margin-top: 7px;
+}
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 18px;
+    padding: 20px;
+}
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+select, input, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #DDEBE1;
+    background: white;
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+    color: #18382A;
+}
+select:focus, input:focus, textarea:focus {
+    border-color: #34834E;
+}
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+.network-note {
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+.button {
+    width: 100%;
+    padding: 16px;
+    background: #245D3D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 25px;
+    cursor: pointer;
+}
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.back-button {
+    background: #E6F2E9;
+    color: #245D3D;
+    margin-top: 10px;
+}
+.review {
+    display: none;
+    margin-top: 20px;
+    background: #EAF5ED;
+    border: 1px solid #D5E8DA;
+    padding: 18px;
+    border-radius: 14px;
+}
+.review h3 {
+    margin-bottom: 15px;
+}
+.review p {
+    font-size: 13px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+.warning {
+    background: #FFF5DD;
+    color: #805B12;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 18px;
+}
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 25px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="wallet.html">← Back to Wallet</a>
+        <h2>Send On-Chain</h2>
+        <p>Send supported digital assets to an external wallet.</p>
+    </div>
+    <div class="card">
+        <form id="sendForm">
+            <label for="network">Select Blockchain</label>
+            <select id="network" required>
+                <option value="">Choose blockchain</option>
+                <option value="bsc">BNB Smart Chain</option>
+                <option value="ethereum">Ethereum</option>
+                <option value="polygon">Polygon</option>
+                <option value="arbitrum">Arbitrum</option>
+                <option value="optimism">Optimism</option>
+                <option value="base">Base</option>
+                <option value="solana">Solana</option>
+                <option value="core">Core Blockchain</option>
+                <option value="tron">TRON</option>
+                <option value="avalanche">Avalanche C-Chain</option>
+            </select>
+            <label for="coin">Select Coin</label>
+            <select id="coin" required disabled>
+                <option value="">Select a blockchain first</option>
+            </select>
+            <p class="network-note" id="networkNote">
+                Choose a blockchain to see its supported coins.
+            </p>
+            <label for="address">Recipient Wallet Address</label>
+            <input
+                type="text"
+                id="address"
+                placeholder="Enter recipient wallet address"
+                required
+                autocomplete="off"
+            >
+            <label for="amount">Amount</label>
+            <input
+                type="number"
+                id="amount"
+                placeholder="Enter amount"
+                min="0"
+                step="any"
+                required
+            >
+            <label for="note">Description (Optional)</label>
+            <textarea
+                id="note"
+                placeholder="What's this transfer for?"
+            ></textarea>
+            <button type="submit" class="button">
+                Review Transaction
+            </button>
+        </form>
+        <div class="review" id="reviewBox">
+            <h3>Transaction Review</h3>
+            <p><strong>Blockchain:</strong> <span id="reviewNetwork"></span></p>
+            <p><strong>Coin:</strong> <span id="reviewCoin"></span></p>
+            <p><strong>Recipient:</strong> <span id="reviewAddress"></span></p>
+            <p><strong>Amount:</strong> <span id="reviewAmount"></span></p>
+            <p><strong>Description:</strong> <span id="reviewNote"></span></p>
+            <div class="warning">
+                This is currently a frontend demonstration. No wallet is connected,
+                no blockchain transaction is signed, and no funds will be sent.
+                Confirming here does not transfer money.
+            </div>
+            <button class="button" type="button" id="confirmButton">
+                Confirm Transaction
+            </button>
+            <button class="button back-button" type="button" id="editButton">
+                Edit Details
+            </button>
+        </div>
+    </div>
+    <div class="footer">
+        JIBAD On-Chain Transfer
+    </div>
+</div>
+<script>
+const network = document.getElementById("network");
+const coin = document.getElementById("coin");
+const networkNote = document.getElementById("networkNote");
+const coinOptions = {
+    bsc: {
+        name: "BNB Smart Chain",
+        coins: [
+            ["BNB", "BNB"],
+            ["USDT", "USDT (BEP-20)"],
+            ["USDC", "USDC (BEP-20)"],
+            ["CAKE", "CAKE"],
+            ["Other", "Other BEP-20 Token"]
+        ]
+    },
+    ethereum: {
+        name: "Ethereum",
+        coins: [
+            ["ETH", "ETH"],
+            ["USDT", "USDT (ERC-20)"],
+            ["USDC", "USDC (ERC-20)"],
+            ["DAI", "DAI"],
+            ["Other", "Other ERC-20 Token"]
+        ]
+    },
+    polygon: {
+        name: "Polygon",
+        coins: [
+            ["POL", "POL"],
+            ["USDT", "USDT"],
+            ["USDC", "USDC"],
+            ["Other", "Other Polygon Token"]
+        ]
+    },
+    arbitrum: {
+        name: "Arbitrum",
+        coins: [
+            ["ETH", "ETH"],
+            ["USDT", "USDT"],
+            ["USDC", "USDC"],
+            ["ARB", "ARB"],
+            ["Other", "Other Arbitrum Token"]
+        ]
+    },
+    optimism: {
+        name: "Optimism",
+        coins: [
+            ["ETH", "ETH"],
+            ["USDT", "USDT"],
+            ["USDC", "USDC"],
+            ["OP", "OP"],
+            ["Other", "Other Optimism Token"]
+        ]
+    },
+    base: {
+        name: "Base",
+        coins: [
+            ["ETH", "ETH"],
+            ["USDC", "USDC"],
+            ["Other", "Other Base Token"]
+        ]
+    },
+    solana: {
+        name: "Solana",
+        coins: [
+            ["SOL", "SOL"],
+            ["USDT", "USDT (SPL)"],
+            ["USDC", "USDC (SPL)"],
+            ["Other", "Other Solana Token"]
+        ]
+    },
+    core: {
+        name: "Core Blockchain",
+        coins: [
+            ["CORE", "CORE"],
+            ["USDT", "USDT (if supported)"],
+            ["Other", "Other Core Token"]
+        ]
+    },
+    tron: {
+        name: "TRON",
+        coins: [
+            ["TRX", "TRX"],
+            ["USDT", "USDT (TRC-20)"],
+            ["USDC", "USDC (if supported)"],
+            ["Other", "Other TRON Token"]
+        ]
+    },
+    avalanche: {
+        name: "Avalanche C-Chain",
+        coins: [
+            ["AVAX", "AVAX"],
+            ["USDT", "USDT"],
+            ["USDC", "USDC"],
+            ["Other", "Other Avalanche Token"]
+        ]
+    }
+};
+network.addEventListener("change", function() {
+    const selectedNetwork = network.value;
+    coin.innerHTML = "";
+    if (!selectedNetwork || !coinOptions[selectedNetwork]) {
+        coin.disabled = true;
+        coin.innerHTML = '<option value="">Select a blockchain first</option>';
+        networkNote.textContent = "Choose a blockchain to see its supported coins.";
+        return;
+    }
+    const selected = coinOptions[selectedNetwork];
+    coin.disabled = false;
+    coin.innerHTML = '<option value="">Choose coin</option>';
+    selected.coins.forEach(function(item) {
+        const option = document.createElement("option");
+        option.value = item[0];
+        option.textContent = item[1];
+        coin.appendChild(option);
+    });
+    networkNote.textContent =
+        "Available coin options for " + selected.name + ". Check token support before sending.";
+});
+document.getElementById("sendForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const selectedNetwork = network.value;
+    const selectedCoin = coin.value;
+    const address = document.getElementById("address").value.trim();
+    const amount = document.getElementById("amount").value;
+    const note = document.getElementById("note").value.trim();
+    if (!selectedNetwork || !selectedCoin || !address || !amount || Number(amount) <= 0) {
+        alert("Please complete all required fields.");
+        return;
+    }
+    document.getElementById("reviewNetwork").textContent =
+        coinOptions[selectedNetwork].name;
+    document.getElementById("reviewCoin").textContent =
+        coin.options[coin.selectedIndex].textContent;
+    document.getElementById("reviewAddress").textContent = address;
+    document.getElementById("reviewAmount").textContent =
+        amount + " " + selectedCoin;
+    document.getElementById("reviewNote").textContent =
+        note || "No description";
+    document.getElementById("reviewBox").style.display = "block";
+    document.getElementById("reviewBox").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
+document.getElementById("editButton").addEventListener("click", function() {
+    document.getElementById("reviewBox").style.display = "none";
+});
+document.getElementById("confirmButton").addEventListener("click", function() {
+    alert(
+        "JIBAD on-chain transfers are not connected yet. No funds have been sent."
+    );
+});
+</script>
+</body>
+</html>
