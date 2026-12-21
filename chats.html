@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD CHATS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.header-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.header-btn {
+    background: rgba(255,255,255,.15);
+    color: white;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.app {
+    height: calc(100vh - 60px);
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    background: white;
+}
+
+.sidebar {
+    width: 350px;
+    border-right: 1px solid #E2ECE5;
+    display: flex;
+    flex-direction: column;
+    background: #F7FCF9;
+}
+
+.sidebar-top {
+    padding: 15px;
+}
+
+.sidebar-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.sidebar-heading h2 {
+    font-size: 19px;
+}
+
+.new-chat {
+    background: #DDF5E3;
+    color: #1F4D30;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.search {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DDEBE1;
+    border-radius: 11px;
+    outline: none;
+    background: white;
+}
+
+.tabs {
+    display: flex;
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.tab {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #EAF4ED;
+    color: #486451;
+    font-size: 12px;
+}
+
+.tab.active {
+    background: #1F4D30;
+    color: white;
+}
+
+.contact-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #EEF3EF;
+}
+
+.contact:hover,
+.contact.active {
+    background: #E9F6EC;
+}
+
+.avatar {
+    width: 47px;
+    height: 47px;
+    border-radius: 50%;
+    background: #DDF5E3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.online-dot {
+    width: 11px;
+    height: 11px;
+    background: #2EBB62;
+    border: 2px solid white;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 1px;
+    right: 0;
+}
+
+.contact-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-name {
+    font-weight: bold;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.contact-preview {
+    color: #7B8981;
+    font-size: 11px;
+    margin-top: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.contact-time {
+    color: #8B9890;
+    font-size: 10px;
+    font-weight: normal;
+}
+
+.unread {
+    background: #32824C;
+    color: white;
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 20px;
+    margin-top: 5px;
+    display: inline-block;
+}
+
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #F9FCFA;
+}
+
+.chat-header {
+    background: white;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #E2ECE5;
+}
+
+.back-btn {
+    display: none;
+    background: #EAF4ED;
+    color: #1F4D30;
+    padding: 9px;
+    border-radius: 9px;
+}
+
+.chat-user {
+    flex: 1;
+}
+
+.chat-user h3 {
+    font-size: 14px;
+}
+
+.chat-user p {
+    font-size: 11px;
+    color: #32824C;
+    margin-top: 4px;
+}
+
+.chat-header-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.chat-header-actions button {
+    background: #EAF4ED;
+    color: #1F4D30;
+    padding: 10px;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.date-label {
+    text-align: center;
+    color: #849188;
+    font-size: 10px;
+    margin: 8px;
+}
+
+.message {
+    max-width: 80%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    position: relative;
+}
+
+.message.received {
+    background: white;
+    border: 1px solid #E2ECE5;
+    align-self: flex-start;
+    border-bottom-left-radius: 3px;
+}
+
+.message.sent {
+    background: #DDF5E3;
+    align-self: flex-end;
+    border-bottom-right-radius: 3px;
+}
+
+.message-time {
+    display: block;
+    text-align: right;
+    color: #839187;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.message-image {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 9px;
+    display: block;
+}
+
+.message audio {
+    max-width: 220px;
+}
+
+.chat-input-section {
+    background: white;
+    padding: 10px;
+    border-top: 1px solid #E2ECE5;
+}
+
+.attachment-preview {
+    display: none;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: #EAF4ED;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.input-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.input-action {
+    background: #EAF4ED;
+    color: #1F4D30;
+    border-radius: 50%;
+    width: 39px;
+    height: 39px;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.message-input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #DDEBE1;
+    border-radius: 22px;
+    outline: none;
+}
+
+.send-btn {
+    background: #1F4D30;
+    color: white;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.emoji-picker {
+    display: none;
+    background: white;
+    border: 1px solid #E2ECE5;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.emoji-picker button {
+    background: #F0F8F2;
+    padding: 7px;
+    border-radius: 8px;
+    font-size: 21px;
+}
+
+.empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px;
+}
+
+.empty-state .icon {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.empty-state h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #849188;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 380px;
+    padding: 20px;
+    border-radius: 17px;
+}
+
+.modal-content h3 {
+    margin-bottom: 14px;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DDEBE1;
+    border-radius: 10px;
+    margin: 8px 0;
+    outline: none;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.cancel-btn {
+    background: #EAF4ED;
+    color: #1F4D30;
+}
+
+.confirm-btn {
+    background: #1F4D30;
+    color: white;
+}
+
+.recording {
+    background: #FCE6E6 !important;
+    color: #C62828 !important;
+}
+
+@media(max-width:650px) {
+
+    .app {
+        height: calc(100vh - 58px);
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+    }
+
+    .chat-area {
+        display: none;
+        width: 100%;
+    }
+
+    .app.chat-open .sidebar {
+        display: none;
+    }
+
+    .app.chat-open .chat-area {
+        display: flex;
+    }
+
+    .back-btn {
+        display: block;
+    }
+
+    .message {
+        max-width: 88%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="logo">JIBAD CHATS</div>
+
+    <div class="header-actions">
+        <button class="header-btn" onclick="openNewChat()">✏️</button>
+        <button class="header-btn" onclick="showProfile()">👤</button>
+    </div>
+
+</header>
+
+
+<div class="app" id="app">
+
+    <!-- CONTACT SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-top">
+
+            <div class="sidebar-heading">
+                <h2>Messages</h2>
+
+                <button class="new-chat" onclick="openNewChat()">
+                    ✏️
+                </button>
+            </div>
+
+            <input
+                class="search"
+                id="searchInput"
+                placeholder="Search chats or JIBAD ID..."
+                oninput="searchChats()"
+            >
+
+            <div class="tabs">
+
+                <button class="tab active" onclick="filterChats('all',this)">
+                    All
+                </button>
+
+                <button class="tab" onclick="filterChats('unread',this)">
+                    Unread
+                </button>
+
+                <button class="tab" onclick="filterChats('online',this)">
+                    Online
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="contact-list" id="contactList"></div>
+
+    </aside>
+
+
+    <!-- CHAT AREA -->
+
+    <section class="chat-area" id="chatArea">
+
+        <div class="empty-state">
+
+            <div class="icon">💬</div>
+
+            <h2>Welcome to JIBAD Chats</h2>
+
+            <p>
+                Select a conversation to start chatting,
+                or create a new conversation.
+            </p>
+
+            <button
+                class="confirm-btn"
+                style="padding:13px 20px;border-radius:10px;margin-top:18px;"
+                onclick="openNewChat()"
+            >
+                Start New Chat
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- NEW CHAT MODAL -->
+
+<div class="modal" id="newChatModal">
+
+    <div class="modal-content">
+
+        <h3>Start a New Chat</h3>
+
+        <p style="font-size:12px;color:#7B8981;">
+            Enter a person's JIBAD ID.
+        </p>
+
+        <input
+            id="newChatId"
+            placeholder="Enter JIBAD ID"
+        >
+
+        <div class="modal-buttons">
+
+            <button class="cancel-btn" onclick="closeNewChat()">
+                Cancel
+            </button>
+
+            <button class="confirm-btn" onclick="createNewChat()">
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ---------------------------------
+// DEMO CONTACTS
+// ---------------------------------
+
+let contacts = [
+
+    {
+        id: "JBD1001",
+        name: "Daniel",
+        avatar: "👨🏽",
+        online: true,
+        unread: 2,
+        messages: [
+            {
+                type: "received",
+                text: "Hello! Welcome to JIBAD.",
+                time: "10:20"
+            },
+            {
+                type: "sent",
+                text: "Thank you!",
+                time: "10:22"
+            },
+            {
+                type: "received",
+                text: "How are you doing?",
+                time: "10:25"
+            }
+        ]
+    },
+
+    {
+        id: "JBD1002",
+        name: "Sarah",
+        avatar: "👩🏽",
+        online: true,
+        unread: 0,
+        messages: [
+            {
+                type: "received",
+                text: "Did you see my message?",
+                time: "09:45"
+            }
+        ]
+    },
+
+    {
+        id: "JBD1003",
+        name: "Michael",
+        avatar: "👨🏻",
+        online: false,
+        unread: 0,
+        messages: [
+            {
+                type: "sent",
+                text: "Talk to you later.",
+                time: "Yesterday"
+            }
+        ]
+    },
+
+    {
+        id: "JBD1004",
+        name: "Grace",
+        avatar: "👩🏾",
+        online: true,
+        unread: 1,
+        messages: [
+            {
+                type: "received",
+                text: "Good morning!",
+                time: "Yesterday"
+            }
+        ]
+    }
+
+];
+
+let activeChat = null;
+let currentFilter = "all";
+
+
+// ---------------------------------
+// DISPLAY CONTACTS
+// ---------------------------------
+
+function renderContacts() {
+
+    const list = document.getElementById("contactList");
+
+    list.innerHTML = "";
+
+    let filtered = contacts.filter(contact => {
+
+        if (currentFilter === "unread" && contact.unread === 0) {
+            return false;
+        }
+
+        if (currentFilter === "online" && !contact.online) {
+            return false;
+        }
+
+        return true;
+    });
+
+    const query = document.getElementById("searchInput").value
+        .toLowerCase();
+
+    filtered = filtered.filter(contact =>
+        contact.name.toLowerCase().includes(query) ||
+        contact.id.toLowerCase().includes(query)
+    );
+
+    filtered.forEach(contact => {
+
+        const last = contact.messages[contact.messages.length - 1];
+
+        const item = document.createElement("div");
+
+        item.className =
+            "contact" +
+            (activeChat === contact.id ? " active" : "");
+
+        item.onclick = () => openChat(contact.id);
+
+        item.innerHTML = `
+            <div class="avatar">
+                ${contact.avatar}
+                ${contact.online ? '<span class="online-dot"></span>' : ''}
+            </div>
+
+            <div class="contact-details">
+
+                <div class="contact-name">
+                    <span>${escapeHTML(contact.name)}</span>
+                    <span class="contact-time">
+                        ${last ? escapeHTML(last.time) : ""}
+                    </span>
+                </div>
+
+                <div class="contact-preview">
+                    ${last ? escapeHTML(last.text || "Attachment") : "Start a conversation"}
+                </div>
+
+                ${contact.unread > 0
+                    ? `<span class="unread">${contact.unread} new</span>`
+                    : ""
+                }
+
+            </div>
+        `;
+
+        list.appendChild(item);
+
+    });
+
+}
+
+
+// ---------------------------------
+// FILTER CONTACTS
+// ---------------------------------
+
+function filterChats(filter, button) {
+
+    currentFilter = filter;
+
+    document.querySelectorAll(".tab").forEach(tab =>
+        tab.classList.remove("active")
+    );
+
+    button.classList.add("active");
+
+    renderContacts();
+}
+
+function searchChats() {
+    renderContacts();
+}
+
+
+// ---------------------------------
+// OPEN CHAT
+// ---------------------------------
+
+function openChat(id) {
+
+    activeChat = id;
+
+    const contact = contacts.find(item => item.id === id);
+
+    if (!contact) return;
+
+    contact.unread = 0;
+
+    const app = document.getElementById("app");
+
+    app.classList.add("chat-open");
+
+    document.getElementById("chatArea").innerHTML = `
+
+        <div class="chat-header">
+
+            <button class="back-btn" onclick="backToChats()">
+                ←
+            </button>
+
+            <div class="avatar">
+                ${contact.avatar}
+                ${contact.online ? '<span class="online-dot"></span>' : ''}
+            </div>
+
+            <div class="chat-user">
+
+                <h3>${escapeHTML(contact.name)}</h3>
+
+                <p>
+                    ${contact.online ? "● Online" : "Offline"}
+                    · ${escapeHTML(contact.id)}
+                </p>
+
+            </div>
+
+            <div class="chat-header-actions">
+
+                <button onclick="startCall('voice')">📞</button>
+
+                <button onclick="startCall('video')">📹</button>
+
+                <button onclick="showContactInfo()">⋮</button>
+
+            </div>
+
+        </div>
+
+        <div class="messages" id="messages">
+
+            <div class="date-label">TODAY</div>
+
+        </div>
+
+        <div class="chat-input-section">
+
+            <div class="emoji-picker" id="emojiPicker">
+                <button onclick="insertEmoji('😀')">😀</button>
+                <button onclick="insertEmoji('😂')">😂</button>
+                <button onclick="insertEmoji('❤️')">❤️</button>
+                <button onclick="insertEmoji('🔥')">🔥</button>
+                <button onclick="insertEmoji('😍')">😍</button>
+                <button onclick="insertEmoji('👍')">👍</button>
+                <button onclick="insertEmoji('🙏')">🙏</button>
+                <button onclick="insertEmoji('🥳')">🥳</button>
+                <button onclick="insertEmoji('😭')">😭</button>
+                <button onclick="insertEmoji('💚')">💚</button>
+            </div>
+
+            <div class="attachment-preview" id="attachmentPreview"></div>
+
+            <div class="input-row">
+
+                <button class="input-action" onclick="toggleEmoji()">
+                    😊
+                </button>
+
+                <button class="input-action" onclick="chooseFile()">
+                    📎
+                </button>
+
+                <input
+                    class="message-input"
+                    id="messageInput"
+                    placeholder="Write a message..."
+                    maxlength="2000"
+                    onkeydown="if(event.key==='Enter')sendMessage()"
+                >
+
+                <button
+                    class="input-action"
+                    id="recordButton"
+                    onclick="recordVoice()"
+                >
+                    🎤
+                </button>
+
+                <button class="send-btn" onclick="sendMessage()">
+                    ➤
+                </button>
+
+            </div>
+
+            <input
+                type="file"
+                id="fileInput"
+                accept="image/*,video/*,.pdf,.doc,.docx"
+                style="display:none"
+                onchange="handleFile(event)"
+            >
+
+        </div>
+
+    `;
+
+    renderMessages();
+
+    renderContacts();
+}
+
+
+// ---------------------------------
+// DISPLAY MESSAGES
+// ---------------------------------
+
+function renderMessages() {
+
+    const contact = contacts.find(item => item.id === activeChat);
+
+    if (!contact) return;
+
+    const box = document.getElementById("messages");
+
+    box.innerHTML = '<div class="date-label">TODAY</div>';
+
+    contact.messages.forEach(message => {
+
+        const row = document.createElement("div");
+
+        row.className = "message " + message.type;
+
+        if (message.kind === "image") {
+
+            const image = document.createElement("img");
+
+            image.src = message.data;
+            image.className = "message-image";
+
+            row.appendChild(image);
+
+        } else if (message.kind === "audio") {
+
+            const audio = document.createElement("audio");
+
+            audio.controls = true;
+            audio.src = message.data;
+
+            row.appendChild(audio);
+
+        } else if (message.kind === "file") {
+
+            const file = document.createElement("a");
+
+            file.href = message.data;
+            file.download = message.fileName;
+            file.textContent = "📄 " + message.fileName;
+
+            row.appendChild(file);
+
+        } else {
+
+            row.textContent = message.text;
+
+        }
+
+        const time = document.createElement("span");
+
+        time.className = "message-time";
+
+        time.textContent =
+            message.time +
+            (message.type === "sent" ? " ✓✓" : "");
+
+        row.appendChild(time);
+
+        box.appendChild(row);
+
+    });
+
+    box.scrollTop = box.scrollHeight;
+}
+
+
+// ---------------------------------
+// SEND MESSAGE
+// ---------------------------------
+
+function sendMessage() {
+
+    const input = document.getElementById("messageInput");
+
+    if (!input) return;
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    const contact = contacts.find(item => item.id === activeChat);
+
+    if (!contact) return;
+
+    contact.messages.push({
+
+        type: "sent",
+        text: text,
+        time: getTime()
+
+    });
+
+    input.value = "";
+
+    renderMessages();
+    renderContacts();
+
+}
+
+
+// ---------------------------------
+// NEW CHAT
+// ---------------------------------
+
+function openNewChat() {
+
+    document.getElementById("newChatModal").style.display = "flex";
+
+}
+
+function closeNewChat() {
+
+    document.getElementById("newChatModal").style.display = "none";
+
+}
+
+function createNewChat() {
+
+    const input = document.getElementById("newChatId");
+
+    const id = input.value.trim();
+
+    if (!id) {
+
+        alert("Enter a JIBAD ID.");
+
+        return;
+    }
+
+    let contact = contacts.find(
+        item => item.id.toLowerCase() === id.toLowerCase()
+    );
+
+    if (!contact) {
+
+        contact = {
+
+            id: id,
+            name: id,
+            avatar: "👤",
+            online: false,
+            unread: 0,
+            messages: []
+
+        };
+
+        contacts.unshift(contact);
+
+    }
+
+    input.value = "";
+
+    closeNewChat();
+
+    openChat(contact.id);
+
+}
+
+
+// ---------------------------------
+// EMOJI
+// ---------------------------------
+
+function toggleEmoji() {
+
+    const picker = document.getElementById("emojiPicker");
+
+    picker.style.display =
+        picker.style.display === "flex" ? "none" : "flex";
+
+}
+
+function insertEmoji(emoji) {
+
+    const input = document.getElementById("messageInput");
+
+    input.value += emoji;
+
+    input.focus();
+
+}
+
+
+// ---------------------------------
+// FILE ATTACHMENTS
+// ---------------------------------
+
+function chooseFile() {
+
+    document.getElementById("fileInput").click();
+
+}
+
+function handleFile(event) {
+
+    const file = event.target.files[0];
+
+    if (!file || !activeChat) return;
+
+    if (file.size > 8 * 1024 * 1024) {
+
+        alert("Please select a file smaller than 8MB.");
+
+        event.target.value = "";
+
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        const contact = contacts.find(item => item.id === activeChat);
+
+        if (!contact) return;
+
+        let message;
+
+        if (file.type.startsWith("image/")) {
+
+            message = {
+
+                type: "sent",
+                kind: "image",
+                data: e.target.result,
+                text: file.name,
+                time: getTime()
+
+            };
+
+        } else {
+
+            message = {
+
+                type: "sent",
+                kind: "file",
+                data: e.target.result,
+                fileName: file.name,
+                text: file.name,
+                time: getTime()
+
+            };
+
+        }
+
+        contact.messages.push(message);
+
+        renderMessages();
+        renderContacts();
+
+    };
+
+    reader.readAsDataURL(file);
+
+    event.target.value = "";
+
+}
+
+
+// ---------------------------------
+// VOICE MESSAGE RECORDING
+// ---------------------------------
+
+let recorder = null;
+let audioChunks = [];
+
+async function recordVoice() {
+
+    const button = document.getElementById("recordButton");
+
+    if (recorder && recorder.state === "recording") {
+
+        recorder.stop();
+
+        button.classList.remove("recording");
+        button.textContent = "🎤";
+
+        return;
+    }
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+        alert("Voice recording requires HTTPS and browser permission.");
+
+        return;
+    }
+
+    try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        audioChunks = [];
+
+        recorder = new MediaRecorder(stream);
+
+        recorder.ondataavailable = event => {
+
+            if (event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+
+        };
+
+        recorder.onstop = () => {
+
+            const blob = new Blob(audioChunks, {
+                type: recorder.mimeType || "audio/webm"
+            });
+
+            const reader = new FileReader();
+
+            reader.onload = event => {
+
+                const contact = contacts.find(item => item.id === activeChat);
+
+                if (!contact) return;
+
+                contact.messages.push({
+
+                    type: "sent",
+                    kind: "audio",
+                    data: event.target.result,
+                    text: "Voice message",
+                    time: getTime()
+
+                });
+
+                renderMessages();
+                renderContacts();
+
+            };
+
+            reader.readAsDataURL(blob);
+
+            stream.getTracks().forEach(track => track.stop());
+
+        };
+
+        recorder.start();
+
+        button.classList.add("recording");
+        button.textContent = "⏹";
+
+    } catch (error) {
+
+        alert("Microphone permission was denied or unavailable.");
+
+    }
+
+}
+
+
+// ---------------------------------
+// CALL BUTTONS
+// ---------------------------------
+
+function startCall(type) {
+
+    if (type === "voice") {
+
+        alert("Voice calling requires JIBAD real-time calling integration.");
+
+    } else {
+
+        alert("Video calling requires JIBAD real-time video integration.");
+
+    }
+
+}
+
+
+// ---------------------------------
+// CONTACT INFORMATION
+// ---------------------------------
+
+function showContactInfo() {
+
+    const contact = contacts.find(item => item.id === activeChat);
+
+    if (!contact) return;
+
+    alert(
+        "Name: " + contact.name +
+        "\nJIBAD ID: " + contact.id +
+        "\nStatus: " + (contact.online ? "Online" : "Offline")
+    );
+
+}
+
+function showProfile() {
+
+    alert("JIBAD profile integration will be connected to your account.");
+
+}
+
+
+// ---------------------------------
+// MOBILE BACK BUTTON
+// ---------------------------------
+
+function backToChats() {
+
+    document.getElementById("app").classList.remove("chat-open");
+
+    activeChat = null;
+
+    renderContacts();
+
+}
+
+
+// ---------------------------------
+// HELPERS
+// ---------------------------------
+
+function getTime() {
+
+    return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+
+    })[char]);
+
+}
+
+
+// ---------------------------------
+// INITIALISE
+// ---------------------------------
+
+renderContacts();
+
+</script>
+
+</body>
+</html>
