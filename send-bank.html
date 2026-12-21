@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Send to Bank</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F3FAF5;
+    color: #18382A;
+    padding: 20px;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+.header {
+    background: linear-gradient(135deg, #1F4D30, #1B452C);
+    color: white;
+    padding: 22px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header a {
+    color: #ABE7AE;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header h2 {
+    margin-top: 18px;
+    font-size: 23px;
+}
+
+.header p {
+    color: #D6E8DB;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.card {
+    background: #F7FCF9;
+    border: 1px solid #E2ECE5;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #DDEBE1;
+    background: white;
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+    color: #18382A;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #34834E;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.account-name {
+    margin-top: 10px;
+    padding: 13px;
+    border-radius: 10px;
+    background: #EAF5ED;
+    color: #245D3D;
+    font-size: 13px;
+    display: none;
+}
+
+.button {
+    width: 100%;
+    padding: 16px;
+    background: #245D3D;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 25px;
+    cursor: pointer;
+}
+
+.back-button {
+    background: #E6F2E9;
+    color: #245D3D;
+    margin-top: 10px;
+}
+
+.review {
+    display: none;
+    margin-top: 20px;
+    background: #EAF5ED;
+    border: 1px solid #D5E8DA;
+    padding: 18px;
+    border-radius: 14px;
+}
+
+.review h3 {
+    margin-bottom: 15px;
+}
+
+.review p {
+    font-size: 13px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.warning {
+    background: #FFF5DD;
+    color: #805B12;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 18px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <a href="wallet.html">← Back to Wallet</a>
+        <h2>Send to Bank</h2>
+        <p>Transfer money to a bank account through JIBAD.</p>
+    </div>
+
+    <div class="card">
+
+        <form id="bankForm">
+
+            <label for="country">Select Country</label>
+            <select id="country" required>
+                <option value="NG">Nigeria</option>
+            </select>
+
+            <label for="bank">Select Bank</label>
+            <select id="bank" required>
+                <option value="">Choose recipient's bank</option>
+                <option>Access Bank</option>
+                <option>Citibank Nigeria</option>
+                <option>Ecobank Nigeria</option>
+                <option>Fidelity Bank</option>
+                <option>First Bank of Nigeria</option>
+                <option>Globus Bank</option>
+                <option>Guaranty Trust Bank (GTBank)</option>
+                <option>Heritage Bank</option>
+                <option>Jaiz Bank</option>
+                <option>Keystone Bank</option>
+                <option>Moniepoint MFB</option>
+                <option>Opay</option>
+                <option>Palmpay</option>
+                <option>Polaris Bank</option>
+                <option>PremiumTrust Bank</option>
+                <option>Providus Bank</option>
+                <option>Stanbic IBTC Bank</option>
+                <option>Standard Chartered Bank</option>
+                <option>Sterling Bank</option>
+                <option>SunTrust Bank</option>
+                <option>TAJBank</option>
+                <option>UBA</option>
+                <option>Union Bank</option>
+                <option>Unity Bank</option>
+                <option>Wema Bank</option>
+                <option>Zenith Bank</option>
+                <option>Other Bank</option>
+            </select>
+
+            <label for="accountNumber">Account Number</label>
+            <input
+                type="text"
+                id="accountNumber"
+                placeholder="Enter 10-digit account number"
+                inputmode="numeric"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                required
+            >
+
+            <div class="account-name" id="accountNameBox">
+                <strong>Account Name:</strong>
+                <span id="accountName">Awaiting verification</span>
+            </div>
+
+            <label for="amount">Amount (₦)</label>
+            <input
+                type="number"
+                id="amount"
+                placeholder="Enter amount"
+                min="1"
+                step="0.01"
+                required
+            >
+
+            <label for="description">Description (Optional)</label>
+            <textarea
+                id="description"
+                placeholder="What's this transfer for?"
+            ></textarea>
+
+            <button type="submit" class="button">
+                Review Transfer
+            </button>
+
+        </form>
+
+        <div class="review" id="reviewBox">
+
+            <h3>Transfer Review</h3>
+
+            <p><strong>Country:</strong> <span id="reviewCountry"></span></p>
+            <p><strong>Bank:</strong> <span id="reviewBank"></span></p>
+            <p><strong>Account Number:</strong> <span id="reviewAccount"></span></p>
+            <p><strong>Account Name:</strong> <span id="reviewName"></span></p>
+            <p><strong>Amount:</strong> <span id="reviewAmount"></span></p>
+            <p><strong>Description:</strong> <span id="reviewDescription"></span></p>
+
+            <div class="warning">
+                Bank account verification and actual transfers are not connected yet.
+                No money will be debited or transferred from this demonstration.
+            </div>
+
+            <button type="button" class="button" id="confirmButton">
+                Confirm Transfer
+            </button>
+
+            <button type="button" class="button back-button" id="editButton">
+                Edit Details
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        JIBAD Bank Transfer
+    </div>
+
+</div>
+
+<script>
+const bankForm = document.getElementById("bankForm");
+const accountNumber = document.getElementById("accountNumber");
+const accountNameBox = document.getElementById("accountNameBox");
+
+accountNumber.addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+    accountNameBox.style.display = "none";
+});
+
+bankForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const bank = document.getElementById("bank").value;
+    const account = accountNumber.value;
+    const amount = document.getElementById("amount").value;
+    const description = document.getElementById("description").value;
+
+    if (!bank || account.length !== 10 || !amount || Number(amount) <= 0) {
+        alert("Please enter valid transfer details.");
+        return;
+    }
+
+    // Account-name lookup requires a connected bank verification service.
+    document.getElementById("reviewCountry").textContent = "Nigeria";
+    document.getElementById("reviewBank").textContent = bank;
+    document.getElementById("reviewAccount").textContent = account;
+    document.getElementById("reviewName").textContent =
+        "Not yet verified";
+    document.getElementById("reviewAmount").textContent =
+        "₦" + Number(amount).toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    document.getElementById("reviewDescription").textContent =
+        description || "No description";
+
+    document.getElementById("reviewBox").style.display = "block";
+
+    document.getElementById("reviewBox").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
+
+document.getElementById("editButton").addEventListener("click", function() {
+    document.getElementById("reviewBox").style.display = "none";
+});
+
+document.getElementById("confirmButton").addEventListener("click", function() {
+    alert(
+        "JIBAD bank transfers are not connected yet. No money has been sent."
+    );
+});
+</script>
+
+</body>
+</html>
