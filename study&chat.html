@@ -1,1 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD Study & Chat</title>
 
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: Arial, Helvetica, sans-serif;
+background: #effaf3;
+color: #06452d;
+overflow-x: hidden;
+}
+
+.page {
+width: 100%;
+min-height: 100vh;
+padding: 20px 15px 60px;
+position: relative;
+overflow: hidden;
+background: linear-gradient(150deg, #e9f9ef, #f4fbf6);
+}
+
+.container {
+width: 100%;
+max-width: 650px;
+margin: auto;
+position: relative;
+z-index: 2;
+}
+
+.header {
+background: linear-gradient(135deg, #008b4b, #00472a);
+border-radius: 25px;
+padding: 25px 20px;
+color: white;
+margin-bottom: 20px;
+position: relative;
+overflow: hidden;
+}
+
+.brand {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.brand img {
+width: 48px;
+height: 48px;
+object-fit: contain;
+}
+
+.brand h1 {
+font-size: 27px;
+font-weight: 800;
+}
+
+.header h2 {
+font-size: 23px;
+margin-top: 25px;
+}
+
+.header p {
+font-size: 14px;
+margin-top: 8px;
+color: #d5f5df;
+line-height: 1.5;
+}
+
+.search-box {
+width: 100%;
+height: 65px;
+border: 2px solid #d6ecdf;
+border-radius: 40px;
+background: #fafffb;
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 0 18px;
+margin-bottom: 22px;
+}
+
+.search-box span {
+font-size: 25px;
+}
+
+.search-box input {
+width: 100%;
+min-width: 0;
+border: none;
+outline: none;
+background: transparent;
+font-size: 15px;
+}
+
+.section-title {
+font-size: 19px;
+font-weight: 750;
+margin: 22px 3px 13px;
+color: #06452d;
+}
+
+.grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 13px;
+}
+
+.card {
+border: 2px solid #dceee2;
+background: rgba(255,255,255,0.4);
+border-radius: 19px;
+min-height: 145px;
+padding: 15px 12px;
+display: flex;
+align-items: center;
+gap: 10px;
+position: relative;
+cursor: pointer;
+overflow: hidden;
+transition: 0.2s;
+}
+
+.card:active {
+transform: scale(0.98);
+}
+
+.icon-box {
+width: 58px;
+height: 60px;
+min-width: 58px;
+border-radius: 16px;
+background: #a2e9ad;
+display: flex;
+justify-content: center;
+align-items: center;
+font-size: 31px;
+}
+
+.card-info {
+min-width: 0;
+flex: 1;
+padding-right: 8px;
+}
+
+.card h3 {
+font-size: 15px;
+color: #073e2b;
+margin-bottom: 7px;
+line-height: 1.3;
+}
+
+.card p {
+font-size: 11px;
+color: #77817e;
+line-height: 1.5;
+}
+
+.arrow {
+position: absolute;
+right: 6px;
+top: 50%;
+transform: translateY(-50%);
+font-size: 25px;
+color: #155c3b;
+}
+
+.feature-card {
+width: 100%;
+border: 2px solid #dceee2;
+border-radius: 20px;
+padding: 17px;
+margin-bottom: 13px;
+background: rgba(255,255,255,0.4);
+display: flex;
+align-items: center;
+gap: 15px;
+cursor: pointer;
+}
+
+.feature-card .icon-box {
+width: 65px;
+height: 65px;
+min-width: 65px;
+font-size: 34px;
+}
+
+.feature-info {
+flex: 1;
+}
+
+.feature-info h3 {
+font-size: 16px;
+margin-bottom: 6px;
+}
+
+.feature-info p {
+font-size: 12px;
+color: #77817e;
+line-height: 1.5;
+}
+
+.feature-arrow {
+font-size: 29px;
+color: #155c3b;
+}
+
+.id-box {
+background: linear-gradient(135deg, #008b4b, #00552e);
+border-radius: 20px;
+padding: 20px;
+color: white;
+margin-bottom: 20px;
+}
+
+.id-box h3 {
+font-size: 18px;
+margin-bottom: 8px;
+}
+
+.id-box p {
+color: #d5f5df;
+font-size: 13px;
+margin-bottom: 15px;
+}
+
+.id-search {
+display: flex;
+gap: 8px;
+}
+
+.id-search input {
+flex: 1;
+min-width: 0;
+height: 48px;
+border: none;
+outline: none;
+border-radius: 10px;
+padding: 0 12px;
+font-size: 14px;
+}
+
+.id-search button {
+border: none;
+border-radius: 10px;
+background: #a4edb2;
+color: #06452d;
+font-weight: bold;
+padding: 0 15px;
+}
+
+.bottom-note {
+text-align: center;
+font-size: 12px;
+color: #83948a;
+margin-top: 30px;
+}
+
+.leaf {
+position: fixed;
+width: 120px;
+height: 65px;
+background: rgba(102,204,132,0.16);
+border-radius: 100% 0 100% 0;
+pointer-events: none;
+}
+
+.leaf-one {
+bottom: 0;
+left: -35px;
+transform: rotate(-25deg);
+}
+
+.leaf-two {
+bottom: 0;
+right: -35px;
+transform: rotate(25deg);
+}
+
+@media(max-width:420px) {
+.page {
+padding: 13px 11px 45px;
+}
+
+.header {
+padding: 20px 16px;
+}
+
+.brand h1 {
+font-size: 24px;
+}
+
+.header h2 {
+font-size: 21px;
+}
+
+.grid {
+gap: 10px;
+}
+
+.card {
+min-height: 135px;
+padding: 11px 8px;
+gap: 8px;
+}
+
+.icon-box {
+width: 49px;
+height: 52px;
+min-width: 49px;
+font-size: 27px;
+}
+
+.card h3 {
+font-size: 13px;
+}
+
+.card p {
+font-size: 10px;
+}
+
+.feature-card {
+padding: 13px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<main class="container">
+
+<header class="header">
+
+<div class="brand">
+<img src="https://img0918.vercel.app" alt="JIBAD Logo">
+<h1>JIBAD</h1>
+</div>
+
+<h2>Study & Chat</h2>
+
+<p>
+Connect with people, share ideas, discover books
+and grow your knowledge.
+</p>
+
+</header>
+
+<div class="search-box">
+<span>⌕</span>
+<input type="text" id="searchInput"
+placeholder="Search people, books, communities...">
+</div>
+
+<section class="id-box">
+
+<h3>Message via JIBAD ID</h3>
+
+<p>Connect with anyone using their unique JIBAD ID.</p>
+
+<div class="id-search">
+<input type="text" id="jibadID"
+placeholder="Enter JIBAD ID">
+
+<button onclick="findUser()">Find</button>
+</div>
+
+</section>
+
+<h3 class="section-title">Communication</h3>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon-box">💬</div>
+<div class="card-info">
+<h3>Chats</h3>
+<p>Private and group messages</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+<div class="card">
+<div class="icon-box">🌍</div>
+<div class="card-info">
+<h3>Stream</h3>
+<p>Posts, pictures and videos</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+<div class="card">
+<div class="icon-box">👥</div>
+<div class="card-info">
+<h3>Communities</h3>
+<p>Discover and join groups</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+<div class="card">
+<div class="icon-box">📞</div>
+<div class="card-info">
+<h3>Calls</h3>
+<p>Voice and video calls</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+</div>
+
+<h3 class="section-title">Learning & Discovery</h3>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon-box">📚</div>
+<div class="card-info">
+<h3>Explore Books</h3>
+<p>Novels and educational books</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+<div class="card">
+<div class="icon-box">🤖</div>
+<div class="card-info">
+<h3>AI Study Assistant</h3>
+<p>Ask questions and learn</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+<div class="card">
+<div class="icon-box">🎓</div>
+<div class="card-info">
+<h3>Study Rooms</h3>
+<p>Learn together with others</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+<div class="card">
+<div class="icon-box">📺</div>
+<div class="card-info">
+<h3>Live Classes</h3>
+<p>Teach and attend lessons</p>
+</div>
+<span class="arrow">›</span>
+</div>
+
+</div>
+
+<h3 class="section-title">Your Library</h3>
+
+<div class="feature-card">
+<div class="icon-box">🔖</div>
+<div class="feature-info">
+<h3>Saved Items</h3>
+<p>Your saved books, posts and messages.</p>
+</div>
+<span class="feature-arrow">›</span>
+</div>
+
+<div class="feature-card">
+<div class="icon-box">📝</div>
+<div class="feature-info">
+<h3>My Notes</h3>
+<p>Keep your personal learning notes.</p>
+</div>
+<span class="feature-arrow">›</span>
+</div>
+
+<div class="feature-card">
+<div class="icon-box">📖</div>
+<div class="feature-info">
+<h3>Reading History</h3>
+<p>Continue reading where you stopped.</p>
+</div>
+<span class="feature-arrow">›</span>
+</div>
+
+<p class="bottom-note">
+JIBAD Study & Chat · Connect. Learn. Grow.
+</p>
+
+</main>
+
+<div class="leaf leaf-one"></div>
+<div class="leaf leaf-two"></div>
+
+</div>
+
+<script>
+const searchInput = document.getElementById("searchInput");
+
+searchInput.addEventListener("input", function() {
+
+const value = this.value.toLowerCase();
+
+document.querySelectorAll(".card, .feature-card").forEach(card => {
+
+const text = card.innerText.toLowerCase();
+
+card.style.display = text.includes(value) ? "flex" : "none";
+
+});
+
+});
+
+function findUser() {
+
+const id = document.getElementById("jibadID").value.trim();
+
+if (!id) {
+alert("Please enter a JIBAD ID.");
+return;
+}
+
+alert("Connect the JIBAD user database to search for: " + id);
+
+}
+</script>
+
+</body>
+</html>
