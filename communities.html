@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD Communities</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#F3FAF5;
+ color:#18382A;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.header{
+ background:linear-gradient(135deg,#1F4D30,#1B452C);
+ color:white;padding:20px;
+}
+.header-inner{
+ max-width:1100px;margin:auto;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:15px;
+}
+.brand{font-size:23px;font-weight:bold}
+.brand span{color:#ABE7AE}
+.back{
+ color:white;text-decoration:none;
+ border:1px solid #ffffff55;
+ padding:10px 15px;border-radius:10px;
+}
+.container{max-width:1100px;margin:25px auto;padding:0 16px}
+.welcome{
+ background:linear-gradient(135deg,#245D3D,#123E29);
+ color:white;padding:25px;border-radius:18px;
+ margin-bottom:22px;
+}
+.welcome h1{font-size:25px;margin-bottom:8px}
+.welcome p{color:#d9eadf;line-height:1.5}
+.top-actions{
+ display:flex;gap:10px;flex-wrap:wrap;margin-top:18px
+}
+.primary,.secondary{
+ border:0;border-radius:10px;padding:12px 17px;font-weight:bold
+}
+.primary{background:#ABE7AE;color:#18382A}
+.secondary{background:white;color:#214B35}
+.search-area{
+ display:flex;gap:10px;margin:20px 0;
+}
+.search-area input{
+ flex:1;min-width:0;padding:14px;
+ border:1px solid #DDEBE1;border-radius:12px;
+ background:white;outline:none;
+}
+.section-heading{
+ display:flex;align-items:center;
+ justify-content:space-between;gap:10px;
+ margin:25px 0 14px;
+}
+.section-heading h2{font-size:19px}
+.section-heading small{color:#7B8981}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;
+ padding-bottom:8px;margin-bottom:18px;
+}
+.category{
+ white-space:nowrap;border:1px solid #DDEBE1;
+ background:white;color:#365443;
+ padding:10px 15px;border-radius:25px;
+}
+.category.active{background:#1F4D30;color:white;border-color:#1F4D30}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:15px;
+}
+.card{
+ background:#F7FCF9;border:1px solid #E2ECE5;
+ border-radius:16px;padding:17px;
+}
+.community-icon{
+ width:55px;height:55px;border-radius:15px;
+ background:#ABE7AE;display:flex;
+ align-items:center;justify-content:center;
+ font-size:27px;margin-bottom:13px;
+}
+.card h3{font-size:17px;margin-bottom:7px}
+.card p{
+ color:#718078;font-size:13px;
+ line-height:1.5;margin-bottom:12px;
+}
+.meta{
+ display:flex;justify-content:space-between;
+ color:#7B8981;font-size:12px;margin:12px 0;
+}
+.card-bottom{
+ display:flex;align-items:center;
+ justify-content:space-between;gap:8px;
+}
+.join-btn{
+ border:0;background:#1F4D30;color:white;
+ padding:10px 15px;border-radius:9px;
+}
+.join-btn.joined{background:#E3F2E7;color:#245D3D}
+.open-btn{
+ background:transparent;border:0;
+ color:#245D3D;font-weight:bold;
+}
+.empty{
+ display:none;text-align:center;padding:35px;
+ background:white;border-radius:14px;color:#718078;
+}
+.my-community{
+ background:white;border:1px solid #E2ECE5;
+ border-radius:14px;padding:15px;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:10px;
+ margin-bottom:10px;
+}
+.my-community button{
+ border:0;background:#E3F2E7;color:#245D3D;
+ padding:9px 12px;border-radius:8px;
+}
+footer{
+ text-align:center;color:#87948C;
+ font-size:12px;padding:30px 10px;
+}
+.modal{
+ display:none;position:fixed;inset:0;
+ background:#0008;z-index:10;
+ align-items:center;justify-content:center;
+ padding:15px;
+}
+.modal-box{
+ width:100%;max-width:480px;
+ max-height:90vh;overflow:auto;
+ background:white;border-radius:17px;padding:22px;
+}
+.modal-box h2{margin-bottom:15px}
+.modal-box input,.modal-box textarea,.modal-box select{
+ width:100%;padding:13px;margin:7px 0 13px;
+ border:1px solid #DDEBE1;border-radius:9px;
+ outline:none;background:white;
+}
+.modal-box textarea{min-height:100px;resize:vertical}
+.modal-actions{display:flex;gap:10px;margin-top:8px}
+.modal-actions button{flex:1}
+.close{
+ float:right;border:0;background:#EAF3EC;
+ padding:7px 11px;border-radius:8px;
+}
+.discussion-post{
+ padding:14px;background:#F7FCF9;
+ border:1px solid #E2ECE5;border-radius:12px;
+ margin:12px 0;
+}
+.discussion-post small{color:#7B8981}
+.discussion-post p{margin:9px 0;line-height:1.5}
+.post-area textarea{
+ width:100%;padding:12px;border:1px solid #DDEBE1;
+ border-radius:10px;min-height:85px;margin:12px 0;
+}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+ .grid{grid-template-columns:1fr}
+ .welcome h1{font-size:22px}
+ .header{padding:16px}
+ .search-area{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <div class="header-inner">
+  <div class="brand">JIBAD<span> Communities</span></div>
+  <a class="back" href="study%26chat.html">← Back</a>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="welcome">
+  <h1>Find your people. Build together.</h1>
+  <p>Discover communities, meet people with similar interests, share ideas and have meaningful discussions.</p>
+  <div class="top-actions">
+   <button class="primary" onclick="openCreate()">＋ Create Community</button>
+   <button class="secondary" onclick="showMyCommunities()">My Communities</button>
+  </div>
+ </section>
+
+ <div class="search-area">
+  <input type="search" id="searchInput" placeholder="Search communities or interests..." oninput="renderCommunities()">
+ </div>
+
+ <section id="mySection" style="display:none">
+  <div class="section-heading">
+   <h2>My Communities</h2>
+   <button class="open-btn" onclick="hideMyCommunities()">Close ✕</button>
+  </div>
+  <div id="myList"></div>
+ </section>
+
+ <div class="section-heading">
+  <h2>Explore Communities</h2>
+  <small id="communityCount">Discover new groups</small>
+ </div>
+
+ <div class="categories">
+  <button class="category active" onclick="filterCategory('All',this)">All</button>
+  <button class="category" onclick="filterCategory('Technology',this)">Technology</button>
+  <button class="category" onclick="filterCategory('Business',this)">Business</button>
+  <button class="category" onclick="filterCategory('Education',this)">Education</button>
+  <button class="category" onclick="filterCategory('Gaming',this)">Gaming</button>
+  <button class="category" onclick="filterCategory('Lifestyle',this)">Lifestyle</button>
+  <button class="category" onclick="filterCategory('Entertainment',this)">Entertainment</button>
+ </div>
+
+ <div class="grid" id="communityGrid"></div>
+ <div class="empty" id="emptyMessage">No communities found. Try another search.</div>
+
+ <footer>JIBAD Communities · Connect, share and grow.</footer>
+</main>
+
+<!-- CREATE COMMUNITY MODAL -->
+<div class="modal" id="createModal">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal('createModal')">✕</button>
+  <h2>Create a Community</h2>
+
+  <label>Community name</label>
+  <input id="newName" placeholder="e.g. Nigerian Developers">
+
+  <label>Category</label>
+  <select id="newCategory">
+   <option>Technology</option>
+   <option>Business</option>
+   <option>Education</option>
+   <option>Gaming</option>
+   <option>Lifestyle</option>
+   <option>Entertainment</option>
+   <option>Other</option>
+  </select>
+
+  <label>Community description</label>
+  <textarea id="newDescription" placeholder="What is this community about?"></textarea>
+
+  <label>Community icon (emoji)</label>
+  <input id="newIcon" maxlength="4" placeholder="🌍">
+
+  <div class="modal-actions">
+   <button class="secondary" onclick="closeModal('createModal')">Cancel</button>
+   <button class="primary" onclick="createCommunity()">Create</button>
+  </div>
+ </div>
+</div>
+
+<!-- COMMUNITY DISCUSSION MODAL -->
+<div class="modal" id="discussionModal">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal('discussionModal')">✕</button>
+  <div id="discussionHeader"></div>
+
+  <div class="post-area">
+   <textarea id="postText" placeholder="Share something with this community..."></textarea>
+   <button class="primary" onclick="publishPost()">Publish Post</button>
+  </div>
+
+  <div class="section-heading">
+   <h2>Community Discussion</h2>
+  </div>
+  <div id="discussionPosts"></div>
+ </div>
+</div>
+
+<script>
+const defaultCommunities = [
+ {id:1,name:"JIBAD Developers",category:"Technology",icon:"💻",description:"A home for developers, designers and people building amazing digital products.",members:1250,joined:false,posts:[]},
+ {id:2,name:"African Entrepreneurs",category:"Business",icon:"🚀",description:"Share business ideas, opportunities, experiences and learn from other entrepreneurs.",members:890,joined:false,posts:[]},
+ {id:3,name:"Learn Programming",category:"Education",icon:"📚",description:"Learn HTML, CSS, JavaScript, Python and other programming languages together.",members:2100,joined:false,posts:[]},
+ {id:4,name:"Mobile Gamers",category:"Gaming",icon:"🎮",description:"Meet gamers, discuss games and share your gaming experiences.",members:760,joined:false,posts:[]},
+ {id:5,name:"Crypto & Blockchain",category:"Technology",icon:"⛓️",description:"Discuss blockchain technology, decentralised apps and Web3 development.",members:1650,joined:false,posts:[]},
+ {id:6,name:"Music & Entertainment",category:"Entertainment",icon:"🎵",description:"Talk about music, movies, entertainment and the latest releases.",members:940,joined:false,posts:[]},
+ {id:7,name:"Personal Growth",category:"Lifestyle",icon:"🌱",description:"A positive space for learning, motivation, habits and personal development.",members:680,joined:false,posts:[]},
+ {id:8,name:"Student Community",category:"Education",icon:"🎓",description:"Students sharing study tips, resources and educational opportunities.",members:1120,joined:false,posts:[]},
+ {id:9,name:"Business Ideas",category:"Business",icon:"💡",description:"Explore business ideas, discuss opportunities and help each other grow.",members:530,joined:false,posts:[]}
+];
+
+let communities = JSON.parse(localStorage.getItem("jibadCommunities") || "null") || defaultCommunities;
+let selectedCategory = "All";
+let activeCommunityId = null;
+
+function saveData(){
+ localStorage.setItem("jibadCommunities",JSON.stringify(communities));
+}
+
+function renderCommunities(){
+ const grid=document.getElementById("communityGrid");
+ const search=document.getElementById("searchInput").value.toLowerCase();
+
+ const filtered=communities.filter(c=>{
+  const categoryMatch=selectedCategory==="All" || c.category===selectedCategory;
+  const searchMatch=c.name.toLowerCase().includes(search) ||
+  c.description.toLowerCase().includes(search) ||
+  c.category.toLowerCase().includes(search);
+  return categoryMatch && searchMatch;
+ });
+
+ grid.innerHTML="";
+ document.getElementById("emptyMessage").style.display=filtered.length?"none":"block";
+ document.getElementById("communityCount").textContent=filtered.length+" communities";
+
+ filtered.forEach(c=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const icon=document.createElement("div");
+  icon.className="community-icon";
+  icon.textContent=c.icon;
+
+  const title=document.createElement("h3");
+  title.textContent=c.name;
+
+  const description=document.createElement("p");
+  description.textContent=c.description;
+
+  const meta=document.createElement("div");
+  meta.className="meta";
+  meta.innerHTML="<span>"+escapeHTML(c.category)+"</span><span>"+Number(c.members).toLocaleString()+" members</span>";
+
+  const bottom=document.createElement("div");
+  bottom.className="card-bottom";
+
+  const join=document.createElement("button");
+  join.className="join-btn "+(c.joined?"joined":"");
+  join.textContent=c.joined?"Joined ✓":"Join Community";
+  join.onclick=()=>toggleJoin(c.id);
+
+  const open=document.createElement("button");
+  open.className="open-btn";
+  open.textContent="Open →";
+  open.onclick=()=>openDiscussion(c.id);
+
+  bottom.append(join,open);
+  card.append(icon,title,description,meta,bottom);
+  grid.appendChild(card);
+ });
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+function filterCategory(category,button){
+ selectedCategory=category;
+ document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderCommunities();
+}
+
+function toggleJoin(id){
+ const c=communities.find(x=>x.id===id);
+ if(!c)return;
+ c.joined=!c.joined;
+ c.members=Math.max(0,c.members+(c.joined?1:-1));
+ saveData();
+ renderCommunities();
+ renderMyCommunities();
+}
+
+function showMyCommunities(){
+ document.getElementById("mySection").style.display="block";
+ renderMyCommunities();
+ document.getElementById("mySection").scrollIntoView({behavior:"smooth"});
+}
+
+function hideMyCommunities(){
+ document.getElementById("mySection").style.display="none";
+}
+
+function renderMyCommunities(){
+ const list=document.getElementById("myList");
+ list.innerHTML="";
+ const joined=communities.filter(c=>c.joined);
+
+ if(!joined.length){
+  list.innerHTML="<p style='color:#7B8981;padding:12px 0'>You haven't joined any communities yet.</p>";
+  return;
+ }
+
+ joined.forEach(c=>{
+  const row=document.createElement("div");
+  row.className="my-community";
+
+  const info=document.createElement("div");
+  info.textContent=c.icon+" "+c.name;
+
+  const open=document.createElement("button");
+  open.textContent="Open";
+  open.onclick=()=>openDiscussion(c.id);
+
+  row.append(info,open);
+  list.appendChild(row);
+ });
+}
+
+function openCreate(){
+ document.getElementById("createModal").style.display="flex";
+}
+
+function createCommunity(){
+ const name=document.getElementById("newName").value.trim();
+ const category=document.getElementById("newCategory").value;
+ const description=document.getElementById("newDescription").value.trim();
+ const icon=document.getElementById("newIcon").value.trim()||"🌍";
+
+ if(!name||!description){
+  alert("Please enter a community name and description.");
+  return;
+ }
+
+ communities.unshift({
+  id:Date.now(),
+  name,category,description,icon,
+  members:1,joined:true,posts:[]
+ });
+
+ saveData();
+ renderCommunities();
+ renderMyCommunities();
+ closeModal("createModal");
+
+ document.getElementById("newName").value="";
+ document.getElementById("newDescription").value="";
+ document.getElementById("newIcon").value="";
+ alert("Community created!");
+}
+
+function openDiscussion(id){
+ const c=communities.find(x=>x.id===id);
+ if(!c)return;
+ activeCommunityId=id;
+
+ document.getElementById("discussionHeader").innerHTML=
+  "<div class='community-icon'>"+escapeHTML(c.icon)+"</div>"+
+  "<h2>"+escapeHTML(c.name)+"</h2>"+
+  "<p style='color:#718078;margin-top:8px'>"+escapeHTML(c.description)+"</p>"+
+  "<p style='color:#718078;margin-top:8px;font-size:13px'>"+Number(c.members).toLocaleString()+" members · "+escapeHTML(c.category)+"</p>";
+
+ renderPosts();
+ document.getElementById("discussionModal").style.display="flex";
+}
+
+function renderPosts(){
+ const c=communities.find(x=>x.id===activeCommunityId);
+ const area=document.getElementById("discussionPosts");
+ area.innerHTML="";
+
+ if(!c.posts || !c.posts.length){
+  area.innerHTML="<p style='color:#7B8981;padding:15px 0'>No discussions yet. Start the conversation!</p>";
+  return;
+ }
+
+ [...c.posts].reverse().forEach(post=>{
+  const box=document.createElement("div");
+  box.className="discussion-post";
+
+  const author=document.createElement("strong");
+  author.textContent=post.author;
+
+  const date=document.createElement("small");
+  date.textContent=" · "+post.date;
+
+  const message=document.createElement("p");
+  message.textContent=post.text;
+
+  box.append(author,date,message);
+  area.appendChild(box);
+ });
+}
+
+function publishPost(){
+ const text=document.getElementById("postText").value.trim();
+ if(!text)return alert("Write something first.");
+
+ const c=communities.find(x=>x.id===activeCommunityId);
+ if(!c)return;
+
+ if(!c.joined){
+  return alert("Join this community before posting.");
+ }
+
+ c.posts=c.posts||[];
+ c.posts.push({
+  author:"You",
+  text,
+  date:new Date().toLocaleString()
+ });
+
+ document.getElementById("postText").value="";
+ saveData();
+ renderPosts();
+}
+
+function closeModal(id){
+ document.getElementById(id).style.display="none";
+}
+
+document.querySelectorAll(".modal").forEach(modal=>{
+ modal.addEventListener("click",e=>{
+  if(e.target===modal)modal.style.display="none";
+ });
+});
+
+renderCommunities();
+</script>
+
+</body>
+</html>
