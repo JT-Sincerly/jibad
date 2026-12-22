@@ -78,7 +78,7 @@ label {
     margin: 15px 0 7px;
 }
 
-input {
+input, select {
     width: 100%;
     padding: 15px;
     border: 1px solid #DDEBE1;
@@ -86,10 +86,18 @@ input {
     border-radius: 11px;
     outline: none;
     font-size: 15px;
+    color: #18382A;
 }
 
-input:focus {
+input:focus, select:focus {
     border-color: #398A55;
+}
+
+.country-note {
+    font-size: 12px;
+    color: #7B8981;
+    margin-top: 7px;
+    line-height: 1.5;
 }
 
 .main-btn {
@@ -132,8 +140,11 @@ input:focus {
     <div id="authSection">
 
         <div class="tabs">
-            <button id="loginTab" class="active" type="button" onclick="showLogin()">Login</button>
-            <button id="registerTab" type="button" onclick="showRegister()">Register</button>
+            <button id="loginTab" class="active"
+                type="button" onclick="showLogin()">Login</button>
+
+            <button id="registerTab"
+                type="button" onclick="showRegister()">Register</button>
         </div>
 
         <form id="authForm">
@@ -141,41 +152,37 @@ input:focus {
             <div id="nameFields" class="hidden">
 
                 <label>Full name</label>
-                <input
-                    type="text"
-                    id="fullName"
+                <input type="text" id="fullName"
                     placeholder="Enter your full name"
-                    autocomplete="name"
-                >
+                    autocomplete="name">
 
                 <label>Username</label>
-                <input
-                    type="text"
-                    id="username"
+                <input type="text" id="username"
                     placeholder="Choose a username"
-                    autocomplete="username"
-                >
+                    autocomplete="username">
+
+                <label>Your country</label>
+                <select id="country">
+                    <option value="">Detecting your country...</option>
+                </select>
+
+                <div class="country-note">
+                    Your country determines your default JIBAD
+                    currency. You can correct the selection if necessary.
+                </div>
 
             </div>
 
             <label>Email address</label>
-            <input
-                type="email"
-                id="email"
+            <input type="email" id="email"
                 placeholder="Enter your email"
-                autocomplete="email"
-                required
-            >
+                autocomplete="email" required>
 
             <label>Password</label>
-            <input
-                type="password"
-                id="password"
+            <input type="password" id="password"
                 placeholder="At least 8 characters"
                 minlength="8"
-                autocomplete="current-password"
-                required
-            >
+                autocomplete="current-password" required>
 
             <button class="main-btn" id="submitBtn" type="submit">
                 Login to JIBAD
@@ -190,9 +197,11 @@ input:focus {
 </div>
 
 <script>
-const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+const SUPABASE_URL =
+    "https://neqsgepqbgbmznxwbvlo.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+const SUPABASE_KEY =
+    "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
@@ -202,10 +211,127 @@ const db = window.supabase.createClient(
 const DASHBOARD_URL = "index.html";
 
 let currentMode = "login";
+let detectedCountry = "NG";
 
 const authForm = document.getElementById("authForm");
 const message = document.getElementById("message");
 const submitBtn = document.getElementById("submitBtn");
+const countrySelect = document.getElementById("country");
+
+const countries = [
+    ["NG", "Nigeria", "NGN", "₦"],
+    ["US", "United States", "USD", "$"],
+    ["GH", "Ghana", "GHS", "₵"],
+    ["CN", "China", "CNY", "¥"],
+    ["GB", "United Kingdom", "GBP", "£"],
+    ["CA", "Canada", "CAD", "$"],
+    ["ZA", "South Africa", "ZAR", "R"],
+    ["KE", "Kenya", "KES", "KSh"],
+    ["UG", "Uganda", "UGX", "USh"],
+    ["TZ", "Tanzania", "TZS", "TSh"],
+    ["RW", "Rwanda", "RWF", "FRw"],
+    ["EG", "Egypt", "EGP", "E£"],
+    ["MA", "Morocco", "MAD", "DH"],
+    ["IN", "India", "INR", "₹"],
+    ["JP", "Japan", "JPY", "¥"],
+    ["AU", "Australia", "AUD", "$"],
+    ["NZ", "New Zealand", "NZD", "$"],
+    ["DE", "Germany", "EUR", "€"],
+    ["FR", "France", "EUR", "€"],
+    ["IT", "Italy", "EUR", "€"],
+    ["ES", "Spain", "EUR", "€"],
+    ["NL", "Netherlands", "EUR", "€"],
+    ["BE", "Belgium", "EUR", "€"],
+    ["IE", "Ireland", "EUR", "€"],
+    ["PT", "Portugal", "EUR", "€"],
+    ["CH", "Switzerland", "CHF", "CHF"],
+    ["SE", "Sweden", "SEK", "kr"],
+    ["NO", "Norway", "NOK", "kr"],
+    ["DK", "Denmark", "DKK", "kr"],
+    ["PL", "Poland", "PLN", "zł"],
+    ["BR", "Brazil", "BRL", "R$"],
+    ["MX", "Mexico", "MXN", "$"],
+    ["AR", "Argentina", "ARS", "$"],
+    ["TR", "Turkey", "TRY", "₺"],
+    ["SA", "Saudi Arabia", "SAR", "﷼"],
+    ["AE", "United Arab Emirates", "AED", "د.إ"],
+    ["SG", "Singapore", "SGD", "$"],
+    ["MY", "Malaysia", "MYR", "RM"],
+    ["ID", "Indonesia", "IDR", "Rp"],
+    ["TH", "Thailand", "THB", "฿"],
+    ["PH", "Philippines", "PHP", "₱"],
+    ["KR", "South Korea", "KRW", "₩"],
+    ["PK", "Pakistan", "PKR", "₨"],
+    ["BD", "Bangladesh", "BDT", "৳"],
+    ["ET", "Ethiopia", "ETB", "Br"],
+    ["CM", "Cameroon", "XAF", "FCFA"],
+    ["SN", "Senegal", "XOF", "CFA"],
+    ["CI", "Ivory Coast", "XOF", "CFA"],
+    ["UG", "Uganda", "UGX", "USh"]
+];
+
+function getCountryInfo(code) {
+    return countries.find(item => item[0] === code);
+}
+
+function getCurrency(code) {
+    const country = getCountryInfo(code);
+    return country ? country[2] : "USD";
+}
+
+function populateCountries(selectedCode) {
+
+    countrySelect.innerHTML = "";
+
+    countries.forEach(country => {
+
+        const option = document.createElement("option");
+
+        option.value = country[0];
+
+        option.textContent =
+            country[1] + " (" + country[2] + " " + country[3] + ")";
+
+        countrySelect.appendChild(option);
+
+    });
+
+    countrySelect.value =
+        getCountryInfo(selectedCode) ? selectedCode : "NG";
+}
+
+async function detectCountry() {
+
+    try {
+
+        const response = await fetch(
+            "https://ipapi.co/json/",
+            { signal: AbortSignal.timeout(7000) }
+        );
+
+        if (!response.ok) {
+            throw new Error("Country detection unavailable");
+        }
+
+        const data = await response.json();
+
+        if (data.country_code &&
+            getCountryInfo(data.country_code)) {
+
+            detectedCountry = data.country_code;
+
+        }
+
+    } catch (error) {
+
+        console.log("Using default country selection.");
+
+    }
+
+    populateCountries(detectedCountry);
+}
+
+detectCountry();
 
 function showLogin() {
 
@@ -218,10 +344,12 @@ function showLogin() {
 
     document.getElementById("fullName").required = false;
     document.getElementById("username").required = false;
+    countrySelect.required = false;
 
     submitBtn.textContent = "Login to JIBAD";
 
-    document.getElementById("password").autocomplete = "current-password";
+    document.getElementById("password").autocomplete =
+        "current-password";
 
     message.textContent = "";
 }
@@ -237,12 +365,18 @@ function showRegister() {
 
     document.getElementById("fullName").required = true;
     document.getElementById("username").required = true;
+    countrySelect.required = true;
 
     submitBtn.textContent = "Create JIBAD Account";
 
-    document.getElementById("password").autocomplete = "new-password";
+    document.getElementById("password").autocomplete =
+        "new-password";
 
     message.textContent = "";
+
+    if (!countrySelect.options.length) {
+        populateCountries(detectedCountry);
+    }
 }
 
 async function enterDashboard() {
@@ -252,7 +386,9 @@ async function enterDashboard() {
     const { data, error } = await db.auth.getUser();
 
     if (error || !data.user) {
-        throw new Error("Authentication could not be verified. Please log in again.");
+        throw new Error(
+            "Authentication could not be verified. Please log in again."
+        );
     }
 
     const { data: profile, error: profileError } = await db
@@ -277,8 +413,11 @@ authForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const email =
+        document.getElementById("email").value.trim();
+
+    const password =
+        document.getElementById("password").value;
 
     submitBtn.disabled = true;
     message.textContent = "Please wait...";
@@ -287,13 +426,19 @@ authForm.addEventListener("submit", async function(event) {
 
         if (currentMode === "register") {
 
-            const fullName = document.getElementById("fullName").value.trim();
+            const fullName =
+                document.getElementById("fullName").value.trim();
 
-            const username = document.getElementById("username")
-                .value.trim().toLowerCase();
+            const username =
+                document.getElementById("username")
+                    .value.trim().toLowerCase();
 
-            if (!fullName || !username) {
-                throw new Error("Please enter your full name and username.");
+            const countryCode = countrySelect.value;
+
+            if (!fullName || !username || !countryCode) {
+                throw new Error(
+                    "Please complete your registration details."
+                );
             }
 
             if (!/^[a-z0-9_]{3,20}$/.test(username)) {
@@ -302,18 +447,25 @@ authForm.addEventListener("submit", async function(event) {
                 );
             }
 
+            const currency = getCurrency(countryCode);
+
             const { data, error } = await db.auth.signUp({
 
                 email: email,
                 password: password,
 
                 options: {
+
                     data: {
                         full_name: fullName,
-                        username: username
+                        username: username,
+                        country_code: countryCode,
+                        preferred_currency: currency
                     },
 
-                    emailRedirectTo: window.location.origin + "/auth.html"
+                    emailRedirectTo:
+                        window.location.origin + "/auth.html"
+
                 }
 
             });
@@ -343,7 +495,9 @@ authForm.addEventListener("submit", async function(event) {
             if (error) throw error;
 
             if (!data.session) {
-                throw new Error("Login was unsuccessful. Please try again.");
+                throw new Error(
+                    "Login was unsuccessful. Please try again."
+                );
             }
 
             await enterDashboard();
