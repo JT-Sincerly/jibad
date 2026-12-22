@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD Wallet</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -35,6 +37,123 @@ body {
     max-width: 650px;
     margin: auto;
 }
+
+/* WALLET BALANCE */
+.balance-card {
+    background: linear-gradient(145deg, #078047, #005C35);
+    color: white;
+    border-radius: 25px;
+    padding: 25px 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 22px rgba(0,80,45,.12);
+}
+.balance-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.balance-top span {
+    font-size: 14px;
+    color: #D5EBDD;
+}
+.refresh-button {
+    border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.12);
+    color: white;
+    border-radius: 10px;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+.balance-amount {
+    font-size: 34px;
+    font-weight: bold;
+    margin: 20px 0 8px;
+    overflow-wrap: anywhere;
+}
+.balance-currency {
+    font-size: 13px;
+    color: #D5EBDD;
+}
+.wallet-id {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.25);
+    font-size: 12px;
+    color: #E0F3E7;
+    overflow-wrap: anywhere;
+}
+.wallet-status {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #D5EBDD;
+}
+
+/* TRANSACTIONS */
+.transactions-card {
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.transactions-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+.transactions-heading h3 {
+    font-size: 17px;
+}
+.transactions-heading span {
+    font-size: 12px;
+    color: #829589;
+}
+.transaction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid #E4EEE7;
+}
+.transaction-left {
+    min-width: 0;
+}
+.transaction-left strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+.transaction-left small {
+    color: #829589;
+    font-size: 11px;
+}
+.transaction-right {
+    text-align: right;
+    flex-shrink: 0;
+}
+.transaction-right strong {
+    display: block;
+    font-size: 13px;
+}
+.transaction-right small {
+    font-size: 10px;
+    color: #829589;
+}
+.empty-transactions {
+    color: #829589;
+    text-align: center;
+    padding: 20px 5px;
+    font-size: 13px;
+}
+.transaction-error {
+    color: #B42E2E;
+    font-size: 12px;
+    padding: 10px 0;
+}
+
 /* SEND, RECEIVE AND PAY CARDS */
 .wallet-card {
     background: #F5FBF7;
@@ -116,7 +235,6 @@ body {
     font-size: 23px;
     flex-shrink: 0;
 }
-/* RECEIVE CARD */
 .receive-card {
     flex-direction: row;
 }
@@ -136,10 +254,10 @@ body {
 .receive-card .hero {
     order: 2;
 }
-/* PAY CARD */
 .pay-card .options {
     border-left: none;
 }
+
 /* SWAP SECTION */
 .swap-card {
     background: #F5FBF7;
@@ -162,6 +280,7 @@ body {
 .swap-button:active {
     transform: scale(.98);
 }
+
 /* CURRENCY CONVERTER */
 .converter {
     background: #F5FBF7;
@@ -255,6 +374,13 @@ body {
     font-size: 12px;
     margin-top: 30px;
 }
+.notice {
+    font-size: 11px;
+    color: #829589;
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.5;
+}
 @media(max-width:390px) {
     .wallet-card {
         padding: 15px;
@@ -289,16 +415,54 @@ body {
     .swap-button {
         font-size: 24px;
     }
+    .balance-amount {
+        font-size: 29px;
+    }
 }
 </style>
 </head>
+
 <body>
+
 <header class="header">
     <a href="index.html">← Dashboard</a>
     <h2>JIBAD Wallet</h2>
     <span>👛</span>
 </header>
+
 <main class="container">
+
+<!-- CONNECTED WALLET BALANCE -->
+<section class="balance-card">
+    <div class="balance-top">
+        <span>Available Wallet Balance</span>
+        <button class="refresh-button" id="refreshButton">↻ Refresh</button>
+    </div>
+
+    <div class="balance-amount" id="walletBalance">₦0.00</div>
+    <div class="balance-currency">Nigerian Naira · NGN</div>
+
+    <div class="wallet-id">
+        JIBAD ID: <strong id="walletJibadId">Loading...</strong>
+    </div>
+
+    <div class="wallet-status" id="walletStatus">
+        Connecting to your wallet...
+    </div>
+</section>
+
+<!-- TRANSACTION HISTORY -->
+<section class="transactions-card">
+    <div class="transactions-heading">
+        <h3>Recent Transactions</h3>
+        <span>Wallet history</span>
+    </div>
+
+    <div id="transactionsList">
+        <div class="empty-transactions">Loading transactions...</div>
+    </div>
+</section>
+
 <!-- SEND -->
 <section class="wallet-card" id="sendCard">
     <div class="hero" onclick="toggleCard('sendCard')">
@@ -320,6 +484,7 @@ body {
         </a>
     </div>
 </section>
+
 <!-- RECEIVE -->
 <section class="wallet-card receive-card" id="receiveCard">
     <div class="options">
@@ -341,6 +506,7 @@ body {
         <h2>RECEIVE</h2>
     </div>
 </section>
+
 <!-- PAY -->
 <section class="wallet-card pay-card" id="payCard">
     <div class="hero" onclick="toggleCard('payCard')">
@@ -362,13 +528,15 @@ body {
         </a>
     </div>
 </section>
-<!-- SWAP / BRIDGE: ALWAYS VISIBLE -->
+
+<!-- SWAP / BRIDGE -->
 <section class="swap-card">
     <button class="swap-button" onclick="window.location.href='swap.html'">
         Swap / Bridge
     </button>
 </section>
-<!-- CURRENCY CONVERTER: ALWAYS VISIBLE -->
+
+<!-- CURRENCY CONVERTER -->
 <section class="converter">
     <div class="currency-row">
         <select class="currency-select" id="fromCurrency">
@@ -378,7 +546,9 @@ body {
             <option value="GBP">🇬🇧 GBP · British Pound</option>
             <option value="GHS">🇬🇭 GHS · Ghana Cedi</option>
         </select>
+
         <button class="swap-icon" onclick="switchCurrencies()">⇄</button>
+
         <select class="currency-select" id="toCurrency">
             <option value="USD">🇺🇸 USD · US Dollar</option>
             <option value="NGN">🇳🇬 NGN · Nigerian Naira</option>
@@ -387,9 +557,10 @@ body {
             <option value="GHS">🇬🇭 GHS · Ghana Cedi</option>
         </select>
     </div>
+
     <div class="amount-row">
         <div class="amount-box">
-            <input type="number" id="amount" placeholder="Enter amount">
+            <input type="number" id="amount" placeholder="Enter amount" min="0">
             <span id="fromLabel">NGN</span>
         </div>
         <div class="amount-box output-box">
@@ -397,50 +568,250 @@ body {
             <span id="toLabel">USD</span>
         </div>
     </div>
+
     <div class="rate">
         <span>Mid-market rate</span>
         <span id="rateStatus">Rate not connected</span>
     </div>
+
     <button class="convert-button" onclick="convertCurrency()">
         Convert ➜
     </button>
+
+    <div class="notice">
+        Currency conversion is a display-only feature until a live exchange-rate provider is connected.
+    </div>
 </section>
+
 <div class="footer">
     jibad-one.vercel.app
 </div>
+
 </main>
+
 <script>
-// Only SEND, RECEIVE and PAY expand
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+
+// EXPAND SEND, RECEIVE AND PAY
 function toggleCard(cardId) {
     const selected = document.getElementById(cardId);
     const wasOpen = selected.classList.contains("expanded");
+
     document.querySelectorAll(".wallet-card").forEach(card => {
         card.classList.remove("expanded");
     });
+
     if (!wasOpen) {
         selected.classList.add("expanded");
     }
 }
-// Currency converter interface
+
+// FORMAT NAIRA
+function formatNaira(value) {
+    return "₦" + Number(value).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// LOAD USER WALLET
+async function loadWallet() {
+    const balanceElement = document.getElementById("walletBalance");
+    const idElement = document.getElementById("walletJibadId");
+    const statusElement = document.getElementById("walletStatus");
+    const refreshButton = document.getElementById("refreshButton");
+
+    refreshButton.disabled = true;
+    statusElement.textContent = "Refreshing wallet...";
+
+    try {
+        const { data: authData, error: authError } =
+            await db.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.replace("auth.html");
+            return;
+        }
+
+        currentUser = authData.user;
+
+        const { data: wallet, error: walletError } = await db
+            .from("wallet_accounts")
+            .select("id, balance, currency, status")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (walletError) {
+            throw walletError;
+        }
+
+        if (!wallet) {
+            balanceElement.textContent = "Wallet unavailable";
+            statusElement.textContent =
+                "No wallet account was found. Please contact support.";
+            idElement.textContent = "Not available";
+            await loadTransactions();
+            return;
+        }
+
+        const { data: profile, error: profileError } = await db
+            .from("profiles")
+            .select("jibad_id")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        balanceElement.textContent =
+            formatNaira(wallet.balance);
+
+        idElement.textContent =
+            profile && profile.jibad_id
+                ? profile.jibad_id
+                : "Not available";
+
+        statusElement.textContent =
+            wallet.status === "active"
+                ? "● Wallet connected"
+                : "Wallet status: " + wallet.status;
+
+        await loadTransactions();
+
+    } catch (error) {
+        console.error("Wallet error:", error);
+
+        balanceElement.textContent = "Unable to load";
+        statusElement.textContent =
+            "Wallet connection error: " + error.message;
+
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+// LOAD TRANSACTIONS
+async function loadTransactions() {
+    const list = document.getElementById("transactionsList");
+
+    const { data, error } = await db
+        .from("wallet_transactions")
+        .select("transaction_type, amount, currency, status, reference, description, created_at")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+    if (error) {
+        console.error(error);
+        list.innerHTML =
+            '<div class="transaction-error">Unable to load transaction history.</div>';
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        list.innerHTML =
+            '<div class="empty-transactions">No transactions yet. Your wallet activity will appear here.</div>';
+        return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(transaction => {
+        const item = document.createElement("div");
+        item.className = "transaction-item";
+
+        const left = document.createElement("div");
+        left.className = "transaction-left";
+
+        const title = document.createElement("strong");
+        title.textContent =
+            transaction.description ||
+            transaction.transaction_type;
+
+        const date = document.createElement("small");
+        date.textContent =
+            new Date(transaction.created_at).toLocaleString();
+
+        left.appendChild(title);
+        left.appendChild(date);
+
+        const right = document.createElement("div");
+        right.className = "transaction-right";
+
+        const amountText = document.createElement("strong");
+        amountText.textContent =
+            transaction.currency === "NGN"
+                ? formatNaira(transaction.amount)
+                : Number(transaction.amount).toFixed(2) + " " + transaction.currency;
+
+        const status = document.createElement("small");
+        status.textContent = transaction.status;
+
+        right.appendChild(amountText);
+        right.appendChild(status);
+
+        item.appendChild(left);
+        item.appendChild(right);
+
+        list.appendChild(item);
+    });
+}
+
+// REFRESH BUTTON
+document.getElementById("refreshButton").addEventListener(
+    "click",
+    loadWallet
+);
+
+// UPDATE WALLET AFTER AUTH CHANGES
+db.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+        window.location.replace("auth.html");
+    }
+});
+
+// CURRENCY CONVERTER
 const fromCurrency = document.getElementById("fromCurrency");
 const toCurrency = document.getElementById("toCurrency");
-const amount = document.getElementById("amount");
+
 function updateLabels() {
-    document.getElementById("fromLabel").textContent = fromCurrency.value;
-    document.getElementById("toLabel").textContent = toCurrency.value;
+    document.getElementById("fromLabel").textContent =
+        fromCurrency.value;
+
+    document.getElementById("toLabel").textContent =
+        toCurrency.value;
+
     document.getElementById("result").value = "0.00";
 }
+
 fromCurrency.addEventListener("change", updateLabels);
 toCurrency.addEventListener("change", updateLabels);
+
 function switchCurrencies() {
     const previous = fromCurrency.value;
+
     fromCurrency.value = toCurrency.value;
     toCurrency.value = previous;
+
     updateLabels();
 }
+
 function convertCurrency() {
-    alert("Live exchange rates are not connected yet. Connect an exchange-rate API to enable real conversions.");
+    alert(
+        "Live exchange rates are not connected yet. " +
+        "Connect an exchange-rate provider to enable real conversions."
+    );
 }
+
+// START WALLET
+loadWallet();
 </script>
+
 </body>
 </html>
