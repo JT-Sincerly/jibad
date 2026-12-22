@@ -44,7 +44,6 @@ body {
     margin: auto;
 }
 
-/* WALLET BALANCE */
 .balance-card {
     background: linear-gradient(135deg, #07884C, #005C35);
     color: white;
@@ -89,7 +88,6 @@ body {
     margin-top: 15px;
 }
 
-/* SEND, RECEIVE AND PAY CARDS */
 .wallet-card {
     background: #F5FBF7;
     border: 2px solid #D9EADF;
@@ -180,9 +178,7 @@ body {
     font-weight: bold;
     opacity: 0;
     transform: translateY(12px);
-    transition:
-        opacity .35s ease,
-        transform .35s ease;
+    transition: opacity .35s ease, transform .35s ease;
 }
 
 .wallet-card.expanded .option {
@@ -219,7 +215,6 @@ body {
     transform: scale(.9);
 }
 
-/* RECEIVE CARD */
 .receive-card {
     flex-direction: row;
 }
@@ -243,12 +238,12 @@ body {
     order: 2;
 }
 
-/* PAY CARD */
 .pay-card .options {
     border-left: none;
 }
 
 /* TRANSACTIONS */
+
 .transactions-card {
     background: #F5FBF7;
     border: 2px solid #D9EADF;
@@ -296,7 +291,162 @@ body {
     padding: 12px 0;
 }
 
-/* SWAP SECTION */
+.receipt-button {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 9px;
+    background: #D9F3E2;
+    color: #087444;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* RECEIPT MODAL */
+
+.receipt-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    z-index: 9999;
+    overflow-y: auto;
+}
+
+.receipt-overlay.show {
+    display: flex;
+}
+
+.receipt {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    color: #19452F;
+    border-radius: 22px;
+    padding: 25px;
+    max-height: 95vh;
+    overflow-y: auto;
+}
+
+.receipt-top {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #C8DCCF;
+}
+
+.receipt-logo {
+    width: 55px;
+    height: 55px;
+    background: #07884C;
+    color: white;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.receipt-top h2 {
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+
+.receipt-top p {
+    font-size: 12px;
+    color: #829589;
+}
+
+.receipt-status {
+    background: #E0F5E8;
+    color: #07884C;
+    padding: 9px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.receipt-amount {
+    text-align: center;
+    padding: 23px 0;
+    border-bottom: 1px dashed #C8DCCF;
+}
+
+.receipt-amount small {
+    color: #829589;
+    font-size: 12px;
+}
+
+.receipt-amount h1 {
+    font-size: 32px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.receipt-details {
+    padding: 18px 0;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #EEF3EF;
+    font-size: 12px;
+}
+
+.receipt-row span:first-child {
+    color: #829589;
+}
+
+.receipt-row span:last-child {
+    font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.receipt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.receipt-actions button {
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.download-button {
+    background: #07884C;
+    color: white;
+}
+
+.share-button {
+    background: #E0F4E8;
+    color: #087444;
+}
+
+.close-button {
+    background: #EDF1EE;
+    color: #405A49;
+}
+
+/* SWAP */
+
 .swap-card {
     background: #F5FBF7;
     border: 2px solid #D9EADF;
@@ -321,7 +471,8 @@ body {
     transform: scale(.98);
 }
 
-/* CURRENCY CONVERTER */
+/* CONVERTER */
+
 .converter {
     background: #F5FBF7;
     border: 2px solid #D9EADF;
@@ -474,6 +625,36 @@ body {
     }
 }
 
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    #receiptOverlay,
+    #receiptOverlay * {
+        visibility: visible !important;
+    }
+
+    #receiptOverlay {
+        display: block !important;
+        position: absolute;
+        inset: 0;
+        background: white;
+        padding: 0;
+    }
+
+    .receipt {
+        max-width: 100%;
+        max-height: none;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .receipt-actions {
+        display: none !important;
+    }
+}
+
 @media(prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition-duration: .01ms !important;
@@ -493,7 +674,6 @@ body {
 
 <main class="container">
 
-<!-- WALLET BALANCE -->
 <section class="balance-card">
     <div class="balance-label">Available Wallet Balance</div>
     <div class="balance-amount" id="walletBalance">₦0.00</div>
@@ -512,7 +692,6 @@ body {
     </button>
 </section>
 
-<!-- SEND -->
 <section class="wallet-card" id="sendCard">
     <div class="hero" onclick="toggleCard('sendCard')">
         <div class="hero-icon">➤</div>
@@ -537,7 +716,6 @@ body {
     </div>
 </section>
 
-<!-- RECEIVE -->
 <section class="wallet-card receive-card" id="receiveCard">
     <div class="options">
         <a href="receive-internally.html" class="option">
@@ -562,7 +740,6 @@ body {
     </div>
 </section>
 
-<!-- PAY -->
 <section class="wallet-card pay-card" id="payCard">
     <div class="hero" onclick="toggleCard('payCard')">
         <div class="hero-icon">👛</div>
@@ -587,22 +764,20 @@ body {
     </div>
 </section>
 
-<!-- RECENT TRANSACTIONS -->
 <section class="transactions-card">
     <h3>Recent Transactions</h3>
+
     <div id="transactionsList">
         <div class="empty-transactions">Loading transactions...</div>
     </div>
 </section>
 
-<!-- SWAP / BRIDGE -->
 <section class="swap-card">
     <button class="swap-button" onclick="window.location.href='swap.html'">
         Swap / Bridge
     </button>
 </section>
 
-<!-- CURRENCY CONVERTER -->
 <section class="converter">
     <div class="currency-row">
         <select class="currency-select" id="fromCurrency">
@@ -652,8 +827,95 @@ body {
 
 </main>
 
+<!-- RECEIPT WINDOW -->
+
+<div class="receipt-overlay" id="receiptOverlay">
+    <div class="receipt" id="receiptContent">
+
+        <div class="receipt-top">
+            <div class="receipt-logo">J</div>
+            <h2>JIBAD</h2>
+            <p>Official Transaction Receipt</p>
+            <div class="receipt-status" id="receiptStatus">
+                COMPLETED
+            </div>
+        </div>
+
+        <div class="receipt-amount">
+            <small>Transaction Amount</small>
+            <h1 id="receiptAmount">₦0.00</h1>
+        </div>
+
+        <div class="receipt-details">
+
+            <div class="receipt-row">
+                <span>Transaction type</span>
+                <span id="receiptType">Internal Transfer</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Sender</span>
+                <span id="receiptSender">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Sender JIBAD ID</span>
+                <span id="receiptSenderId">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Recipient</span>
+                <span id="receiptRecipient">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Recipient JIBAD ID</span>
+                <span id="receiptRecipientId">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Description</span>
+                <span id="receiptDescription">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Reference</span>
+                <span id="receiptReference">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Date and time</span>
+                <span id="receiptDate">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Transaction fee</span>
+                <span>₦0.00</span>
+            </div>
+
+        </div>
+
+        <div class="receipt-actions">
+            <button class="download-button" onclick="downloadReceipt()">
+                ↓ Download Receipt
+            </button>
+
+            <button class="share-button" onclick="shareReceipt()">
+                ↗ Share Receipt
+            </button>
+
+            <button class="close-button" onclick="closeReceipt()">
+                Close
+            </button>
+        </div>
+
+    </div>
+</div>
+
 <script>
+
 // SUPABASE CONNECTION
+
 const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 
@@ -663,8 +925,12 @@ const db = window.supabase.createClient(
 );
 
 let currentUser = null;
+let currentProfile = null;
+let selectedTransaction = null;
 
-// SEND, RECEIVE AND PAY ANIMATION
+
+// CARD ANIMATION
+
 function toggleCard(cardId) {
     const selected = document.getElementById(cardId);
     const wasOpen = selected.classList.contains("expanded");
@@ -678,7 +944,9 @@ function toggleCard(cardId) {
     }
 }
 
-// LOAD WALLET DATA
+
+// LOAD WALLET
+
 async function loadWallet() {
     const balanceElement = document.getElementById("walletBalance");
     const statusElement = document.getElementById("walletStatus");
@@ -703,9 +971,7 @@ async function loadWallet() {
             .eq("user_id", currentUser.id)
             .maybeSingle();
 
-        if (walletError) {
-            throw walletError;
-        }
+        if (walletError) throw walletError;
 
         if (!wallet) {
             balanceElement.textContent = "Wallet unavailable";
@@ -724,16 +990,17 @@ async function loadWallet() {
         document.getElementById("walletCurrency").textContent =
             "Currency: " + currency;
 
-        statusElement.textContent =
-            "Status: " + wallet.status;
+        statusElement.textContent = "Status: " + wallet.status;
 
         const { data: profile, error: profileError } = await db
             .from("profiles")
-            .select("jibad_id")
+            .select("jibad_id, full_name")
             .eq("id", currentUser.id)
             .maybeSingle();
 
         if (!profileError && profile) {
+            currentProfile = profile;
+
             document.getElementById("jibadId").textContent =
                 "JIBAD ID: " + profile.jibad_id;
         } else {
@@ -750,27 +1017,39 @@ async function loadWallet() {
     }
 }
 
-// LOAD RECENT TRANSACTIONS
+
+// LOAD TRANSACTIONS
+
 async function loadTransactions() {
     const list = document.getElementById("transactionsList");
 
     if (!currentUser) {
-        list.innerHTML =
-            '<div class="empty-transactions">Please sign in to view transactions.</div>';
+        list.textContent = "Please sign in to view transactions.";
         return;
     }
 
     try {
         const { data, error } = await db
             .from("wallet_transactions")
-            .select("transaction_type, amount, currency, status, description, created_at")
+            .select(`
+                id,
+                transaction_type,
+                amount,
+                currency,
+                status,
+                description,
+                reference,
+                created_at,
+                sender_jibad_id,
+                sender_name,
+                recipient_jibad_id,
+                recipient_name
+            `)
             .eq("user_id", currentUser.id)
             .order("created_at", { ascending: false })
             .limit(10);
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         if (!data || data.length === 0) {
             list.innerHTML =
@@ -792,33 +1071,53 @@ async function loadTransactions() {
                 transaction.transaction_type ||
                 "Wallet transaction";
 
+            const isIncoming =
+                transaction.transaction_type === "transfer_in";
+
+            const prefix = isIncoming ? "+" : "-";
+
             return `
                 <div class="transaction">
                     <div>
                         <div class="transaction-description">
                             ${escapeHTML(description)}
                         </div>
+
                         <div class="transaction-date">
-                            ${escapeHTML(date)} · ${escapeHTML(transaction.status)}
+                            ${escapeHTML(date)} ·
+                            ${escapeHTML(transaction.status)}
                         </div>
+
+                        <button class="receipt-button"
+                            onclick="viewReceipt('${escapeHTML(transaction.id)}')">
+                            View Receipt
+                        </button>
                     </div>
+
                     <div class="transaction-amount">
-                        ${escapeHTML(transaction.currency || "NGN")} ${amount}
+                        ${prefix}${escapeHTML(transaction.currency || "NGN")}
+                        ${amount}
                     </div>
                 </div>
             `;
         }).join("");
 
+        // Keep the actual records in memory for receipt display.
+        window.jibadTransactions = data;
+
     } catch (error) {
         console.error("Transaction error:", error);
+
         list.innerHTML =
             '<div class="empty-transactions">Unable to load transactions.</div>';
     }
 }
 
-// SAFELY DISPLAY DATABASE TEXT
+
+// ESCAPE DATABASE TEXT
+
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -827,7 +1126,160 @@ function escapeHTML(value) {
     })[character]);
 }
 
-// CURRENCY CONVERTER INTERFACE
+
+// VIEW RECEIPT
+
+function viewReceipt(transactionId) {
+
+    const transactions = window.jibadTransactions || [];
+
+    const transaction = transactions.find(
+        item => item.id === transactionId
+    );
+
+    if (!transaction) {
+        alert("Transaction record not found.");
+        return;
+    }
+
+    selectedTransaction = transaction;
+
+    const isIncoming =
+        transaction.transaction_type === "transfer_in";
+
+    const amount = Number(transaction.amount || 0);
+
+    const formattedAmount = new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: transaction.currency || "NGN"
+    }).format(amount);
+
+    const reference = String(transaction.reference || "Unavailable")
+        .replace(/-(OUT|IN)$/, "");
+
+    const senderName = transaction.sender_name ||
+        (isIncoming ? "JIBAD User" : currentProfile?.full_name || "You");
+
+    const recipientName = transaction.recipient_name ||
+        (isIncoming ? currentProfile?.full_name || "You" : "JIBAD User");
+
+    const senderId = transaction.sender_jibad_id ||
+        (isIncoming ? "Unavailable" : currentProfile?.jibad_id || "Unavailable");
+
+    const recipientId = transaction.recipient_jibad_id ||
+        (isIncoming ? currentProfile?.jibad_id || "Unavailable" : "Unavailable");
+
+    document.getElementById("receiptAmount").textContent =
+        formattedAmount;
+
+    document.getElementById("receiptStatus").textContent =
+        String(transaction.status || "Unknown").toUpperCase();
+
+    document.getElementById("receiptType").textContent =
+        isIncoming ? "Internal Transfer Received" : "Internal Transfer Sent";
+
+    document.getElementById("receiptSender").textContent = senderName;
+    document.getElementById("receiptSenderId").textContent = senderId;
+
+    document.getElementById("receiptRecipient").textContent = recipientName;
+    document.getElementById("receiptRecipientId").textContent = recipientId;
+
+    document.getElementById("receiptDescription").textContent =
+        transaction.description || "Internal Transfer";
+
+    document.getElementById("receiptReference").textContent = reference;
+
+    document.getElementById("receiptDate").textContent =
+        new Date(transaction.created_at).toLocaleString();
+
+    document.getElementById("receiptOverlay").classList.add("show");
+}
+
+
+// CLOSE RECEIPT
+
+function closeReceipt() {
+    document.getElementById("receiptOverlay").classList.remove("show");
+}
+
+
+// DOWNLOAD RECEIPT
+
+function downloadReceipt() {
+
+    if (!selectedTransaction) {
+        alert("No receipt selected.");
+        return;
+    }
+
+    window.print();
+}
+
+
+// SHARE RECEIPT
+
+async function shareReceipt() {
+
+    if (!selectedTransaction) {
+        alert("No receipt selected.");
+        return;
+    }
+
+    const transaction = selectedTransaction;
+
+    const isIncoming =
+        transaction.transaction_type === "transfer_in";
+
+    const reference = String(transaction.reference || "Unavailable")
+        .replace(/-(OUT|IN)$/, "");
+
+    const receiptText = `
+JIBAD TRANSACTION RECEIPT
+
+Status: ${transaction.status}
+Type: ${isIncoming ? "Internal Transfer Received" : "Internal Transfer Sent"}
+
+Amount: ${transaction.currency || "NGN"} ${Number(transaction.amount).toFixed(2)}
+
+Sender: ${transaction.sender_name || "JIBAD User"}
+Sender JIBAD ID: ${transaction.sender_jibad_id || "Unavailable"}
+
+Recipient: ${transaction.recipient_name || "JIBAD User"}
+Recipient JIBAD ID: ${transaction.recipient_jibad_id || "Unavailable"}
+
+Description: ${transaction.description || "Internal Transfer"}
+
+Reference: ${reference}
+
+Date: ${new Date(transaction.created_at).toLocaleString()}
+
+Powered by JIBAD
+    `.trim();
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: "JIBAD Transaction Receipt",
+                text: receiptText
+            });
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                alert("Unable to share receipt.");
+            }
+        }
+    } else {
+        try {
+            await navigator.clipboard.writeText(receiptText);
+            alert("Receipt copied. You can now paste and share it.");
+        } catch (error) {
+            alert("Sharing is not supported by this browser.");
+        }
+    }
+}
+
+
+// CURRENCY CONVERTER
+
 const fromCurrency = document.getElementById("fromCurrency");
 const toCurrency = document.getElementById("toCurrency");
 
@@ -859,15 +1311,20 @@ function convertCurrency() {
     );
 }
 
-// SIGN-OUT HANDLING
+
+// SIGN OUT
+
 db.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
         window.location.href = "auth.html";
     }
 });
 
+
 // INITIAL LOAD
+
 loadWallet();
+
 </script>
 
 </body>
