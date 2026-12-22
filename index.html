@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD - Home</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     margin: 0;
@@ -109,7 +112,6 @@ body {
 .search-box input::placeholder {
     color: #68737b;
 }
-/* TWO-COLUMN CARD GRID */
 .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -117,7 +119,6 @@ body {
     width: 100%;
     align-items: stretch;
 }
-/* SERVICE CARDS */
 .card {
     width: 100%;
     min-width: 0;
@@ -196,7 +197,6 @@ body {
     right: -40px;
     transform: rotate(30deg);
 }
-/* MOBILE RESPONSIVENESS */
 @media (max-width: 420px) {
     .header {
         height: 300px;
@@ -273,7 +273,6 @@ body {
     cursor: pointer;
     z-index: 10;
 }
-
 .scanner-button svg {
     width: 38px;
     height: 38px;
@@ -283,11 +282,10 @@ body {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-
 .scanner-button:active {
     transform: scale(0.92);
 }
-    .brand-logo {
+.brand-logo {
     width: 100px;
     height: 100px;
     object-fit: cover;
@@ -296,13 +294,12 @@ body {
     mix-blend-mode: screen;
     flex-shrink: 0;
 }
-    .language-box {
+.language-box {
     width: 100%;
     margin: 0 auto 18px;
     display: flex;
     justify-content: flex-end;
 }
-
 .language-select {
     padding: 12px 16px;
     border: 2px solid #dcece3;
@@ -314,151 +311,267 @@ body {
     outline: none;
     cursor: pointer;
 }
+
+/* ACCOUNT PANEL */
+.account-panel {
+    background: #f8fffa;
+    border: 2px solid #e0eee5;
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.account-info {
+    min-width: 0;
+    flex: 1;
+}
+.account-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #174c30;
+}
+.account-id {
+    font-size: 12px;
+    color: #718078;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+.account-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.account-btn {
+    border: none;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: #205333;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+.account-btn.secondary {
+    background: #e7f5eb;
+    color: #205333;
+}
 </style>
 </head>
+
 <body>
 <div class="page">
+
 <header class="header">
     <div class="header-decoration decoration-left"></div>
     <div class="header-decoration decoration-right"></div>
+
     <div class="brand">
-    <img src="jibad-logo.png.PNG" alt="JIBAD Logo" class="brand-logo">
-    <h1>JIBAD</h1>
-</div>
-<button class="scanner-button" type="button"
+        <img src="jibad-logo.png.PNG" alt="JIBAD Logo" class="brand-logo">
+        <h1>JIBAD</h1>
+    </div>
+
+    <button class="scanner-button" type="button"
         aria-label="Open JIBAD scanner"
         onclick="window.location.href='scanner.html'">
+        <svg viewBox="0 0 48 48">
+            <path d="M5 17V8a3 3 0 0 1 3-3h9"/>
+            <path d="M31 5h9a3 3 0 0 1 3 3v9"/>
+            <path d="M43 31v9a3 3 0 0 1-3 3h-9"/>
+            <path d="M17 43H8a3 3 0 0 1-3-3v-9"/>
+            <path d="M14 14h8v8h-8z"/>
+            <path d="M26 14h8v8h-8z"/>
+            <path d="M14 26h8v8h-8z"/>
+            <path d="M26 26h3"/>
+            <path d="M34 26v8"/>
+            <path d="M26 34h3"/>
+        </svg>
+    </button>
 
-    <svg viewBox="0 0 48 48">
-        <path d="M5 17V8a3 3 0 0 1 3-3h9"/>
-        <path d="M31 5h9a3 3 0 0 1 3 3v9"/>
-        <path d="M43 31v9a3 3 0 0 1-3 3h-9"/>
-        <path d="M17 43H8a3 3 0 0 1-3-3v-9"/>
-
-        <path d="M14 14h8v8h-8z"/>
-        <path d="M26 14h8v8h-8z"/>
-        <path d="M14 26h8v8h-8z"/>
-        <path d="M26 26h3"/>
-        <path d="M34 26v8"/>
-        <path d="M26 34h3"/>
-    </svg>
-
-</button>
     <h2>What would you like to do today?</h2>
 </header>
+
 <main class="content">
+
+    <section class="account-panel">
+        <div class="account-info">
+            <div class="account-title" id="accountTitle">Welcome to JIBAD</div>
+            <div class="account-id" id="accountDetails">Your connected digital ecosystem</div>
+        </div>
+        <div class="account-actions" id="accountActions">
+            <a href="auth.html" class="account-btn">Login</a>
+            <a href="auth.html" class="account-btn secondary">Create account</a>
+        </div>
+    </section>
+
     <div class="search-box">
         <span class="search-icon">⌕</span>
         <input type="text" id="searchInput"
         placeholder="Search Services, People, Companies">
     </div>
+
     <div class="language-box">
-    <select id="languageSelect" class="language-select">
-    <option value="en">🇬🇧 English</option>
-    <option value="pcm">🇳🇬 Nigerian Pidgin</option>
-    <option value="yo">🇳🇬 Yoruba</option>
-    <option value="fr">🇫🇷 French</option>
-    <option value="es">🇪🇸 Spanish</option>
-</select>
-</div>
+        <select id="languageSelect" class="language-select">
+            <option value="en">🇬🇧 English</option>
+            <option value="pcm">🇳🇬 Nigerian Pidgin</option>
+            <option value="yo">🇳🇬 Yoruba</option>
+            <option value="fr">🇫🇷 French</option>
+            <option value="es">🇪🇸 Spanish</option>
+        </select>
+    </div>
+
     <div class="grid" id="serviceGrid">
+
         <a href="wallet.html" class="card">
             <div class="icon-box">👛</div>
-            <div class="card-info">
-                <h3>Wallet</h3>
-                <p>Send • Receive • Pay</p>
-            </div>
+            <div class="card-info"><h3>Wallet</h3><p>Send • Receive • Pay</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="study%26chat.html" class="card">
             <div class="icon-box">📚</div>
-            <div class="card-info">
-                <h3>Study & Chat</h3>
-                <p>Chats • Books • Learning • AI Study</p>
-            </div>
+            <div class="card-info"><h3>Study & Chat</h3><p>Chats • Books • Learning • AI Study</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="jobs.html" class="card">
             <div class="icon-box">💼</div>
-            <div class="card-info">
-                <h3>Jobs</h3>
-                <p>Find jobs • Post jobs • Grow your career</p>
-            </div>
+            <div class="card-info"><h3>Jobs</h3><p>Find jobs • Post jobs • Grow your career</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="market.html" class="card">
             <div class="icon-box">🛒</div>
-            <div class="card-info">
-                <h3>Market</h3>
-                <p>Buy, sell, shop</p>
-            </div>
+            <div class="card-info"><h3>Market</h3><p>Buy, sell, shop</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="gaming.html" class="card">
             <div class="icon-box">🎮</div>
-            <div class="card-info">
-                <h3>Gaming</h3>
-                <p>Play games • Compete</p>
-            </div>
+            <div class="card-info"><h3>Gaming</h3><p>Play games • Compete</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="mail.html" class="card">
             <div class="icon-box">✉️</div>
-            <div class="card-info">
-                <h3>Mail</h3>
-                <p>Send • Receive • Manage your mails</p>
-            </div>
+            <div class="card-info"><h3>Mail</h3><p>Send • Receive • Manage your mails</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="donations.html" class="card">
             <div class="icon-box">🎁</div>
-            <div class="card-info">
-                <h3>Donations</h3>
-                <p>Give help • Make impacts • Support causes</p>
-            </div>
+            <div class="card-info"><h3>Donations</h3><p>Give help • Make impacts • Support causes</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="services.html" class="card">
             <div class="icon-box">📱</div>
-            <div class="card-info">
-                <h3>Services</h3>
-                <p>Pay bills • Utilities • More services</p>
-            </div>
+            <div class="card-info"><h3>Services</h3><p>Pay bills • Utilities • More services</p></div>
             <span class="arrow">›</span>
         </a>
-        <a href="profile.html" class="card">
+
+        <a href="auth.html" class="card">
             <div class="icon-box">👤</div>
-            <div class="card-info">
-                <h3>Profile</h3>
-                <p>Manage Account • Security</p>
-            </div>
+            <div class="card-info"><h3>Profile</h3><p>Manage Account • JIBAD ID</p></div>
             <span class="arrow">›</span>
         </a>
+
         <a href="settings.html" class="card">
             <div class="icon-box">⚙️</div>
-            <div class="card-info">
-                <h3>Settings</h3>
-                <p>Preferences • Privacy • Support</p>
-            </div>
+            <div class="card-info"><h3>Settings</h3><p>Preferences • Privacy • Support</p></div>
             <span class="arrow">›</span>
         </a>
+
     </div>
 </main>
+
 <div class="leaf leaf-bottom-left"></div>
 <div class="leaf leaf-bottom-right"></div>
 </div>
+
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    // JIBAD LANGUAGE TRANSLATIONS
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+const jibadDB = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function updateAccountPanel() {
+    const title = document.getElementById("accountTitle");
+    const details = document.getElementById("accountDetails");
+    const actions = document.getElementById("accountActions");
+
+    const { data, error } = await jibadDB.auth.getUser();
+
+    if (error || !data.user) {
+        title.textContent = "Welcome to JIBAD";
+        details.textContent = "Login or create your JIBAD account";
+        actions.innerHTML = `
+            <a href="auth.html" class="account-btn">Login</a>
+            <a href="auth.html" class="account-btn secondary">Create account</a>
+        `;
+        return;
+    }
+
+    const user = data.user;
+
+    const { data: profile, error: profileError } = await jibadDB
+        .from("profiles")
+        .select("jibad_id, full_name, username")
+        .eq("id", user.id)
+        .single();
+
+    if (profileError) {
+        title.textContent = "Welcome to JIBAD";
+        details.textContent = user.email || "Your account is signed in";
+    } else {
+        title.textContent = "Welcome, " + (profile.full_name || "JIBAD User");
+        details.textContent = "JIBAD ID: " + profile.jibad_id;
+    }
+
+    actions.innerHTML = `
+        <a href="auth.html" class="account-btn">My Account</a>
+        <button class="account-btn secondary" id="logoutButton">Logout</button>
+    `;
+
+    document.getElementById("logoutButton").addEventListener("click", async function() {
+        this.disabled = true;
+        this.textContent = "Logging out...";
+
+        const { error } = await jibadDB.auth.signOut();
+
+        if (error) {
+            alert(error.message);
+            this.disabled = false;
+            this.textContent = "Logout";
+            return;
+        }
+
+        window.location.reload();
+    });
+}
+
+jibadDB.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+        setTimeout(updateAccountPanel, 0);
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    updateAccountPanel();
+
     const translations = {
         en: {
             heading: "What would you like to do today?",
             search: "Search Services, People, Companies",
-            names: [
-                "Wallet", "Study & Chat", "Jobs", "Market",
-                "Gaming", "Mail", "Donations", "Services",
-                "Profile", "Settings"
-            ],
+            names: ["Wallet","Study & Chat","Jobs","Market","Gaming","Mail","Donations","Services","Profile","Settings"],
             descriptions: [
                 "Send • Receive • Pay | Convert • Swap",
                 "Chats • Books • Learning | Communities • AI Study",
@@ -468,18 +581,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Send • Receive | Manage your mails",
                 "Give help • Make impacts | Support causes",
                 "Pay bills • Utilities | More services",
-                "Manage Account • Security",
+                "Manage Account • JIBAD ID",
                 "Preferences • Privacy • Support"
             ]
         },
         pcm: {
             heading: "Wetin you wan do today?",
             search: "Search services, people and companies",
-            names: [
-                "Wallet", "Study & Chat", "Jobs", "Market",
-                "Gaming", "Mail", "Donations", "Services",
-                "Profile", "Settings"
-            ],
+            names: ["Wallet","Study & Chat","Jobs","Market","Gaming","Mail","Donations","Services","Profile","Settings"],
             descriptions: [
                 "Send • Receive • Pay • Convert • Swap",
                 "Chat • Books • Learn • Communities • AI Study",
@@ -489,18 +598,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Send • Receive • Manage your messages",
                 "Help people • Support causes",
                 "Pay bills • Utilities • Other services",
-                "Manage your account • Security",
+                "Manage your account • JIBAD ID",
                 "Preferences • Privacy • Support"
             ]
         },
         yo: {
             heading: "Kini o fe se loni?",
             search: "Wa awon iṣẹ, eniyan ati ile-iṣẹ",
-            names: [
-                "Apamọwọ", "Ẹkọ ati Ibaraẹnisọrọ", "Iṣẹ",
-                "Ọja", "Ere", "Ifiranṣẹ", "Ẹbun",
-                "Awọn iṣẹ", "Profaili", "Eto"
-            ],
+            names: ["Apamọwọ","Ẹkọ ati Ibaraẹnisọrọ","Iṣẹ","Ọja","Ere","Ifiranṣẹ","Ẹbun","Awọn iṣẹ","Profaili","Eto"],
             descriptions: [
                 "Fi ranṣẹ • Gba • Sanwo • Yipada",
                 "Ibaraẹnisọrọ • Iwe • Ẹkọ",
@@ -510,18 +615,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Fi ranṣẹ • Gba ifiranṣẹ",
                 "Ran eniyan lọwọ • Ṣe atilẹyin",
                 "San owo • Awọn iṣẹ miiran",
-                "Ṣakoso akọọlẹ • Aabo",
+                "Ṣakoso akọọlẹ • JIBAD ID",
                 "Awọn ayanfẹ • Asiri • Atilẹyin"
             ]
         },
         fr: {
             heading: "Que souhaitez-vous faire aujourd'hui ?",
             search: "Rechercher des services, personnes et entreprises",
-            names: [
-                "Portefeuille", "Études et discussions", "Emplois",
-                "Marché", "Jeux", "Courrier", "Dons",
-                "Services", "Profil", "Paramètres"
-            ],
+            names: ["Portefeuille","Études et discussions","Emplois","Marché","Jeux","Courrier","Dons","Services","Profil","Paramètres"],
             descriptions: [
                 "Envoyer • Recevoir • Payer • Convertir",
                 "Discussions • Livres • Apprentissage",
@@ -531,18 +632,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Envoyer • Recevoir • Gérer vos messages",
                 "Aider • Soutenir des causes",
                 "Payer les factures • Autres services",
-                "Gérer le compte • Sécurité",
+                "Gérer le compte • JIBAD ID",
                 "Préférences • Confidentialité • Assistance"
             ]
         },
         es: {
             heading: "¿Qué te gustaría hacer hoy?",
             search: "Buscar servicios, personas y empresas",
-            names: [
-                "Billetera", "Estudiar y chatear", "Empleos",
-                "Mercado", "Juegos", "Correo", "Donaciones",
-                "Servicios", "Perfil", "Configuración"
-            ],
+            names: ["Billetera","Estudiar y chatear","Empleos","Mercado","Juegos","Correo","Donaciones","Servicios","Perfil","Configuración"],
             descriptions: [
                 "Enviar • Recibir • Pagar • Convertir",
                 "Chats • Libros • Aprendizaje",
@@ -552,49 +649,52 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Enviar • Recibir • Gestionar correos",
                 "Ayudar • Apoyar causas",
                 "Pagar facturas • Servicios",
-                "Gestionar cuenta • Seguridad",
+                "Gestionar cuenta • JIBAD ID",
                 "Preferencias • Privacidad • Ayuda"
             ]
         }
     };
+
     const languageSelect = document.getElementById("languageSelect");
     const searchInput = document.getElementById("searchInput");
+
     function changeLanguage(language) {
         const t = translations[language];
         if (!t) return;
+
         document.querySelector(".header h2").textContent = t.heading;
         searchInput.placeholder = t.search;
-        const cards = document.querySelectorAll(".grid .card");
-        cards.forEach((card, index) => {
+
+        document.querySelectorAll(".grid .card").forEach((card, index) => {
             if (t.names[index]) {
                 card.querySelector("h3").textContent = t.names[index];
                 card.querySelector("p").textContent =
-                    t.descriptions[index].replace(" | ", "<br>");
+                    t.descriptions[index].replace(" | ", " • ");
             }
         });
+
         localStorage.setItem("jibadLanguage", language);
     }
-    if (languageSelect) {
-        const savedLanguage =
-            localStorage.getItem("jibadLanguage") || "en";
-        languageSelect.value = savedLanguage;
-        changeLanguage(savedLanguage);
-        languageSelect.addEventListener("change", function () {
-            changeLanguage(this.value);
+
+    const savedLanguage = localStorage.getItem("jibadLanguage") || "en";
+    languageSelect.value = savedLanguage;
+    changeLanguage(savedLanguage);
+
+    languageSelect.addEventListener("change", function() {
+        changeLanguage(this.value);
+    });
+
+    searchInput.addEventListener("input", function() {
+        const searchValue = this.value.toLowerCase();
+
+        document.querySelectorAll(".grid .card").forEach(card => {
+            card.style.display = card.innerText.toLowerCase().includes(searchValue)
+                ? "flex" : "none";
         });
-    }
-    // HOMEPAGE SEARCH
-    if (searchInput) {
-        searchInput.addEventListener("input", function () {
-            const searchValue = this.value.toLowerCase();
-            document.querySelectorAll(".grid .card").forEach(card => {
-                const cardText = card.innerText.toLowerCase();
-                card.style.display =
-                    cardText.includes(searchValue) ? "flex" : "none";
-            });
-        });
-    }
+    });
+
 });
 </script>
+
 </body>
 </html>
