@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD - Send Internally</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -86,6 +88,10 @@ input:focus, textarea:focus {
     border-color: #159B5B;
 }
 
+input:read-only {
+    background: #EAF4ED;
+}
+
 textarea {
     resize: vertical;
     min-height: 85px;
@@ -101,6 +107,23 @@ textarea {
     justify-content: center;
     font-size: 30px;
     margin-bottom: 12px;
+}
+
+.verify-button {
+    width: 100%;
+    padding: 15px;
+    border: 1.5px solid #07894D;
+    border-radius: 13px;
+    background: #E5F5E9;
+    color: #07894D;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.verify-button:disabled {
+    opacity: .5;
 }
 
 .amount-box {
@@ -147,12 +170,38 @@ textarea {
     transform: scale(.98);
 }
 
+.review-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 .security {
     text-align: center;
     color: #809187;
     font-size: 12px;
     margin-top: 20px;
     line-height: 1.6;
+}
+
+.status-message {
+    display: none;
+    padding: 13px;
+    border-radius: 12px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.status-success {
+    display: block;
+    background: #DDF5E6;
+    color: #17663A;
+}
+
+.status-error {
+    display: block;
+    background: #FFE8E8;
+    color: #A32A2A;
 }
 
 /* REVIEW SCREEN */
@@ -226,7 +275,6 @@ textarea {
     font-weight: bold;
     cursor: pointer;
 }
-
 </style>
 </head>
 
@@ -242,7 +290,6 @@ textarea {
 
 </header>
 
-
 <main class="container">
 
     <section class="card">
@@ -257,15 +304,27 @@ textarea {
             type="text"
             id="recipientId"
             placeholder="Enter recipient's JIBAD ID"
+            autocomplete="off"
         >
+
+        <button
+            class="verify-button"
+            id="verifyButton"
+            onclick="verifyRecipient()"
+        >
+            Verify Recipient
+        </button>
 
         <label>Recipient Name</label>
 
         <input
             type="text"
             id="recipientName"
-            placeholder="Enter recipient's name"
+            placeholder="Verify JIBAD ID first"
+            readonly
         >
+
+        <div id="recipientStatus" class="status-message"></div>
 
         <label>Amount</label>
 
@@ -277,12 +336,12 @@ textarea {
                 type="number"
                 id="amount"
                 placeholder="0.00"
-                min="0"
+                min="0.01"
                 step="0.01"
             >
 
-            <div class="balance">
-                Available balance: Not connected
+            <div class="balance" id="balance">
+                Available balance: Loading...
             </div>
 
         </div>
@@ -292,12 +351,17 @@ textarea {
         <textarea
             id="description"
             placeholder="What's this payment for?"
+            maxlength="150"
         ></textarea>
 
     </section>
 
-
-    <button class="review-button" onclick="reviewTransfer()">
+    <button
+        class="review-button"
+        id="reviewButton"
+        onclick="reviewTransfer()"
+        disabled
+    >
         Review Transfer →
     </button>
 
@@ -308,7 +372,6 @@ textarea {
     </div>
 
 </main>
-
 
 <!-- REVIEW SCREEN -->
 
@@ -345,7 +408,16 @@ textarea {
             <strong id="reviewDescription"></strong>
         </div>
 
-        <button class="review-button" onclick="submitTransfer()">
+        <div class="detail">
+            <span>Transfer Fee</span>
+            <strong>₦0.00</strong>
+        </div>
+
+        <button
+            class="review-button"
+            id="confirmButton"
+            onclick="submitTransfer()"
+        >
             Confirm Transfer
         </button>
 
@@ -359,46 +431,341 @@ textarea {
 
 </div>
 
-
 <script>
 
-function reviewTransfer() {
+// SUPABASE CONNECTION
 
-    const id = document.getElementById("recipientId").value.trim();
-    const name = document.getElementById("recipientName").value.trim();
-    const amount = Number(document.getElementById("amount").value);
-    const description = document.getElementById("description").value.trim();
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
 
-    if (!id || !name || !amount || amount <= 0) {
-        alert("Please enter a valid JIBAD ID, recipient name and amount.");
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let verifiedRecipient = null;
+let walletBalance = 0;
+let walletCurrency = "NGN";
+
+// ELEMENTS
+
+const recipientIdInput = document.getElementById("recipientId");
+const recipientNameInput = document.getElementById("recipientName");
+const amountInput = document.getElementById("amount");
+const reviewButton = document.getElementById("reviewButton");
+const verifyButton = document.getElementById("verifyButton");
+
+// FORMATTING
+
+function formatMoney(amount) {
+    return "₦" + Number(amount).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showRecipientStatus(message, type) {
+    const box = document.getElementById("recipientStatus");
+
+    box.textContent = message;
+    box.className = "status-message " +
+        (type === "success" ? "status-success" : "status-error");
+}
+
+// AUTHENTICATION AND WALLET
+
+async function initializePage() {
+
+    try {
+
+        const { data, error } = await db.auth.getUser();
+
+        if (error || !data.user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        currentUser = data.user;
+
+        await loadBalance();
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("balance").textContent =
+            "Available balance: Unable to load";
+
+    }
+
+}
+
+async function loadBalance() {
+
+    const { data, error } = await db
+        .from("wallet_accounts")
+        .select("balance, currency, status")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+        throw new Error("Wallet not found.");
+    }
+
+    if (data.status !== "active") {
+        throw new Error("Your wallet is not active.");
+    }
+
+    walletBalance = Number(data.balance);
+    walletCurrency = data.currency || "NGN";
+
+    document.getElementById("balance").textContent =
+        "Available balance: " +
+        formatMoney(walletBalance);
+
+}
+
+// RECIPIENT VERIFICATION
+
+async function verifyRecipient() {
+
+    const id = recipientIdInput.value.trim();
+
+    if (!id) {
+        alert("Please enter a JIBAD ID.");
         return;
     }
 
-    document.getElementById("reviewId").textContent = id;
-    document.getElementById("reviewName").textContent = name;
+    verifyButton.disabled = true;
+    verifyButton.textContent = "Verifying...";
+
+    verifiedRecipient = null;
+    reviewButton.disabled = true;
+
+    recipientNameInput.value = "";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "jibad_lookup_recipient",
+            {
+                p_jibad_id: id
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data.success) {
+            throw new Error(data.message);
+        }
+
+        verifiedRecipient = data;
+
+        recipientNameInput.value = data.full_name;
+
+        showRecipientStatus(
+            "✓ Recipient verified successfully.",
+            "success"
+        );
+
+        reviewButton.disabled = false;
+
+    } catch (error) {
+
+        console.error(error);
+
+        showRecipientStatus(
+            error.message || "Unable to verify recipient.",
+            "error"
+        );
+
+        verifiedRecipient = null;
+        reviewButton.disabled = true;
+
+    } finally {
+
+        verifyButton.disabled = false;
+        verifyButton.textContent = "Verify Recipient";
+
+    }
+
+}
+
+// RESET VERIFICATION WHEN ID CHANGES
+
+recipientIdInput.addEventListener("input", () => {
+
+    verifiedRecipient = null;
+
+    recipientNameInput.value = "";
+
+    reviewButton.disabled = true;
+
+    document.getElementById("recipientStatus").style.display = "none";
+
+});
+
+
+// REVIEW TRANSFER
+
+function reviewTransfer() {
+
+    if (!verifiedRecipient) {
+        alert("Please verify the recipient first.");
+        return;
+    }
+
+    const amount = Number(amountInput.value);
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter a valid transfer amount.");
+        return;
+    }
+
+    if (walletCurrency !== "NGN") {
+        alert("This transfer page currently supports NGN wallets only.");
+        return;
+    }
+
+    if (amount > walletBalance) {
+        alert("Insufficient wallet balance.");
+        return;
+    }
+
+    document.getElementById("reviewId").textContent =
+        verifiedRecipient.jibad_id;
+
+    document.getElementById("reviewName").textContent =
+        verifiedRecipient.full_name;
+
     document.getElementById("reviewAmount").textContent =
-        "₦" + amount.toLocaleString("en-NG", {
-            minimumFractionDigits: 2
-        });
+        formatMoney(amount);
 
     document.getElementById("reviewDescription").textContent =
         description || "No description";
 
+    document.getElementById("transferStatus").textContent = "";
+
     document.getElementById("reviewScreen").style.display = "block";
 
     window.scrollTo(0, 0);
+
 }
+
+// BACK TO FORM
 
 function backToForm() {
+
     document.getElementById("reviewScreen").style.display = "none";
-}
-
-function submitTransfer() {
-
-    document.getElementById("transferStatus").textContent =
-        "Internal transfers are not connected yet. Connect the JIBAD backend before processing payments.";
 
 }
+
+// EXECUTE TRANSFER
+
+async function submitTransfer() {
+
+    if (!verifiedRecipient) {
+        alert("Recipient verification is required.");
+        backToForm();
+        return;
+    }
+
+    const amount = Number(amountInput.value);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Invalid transfer amount.");
+        return;
+    }
+
+    if (amount > walletBalance) {
+        alert("Insufficient wallet balance.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Confirm sending " +
+        formatMoney(amount) +
+        " to " +
+        verifiedRecipient.full_name +
+        "?"
+    );
+
+    if (!confirmed) return;
+
+    const button = document.getElementById("confirmButton");
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "jibad_internal_transfer",
+            {
+                p_recipient_jibad_id: verifiedRecipient.jibad_id,
+                p_amount: amount,
+                p_description:
+                    document.getElementById("description").value.trim() ||
+                    "JIBAD Internal Transfer"
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.success) {
+            throw new Error(
+                data?.message || "Transfer unsuccessful."
+            );
+        }
+
+        document.getElementById("transferStatus").textContent =
+            "✓ Transfer successful! Reference: " + data.reference;
+
+        document.getElementById("transferStatus").style.color =
+            "#17663A";
+
+        button.textContent = "Transfer Successful";
+
+        // Refresh wallet balance after successful transfer.
+        await loadBalance();
+
+        // Prevent accidental duplicate submission.
+        button.disabled = true;
+
+        amountInput.value = "";
+        document.getElementById("description").value = "";
+
+        verifiedRecipient = null;
+
+        reviewButton.disabled = true;
+
+    } catch (error) {
+
+        console.error("Transfer error:", error);
+
+        document.getElementById("transferStatus").textContent =
+            error.message || "Transfer failed. Please try again.";
+
+        document.getElementById("transferStatus").style.color =
+            "#A32A2A";
+
+        button.disabled = false;
+        button.textContent = "Confirm Transfer";
+
+    }
+
+}
+
+// INITIALIZE
+
+initializePage();
 
 </script>
 
