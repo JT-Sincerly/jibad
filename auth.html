@@ -116,36 +116,6 @@ input:focus {
     text-align: center;
 }
 
-.profile {
-    display: none;
-    text-align: center;
-}
-
-.id-box {
-    background: #EFF8F1;
-    border: 1px solid #DDEBE1;
-    padding: 18px;
-    border-radius: 13px;
-    margin: 22px 0;
-}
-
-.id-box small {
-    color: #718276;
-}
-
-.jibad-id {
-    font-size: 21px;
-    font-weight: bold;
-    color: #205333;
-    margin-top: 9px;
-    overflow-wrap: anywhere;
-}
-
-.logout {
-    background: #F0F5F1;
-    color: #205333;
-}
-
 .hidden {
     display: none;
 }
@@ -162,8 +132,8 @@ input:focus {
     <div id="authSection">
 
         <div class="tabs">
-            <button id="loginTab" class="active" onclick="showLogin()">Login</button>
-            <button id="registerTab" onclick="showRegister()">Register</button>
+            <button id="loginTab" class="active" type="button" onclick="showLogin()">Login</button>
+            <button id="registerTab" type="button" onclick="showRegister()">Register</button>
         </div>
 
         <form id="authForm">
@@ -217,25 +187,6 @@ input:focus {
 
     </div>
 
-    <div class="profile" id="profileSection">
-
-        <h2>Welcome to JIBAD!</h2>
-
-        <p id="profileName"></p>
-
-        <div class="id-box">
-            <small>Your JIBAD ID</small>
-            <div class="jibad-id" id="jibadID">Loading...</div>
-        </div>
-
-        <p id="profileEmail"></p>
-
-        <button class="main-btn logout" onclick="logout()">
-            Logout
-        </button>
-
-    </div>
-
 </div>
 
 <script>
@@ -248,6 +199,8 @@ const db = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+const DASHBOARD_URL = "index.html";
+
 let currentMode = "login";
 
 const authForm = document.getElementById("authForm");
@@ -255,6 +208,7 @@ const message = document.getElementById("message");
 const submitBtn = document.getElementById("submitBtn");
 
 function showLogin() {
+
     currentMode = "login";
 
     document.getElementById("loginTab").classList.add("active");
@@ -266,12 +220,14 @@ function showLogin() {
     document.getElementById("username").required = false;
 
     submitBtn.textContent = "Login to JIBAD";
+
     document.getElementById("password").autocomplete = "current-password";
 
     message.textContent = "";
 }
 
 function showRegister() {
+
     currentMode = "register";
 
     document.getElementById("registerTab").classList.add("active");
@@ -283,12 +239,42 @@ function showRegister() {
     document.getElementById("username").required = true;
 
     submitBtn.textContent = "Create JIBAD Account";
+
     document.getElementById("password").autocomplete = "new-password";
 
     message.textContent = "";
 }
 
+async function enterDashboard() {
+
+    message.textContent = "Preparing your JIBAD account...";
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+        throw new Error("Authentication could not be verified. Please log in again.");
+    }
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("jibad_id")
+        .eq("id", data.user.id)
+        .single();
+
+    if (profileError || !profile) {
+        throw new Error(
+            "Your JIBAD profile could not be loaded. " +
+            (profileError?.message || "")
+        );
+    }
+
+    message.textContent = "Login successful! Opening JIBAD...";
+
+    window.location.replace(DASHBOARD_URL);
+}
+
 authForm.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
@@ -302,121 +288,100 @@ authForm.addEventListener("submit", async function(event) {
         if (currentMode === "register") {
 
             const fullName = document.getElementById("fullName").value.trim();
-            const username = document.getElementById("username").value.trim().toLowerCase();
+
+            const username = document.getElementById("username")
+                .value.trim().toLowerCase();
 
             if (!fullName || !username) {
                 throw new Error("Please enter your full name and username.");
             }
 
             if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-                throw new Error("Username must be 3–20 characters using letters, numbers or underscores.");
+                throw new Error(
+                    "Username must be 3–20 characters using letters, numbers or underscores."
+                );
             }
 
             const { data, error } = await db.auth.signUp({
+
                 email: email,
                 password: password,
+
                 options: {
                     data: {
                         full_name: fullName,
                         username: username
-                    }
+                    },
+
+                    emailRedirectTo: window.location.origin + "/auth.html"
                 }
+
             });
 
             if (error) throw error;
 
             if (data.session) {
-                await loadProfile();
+
+                await enterDashboard();
+
             } else {
+
                 message.textContent =
-                    "Registration started! Check your email for the confirmation link. Then return here and log in.";
+                    "Account created successfully! Please check your email and click the confirmation link. After confirmation, return here and log in.";
+
             }
 
         } else {
 
-            const { error } = await db.auth.signInWithPassword({
+            const { data, error } = await db.auth.signInWithPassword({
+
                 email: email,
                 password: password
+
             });
 
             if (error) throw error;
 
-            await loadProfile();
+            if (!data.session) {
+                throw new Error("Login was unsuccessful. Please try again.");
+            }
+
+            await enterDashboard();
+
         }
 
     } catch (error) {
+
         message.textContent = error.message;
+
+    } finally {
+
+        submitBtn.disabled = false;
+
     }
 
-    submitBtn.disabled = false;
 });
-
-async function loadProfile() {
-
-    const { data: authData, error: authError } =
-        await db.auth.getUser();
-
-    if (authError || !authData.user) {
-        message.textContent = "Please log in again.";
-        return;
-    }
-
-    const user = authData.user;
-
-    const { data: profile, error } = await db
-        .from("profiles")
-        .select("jibad_id, full_name, username")
-        .eq("id", user.id)
-        .single();
-
-    if (error) {
-        message.textContent =
-            "Your account is authenticated, but your profile could not be loaded. " +
-            error.message;
-        return;
-    }
-
-    document.getElementById("authSection").style.display = "none";
-    document.getElementById("profileSection").style.display = "block";
-
-    document.getElementById("profileName").textContent =
-        profile.full_name || "JIBAD User";
-
-    document.getElementById("jibadID").textContent =
-        profile.jibad_id;
-
-    document.getElementById("profileEmail").textContent =
-        user.email || "";
-}
-
-async function logout() {
-
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-        message.textContent = error.message;
-        return;
-    }
-
-    location.reload();
-}
 
 async function checkExistingSession() {
 
-    const { data } = await db.auth.getSession();
+    const { data, error } = await db.auth.getSession();
+
+    if (error) return;
 
     if (data.session) {
-        await loadProfile();
+
+        try {
+            await enterDashboard();
+        } catch (error) {
+            message.textContent = error.message;
+        }
+
     }
+
 }
 
-db.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_IN" && session) {
-        setTimeout(loadProfile, 0);
-    }
-});
-
 checkExistingSession();
+
 </script>
 
 </body>
