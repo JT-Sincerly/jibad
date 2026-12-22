@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD - Account</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #F3FAF5;
+    color: #18382A;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    padding: 28px;
+    border-radius: 22px;
+    box-shadow: 0 8px 35px rgba(0,0,0,.06);
+}
+
+.logo {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    color: #205333;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #7B8981;
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    background: #EFF6F1;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+}
+
+.tabs button {
+    width: 50%;
+    border: none;
+    padding: 13px;
+    border-radius: 9px;
+    background: transparent;
+    color: #52705D;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tabs button.active {
+    background: #205333;
+    color: white;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #DDEBE1;
+    background: #F7FCF9;
+    border-radius: 11px;
+    outline: none;
+    font-size: 15px;
+}
+
+input:focus {
+    border-color: #398A55;
+}
+
+.main-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: #205333;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 23px;
+    cursor: pointer;
+}
+
+.main-btn:disabled {
+    opacity: .6;
+}
+
+.message {
+    margin-top: 17px;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.profile {
+    display: none;
+    text-align: center;
+}
+
+.id-box {
+    background: #EFF8F1;
+    border: 1px solid #DDEBE1;
+    padding: 18px;
+    border-radius: 13px;
+    margin: 22px 0;
+}
+
+.id-box small {
+    color: #718276;
+}
+
+.jibad-id {
+    font-size: 21px;
+    font-weight: bold;
+    color: #205333;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.logout {
+    background: #F0F5F1;
+    color: #205333;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">JIBAD</div>
+    <div class="subtitle">One account. A connected ecosystem.</div>
+
+    <div id="authSection">
+
+        <div class="tabs">
+            <button id="loginTab" class="active" onclick="showLogin()">Login</button>
+            <button id="registerTab" onclick="showRegister()">Register</button>
+        </div>
+
+        <form id="authForm">
+
+            <div id="nameFields" class="hidden">
+
+                <label>Full name</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                >
+
+                <label>Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                >
+
+            </div>
+
+            <label>Email address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="At least 8 characters"
+                minlength="8"
+                autocomplete="current-password"
+                required
+            >
+
+            <button class="main-btn" id="submitBtn" type="submit">
+                Login to JIBAD
+            </button>
+
+        </form>
+
+        <div class="message" id="message"></div>
+
+    </div>
+
+    <div class="profile" id="profileSection">
+
+        <h2>Welcome to JIBAD!</h2>
+
+        <p id="profileName"></p>
+
+        <div class="id-box">
+            <small>Your JIBAD ID</small>
+            <div class="jibad-id" id="jibadID">Loading...</div>
+        </div>
+
+        <p id="profileEmail"></p>
+
+        <button class="main-btn logout" onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentMode = "login";
+
+const authForm = document.getElementById("authForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+function showLogin() {
+    currentMode = "login";
+
+    document.getElementById("loginTab").classList.add("active");
+    document.getElementById("registerTab").classList.remove("active");
+
+    document.getElementById("nameFields").classList.add("hidden");
+
+    document.getElementById("fullName").required = false;
+    document.getElementById("username").required = false;
+
+    submitBtn.textContent = "Login to JIBAD";
+    document.getElementById("password").autocomplete = "current-password";
+
+    message.textContent = "";
+}
+
+function showRegister() {
+    currentMode = "register";
+
+    document.getElementById("registerTab").classList.add("active");
+    document.getElementById("loginTab").classList.remove("active");
+
+    document.getElementById("nameFields").classList.remove("hidden");
+
+    document.getElementById("fullName").required = true;
+    document.getElementById("username").required = true;
+
+    submitBtn.textContent = "Create JIBAD Account";
+    document.getElementById("password").autocomplete = "new-password";
+
+    message.textContent = "";
+}
+
+authForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    submitBtn.disabled = true;
+    message.textContent = "Please wait...";
+
+    try {
+
+        if (currentMode === "register") {
+
+            const fullName = document.getElementById("fullName").value.trim();
+            const username = document.getElementById("username").value.trim().toLowerCase();
+
+            if (!fullName || !username) {
+                throw new Error("Please enter your full name and username.");
+            }
+
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+                throw new Error("Username must be 3–20 characters using letters, numbers or underscores.");
+            }
+
+            const { data, error } = await db.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                        username: username
+                    }
+                }
+            });
+
+            if (error) throw error;
+
+            if (data.session) {
+                await loadProfile();
+            } else {
+                message.textContent =
+                    "Registration started! Check your email for the confirmation link. Then return here and log in.";
+            }
+
+        } else {
+
+            const { error } = await db.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            if (error) throw error;
+
+            await loadProfile();
+        }
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+
+    submitBtn.disabled = false;
+});
+
+async function loadProfile() {
+
+    const { data: authData, error: authError } =
+        await db.auth.getUser();
+
+    if (authError || !authData.user) {
+        message.textContent = "Please log in again.";
+        return;
+    }
+
+    const user = authData.user;
+
+    const { data: profile, error } = await db
+        .from("profiles")
+        .select("jibad_id, full_name, username")
+        .eq("id", user.id)
+        .single();
+
+    if (error) {
+        message.textContent =
+            "Your account is authenticated, but your profile could not be loaded. " +
+            error.message;
+        return;
+    }
+
+    document.getElementById("authSection").style.display = "none";
+    document.getElementById("profileSection").style.display = "block";
+
+    document.getElementById("profileName").textContent =
+        profile.full_name || "JIBAD User";
+
+    document.getElementById("jibadID").textContent =
+        profile.jibad_id;
+
+    document.getElementById("profileEmail").textContent =
+        user.email || "";
+}
+
+async function logout() {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    location.reload();
+}
+
+async function checkExistingSession() {
+
+    const { data } = await db.auth.getSession();
+
+    if (data.session) {
+        await loadProfile();
+    }
+}
+
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session) {
+        setTimeout(loadProfile, 0);
+    }
+});
+
+checkExistingSession();
+</script>
+
+</body>
+</html>
