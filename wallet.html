@@ -256,6 +256,24 @@ body {
     margin-bottom: 15px;
 }
 
+.view-all-transactions {
+    display: block;
+    text-align: center;
+    padding: 13px;
+    background: #07884C;
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.view-all-transactions:active {
+    background: #005C35;
+    transform: scale(.98);
+}
+
 .transaction {
     display: flex;
     justify-content: space-between;
@@ -767,6 +785,11 @@ body {
 <section class="transactions-card">
     <h3>Recent Transactions</h3>
 
+    <!-- VIEW ALL TRANSACTIONS BUTTON -->
+    <a href="transactions.html" class="view-all-transactions">
+        View All Transactions →
+    </a>
+
     <div id="transactionsList">
         <div class="empty-transactions">Loading transactions...</div>
     </div>
@@ -1102,7 +1125,6 @@ async function loadTransactions() {
             `;
         }).join("");
 
-        // Keep the actual records in memory for receipt display.
         window.jibadTransactions = data;
 
     } catch (error) {
