@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD Wallet</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -13,11 +14,13 @@
     padding: 0;
     font-family: Arial, sans-serif;
 }
+
 body {
     background: #F2F9F4;
     color: #19452F;
     padding: 20px 14px 45px;
 }
+
 .header {
     display: flex;
     justify-content: space-between;
@@ -25,14 +28,17 @@ body {
     margin-bottom: 25px;
     padding: 8px;
 }
+
 .header a {
     color: #24583A;
     text-decoration: none;
     font-weight: bold;
 }
+
 .header h2 {
     font-size: 22px;
 }
+
 .container {
     max-width: 650px;
     margin: auto;
@@ -40,118 +46,47 @@ body {
 
 /* WALLET BALANCE */
 .balance-card {
-    background: linear-gradient(145deg, #078047, #005C35);
+    background: linear-gradient(135deg, #07884C, #005C35);
     color: white;
+    padding: 25px;
     border-radius: 25px;
-    padding: 25px 22px;
     margin-bottom: 22px;
-    box-shadow: 0 8px 22px rgba(0,80,45,.12);
+    box-shadow: 0 8px 20px rgba(0,90,50,.12);
 }
-.balance-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.balance-top span {
+
+.balance-label {
     font-size: 14px;
-    color: #D5EBDD;
+    opacity: .85;
 }
-.refresh-button {
-    border: 1px solid rgba(255,255,255,.35);
-    background: rgba(255,255,255,.12);
-    color: white;
-    border-radius: 10px;
-    padding: 9px 12px;
-    cursor: pointer;
-}
+
 .balance-amount {
     font-size: 34px;
     font-weight: bold;
-    margin: 20px 0 8px;
+    margin: 12px 0;
     overflow-wrap: anywhere;
-}
-.balance-currency {
-    font-size: 13px;
-    color: #D5EBDD;
-}
-.wallet-id {
-    margin-top: 20px;
-    padding-top: 15px;
-    border-top: 1px solid rgba(255,255,255,.25);
-    font-size: 12px;
-    color: #E0F3E7;
-    overflow-wrap: anywhere;
-}
-.wallet-status {
-    margin-top: 12px;
-    font-size: 12px;
-    color: #D5EBDD;
 }
 
-/* TRANSACTIONS */
-.transactions-card {
-    background: #F5FBF7;
-    border: 2px solid #D9EADF;
-    border-radius: 22px;
-    padding: 20px;
-    margin-bottom: 20px;
-}
-.transactions-heading {
+.balance-details {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 17px;
-}
-.transactions-heading h3 {
-    font-size: 17px;
-}
-.transactions-heading span {
+    gap: 10px;
     font-size: 12px;
-    color: #829589;
+    margin-top: 18px;
+    flex-wrap: wrap;
 }
-.transaction-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 0;
-    border-top: 1px solid #E4EEE7;
+
+.balance-details span {
+    opacity: .9;
 }
-.transaction-left {
-    min-width: 0;
-}
-.transaction-left strong {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 5px;
-    overflow-wrap: anywhere;
-}
-.transaction-left small {
-    color: #829589;
-    font-size: 11px;
-}
-.transaction-right {
-    text-align: right;
-    flex-shrink: 0;
-}
-.transaction-right strong {
-    display: block;
-    font-size: 13px;
-}
-.transaction-right small {
-    font-size: 10px;
-    color: #829589;
-}
-.empty-transactions {
-    color: #829589;
-    text-align: center;
-    padding: 20px 5px;
-    font-size: 13px;
-}
-.transaction-error {
-    color: #B42E2E;
-    font-size: 12px;
-    padding: 10px 0;
+
+.refresh-button {
+    background: rgba(255,255,255,.17);
+    border: 1px solid rgba(255,255,255,.35);
+    color: white;
+    padding: 9px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 15px;
 }
 
 /* SEND, RECEIVE AND PAY CARDS */
@@ -165,7 +100,13 @@ body {
     align-items: center;
     gap: 20px;
     min-height: 230px;
+    transition: transform .35s ease, box-shadow .35s ease;
 }
+
+.wallet-card.expanded {
+    box-shadow: 0 8px 22px rgba(0,90,50,.09);
+}
+
 .hero {
     width: 43%;
     height: 185px;
@@ -180,17 +121,27 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: transform .3s ease, filter .3s ease;
 }
+
 .hero:active {
-    transform: scale(.97);
+    transform: scale(.94);
 }
+
 .hero-icon {
     font-size: 55px;
     margin-bottom: 18px;
+    transition: transform .4s ease;
 }
+
+.wallet-card.expanded .hero-icon {
+    transform: scale(1.12);
+}
+
 .hero h2 {
     font-size: 27px;
 }
+
 .options {
     flex: 1;
     display: flex;
@@ -199,21 +150,25 @@ body {
     overflow: hidden;
     max-height: 0;
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-18px);
     border-left: 3px solid #DCEBE1;
     padding-left: 0;
+    pointer-events: none;
     transition:
-        max-height .45s ease,
-        opacity .35s ease,
-        transform .35s ease,
-        padding .35s ease;
+        max-height .5s ease,
+        opacity .4s ease,
+        transform .4s ease,
+        padding .4s ease;
 }
+
 .wallet-card.expanded .options {
     max-height: 230px;
     opacity: 1;
     transform: translateX(0);
     padding-left: 15px;
+    pointer-events: auto;
 }
+
 .option {
     display: flex;
     align-items: center;
@@ -223,7 +178,30 @@ body {
     color: #24583A;
     font-size: 14px;
     font-weight: bold;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity .35s ease,
+        transform .35s ease;
 }
+
+.wallet-card.expanded .option {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.wallet-card.expanded .option:nth-child(1) {
+    transition-delay: .08s;
+}
+
+.wallet-card.expanded .option:nth-child(2) {
+    transition-delay: .16s;
+}
+
+.wallet-card.expanded .option:nth-child(3) {
+    transition-delay: .24s;
+}
+
 .option-icon {
     width: 49px;
     height: 49px;
@@ -234,28 +212,88 @@ body {
     justify-content: center;
     font-size: 23px;
     flex-shrink: 0;
+    transition: transform .3s ease;
 }
+
+.option:active .option-icon {
+    transform: scale(.9);
+}
+
+/* RECEIVE CARD */
 .receive-card {
     flex-direction: row;
 }
+
 .receive-card .options {
     order: 1;
     border-left: none;
     border-right: 3px solid #DCEBE1;
     padding-right: 0;
     padding-left: 0;
-    transform: translateX(12px);
+    transform: translateX(18px);
 }
+
 .receive-card.expanded .options {
     padding-right: 15px;
     padding-left: 0;
     transform: translateX(0);
 }
+
 .receive-card .hero {
     order: 2;
 }
+
+/* PAY CARD */
 .pay-card .options {
     border-left: none;
+}
+
+/* TRANSACTIONS */
+.transactions-card {
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 25px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.transactions-card h3 {
+    margin-bottom: 15px;
+}
+
+.transaction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #E0EBE3;
+    font-size: 13px;
+}
+
+.transaction:last-child {
+    border-bottom: none;
+}
+
+.transaction-description {
+    font-weight: bold;
+}
+
+.transaction-date {
+    color: #829589;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.transaction-amount {
+    text-align: right;
+    font-weight: bold;
+}
+
+.empty-transactions {
+    color: #829589;
+    font-size: 13px;
+    padding: 12px 0;
 }
 
 /* SWAP SECTION */
@@ -266,6 +304,7 @@ body {
     padding: 28px;
     margin-bottom: 20px;
 }
+
 .swap-button {
     width: 100%;
     padding: 28px 10px;
@@ -277,6 +316,7 @@ body {
     font-weight: bold;
     cursor: pointer;
 }
+
 .swap-button:active {
     transform: scale(.98);
 }
@@ -289,6 +329,7 @@ body {
     overflow: hidden;
     margin-bottom: 25px;
 }
+
 .currency-row {
     display: flex;
     align-items: center;
@@ -296,6 +337,7 @@ body {
     gap: 10px;
     padding: 22px 15px;
 }
+
 .currency-select {
     width: 43%;
     padding: 15px 8px;
@@ -306,6 +348,7 @@ body {
     font-weight: bold;
     font-size: 12px;
 }
+
 .swap-icon {
     background: #079E64;
     color: white;
@@ -317,11 +360,13 @@ body {
     cursor: pointer;
     flex-shrink: 0;
 }
+
 .amount-row {
     display: flex;
     gap: 10px;
     padding: 0 15px 20px;
 }
+
 .amount-box {
     width: 50%;
     background: #F9FDFB;
@@ -331,6 +376,7 @@ body {
     display: flex;
     align-items: center;
 }
+
 .amount-box input {
     width: 100%;
     min-width: 0;
@@ -341,13 +387,16 @@ body {
     font-size: 18px;
     font-weight: bold;
 }
+
 .amount-box span {
     font-size: 12px;
     color: #24583A;
 }
+
 .output-box {
     background: #E0F4E8;
 }
+
 .rate {
     display: flex;
     justify-content: space-between;
@@ -356,6 +405,7 @@ body {
     color: #87918A;
     font-size: 12px;
 }
+
 .convert-button {
     width: calc(100% - 30px);
     margin: 15px;
@@ -368,55 +418,66 @@ body {
     font-weight: bold;
     cursor: pointer;
 }
+
 .footer {
     text-align: center;
     color: #829589;
     font-size: 12px;
     margin-top: 30px;
 }
-.notice {
-    font-size: 11px;
-    color: #829589;
-    text-align: center;
-    margin-top: 12px;
-    line-height: 1.5;
-}
+
 @media(max-width:390px) {
     .wallet-card {
         padding: 15px;
         gap: 12px;
     }
+
     .hero {
         width: 42%;
         height: 165px;
     }
+
     .hero h2 {
         font-size: 23px;
     }
+
     .hero-icon {
         font-size: 43px;
     }
+
     .option {
         font-size: 12px;
         gap: 7px;
     }
+
     .option-icon {
         width: 39px;
         height: 39px;
         font-size: 19px;
     }
+
     .wallet-card.expanded .options {
         padding-left: 10px;
     }
+
     .receive-card.expanded .options {
         padding-right: 10px;
         padding-left: 0;
     }
+
     .swap-button {
         font-size: 24px;
     }
+
     .balance-amount {
         font-size: 29px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
     }
 }
 </style>
@@ -432,35 +493,23 @@ body {
 
 <main class="container">
 
-<!-- CONNECTED WALLET BALANCE -->
+<!-- WALLET BALANCE -->
 <section class="balance-card">
-    <div class="balance-top">
-        <span>Available Wallet Balance</span>
-        <button class="refresh-button" id="refreshButton">↻ Refresh</button>
-    </div>
-
+    <div class="balance-label">Available Wallet Balance</div>
     <div class="balance-amount" id="walletBalance">₦0.00</div>
-    <div class="balance-currency">Nigerian Naira · NGN</div>
 
-    <div class="wallet-id">
-        JIBAD ID: <strong id="walletJibadId">Loading...</strong>
+    <div class="balance-details">
+        <span id="walletCurrency">Currency: NGN</span>
+        <span id="walletStatus">Status: Loading...</span>
     </div>
 
-    <div class="wallet-status" id="walletStatus">
-        Connecting to your wallet...
-    </div>
-</section>
-
-<!-- TRANSACTION HISTORY -->
-<section class="transactions-card">
-    <div class="transactions-heading">
-        <h3>Recent Transactions</h3>
-        <span>Wallet history</span>
+    <div class="balance-details">
+        <span id="jibadId">JIBAD ID: Loading...</span>
     </div>
 
-    <div id="transactionsList">
-        <div class="empty-transactions">Loading transactions...</div>
-    </div>
+    <button class="refresh-button" onclick="loadWallet()">
+        ↻ Refresh Wallet
+    </button>
 </section>
 
 <!-- SEND -->
@@ -469,15 +518,18 @@ body {
         <div class="hero-icon">➤</div>
         <h2>SEND</h2>
     </div>
+
     <div class="options">
         <a href="sendinternally.html" class="option">
             <div class="option-icon">➤</div>
             Send internally
         </a>
+
         <a href="send-Onchain.html" class="option">
             <div class="option-icon">🔗</div>
             Send on-chain
         </a>
+
         <a href="send-bank.html" class="option">
             <div class="option-icon">🏦</div>
             Send to bank
@@ -492,15 +544,18 @@ body {
             <div class="option-icon">📥</div>
             Receive internally
         </a>
+
         <a href="receive-onchain.html" class="option">
             <div class="option-icon">🔗</div>
             Receive on-chain
         </a>
+
         <a href="receive-bank.html" class="option">
             <div class="option-icon">🏦</div>
             Receive from bank
         </a>
     </div>
+
     <div class="hero" onclick="toggleCard('receiveCard')">
         <div class="hero-icon">⇩</div>
         <h2>RECEIVE</h2>
@@ -513,19 +568,30 @@ body {
         <div class="hero-icon">👛</div>
         <h2>PAY</h2>
     </div>
+
     <div class="options">
         <a href="scan-jibad-card.html" class="option">
             <div class="option-icon">💳</div>
             Scan JIBAD Card
         </a>
+
         <a href="map-pay.html" class="option">
             <div class="option-icon">📍</div>
             Map Pay
         </a>
+
         <a href="jpos.html" class="option">
             <div class="option-icon">🏧</div>
             JPOS
         </a>
+    </div>
+</section>
+
+<!-- RECENT TRANSACTIONS -->
+<section class="transactions-card">
+    <h3>Recent Transactions</h3>
+    <div id="transactionsList">
+        <div class="empty-transactions">Loading transactions...</div>
     </div>
 </section>
 
@@ -560,9 +626,10 @@ body {
 
     <div class="amount-row">
         <div class="amount-box">
-            <input type="number" id="amount" placeholder="Enter amount" min="0">
+            <input type="number" id="amount" placeholder="Enter amount">
             <span id="fromLabel">NGN</span>
         </div>
+
         <div class="amount-box output-box">
             <input type="text" id="result" value="0.00" readonly>
             <span id="toLabel">USD</span>
@@ -577,10 +644,6 @@ body {
     <button class="convert-button" onclick="convertCurrency()">
         Convert ➜
     </button>
-
-    <div class="notice">
-        Currency conversion is a display-only feature until a live exchange-rate provider is connected.
-    </div>
 </section>
 
 <div class="footer">
@@ -601,7 +664,7 @@ const db = window.supabase.createClient(
 
 let currentUser = null;
 
-// EXPAND SEND, RECEIVE AND PAY
+// SEND, RECEIVE AND PAY ANIMATION
 function toggleCard(cardId) {
     const selected = document.getElementById(cardId);
     const wasOpen = selected.classList.contains("expanded");
@@ -615,34 +678,24 @@ function toggleCard(cardId) {
     }
 }
 
-// FORMAT NAIRA
-function formatNaira(value) {
-    return "₦" + Number(value).toLocaleString("en-NG", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
-}
-
-// LOAD USER WALLET
+// LOAD WALLET DATA
 async function loadWallet() {
     const balanceElement = document.getElementById("walletBalance");
-    const idElement = document.getElementById("walletJibadId");
     const statusElement = document.getElementById("walletStatus");
-    const refreshButton = document.getElementById("refreshButton");
 
-    refreshButton.disabled = true;
-    statusElement.textContent = "Refreshing wallet...";
+    balanceElement.textContent = "Loading...";
+    statusElement.textContent = "Status: Loading...";
 
     try {
-        const { data: authData, error: authError } =
+        const { data: userData, error: userError } =
             await db.auth.getUser();
 
-        if (authError || !authData.user) {
-            window.location.replace("auth.html");
+        if (userError || !userData.user) {
+            window.location.href = "auth.html";
             return;
         }
 
-        currentUser = authData.user;
+        currentUser = userData.user;
 
         const { data: wallet, error: walletError } = await db
             .from("wallet_accounts")
@@ -656,12 +709,23 @@ async function loadWallet() {
 
         if (!wallet) {
             balanceElement.textContent = "Wallet unavailable";
-            statusElement.textContent =
-                "No wallet account was found. Please contact support.";
-            idElement.textContent = "Not available";
-            await loadTransactions();
+            statusElement.textContent = "Status: Not found";
             return;
         }
+
+        const currency = wallet.currency || "NGN";
+        const balance = Number(wallet.balance || 0);
+
+        balanceElement.textContent = new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: currency
+        }).format(balance);
+
+        document.getElementById("walletCurrency").textContent =
+            "Currency: " + currency;
+
+        statusElement.textContent =
+            "Status: " + wallet.status;
 
         const { data: profile, error: profileError } = await db
             .from("profiles")
@@ -669,114 +733,101 @@ async function loadWallet() {
             .eq("id", currentUser.id)
             .maybeSingle();
 
-        balanceElement.textContent =
-            formatNaira(wallet.balance);
-
-        idElement.textContent =
-            profile && profile.jibad_id
-                ? profile.jibad_id
-                : "Not available";
-
-        statusElement.textContent =
-            wallet.status === "active"
-                ? "● Wallet connected"
-                : "Wallet status: " + wallet.status;
+        if (!profileError && profile) {
+            document.getElementById("jibadId").textContent =
+                "JIBAD ID: " + profile.jibad_id;
+        } else {
+            document.getElementById("jibadId").textContent =
+                "JIBAD ID: Unavailable";
+        }
 
         await loadTransactions();
 
     } catch (error) {
         console.error("Wallet error:", error);
-
         balanceElement.textContent = "Unable to load";
-        statusElement.textContent =
-            "Wallet connection error: " + error.message;
-
-    } finally {
-        refreshButton.disabled = false;
+        statusElement.textContent = "Status: Connection error";
     }
 }
 
-// LOAD TRANSACTIONS
+// LOAD RECENT TRANSACTIONS
 async function loadTransactions() {
     const list = document.getElementById("transactionsList");
 
-    const { data, error } = await db
-        .from("wallet_transactions")
-        .select("transaction_type, amount, currency, status, reference, description, created_at")
-        .eq("user_id", currentUser.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
-
-    if (error) {
-        console.error(error);
+    if (!currentUser) {
         list.innerHTML =
-            '<div class="transaction-error">Unable to load transaction history.</div>';
+            '<div class="empty-transactions">Please sign in to view transactions.</div>';
         return;
     }
 
-    if (!data || data.length === 0) {
+    try {
+        const { data, error } = await db
+            .from("wallet_transactions")
+            .select("transaction_type, amount, currency, status, description, created_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(10);
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.length === 0) {
+            list.innerHTML =
+                '<div class="empty-transactions">No transactions yet.</div>';
+            return;
+        }
+
+        list.innerHTML = data.map(transaction => {
+            const date = new Date(transaction.created_at)
+                .toLocaleString();
+
+            const amount = new Intl.NumberFormat("en-NG", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(Number(transaction.amount));
+
+            const description =
+                transaction.description ||
+                transaction.transaction_type ||
+                "Wallet transaction";
+
+            return `
+                <div class="transaction">
+                    <div>
+                        <div class="transaction-description">
+                            ${escapeHTML(description)}
+                        </div>
+                        <div class="transaction-date">
+                            ${escapeHTML(date)} · ${escapeHTML(transaction.status)}
+                        </div>
+                    </div>
+                    <div class="transaction-amount">
+                        ${escapeHTML(transaction.currency || "NGN")} ${amount}
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Transaction error:", error);
         list.innerHTML =
-            '<div class="empty-transactions">No transactions yet. Your wallet activity will appear here.</div>';
-        return;
+            '<div class="empty-transactions">Unable to load transactions.</div>';
     }
-
-    list.innerHTML = "";
-
-    data.forEach(transaction => {
-        const item = document.createElement("div");
-        item.className = "transaction-item";
-
-        const left = document.createElement("div");
-        left.className = "transaction-left";
-
-        const title = document.createElement("strong");
-        title.textContent =
-            transaction.description ||
-            transaction.transaction_type;
-
-        const date = document.createElement("small");
-        date.textContent =
-            new Date(transaction.created_at).toLocaleString();
-
-        left.appendChild(title);
-        left.appendChild(date);
-
-        const right = document.createElement("div");
-        right.className = "transaction-right";
-
-        const amountText = document.createElement("strong");
-        amountText.textContent =
-            transaction.currency === "NGN"
-                ? formatNaira(transaction.amount)
-                : Number(transaction.amount).toFixed(2) + " " + transaction.currency;
-
-        const status = document.createElement("small");
-        status.textContent = transaction.status;
-
-        right.appendChild(amountText);
-        right.appendChild(status);
-
-        item.appendChild(left);
-        item.appendChild(right);
-
-        list.appendChild(item);
-    });
 }
 
-// REFRESH BUTTON
-document.getElementById("refreshButton").addEventListener(
-    "click",
-    loadWallet
-);
+// SAFELY DISPLAY DATABASE TEXT
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
 
-// UPDATE WALLET AFTER AUTH CHANGES
-db.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT") {
-        window.location.replace("auth.html");
-    }
-});
-
-// CURRENCY CONVERTER
+// CURRENCY CONVERTER INTERFACE
 const fromCurrency = document.getElementById("fromCurrency");
 const toCurrency = document.getElementById("toCurrency");
 
@@ -804,12 +855,18 @@ function switchCurrencies() {
 
 function convertCurrency() {
     alert(
-        "Live exchange rates are not connected yet. " +
-        "Connect an exchange-rate provider to enable real conversions."
+        "Live exchange rates are not connected yet. Connect an exchange-rate API to enable real conversions."
     );
 }
 
-// START WALLET
+// SIGN-OUT HANDLING
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+        window.location.href = "auth.html";
+    }
+});
+
+// INITIAL LOAD
 loadWallet();
 </script>
 
