@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD Transaction History</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #F2F9F4;
+    color: #19452F;
+    padding: 20px 14px 45px;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.header a {
+    text-decoration: none;
+    color: #24583A;
+    font-weight: bold;
+}
+
+.header h2 {
+    font-size: 20px;
+}
+
+.summary-card {
+    background: linear-gradient(135deg, #07884C, #005C35);
+    color: white;
+    border-radius: 24px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.summary-card p {
+    font-size: 13px;
+    opacity: .85;
+}
+
+.summary-card h1 {
+    font-size: 29px;
+    margin-top: 10px;
+}
+
+.summary-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-card {
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    padding: 18px;
+    border-radius: 22px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid #DCE9E0;
+    border-radius: 13px;
+    outline: none;
+    font-size: 14px;
+    background: white;
+    color: #19452F;
+    margin-bottom: 13px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+}
+
+.filters select {
+    width: 50%;
+    padding: 13px 8px;
+    border: 2px solid #DCE9E0;
+    border-radius: 12px;
+    background: white;
+    color: #24583A;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.section-heading h3 {
+    font-size: 17px;
+}
+
+.refresh-button {
+    border: none;
+    background: #D9F3E2;
+    color: #087444;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.transaction-card {
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 19px;
+    padding: 17px;
+    margin-bottom: 13px;
+}
+
+.transaction-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.transaction-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.transaction-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 15px;
+    background: #D9F3E2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.transaction-title {
+    font-weight: bold;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.transaction-date {
+    color: #829589;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.transaction-amount {
+    font-weight: bold;
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.incoming {
+    color: #07884C;
+}
+
+.outgoing {
+    color: #B64B4B;
+}
+
+.transaction-bottom {
+    border-top: 1px solid #E0EBE3;
+    margin-top: 14px;
+    padding-top: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.status {
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    background: #E0F5E8;
+    color: #07884C;
+    text-transform: uppercase;
+}
+
+.status.pending {
+    background: #FFF2D8;
+    color: #A56A00;
+}
+
+.status.failed,
+.status.cancelled {
+    background: #FCE3E3;
+    color: #B83232;
+}
+
+.reference {
+    color: #829589;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.view-button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 13px;
+    background: #E0F4E8;
+    color: #087444;
+    border: none;
+    border-radius: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 15px;
+    background: #F5FBF7;
+    border: 2px solid #D9EADF;
+    border-radius: 20px;
+    color: #829589;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.empty-state strong {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.load-more {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(120deg, #07884C, #006638);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.load-more:disabled {
+    opacity: .5;
+}
+
+.message {
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+    color: #829589;
+}
+
+/* RECEIPT */
+
+.receipt-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    z-index: 9999;
+    overflow-y: auto;
+}
+
+.receipt-overlay.show {
+    display: flex;
+}
+
+.receipt {
+    background: white;
+    color: #19452F;
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    border-radius: 22px;
+    max-height: 95vh;
+    overflow-y: auto;
+}
+
+.receipt-header {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #C8DCCF;
+}
+
+.receipt-logo {
+    width: 55px;
+    height: 55px;
+    background: #07884C;
+    color: white;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.receipt-header h2 {
+    margin-bottom: 5px;
+}
+
+.receipt-header p {
+    color: #829589;
+    font-size: 12px;
+}
+
+.receipt-status {
+    display: inline-block;
+    background: #E0F5E8;
+    color: #07884C;
+    padding: 9px 15px;
+    border-radius: 20px;
+    margin-top: 13px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.receipt-amount {
+    text-align: center;
+    padding: 23px 0;
+    border-bottom: 1px dashed #C8DCCF;
+}
+
+.receipt-amount small {
+    color: #829589;
+}
+
+.receipt-amount h1 {
+    font-size: 31px;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.receipt-details {
+    padding: 15px 0;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #EEF3EF;
+    font-size: 12px;
+}
+
+.receipt-row span:first-child {
+    color: #829589;
+}
+
+.receipt-row span:last-child {
+    font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.receipt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.receipt-actions button {
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.download-button {
+    background: #07884C;
+    color: white;
+}
+
+.share-button {
+    background: #E0F4E8;
+    color: #087444;
+}
+
+.close-button {
+    background: #EDF1EE;
+    color: #405A49;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 30px;
+    color: #829589;
+    font-size: 12px;
+}
+
+@media(max-width:390px) {
+    .transaction-card {
+        padding: 13px;
+    }
+
+    .transaction-title {
+        font-size: 12px;
+    }
+
+    .transaction-amount {
+        font-size: 12px;
+    }
+
+    .header h2 {
+        font-size: 17px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+
+    #receiptOverlay,
+    #receiptOverlay * {
+        visibility: visible !important;
+    }
+
+    #receiptOverlay {
+        display: block !important;
+        position: absolute;
+        inset: 0;
+        background: white;
+        padding: 0;
+    }
+
+    .receipt {
+        max-width: 100%;
+        max-height: none;
+        border-radius: 0;
+    }
+
+    .receipt-actions {
+        display: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<header class="header">
+    <a href="wallet.html">← Wallet</a>
+    <h2>Transaction History</h2>
+    <span>📜</span>
+</header>
+
+<section class="summary-card">
+    <p>Total Transactions Loaded</p>
+    <h1 id="totalTransactions">0</h1>
+
+    <div class="summary-bottom">
+        <span id="accountId">JIBAD ID: Loading...</span>
+        <span id="accountCurrency">Currency: NGN</span>
+    </div>
+</section>
+
+<section class="filter-card">
+
+    <input
+        type="search"
+        class="search-box"
+        id="searchInput"
+        placeholder="Search reference or description..."
+    >
+
+    <div class="filters">
+
+        <select id="typeFilter">
+            <option value="all">All transactions</option>
+            <option value="sent">Money sent</option>
+            <option value="received">Money received</option>
+        </select>
+
+        <select id="statusFilter">
+            <option value="all">All statuses</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+
+    </div>
+
+</section>
+
+<div class="section-heading">
+    <h3>Your Transactions</h3>
+
+    <button class="refresh-button" onclick="refreshTransactions()">
+        ↻ Refresh
+    </button>
+</div>
+
+<div id="transactionsList">
+    <div class="message">Loading your transactions...</div>
+</div>
+
+<button class="load-more" id="loadMoreButton" onclick="loadMore()">
+    Load More Transactions
+</button>
+
+<div class="footer">
+    JIBAD · Secure Wallet Experience
+</div>
+
+</main>
+
+
+<!-- RECEIPT -->
+
+<div class="receipt-overlay" id="receiptOverlay">
+
+    <div class="receipt" id="receiptContent">
+
+        <div class="receipt-header">
+            <div class="receipt-logo">J</div>
+            <h2>JIBAD</h2>
+            <p>Official Transaction Receipt</p>
+
+            <div class="receipt-status" id="receiptStatus">
+                COMPLETED
+            </div>
+        </div>
+
+        <div class="receipt-amount">
+            <small>Transaction Amount</small>
+            <h1 id="receiptAmount">₦0.00</h1>
+        </div>
+
+        <div class="receipt-details">
+
+            <div class="receipt-row">
+                <span>Transaction Type</span>
+                <span id="receiptType">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Sender</span>
+                <span id="receiptSender">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Sender JIBAD ID</span>
+                <span id="receiptSenderId">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Recipient</span>
+                <span id="receiptRecipient">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Recipient JIBAD ID</span>
+                <span id="receiptRecipientId">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Description</span>
+                <span id="receiptDescription">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Reference</span>
+                <span id="receiptReference">-</span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Date and Time</span>
+                <span id="receiptDate">-</span>
+            </div>
+
+        </div>
+
+        <div class="receipt-actions">
+
+            <button class="download-button" onclick="downloadReceipt()">
+                ↓ Download Receipt
+            </button>
+
+            <button class="share-button" onclick="shareReceipt()">
+                ↗ Share Receipt
+            </button>
+
+            <button class="close-button" onclick="closeReceipt()">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// SUPABASE CONNECTION
+
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// GLOBAL VARIABLES
+
+let currentUser = null;
+let currentProfile = null;
+let transactions = [];
+let currentOffset = 0;
+let selectedTransaction = null;
+
+const PAGE_SIZE = 20;
+
+let hasMore = true;
+let loading = false;
+
+
+// FORMAT MONEY
+
+function formatMoney(amount, currency = "NGN") {
+    return new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(Number(amount || 0));
+}
+
+
+// SAFE TEXT
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+
+// INITIALIZE PAGE
+
+async function initializePage() {
+
+    try {
+
+        const { data, error } = await db.auth.getUser();
+
+        if (error || !data.user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        currentUser = data.user;
+
+        const { data: profile, error: profileError } = await db
+            .from("profiles")
+            .select("jibad_id, full_name")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        currentProfile = profile;
+
+        document.getElementById("accountId").textContent =
+            "JIBAD ID: " + (profile?.jibad_id || "Unavailable");
+
+        const { data: wallet, error: walletError } = await db
+            .from("wallet_accounts")
+            .select("currency")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (walletError) throw walletError;
+
+        document.getElementById("accountCurrency").textContent =
+            "Currency: " + (wallet?.currency || "NGN");
+
+        await loadTransactions();
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("transactionsList").innerHTML =
+            '<div class="empty-state">Unable to connect to your account. Please refresh the page.</div>';
+
+        document.getElementById("loadMoreButton").style.display = "none";
+
+    }
+}
+
+
+// LOAD TRANSACTIONS
+
+async function loadTransactions(reset = false) {
+
+    if (loading || !currentUser) return;
+
+    if (reset) {
+        currentOffset = 0;
+        transactions = [];
+        hasMore = true;
+        document.getElementById("transactionsList").innerHTML =
+            '<div class="message">Loading transactions...</div>';
+    }
+
+    if (!hasMore) return;
+
+    loading = true;
+
+    const button = document.getElementById("loadMoreButton");
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try {
+
+        const { data, error } = await db
+            .from("wallet_transactions")
+            .select(`
+                id,
+                transaction_type,
+                amount,
+                currency,
+                status,
+                description,
+                reference,
+                created_at,
+                sender_jibad_id,
+                sender_name,
+                recipient_jibad_id,
+                recipient_name
+            `)
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .range(currentOffset, currentOffset + PAGE_SIZE - 1);
+
+        if (error) throw error;
+
+        const newRecords = data || [];
+
+        transactions = transactions.concat(newRecords);
+
+        currentOffset += newRecords.length;
+
+        hasMore = newRecords.length === PAGE_SIZE;
+
+        renderTransactions();
+
+    } catch (error) {
+
+        console.error("Transaction loading error:", error);
+
+        document.getElementById("transactionsList").innerHTML =
+            '<div class="empty-state">Could not load transactions. Please try again.</div>';
+
+    } finally {
+
+        loading = false;
+
+        button.disabled = false;
+
+        button.textContent = hasMore
+            ? "Load More Transactions"
+            : "No More Transactions";
+
+        button.style.display =
+            hasMore ? "block" : "none";
+
+    }
+
+}
+
+
+// RENDER TRANSACTIONS
+
+function renderTransactions() {
+
+    const list = document.getElementById("transactionsList");
+
+    const search = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+    const type = document.getElementById("typeFilter").value;
+
+    const status = document.getElementById("statusFilter").value;
+
+    const filtered = transactions.filter(transaction => {
+
+        const isIncoming =
+            transaction.transaction_type === "transfer_in";
+
+        const isOutgoing =
+            transaction.transaction_type === "transfer_out";
+
+        const reference =
+            String(transaction.reference || "").toLowerCase();
+
+        const description =
+            String(transaction.description || "").toLowerCase();
+
+        const searchMatch =
+            reference.includes(search) ||
+            description.includes(search);
+
+        const typeMatch =
+            type === "all" ||
+            (type === "sent" && isOutgoing) ||
+            (type === "received" && isIncoming);
+
+        const statusMatch =
+            status === "all" ||
+            String(transaction.status).toLowerCase() === status;
+
+        return searchMatch && typeMatch && statusMatch;
+
+    });
+
+    document.getElementById("totalTransactions").textContent =
+        filtered.length;
+
+    if (filtered.length === 0) {
+
+        list.innerHTML = `
+            <div class="empty-state">
+                <strong>📭</strong>
+                No matching transactions found.
+                <br>
+                Try changing your search or filters.
+            </div>
+        `;
+
+        return;
+    }
+
+    list.innerHTML = filtered.map(transaction => {
+
+        const isIncoming =
+            transaction.transaction_type === "transfer_in";
+
+        const isOutgoing =
+            transaction.transaction_type === "transfer_out";
+
+        const isCompleted =
+            String(transaction.status).toLowerCase() === "completed";
+
+        const date = new Date(transaction.created_at)
+            .toLocaleString();
+
+        const amount = formatMoney(
+            transaction.amount,
+            transaction.currency || "NGN"
+        );
+
+        const icon = isIncoming ? "📥" :
+                     isOutgoing ? "➤" : "💳";
+
+        const direction = isIncoming ? "Money Received" :
+                          isOutgoing ? "Money Sent" :
+                          transaction.transaction_type;
+
+        const amountClass = isIncoming ? "incoming" :
+                            isOutgoing ? "outgoing" : "";
+
+        const prefix = isIncoming ? "+" :
+                       isOutgoing ? "-" : "";
+
+        const statusClass = ["pending", "failed", "cancelled"]
+            .includes(String(transaction.status).toLowerCase())
+            ? String(transaction.status).toLowerCase()
+            : "";
+
+        return `
+            <div class="transaction-card">
+
+                <div class="transaction-top">
+
+                    <div class="transaction-left">
+
+                        <div class="transaction-icon">
+                            ${icon}
+                        </div>
+
+                        <div>
+                            <div class="transaction-title">
+                                ${escapeHTML(direction)}
+                            </div>
+
+                            <div class="transaction-date">
+                                ${escapeHTML(date)}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="transaction-amount ${amountClass}">
+                        ${prefix}${escapeHTML(amount)}
+                    </div>
+
+                </div>
+
+                <div class="transaction-bottom">
+
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(transaction.status)}
+                    </span>
+
+                    <span class="reference">
+                        ${escapeHTML(transaction.reference || "No reference")}
+                    </span>
+
+                </div>
+
+                <button class="view-button"
+                    onclick="viewReceipt('${escapeHTML(transaction.id)}')">
+                    View Transaction Receipt
+                </button>
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// LOAD MORE
+
+function loadMore() {
+    loadTransactions();
+}
+
+
+// SEARCH AND FILTER EVENTS
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderTransactions);
+
+document.getElementById("typeFilter")
+    .addEventListener("change", renderTransactions);
+
+document.getElementById("statusFilter")
+    .addEventListener("change", renderTransactions);
+
+
+// REFRESH
+
+async function refreshTransactions() {
+
+    if (loading) return;
+
+    await loadTransactions(true);
+
+}
+
+
+// VIEW RECEIPT
+
+function viewReceipt(transactionId) {
+
+    const transaction = transactions.find(
+        item => item.id === transactionId
+    );
+
+    if (!transaction) {
+        alert("Transaction not found.");
+        return;
+    }
+
+    selectedTransaction = transaction;
+
+    const isIncoming =
+        transaction.transaction_type === "transfer_in";
+
+    const reference = String(transaction.reference || "Unavailable")
+        .replace(/-(OUT|IN)$/, "");
+
+    const senderName = transaction.sender_name ||
+        (isIncoming
+            ? "JIBAD User"
+            : currentProfile?.full_name || "You");
+
+    const recipientName = transaction.recipient_name ||
+        (isIncoming
+            ? currentProfile?.full_name || "You"
+            : "JIBAD User");
+
+    const senderId = transaction.sender_jibad_id ||
+        (isIncoming
+            ? "Unavailable"
+            : currentProfile?.jibad_id || "Unavailable");
+
+    const recipientId = transaction.recipient_jibad_id ||
+        (isIncoming
+            ? currentProfile?.jibad_id || "Unavailable"
+            : "Unavailable");
+
+    document.getElementById("receiptAmount").textContent =
+        formatMoney(transaction.amount, transaction.currency || "NGN");
+
+    document.getElementById("receiptStatus").textContent =
+        String(transaction.status || "Unknown").toUpperCase();
+
+    document.getElementById("receiptType").textContent =
+        isIncoming ? "Internal Transfer Received" :
+        transaction.transaction_type === "transfer_out"
+        ? "Internal Transfer Sent"
+        : transaction.transaction_type;
+
+    document.getElementById("receiptSender").textContent =
+        senderName;
+
+    document.getElementById("receiptSenderId").textContent =
+        senderId;
+
+    document.getElementById("receiptRecipient").textContent =
+        recipientName;
+
+    document.getElementById("receiptRecipientId").textContent =
+        recipientId;
+
+    document.getElementById("receiptDescription").textContent =
+        transaction.description || "Wallet Transaction";
+
+    document.getElementById("receiptReference").textContent =
+        reference;
+
+    document.getElementById("receiptDate").textContent =
+        new Date(transaction.created_at).toLocaleString();
+
+    document.getElementById("receiptOverlay")
+        .classList.add("show");
+
+}
+
+
+// CLOSE RECEIPT
+
+function closeReceipt() {
+    document.getElementById("receiptOverlay")
+        .classList.remove("show");
+}
+
+
+// DOWNLOAD RECEIPT
+
+function downloadReceipt() {
+
+    if (!selectedTransaction) return;
+
+    window.print();
+
+}
+
+
+// SHARE RECEIPT
+
+async function shareReceipt() {
+
+    if (!selectedTransaction) return;
+
+    const t = selectedTransaction;
+
+    const isIncoming = t.transaction_type === "transfer_in";
+
+    const reference = String(t.reference || "Unavailable")
+        .replace(/-(OUT|IN)$/, "");
+
+    const text = `
+JIBAD TRANSACTION RECEIPT
+
+Status: ${t.status}
+
+Type: ${isIncoming
+    ? "Internal Transfer Received"
+    : "Internal Transfer Sent"}
+
+Amount: ${formatMoney(t.amount, t.currency || "NGN")}
+
+Sender: ${t.sender_name || "JIBAD User"}
+Sender JIBAD ID: ${t.sender_jibad_id || "Unavailable"}
+
+Recipient: ${t.recipient_name || "JIBAD User"}
+Recipient JIBAD ID: ${t.recipient_jibad_id || "Unavailable"}
+
+Description: ${t.description || "Wallet Transaction"}
+
+Reference: ${reference}
+
+Date: ${new Date(t.created_at).toLocaleString()}
+
+Powered by JIBAD
+    `.trim();
+
+    if (navigator.share) {
+
+        try {
+
+            await navigator.share({
+                title: "JIBAD Transaction Receipt",
+                text: text
+            });
+
+        } catch (error) {
+
+            if (error.name !== "AbortError") {
+                alert("Unable to share receipt.");
+            }
+
+        }
+
+    } else {
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+
+            alert("Receipt copied. You can now paste and share it.");
+
+        } catch (error) {
+
+            alert("Sharing is not supported by this browser.");
+
+        }
+
+    }
+
+}
+
+
+// SIGN OUT
+
+db.auth.onAuthStateChange((event) => {
+
+    if (event === "SIGNED_OUT") {
+        window.location.href = "auth.html";
+    }
+
+});
+
+
+// START
+
+initializePage();
+
+</script>
+
+</body>
+</html>
