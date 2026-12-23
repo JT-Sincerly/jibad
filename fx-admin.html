@@ -703,127 +703,97 @@ reactivateButton.addEventListener("click",()=>changeUserStatus("reactivate"));
 
 /* SUSPEND AND REACTIVATE */
 
-async function changeUserStatus(action){
+async function changeUserStatus(action) {
 
-if(!currentProfileUserId)return;
-
-const profileStatus=document.getElementById("profileStatus");
-
-const isSuspending=action==="suspend";
-
-let reason="";
-
-if(isSuspending){
-
-const reasonField=document.getElementById("suspensionReason");
-
-reason=reasonField?reasonField.value.trim():"";
-
-if(!reason){
-showStatus(profileStatus,"Please enter a reason for suspending this account.");
-return;
+if (!currentProfileUserId) {
+    alert("No user selected.");
+    return;
 }
-
-if(!confirm("Are you sure you want to suspend this JIBAD account? The user will be blocked from logging in.")){
-return;
+const profileStatus = document.getElementById("profileStatus");
+const isSuspending = action === "suspend";
+let reason = "";
+if (isSuspending) {
+    const reasonField = document.getElementById("suspensionReason");
+    reason = reasonField ? reasonField.value.trim() : "";
+    if (!reason) {
+        showStatus(profileStatus, "Please enter a suspension reason.");
+        return;
+    }
+    if (!confirm("Suspend this JIBAD account?")) return;
+} else {
+    if (!confirm("Reactivate this JIBAD account?")) return;
 }
-
-}else{
-
-if(!confirm("Reactivate this JIBAD account? The user will regain login access.")){
-return;
-}
-
-}
-
-const button=document.getElementById(
-isSuspending?"suspendAccountButton":"reactivateAccountButton"
+const button = document.getElementById(
+    isSuspending ? "suspendAccountButton" : "reactivateAccountButton"
 );
-
-if(button){
-button.disabled=true;
-button.textContent=isSuspending?"SUSPENDING ACCOUNT...":"REACTIVATING ACCOUNT...";
+if (button) {
+    button.disabled = true;
+    button.textContent = "PROCESSING...";
 }
-
-try{
-
-const session=await getAdminSession();
-
-const response=await fetch("/api/admin-user-status",{
-method:"POST",
-headers:{
-"Authorization":"Bearer "+session.access_token,
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-user_id:currentProfileUserId,
-action,
-reason
-})
-});
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.message||result.error||"Account status update failed.");
-}
-
-if(result.audit_warning){
-showStatus(
-profileStatus,
-result.message||"Account updated, but the activity log could not be saved.",
-false
-);
-}else{
-showStatus(
-profileStatus,
-result.message||"Account status updated successfully.",
-true
-);
-}
-
-await openUserProfile(currentProfileUserId);
-
-await loadUsers();
-
-if(result.audit_warning){
-showStatus(
-document.getElementById("profileStatus"),
-result.message,
-false
-);
-}
-
-}catch(error){
-
-console.error(error);
-
-showStatus(
-profileStatus,
-"ACCOUNT UPDATE FAILED: "+error.message
-);
-
-if(button){
-button.disabled=false;
-button.textContent=isSuspending?"SUSPEND ACCOUNT":"REACTIVATE ACCOUNT";
-}
-
+try {
+    const session = await getAdminSession();
+    if (!session || !session.access_token) {
+        throw new Error("Administrator session or access token is missing.");
+    }
+    console.log("Selected user ID:", currentProfileUserId);
+    console.log("Requested action:", action);
+    const response = await fetch("/api/admin-user-status", {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + session.access_token,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            user_id: currentProfileUserId,
+            action: action,
+            reason: reason
+        })
+    });
+    const responseText = await response.text();
+    console.log("API HTTP status:", response.status);
+    console.log("API response:", responseText);
+    let result;
+    try {
+        result = JSON.parse(responseText);
+    } catch {
+        throw new Error("Server returned an invalid response: " + responseText);
+    }
+    if (!response.ok || !result.success) {
+        throw new Error(
+            result.message +
+            (result.details ? " | Details: " + result.details : "")
+        );
+    }
+    showStatus(
+        profileStatus,
+        result.message || "Account updated successfully.",
+        true
+    );
+    await openUserProfile(currentProfileUserId);
+    await loadUsers();
+    showStatus(
+        document.getElementById("profileStatus"),
+        result.message || "Account updated successfully.",
+        true
+    );
+} catch (error) {
+    console.error("JIBAD account status error:", error);
+    showStatus(
+        profileStatus,
+        "UPDATE FAILED: " + error.message,
+        false
+    );
+    alert("JIBAD ACCOUNT UPDATE FAILED:\n\n" + error.message);
+} finally {
+    if (button) {
+        button.disabled = false;
+        button.textContent = isSuspending
+            ? "SUSPEND ACCOUNT"
+            : "REACTIVATE ACCOUNT";
+    }
 }
 
 }
-
-document.getElementById("backToUsers").addEventListener("click",()=>{
-
-document.getElementById("userProfile").classList.add("hidden");
-document.getElementById("userManagement").classList.remove("hidden");
-
-document.getElementById("userManagement").scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-});
-
 /* FX MANAGEMENT */
 
 function getSelectedRate(){
