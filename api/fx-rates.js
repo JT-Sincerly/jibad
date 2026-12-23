@@ -77,8 +77,16 @@ if (missing.length > 0) {
     );
 
     if (!response.ok) {
-      throw new Error("Exchange rate provider unavailable");
-    }
+  const missing = result.missing || [];
+
+  if (missing.length > 0) {
+    throw new Error(
+      "Missing variables: " + missing.join(", ")
+    );
+  }
+
+  throw new Error(result.message || "Update failed");
+}
 
     const data = await response.json();
 
