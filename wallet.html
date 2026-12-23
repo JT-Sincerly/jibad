@@ -1302,8 +1302,24 @@ Powered by JIBAD
 
 // CURRENCY CONVERTER
 
+// JIBAD LIVE CURRENCY CONVERTER
+// Connected directly to Supabase currency_rates.
+
 const fromCurrency = document.getElementById("fromCurrency");
 const toCurrency = document.getElementById("toCurrency");
+const amountInput = document.getElementById("amount");
+const resultInput = document.getElementById("result");
+const rateStatus = document.getElementById("rateStatus");
+
+let currentExchangeRate = null;
+let currentRateSource = "";
+let currentRateIsManual = false;
+let rateLoading = false;
+
+const supportedCurrencies = ["NGN", "USD", "GBP", "GHS", "CNY"];
+
+
+// UPDATE CURRENCY LABELS
 
 function updateLabels() {
     document.getElementById("fromLabel").textContent =
@@ -1312,11 +1328,147 @@ function updateLabels() {
     document.getElementById("toLabel").textContent =
         toCurrency.value;
 
-    document.getElementById("result").value = "0.00";
+    resultInput.value = "0.00";
+
+    loadExchangeRate();
 }
 
-fromCurrency.addEventListener("change", updateLabels);
-toCurrency.addEventListener("change", updateLabels);
+
+// LOAD RATE FROM SUPABASE
+
+async function loadExchangeRate() {
+    const base = fromCurrency.value;
+    const quote = toCurrency.value;
+
+    currentExchangeRate = null;
+    currentRateSource = "";
+    currentRateIsManual = false;
+
+    if (base === quote) {
+        currentExchangeRate = 1;
+
+        rateStatus.textContent = "1.000000 (Same currency)";
+        calculateConversion();
+        return;
+    }
+
+    rateLoading = true;
+    rateStatus.textContent = "Loading rate...";
+
+    try {
+        const { data, error } = await db
+            .from("currency_rates")
+            .select("base_currency, quote_currency, rate, source, is_manual, updated_at")
+            .eq("base_currency", base)
+            .eq("quote_currency", quote)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error("Exchange rate not available.");
+        }
+
+        const rate = Number(data.rate);
+
+        if (!Number.isFinite(rate) || rate <= 0) {
+            throw new Error("Invalid exchange rate.");
+        }
+
+        currentExchangeRate = rate;
+        currentRateSource = data.source || "JIBAD FX";
+        currentRateIsManual = data.is_manual === true;
+
+        const formattedRate = new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 8
+        }).format(rate);
+
+        rateStatus.textContent =
+            "1 " + base + " = " + formattedRate + " " + quote +
+            (currentRateIsManual ? " · MANUAL" : " · LIVE");
+
+        calculateConversion();
+
+    } catch (error) {
+        console.error("JIBAD FX ERROR:", error);
+
+        currentExchangeRate = null;
+
+        rateStatus.textContent = "Rate unavailable";
+
+        resultInput.value = "Unavailable";
+
+    } finally {
+        rateLoading = false;
+    }
+}
+
+
+// CALCULATE CONVERSION
+
+function calculateConversion() {
+    if (currentExchangeRate === null) {
+        resultInput.value = "Unavailable";
+        return;
+    }
+
+    const amount = Number(amountInput.value);
+
+    if (!Number.isFinite(amount) || amount < 0) {
+        resultInput.value = "0.00";
+        return;
+    }
+
+    const convertedAmount = amount * currentExchangeRate;
+
+    resultInput.value = new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 6
+    }).format(convertedAmount);
+}
+
+
+// CONVERT BUTTON
+
+function convertCurrency() {
+    if (rateLoading) {
+        alert("Please wait while JIBAD loads the exchange rate.");
+        return;
+    }
+
+    if (currentExchangeRate === null) {
+        alert("Exchange rate unavailable. Please try again.");
+        return;
+    }
+
+    const amount = Number(amountInput.value);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter a valid amount.");
+        amountInput.focus();
+        return;
+    }
+
+    calculateConversion();
+
+    const convertedAmount = amount * currentExchangeRate;
+
+    alert(
+        amount.toLocaleString() + " " + fromCurrency.value +
+        " = " +
+        convertedAmount.toLocaleString(undefined, {
+            maximumFractionDigits: 6
+        }) +
+        " " + toCurrency.value +
+        "\n\nRate: " + currentExchangeRate +
+        "\nSource: " + currentRateSource +
+        "\nRate type: " +
+        (currentRateIsManual ? "Admin Manual" : "Automatic")
+    );
+}
+
+
+// SWITCH CURRENCIES
 
 function switchCurrencies() {
     const previous = fromCurrency.value;
@@ -1327,12 +1479,25 @@ function switchCurrencies() {
     updateLabels();
 }
 
-function convertCurrency() {
-    alert(
-        "Live exchange rates are not connected yet. Connect an exchange-rate API to enable real conversions."
-    );
-}
 
+// AUTOMATIC INPUT UPDATES
+
+fromCurrency.addEventListener("change", updateLabels);
+toCurrency.addEventListener("change", updateLabels);
+
+amountInput.addEventListener("input", calculateConversion);
+
+
+// INITIALISE CONVERTER
+
+updateLabels();
+
+
+// REFRESH RATE PERIODICALLY
+
+setInterval(() => {
+    loadExchangeRate();
+}, 60000);
 
 // SIGN OUT
 
