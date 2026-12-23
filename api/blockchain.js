@@ -10,7 +10,21 @@ const CHAINS = [
   { id: "solana", name: "Solana", type: "SOLANA", chainId: null, symbol: "SOL", rpc: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", enabled: true }
 ];
 
-const QUOTER_V2 = "0x61fFE014bA17989E743c5F6cB21bF9697530B21e";
+const DEX_CONFIG = {
+  ethereum: {
+    dex: "Uniswap V3",
+    chainId: 1,
+    quoter: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+    feeTiers: [500, 3000, 10000]
+  },
+
+  bsc: {
+    dex: "PancakeSwap V3",
+    chainId: 56,
+    quoter: "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
+    feeTiers: [100, 500, 2500, 10000]
+  }
+};
 
 const QUOTER_ABI = [
   "function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) external returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)"
@@ -38,7 +52,9 @@ async function checkChain(chain) {
       signal: controller.signal
     });
 
-    if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`RPC HTTP ${response.status}`);
+    }
 
     const data = await response.json();
 
@@ -56,6 +72,7 @@ async function checkChain(chain) {
       responseTime: Date.now() - start,
       error: null
     };
+
   } catch (error) {
     return {
       id: chain.id,
@@ -67,12 +84,13 @@ async function checkChain(chain) {
         ? "RPC request timed out"
         : error.message
     };
+
   } finally {
     clearTimeout(timeout);
   }
 }
 
-async function getEthereumQuote(req, res) {
+async function getSwapQuote(req, res) {
   const { chain, tokenIn, tokenOut, amountIn } = req.query;
 
   if (!chain || !tokenIn || !tokenOut || !amountIn) {
@@ -82,11 +100,15 @@ async function getEthereumQuote(req, res) {
     });
   }
 
-  if (String(chain).toLowerCase() !== "ethereum") {
+  const chainId = String(chain).toLowerCase();
+  const config = DEX_CONFIG[chainId];
+
+  if (!config) {
     return res.status(400).json({
       success: false,
-      message: "The first quote engine currently supports Ethereum only. Other networks will be added through verified DEX adapters.",
-      requestedChain: chain
+      message: "Quote engine not yet configured for this network",
+      requestedChain: chain,
+      supportedChains: Object.keys(DEX_CONFIG)
     });
   }
 
@@ -107,17 +129,33 @@ async function getEthereumQuote(req, res) {
       });
     }
 
-    if (!/^\d+(\.\d+)?$/.test(String(amountIn)) ||
-        !Number.isFinite(Number(amountIn)) ||
-        Number(amountIn) <= 0) {
+    if (
+      !/^\d+(\.\d+)?$/.test(String(amountIn)) ||
+      !Number.isFinite(Number(amountIn)) ||
+      Number(amountIn) <= 0
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid input amount"
       });
     }
 
-    const ethereum = CHAINS.find(c => c.id === "ethereum");
-    const provider = new ethers.JsonRpcProvider(ethereum.rpc);
+    const network = CHAINS.find(c => c.id === chainId);
+
+    if (!network || !network.enabled) {
+      return res.status(400).json({
+        success: false,
+        message: "Network is disabled"
+      });
+    }
+
+    const provider = new ethers.JsonRpcProvider(network.rpc);
+
+    const actualNetwork = await provider.getNetwork();
+
+    if (Number(actualNetwork.chainId) !== config.chainId) {
+      throw new Error("RPC returned an unexpected blockchain network");
+    }
 
     const inputToken = new ethers.Contract(
       tokenIn,
@@ -131,13 +169,24 @@ async function getEthereumQuote(req, res) {
       provider
     );
 
-    const [inputDecimals, outputDecimals, inputSymbol, outputSymbol] =
-      await Promise.all([
-        inputToken.decimals(),
-        outputToken.decimals(),
-        inputToken.symbol(),
-        outputToken.symbol()
-      ]);
+    const [
+      inputDecimals,
+      outputDecimals,
+      inputSymbol,
+      outputSymbol
+    ] = await Promise.all([
+      inputToken.decimals(),
+      outputToken.decimals(),
+      inputToken.symbol(),
+      outputToken.symbol()
+    ]);
+
+    if (
+      Number(inputDecimals) > 36 ||
+      Number(outputDecimals) > 36
+    ) {
+      throw new Error("Unsupported token decimal configuration");
+    }
 
     const amount = ethers.parseUnits(
       String(amountIn),
@@ -145,15 +194,14 @@ async function getEthereumQuote(req, res) {
     );
 
     const quoter = new ethers.Contract(
-      QUOTER_V2,
+      config.quoter,
       QUOTER_ABI,
       provider
     );
 
-    const feeTiers = [500, 3000, 10000];
     const quotes = [];
 
-    for (const fee of feeTiers) {
+    for (const fee of config.feeTiers) {
       try {
         const result = await quoter.quoteExactInputSingle.staticCall({
           tokenIn,
@@ -165,7 +213,7 @@ async function getEthereumQuote(req, res) {
 
         if (result.amountOut > 0n) {
           quotes.push({
-            dex: "Uniswap V3",
+            dex: config.dex,
             fee,
             feePercent: fee / 10000,
             amountOut: ethers.formatUnits(
@@ -178,47 +226,56 @@ async function getEthereumQuote(req, res) {
               Number(result.initializedTicksCrossed)
           });
         }
+
       } catch (error) {
-        // A fee tier without a usable pool is skipped.
+        // Skip fee tiers without a usable pool.
       }
     }
 
     if (quotes.length === 0) {
       return res.status(404).json({
         success: false,
-        message: "No usable Uniswap V3 pool found for this token pair",
-        chain: "ethereum"
+        message: `No usable ${config.dex} V3 pool found`,
+        chain: chainId,
+        dex: config.dex
       });
     }
 
     quotes.sort((a, b) => {
       const amountA = BigInt(a.amountOutRaw);
       const amountB = BigInt(b.amountOutRaw);
-      return amountA > amountB ? -1 : amountA < amountB ? 1 : 0;
+
+      return amountA > amountB ? -1 :
+        amountA < amountB ? 1 : 0;
     });
 
     return res.status(200).json({
       success: true,
       service: "JIBAD Swap Quote Engine",
-      chain: "Ethereum",
-      chainId: 1,
-      dex: "Uniswap V3",
+      chain: network.name,
+      chainId: config.chainId,
+      dex: config.dex,
+
       tokenIn: {
         address: tokenIn,
         symbol: inputSymbol,
         decimals: Number(inputDecimals)
       },
+
       tokenOut: {
         address: tokenOut,
         symbol: outputSymbol,
         decimals: Number(outputDecimals)
       },
+
       amountIn: String(amountIn),
       bestQuote: quotes[0],
       alternativeQuotes: quotes.slice(1),
       quoteCount: quotes.length,
       execution: false,
+
       note: "Indicative on-chain quote only. No transaction has been executed.",
+
       quotedAt: new Date().toISOString()
     });
 
@@ -275,7 +332,7 @@ export default async (req, res) => {
     return res.status(200).json({
       success: true,
       service: "JIBAD Multi-Chain API",
-      version: "1.1.0",
+      version: "1.2.0",
       totalChains: CHAINS.filter(c => c.enabled).length,
       chains: CHAINS.filter(c => c.enabled)
     });
@@ -297,7 +354,7 @@ export default async (req, res) => {
   }
 
   if (route === "quote") {
-    return getEthereumQuote(req, res);
+    return getSwapQuote(req, res);
   }
 
   return res.status(404).json({
