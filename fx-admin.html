@@ -162,12 +162,6 @@ throw new Error(result.message || “Exchange rate update failed”);
 
 console.log(“FX UPDATE RESULT:”, result);
 
-const result=await response.json();
-
-if(!response.ok||!result.success){
-throw new Error(result.message||result.error||"Rate update failed.");
-}
-
 showStatus(
 "SUCCESS! "+result.pairs_saved+
 " exchange-rate pairs saved to JIBAD.",
