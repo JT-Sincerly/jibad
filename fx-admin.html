@@ -15,18 +15,26 @@ header{background:linear-gradient(135deg,#1F4D30,#102F20);color:white;padding:28
 .back{color:white;text-decoration:none}
 header h2{margin-top:35px;font-size:25px}
 header p{margin-top:8px;color:#D6E9DC;font-size:13px}
-.container{max-width:650px;margin:-35px auto 40px;padding:0 16px}
+.container{max-width:700px;margin:-35px auto 40px;padding:0 16px}
 .card{background:white;border:1px solid #E2ECE5;border-radius:20px;padding:22px;margin-bottom:17px;box-shadow:0 5px 18px #143c230b}
 .badge{display:inline-block;background:#E9F8ED;color:#216338;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold}
 h3{font-size:17px;margin-bottom:15px}
 .email{font-size:14px;color:#718078;margin-top:10px}
-button{width:100%;border:0;border-radius:13px;padding:16px;background:#1F4D30;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button{width:100%;border:0;border-radius:13px;padding:16px;background:#1F4D30;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin-top:8px}
 button:disabled{opacity:.6;cursor:wait}
-.status{padding:14px;background:#F2F9F4;border-radius:12px;margin-top:15px;font-size:13px;line-height:1.6;display:none}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td{padding:13px 5px;border-bottom:1px solid #EDF2EE}
-td:last-child{text-align:right;font-weight:bold}
-.muted{color:#829087;font-size:12px;margin-top:12px}
+.refresh{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
+.status{padding:14px;background:#F2F9F4;border-radius:12px;margin-top:15px;font-size:13px;line-height:1.6;display:none;overflow-wrap:anywhere}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}
+th{text-align:left;padding:12px 5px;color:#829087;font-size:11px;border-bottom:1px solid #E5EDE7}
+td{padding:14px 5px;border-bottom:1px solid #EDF2EE}
+td:last-child,th:last-child{text-align:right}
+.rate{font-weight:bold;color:#216338;overflow-wrap:anywhere}
+.muted{color:#829087;font-size:12px;margin-top:12px;line-height:1.6}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #EDF2EE;font-size:13px}
+.stat-row:last-child{border-bottom:none}
+.stat-value{font-weight:bold;color:#216338}
+.loading{text-align:center;padding:25px 5px;color:#829087;font-size:13px}
 footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 </style>
 </head>
@@ -55,16 +63,52 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 <p class="muted" style="margin:0 0 18px">
 Fetch and update the latest available exchange rates for JIBAD.
 </p>
-
-<button id="updateButton" disabled>
-UPDATE EXCHANGE RATES
-</button>
-
+<button id="updateButton" disabled>UPDATE EXCHANGE RATES</button>
 <div class="status" id="status"></div>
 </section>
 
 <section class="card">
-<h3>Supported currencies</h3>
+<h3>Exchange Rate Overview</h3>
+<div class="stat-row">
+<span>Supported currencies</span>
+<span class="stat-value">5</span>
+</div>
+<div class="stat-row">
+<span>Expected conversion pairs</span>
+<span class="stat-value">20</span>
+</div>
+<div class="stat-row">
+<span>Saved conversion pairs</span>
+<span class="stat-value" id="pairCount">Loading...</span>
+</div>
+</section>
+
+<section class="card">
+<h3>Live Exchange Rates</h3>
+<p class="muted" style="margin:0 0 15px">
+Exchange rates currently stored in the JIBAD database.
+</p>
+<button class="refresh" id="refreshButton" disabled>REFRESH DISPLAYED RATES</button>
+
+<div class="table-wrap" style="margin-top:18px">
+<table>
+<thead>
+<tr>
+<th>FROM</th>
+<th>TO</th>
+<th>EXCHANGE RATE</th>
+</tr>
+</thead>
+<tbody id="ratesTable">
+<tr><td colspan="3" class="loading">Loading exchange rates...</td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted" id="ratesUpdated">Waiting for database...</p>
+</section>
+
+<section class="card">
+<h3>Supported Currencies</h3>
 <table>
 <tr><td>🇳🇬 Nigerian Naira</td><td>NGN</td></tr>
 <tr><td>🇺🇸 US Dollar</td><td>USD</td></tr>
@@ -72,11 +116,10 @@ UPDATE EXCHANGE RATES
 <tr><td>🇨🇳 Chinese Yuan</td><td>CNY</td></tr>
 <tr><td>🇬🇧 British Pound</td><td>GBP</td></tr>
 </table>
-<p class="muted">20 currency conversion pairs are expected.</p>
 </section>
 
 <section class="card">
-<h3>Last update</h3>
+<h3>Last Synchronisation</h3>
 <p id="lastUpdate" class="muted">Not updated during this session.</p>
 </section>
 
@@ -85,16 +128,15 @@ UPDATE EXCHANGE RATES
 <footer>JIBAD — Administration Centre</footer>
 
 <script>
+
 const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 const ADMIN_EMAIL="jibadecosystem@gmail.com";
 
-const db=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const button=document.getElementById("updateButton");
+const refreshButton=document.getElementById("refreshButton");
 const statusBox=document.getElementById("status");
 
 function showStatus(message,success=false){
@@ -104,91 +146,210 @@ statusBox.style.color=success?"#216338":"#B42E2E";
 statusBox.textContent=message;
 }
 
-async function initialise() {
-  try {
-    const { data, error } = await db.auth.getUser();
-
-    if (error) {
-      throw error;
-    }
-
-    if (!data.user) {
-      window.location.replace("auth.html");
-      return;
-    }
-
-    const user = data.user;
-
-    if (
-      !user.email ||
-      user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()
-    ) {
-      document.getElementById("adminEmail").textContent = "Access denied.";
-      showStatus("This account is not authorised to access FX administration.");
-      return;
-    }
-
-    document.getElementById("adminEmail").textContent = user.email;
-    button.disabled = false;
-
-  } catch (error) {
-    console.error("JIBAD login error:", error);
-    showStatus("LOGIN CHECK FAILED: " + error.message);
-  }
+function formatRate(value){
+return Number(value).toLocaleString("en-US",{
+maximumFractionDigits:10
+});
 }
 
-button.addEventListener("click", async () => {
-  button.disabled = true;
-  button.textContent = "UPDATING RATES...";
-  showStatus("Connecting to the JIBAD exchange-rate service...");
+async function loadRates(){
 
-  try {
-    const { data, error } = await db.auth.getSession();
+const table=document.getElementById("ratesTable");
 
-    if (error || !data.session) {
-      throw new Error("Your login session has expired. Please log in again.");
-    }
+table.innerHTML='<tr><td colspan="3" class="loading">Loading exchange rates...</td></tr>';
 
-    const response = await fetch("/api/fx-rates", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + data.session.access_token,
-        "Content-Type": "application/json"
-      }
-    });
+const {data,error}=await db
+.from("currency_rates")
+.select("base_currency,quote_currency,rate,source,updated_at")
+.order("base_currency")
+.order("quote_currency");
 
-    const result = await response.json();
+if(error){
 
-    if (!response.ok) {
-      if (result.missing && result.missing.length > 0) {
-        throw new Error("Missing variables: " + result.missing.join(", "));
-      }
+table.innerHTML='<tr><td colspan="3" class="loading">Could not load exchange rates.</td></tr>';
 
-      throw new Error(
-  result.message + (result.error ? ": " + result.error : "")
+document.getElementById("pairCount").textContent="Error";
+document.getElementById("ratesUpdated").textContent="Database error: "+error.message;
+
+console.error("FX DATABASE ERROR:",error);
+return;
+}
+
+if(!data||data.length===0){
+
+table.innerHTML='<tr><td colspan="3" class="loading">No exchange rates found.</td></tr>';
+document.getElementById("pairCount").textContent="0";
+document.getElementById("ratesUpdated").textContent="No saved exchange rates.";
+return;
+}
+
+table.innerHTML="";
+
+data.forEach(item=>{
+
+const row=document.createElement("tr");
+
+const from=document.createElement("td");
+from.textContent=item.base_currency;
+
+const to=document.createElement("td");
+to.textContent=item.quote_currency;
+
+const rate=document.createElement("td");
+rate.className="rate";
+rate.textContent=formatRate(item.rate);
+
+row.appendChild(from);
+row.appendChild(to);
+row.appendChild(rate);
+
+table.appendChild(row);
+
+});
+
+document.getElementById("pairCount").textContent=data.length;
+
+const latestUpdate=data.reduce((latest,item)=>{
+
+if(!item.updated_at)return latest;
+
+const current=new Date(item.updated_at);
+
+return !latest||current>latest?current:latest;
+
+},null);
+
+document.getElementById("ratesUpdated").textContent=
+latestUpdate
+?"Database last updated: "+latestUpdate.toLocaleString()
+:"Update timestamp unavailable.";
+
+}
+
+async function initialise(){
+
+try{
+
+const {data,error}=await db.auth.getUser();
+
+if(error)throw error;
+
+if(!data.user){
+window.location.replace("auth.html");
+return;
+}
+
+const user=data.user;
+
+if(!user.email||user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+
+document.getElementById("adminEmail").textContent="Access denied.";
+showStatus("This account is not authorised to access FX administration.");
+return;
+}
+
+document.getElementById("adminEmail").textContent=user.email;
+
+button.disabled=false;
+refreshButton.disabled=false;
+
+await loadRates();
+
+}catch(error){
+
+console.error("JIBAD login error:",error);
+showStatus("LOGIN CHECK FAILED: "+error.message);
+
+}
+
+}
+
+refreshButton.addEventListener("click",async()=>{
+
+refreshButton.disabled=true;
+refreshButton.textContent="REFRESHING...";
+
+try{
+await loadRates();
+}finally{
+refreshButton.disabled=false;
+refreshButton.textContent="REFRESH DISPLAYED RATES";
+}
+
+});
+
+button.addEventListener("click",async()=>{
+
+button.disabled=true;
+button.textContent="UPDATING RATES...";
+
+showStatus("Connecting to the JIBAD exchange-rate service...");
+
+try{
+
+const {data,error}=await db.auth.getSession();
+
+if(error||!data.session){
+throw new Error("Your login session has expired. Please log in again.");
+}
+
+const response=await fetch("/api/fx-rates",{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+data.session.access_token,
+"Content-Type":"application/json"
+}
+});
+
+const result=await response.json();
+
+if(!response.ok){
+
+if(result.missing&&result.missing.length>0){
+throw new Error("Missing variables: "+result.missing.join(", "));
+}
+
+throw new Error(
+result.message+(result.error?": "+result.error:"")
 );
-    }
 
-    showStatus(
-      "SUCCESS! " + result.pairs_saved +
-      " exchange-rate pairs saved to JIBAD.",
-      true
-    );
+}
 
-    document.getElementById("lastUpdate").textContent =
-      "Last successful update: " + new Date().toLocaleString();
+showStatus(
+"SUCCESS! "+result.pairs_saved+
+" exchange-rate pairs saved to JIBAD.",
+true
+);
 
-  } catch (error) {
-    console.error("FX update error:", error);
-    showStatus("UPDATE FAILED: " + error.message);
+document.getElementById("lastUpdate").textContent=
+"Last successful update: "+new Date().toLocaleString();
 
-  } finally {
-    button.disabled = false;
-    button.textContent = "UPDATE EXCHANGE RATES";
-  }
+await loadRates();
+
+}catch(error){
+
+console.error("FX update error:",error);
+showStatus("UPDATE FAILED: "+error.message);
+
+}finally{
+
+button.disabled=false;
+button.textContent="UPDATE EXCHANGE RATES";
+
+}
+
 });
 
 initialise();
+
+setInterval(async()=>{
+
+if(!refreshButton.disabled){
+await loadRates();
+}
+
+},60000);
+
 </script>
 
 </body>
