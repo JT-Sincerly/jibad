@@ -20,21 +20,28 @@ header p{margin-top:8px;color:#D6E9DC;font-size:13px}
 .badge{display:inline-block;background:#E9F8ED;color:#216338;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold}
 h3{font-size:17px;margin-bottom:15px}
 .email{font-size:14px;color:#718078;margin-top:10px}
-button{width:100%;border:0;border-radius:13px;padding:16px;background:#1F4D30;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin-top:8px}
+button{width:100%;border:0;border-radius:13px;padding:15px;background:#1F4D30;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin-top:10px}
 button:disabled{opacity:.6;cursor:wait}
-.refresh{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
+.secondary{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
+.danger{background:#FFF0F0;color:#B42E2E;border:1px solid #F3CCCC}
 .status{padding:14px;background:#F2F9F4;border-radius:12px;margin-top:15px;font-size:13px;line-height:1.6;display:none;overflow-wrap:anywhere}
+label{display:block;font-size:13px;font-weight:bold;margin:15px 0 8px}
+input,select{width:100%;padding:15px;border:1px solid #DCE8DF;border-radius:12px;background:white;font-size:16px;color:#18382A;outline:none}
+input:focus,select:focus{border-color:#1F4D30}
 .table-wrap{width:100%;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:320px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:360px}
 th{text-align:left;padding:12px 5px;color:#829087;font-size:11px;border-bottom:1px solid #E5EDE7}
 td{padding:14px 5px;border-bottom:1px solid #EDF2EE}
 td:last-child,th:last-child{text-align:right}
-.rate{font-weight:bold;color:#216338;overflow-wrap:anywhere}
+.rate{font-weight:bold;color:#216338}
 .muted{color:#829087;font-size:12px;margin-top:12px;line-height:1.6}
 .stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #EDF2EE;font-size:13px}
 .stat-row:last-child{border-bottom:none}
 .stat-value{font-weight:bold;color:#216338}
 .loading{text-align:center;padding:25px 5px;color:#829087;font-size:13px}
+.tag{display:inline-block;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:bold}
+.manual{background:#FFF3D9;color:#986000}
+.automatic{background:#E9F8ED;color:#216338}
 footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 </style>
 </head>
@@ -60,35 +67,64 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 
 <section class="card">
 <h3>Exchange Rate Synchronisation</h3>
-<p class="muted" style="margin:0 0 18px">
-Fetch and update the latest available exchange rates for JIBAD.
-</p>
+<p class="muted">Fetch the latest available exchange rates. Manually locked rates should remain unchanged.</p>
 <button id="updateButton" disabled>UPDATE EXCHANGE RATES</button>
 <div class="status" id="status"></div>
+</section>
+
+<section class="card">
+<h3>Manual Rate Editor</h3>
+<p class="muted">Select a currency pair and enter the exchange rate you want JIBAD to use.</p>
+
+<label for="currencyPair">Currency pair</label>
+<select id="currencyPair" disabled>
+<option value="">Loading currency pairs...</option>
+</select>
+
+<div class="stat-row" style="margin-top:15px">
+<span>Current database rate</span>
+<strong class="stat-value" id="currentRate">--</strong>
+</div>
+
+<div class="stat-row">
+<span>Rate management</span>
+<span id="currentMode" class="tag automatic">AUTOMATIC</span>
+</div>
+
+<label for="newRate">Your preferred exchange rate</label>
+<input id="newRate" type="number" step="any" min="0" placeholder="Enter new exchange rate">
+
+<button id="saveRateButton" disabled>SAVE MANUAL RATE</button>
+<button id="automaticButton" class="secondary" disabled>RESTORE AUTOMATIC RATE</button>
+
+<div class="status" id="manualStatus"></div>
+<p class="muted">Manual rates are protected from automatic synchronisation until you restore automatic mode.</p>
 </section>
 
 <section class="card">
 <h3>Exchange Rate Overview</h3>
 <div class="stat-row">
 <span>Supported currencies</span>
-<span class="stat-value">5</span>
+<strong class="stat-value">5</strong>
 </div>
 <div class="stat-row">
 <span>Expected conversion pairs</span>
-<span class="stat-value">20</span>
+<strong class="stat-value">20</strong>
 </div>
 <div class="stat-row">
 <span>Saved conversion pairs</span>
-<span class="stat-value" id="pairCount">Loading...</span>
+<strong class="stat-value" id="pairCount">Loading...</strong>
+</div>
+<div class="stat-row">
+<span>Manually controlled pairs</span>
+<strong class="stat-value" id="manualCount">Loading...</strong>
 </div>
 </section>
 
 <section class="card">
 <h3>Live Exchange Rates</h3>
-<p class="muted" style="margin:0 0 15px">
-Exchange rates currently stored in the JIBAD database.
-</p>
-<button class="refresh" id="refreshButton" disabled>REFRESH DISPLAYED RATES</button>
+<p class="muted">Rates currently stored in the JIBAD database.</p>
+<button class="secondary" id="refreshButton" disabled>REFRESH DISPLAYED RATES</button>
 
 <div class="table-wrap" style="margin-top:18px">
 <table>
@@ -96,14 +132,16 @@ Exchange rates currently stored in the JIBAD database.
 <tr>
 <th>FROM</th>
 <th>TO</th>
-<th>EXCHANGE RATE</th>
+<th>RATE</th>
+<th>MODE</th>
 </tr>
 </thead>
 <tbody id="ratesTable">
-<tr><td colspan="3" class="loading">Loading exchange rates...</td></tr>
+<tr><td colspan="4" class="loading">Loading exchange rates...</td></tr>
 </tbody>
 </table>
 </div>
+
 <p class="muted" id="ratesUpdated">Waiting for database...</p>
 </section>
 
@@ -135,57 +173,114 @@ const ADMIN_EMAIL="jibadecosystem@gmail.com";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const button=document.getElementById("updateButton");
+const updateButton=document.getElementById("updateButton");
 const refreshButton=document.getElementById("refreshButton");
-const statusBox=document.getElementById("status");
+const saveRateButton=document.getElementById("saveRateButton");
+const automaticButton=document.getElementById("automaticButton");
+const currencyPair=document.getElementById("currencyPair");
 
-function showStatus(message,success=false){
-statusBox.style.display="block";
-statusBox.style.background=success?"#E9F8ED":"#FFF0F0";
-statusBox.style.color=success?"#216338":"#B42E2E";
-statusBox.textContent=message;
+let ratesData=[];
+let sessionReady=false;
+
+function showStatus(element,message,success=false){
+
+element.style.display="block";
+element.style.background=success?"#E9F8ED":"#FFF0F0";
+element.style.color=success?"#216338":"#B42E2E";
+element.textContent=message;
+
 }
 
 function formatRate(value){
+
 return Number(value).toLocaleString("en-US",{
 maximumFractionDigits:10
 });
+
+}
+
+function getSelectedRate(){
+
+const [base,quote]=currencyPair.value.split("|");
+
+return ratesData.find(item=>
+item.base_currency===base&&item.quote_currency===quote
+);
+
+}
+
+function updateEditor(){
+
+const item=getSelectedRate();
+
+if(!item){
+
+document.getElementById("currentRate").textContent="--";
+document.getElementById("currentMode").textContent="UNKNOWN";
+document.getElementById("newRate").value="";
+saveRateButton.disabled=true;
+automaticButton.disabled=true;
+
+return;
+
+}
+
+document.getElementById("currentRate").textContent=formatRate(item.rate);
+
+const mode=document.getElementById("currentMode");
+
+if(item.is_manual){
+
+mode.textContent="MANUAL LOCKED";
+mode.className="tag manual";
+
+}else{
+
+mode.textContent="AUTOMATIC";
+mode.className="tag automatic";
+
+}
+
+document.getElementById("newRate").value=item.is_manual?item.rate:"";
+
+saveRateButton.disabled=!sessionReady;
+automaticButton.disabled=!sessionReady||!item.is_manual;
+
 }
 
 async function loadRates(){
 
 const table=document.getElementById("ratesTable");
 
-table.innerHTML='<tr><td colspan="3" class="loading">Loading exchange rates...</td></tr>';
-
 const {data,error}=await db
 .from("currency_rates")
-.select("base_currency,quote_currency,rate,source,updated_at")
+.select("base_currency,quote_currency,rate,source,updated_at,is_manual")
 .order("base_currency")
 .order("quote_currency");
 
 if(error){
 
-table.innerHTML='<tr><td colspan="3" class="loading">Could not load exchange rates.</td></tr>';
+table.innerHTML='<tr><td colspan="4" class="loading">Could not load rates.</td></tr>';
 
-document.getElementById("pairCount").textContent="Error";
-document.getElementById("ratesUpdated").textContent="Database error: "+error.message;
+document.getElementById("ratesUpdated").textContent=error.message;
 
-console.error("FX DATABASE ERROR:",error);
+console.error(error);
+
 return;
+
 }
 
-if(!data||data.length===0){
-
-table.innerHTML='<tr><td colspan="3" class="loading">No exchange rates found.</td></tr>';
-document.getElementById("pairCount").textContent="0";
-document.getElementById("ratesUpdated").textContent="No saved exchange rates.";
-return;
-}
+ratesData=data||[];
 
 table.innerHTML="";
 
-data.forEach(item=>{
+if(ratesData.length===0){
+
+table.innerHTML='<tr><td colspan="4" class="loading">No saved rates found.</td></tr>';
+
+}
+
+ratesData.forEach(item=>{
 
 const row=document.createElement("tr");
 
@@ -199,17 +294,29 @@ const rate=document.createElement("td");
 rate.className="rate";
 rate.textContent=formatRate(item.rate);
 
+const mode=document.createElement("td");
+const tag=document.createElement("span");
+
+tag.className="tag "+(item.is_manual?"manual":"automatic");
+tag.textContent=item.is_manual?"MANUAL":"AUTO";
+
+mode.appendChild(tag);
+
 row.appendChild(from);
 row.appendChild(to);
 row.appendChild(rate);
+row.appendChild(mode);
 
 table.appendChild(row);
 
 });
 
-document.getElementById("pairCount").textContent=data.length;
+document.getElementById("pairCount").textContent=ratesData.length;
 
-const latestUpdate=data.reduce((latest,item)=>{
+document.getElementById("manualCount").textContent=
+ratesData.filter(item=>item.is_manual).length;
+
+const latestUpdate=ratesData.reduce((latest,item)=>{
 
 if(!item.updated_at)return latest;
 
@@ -224,6 +331,67 @@ latestUpdate
 ?"Database last updated: "+latestUpdate.toLocaleString()
 :"Update timestamp unavailable.";
 
+const previousValue=currencyPair.value;
+
+currencyPair.innerHTML="";
+
+ratesData.forEach(item=>{
+
+const option=document.createElement("option");
+
+option.value=item.base_currency+"|"+item.quote_currency;
+
+option.textContent=item.base_currency+" → "+item.quote_currency;
+
+currencyPair.appendChild(option);
+
+});
+
+if(ratesData.some(item=>
+item.base_currency+"|"+item.quote_currency===previousValue
+)){
+
+currencyPair.value=previousValue;
+
+}
+
+updateEditor();
+
+}
+
+async function adminRequest(payload){
+
+const {data,error}=await db.auth.getSession();
+
+if(error||!data.session){
+
+throw new Error("Your login session has expired. Please log in again.");
+
+}
+
+const response=await fetch("/api/fx-manual",{
+
+method:"POST",
+
+headers:{
+"Authorization":"Bearer "+data.session.access_token,
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(payload)
+
+});
+
+const result=await response.json();
+
+if(!response.ok){
+
+throw new Error(result.message||result.error||"Request failed.");
+
+}
+
+return result;
+
 }
 
 async function initialise(){
@@ -235,79 +403,202 @@ const {data,error}=await db.auth.getUser();
 if(error)throw error;
 
 if(!data.user){
+
 window.location.replace("auth.html");
+
 return;
+
 }
 
-const user=data.user;
-
-if(!user.email||user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+if(!data.user.email||
+data.user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
 
 document.getElementById("adminEmail").textContent="Access denied.";
-showStatus("This account is not authorised to access FX administration.");
+
+showStatus(
+document.getElementById("status"),
+"This account is not authorised to access FX administration."
+);
+
 return;
+
 }
 
-document.getElementById("adminEmail").textContent=user.email;
+document.getElementById("adminEmail").textContent=data.user.email;
 
-button.disabled=false;
+sessionReady=true;
+
+updateButton.disabled=false;
 refreshButton.disabled=false;
+currencyPair.disabled=false;
+saveRateButton.disabled=false;
 
 await loadRates();
 
 }catch(error){
 
-console.error("JIBAD login error:",error);
-showStatus("LOGIN CHECK FAILED: "+error.message);
+console.error(error);
+
+showStatus(
+document.getElementById("status"),
+"LOGIN CHECK FAILED: "+error.message
+);
 
 }
 
 }
 
-refreshButton.addEventListener("click",async()=>{
+currencyPair.addEventListener("change",updateEditor);
 
-refreshButton.disabled=true;
-refreshButton.textContent="REFRESHING...";
+saveRateButton.addEventListener("click",async()=>{
+
+const item=getSelectedRate();
+
+const newRate=Number(document.getElementById("newRate").value);
+
+if(!item){
+
+showStatus(
+document.getElementById("manualStatus"),
+"Select a currency pair first."
+);
+
+return;
+
+}
+
+if(!Number.isFinite(newRate)||newRate<=0){
+
+showStatus(
+document.getElementById("manualStatus"),
+"Enter a valid exchange rate greater than zero."
+);
+
+return;
+
+}
+
+saveRateButton.disabled=true;
+saveRateButton.textContent="SAVING RATE...";
 
 try{
+
+const result=await adminRequest({
+
+action:"set_manual",
+base_currency:item.base_currency,
+quote_currency:item.quote_currency,
+rate:newRate
+
+});
+
+showStatus(
+document.getElementById("manualStatus"),
+result.message||"Manual exchange rate saved successfully.",
+true
+);
+
 await loadRates();
+
+}catch(error){
+
+showStatus(
+document.getElementById("manualStatus"),
+"SAVE FAILED: "+error.message
+);
+
 }finally{
-refreshButton.disabled=false;
-refreshButton.textContent="REFRESH DISPLAYED RATES";
+
+saveRateButton.disabled=false;
+saveRateButton.textContent="SAVE MANUAL RATE";
+
 }
 
 });
 
-button.addEventListener("click",async()=>{
+automaticButton.addEventListener("click",async()=>{
 
-button.disabled=true;
-button.textContent="UPDATING RATES...";
+const item=getSelectedRate();
 
-showStatus("Connecting to the JIBAD exchange-rate service...");
+if(!item)return;
+
+if(!confirm(
+"Restore automatic updates for "+item.base_currency+" to "+item.quote_currency+"?"
+))return;
+
+automaticButton.disabled=true;
+automaticButton.textContent="RESTORING...";
+
+try{
+
+const result=await adminRequest({
+
+action:"restore_automatic",
+base_currency:item.base_currency,
+quote_currency:item.quote_currency
+
+});
+
+showStatus(
+document.getElementById("manualStatus"),
+result.message||"Automatic mode restored.",
+true
+);
+
+await loadRates();
+
+}catch(error){
+
+showStatus(
+document.getElementById("manualStatus"),
+"RESTORE FAILED: "+error.message
+);
+
+}finally{
+
+automaticButton.textContent="RESTORE AUTOMATIC RATE";
+automaticButton.disabled=false;
+
+updateEditor();
+
+}
+
+});
+
+updateButton.addEventListener("click",async()=>{
+
+updateButton.disabled=true;
+updateButton.textContent="UPDATING RATES...";
+
+showStatus(
+document.getElementById("status"),
+"Connecting to the JIBAD exchange-rate service..."
+);
 
 try{
 
 const {data,error}=await db.auth.getSession();
 
 if(error||!data.session){
-throw new Error("Your login session has expired. Please log in again.");
+
+throw new Error("Your login session has expired.");
+
 }
 
 const response=await fetch("/api/fx-rates",{
+
 method:"POST",
+
 headers:{
 "Authorization":"Bearer "+data.session.access_token,
 "Content-Type":"application/json"
 }
+
 });
 
 const result=await response.json();
 
 if(!response.ok){
-
-if(result.missing&&result.missing.length>0){
-throw new Error("Missing variables: "+result.missing.join(", "));
-}
 
 throw new Error(
 result.message+(result.error?": "+result.error:"")
@@ -316,8 +607,9 @@ result.message+(result.error?": "+result.error:"")
 }
 
 showStatus(
+document.getElementById("status"),
 "SUCCESS! "+result.pairs_saved+
-" exchange-rate pairs saved to JIBAD.",
+" exchange-rate pairs processed. Manual rates are protected.",
 true
 );
 
@@ -328,13 +620,37 @@ await loadRates();
 
 }catch(error){
 
-console.error("FX update error:",error);
-showStatus("UPDATE FAILED: "+error.message);
+showStatus(
+document.getElementById("status"),
+"UPDATE FAILED: "+error.message
+);
 
 }finally{
 
-button.disabled=false;
-button.textContent="UPDATE EXCHANGE RATES";
+updateButton.disabled=false;
+updateButton.textContent="UPDATE EXCHANGE RATES";
+
+}
+
+});
+
+refreshButton.addEventListener("click",async()=>{
+
+refreshButton.disabled=true;
+refreshButton.textContent="REFRESHING...";
+
+try{
+
+await loadRates();
+
+}catch(error){
+
+console.error(error);
+
+}finally{
+
+refreshButton.disabled=false;
+refreshButton.textContent="REFRESH DISPLAYED RATES";
 
 }
 
@@ -344,8 +660,10 @@ initialise();
 
 setInterval(async()=>{
 
-if(!refreshButton.disabled){
+if(sessionReady){
+
 await loadRates();
+
 }
 
 },60000);
