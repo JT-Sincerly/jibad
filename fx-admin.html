@@ -164,7 +164,9 @@ button.addEventListener("click", async () => {
         throw new Error("Missing variables: " + result.missing.join(", "));
       }
 
-      throw new Error(result.message || "Exchange rate update failed");
+      throw new Error(
+  result.message + (result.error ? ": " + result.error : "")
+);
     }
 
     showStatus(
