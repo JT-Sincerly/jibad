@@ -104,84 +104,86 @@ statusBox.style.color=success?"#216338":"#B42E2E";
 statusBox.textContent=message;
 }
 
-async function initialise(){
+async function initialise() {
+  try {
+    const { data, error } = await db.auth.getUser();
 
-const {data,error}=await db.auth.getUser();
+    if (error) {
+      throw error;
+    }
 
-if(error||!data.user){
-window.location.replace("auth.html");
-return;
+    if (!data.user) {
+      window.location.replace("auth.html");
+      return;
+    }
+
+    const user = data.user;
+
+    if (
+      !user.email ||
+      user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()
+    ) {
+      document.getElementById("adminEmail").textContent = "Access denied.";
+      showStatus("This account is not authorised to access FX administration.");
+      return;
+    }
+
+    document.getElementById("adminEmail").textContent = user.email;
+    button.disabled = false;
+
+  } catch (error) {
+    console.error("JIBAD login error:", error);
+    showStatus("LOGIN CHECK FAILED: " + error.message);
+  }
 }
 
-const user=data.user;
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  button.textContent = "UPDATING RATES...";
+  showStatus("Connecting to the JIBAD exchange-rate service...");
 
-if(!user.email||user.email.toLowerCase()!==ADMIN_EMAIL){
-document.getElementById("adminEmail").textContent="Access denied.";
-showStatus("This account is not authorised to access FX administration.");
-return;
-}
+  try {
+    const { data, error } = await db.auth.getSession();
 
-document.getElementById("adminEmail").textContent=user.email;
-button.disabled=false;
+    if (error || !data.session) {
+      throw new Error("Your login session has expired. Please log in again.");
+    }
 
-}
+    const response = await fetch("/api/fx-rates", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + data.session.access_token,
+        "Content-Type": "application/json"
+      }
+    });
 
-button.addEventListener("click",async()=>{
+    const result = await response.json();
 
-button.disabled=true;
-button.textContent="UPDATING RATES...";
-showStatus("Connecting to the JIBAD exchange-rate service...");
+    if (!response.ok) {
+      if (result.missing && result.missing.length > 0) {
+        throw new Error("Missing variables: " + result.missing.join(", "));
+      }
 
-try{
+      throw new Error(result.message || "Exchange rate update failed");
+    }
 
-const {data,error}=await db.auth.getSession();
+    showStatus(
+      "SUCCESS! " + result.pairs_saved +
+      " exchange-rate pairs saved to JIBAD.",
+      true
+    );
 
-if(error||!data.session){
-throw new Error("Your login session has expired. Please log in again.");
-}
+    document.getElementById("lastUpdate").textContent =
+      "Last successful update: " + new Date().toLocaleString();
 
-const response = await fetch(”/api/fx-rates”, {
-method: “POST”,
-headers: {
-“Authorization”: “Bearer “ + data.session.access_token,
-“Content-Type”: “application/json”
-}
-});
+  } catch (error) {
+    console.error("FX update error:", error);
+    showStatus("UPDATE FAILED: " + error.message);
 
-const result = await response.json();
-
-if (!response.ok) {
-if (result.missing && result.missing.length > 0) {
-throw new Error(
-“Missing variables: “ + result.missing.join(”, “)
-);
-}
-
-throw new Error(result.message || “Exchange rate update failed”);
-}
-
-console.log(“FX UPDATE RESULT:”, result);
-
-showStatus(
-"SUCCESS! "+result.pairs_saved+
-" exchange-rate pairs saved to JIBAD.",
-true
-);
-
-document.getElementById("lastUpdate").textContent=
-"Last successful update: "+new Date().toLocaleString();
-
-}catch(error){
-
-showStatus("UPDATE FAILED: "+error.message);
-
-}finally{
-
-button.disabled=false;
-button.textContent="UPDATE EXCHANGE RATES";
-
-}
-
+  } finally {
+    button.disabled = false;
+    button.textContent = "UPDATE EXCHANGE RATES";
+  }
 });
 
 initialise();
