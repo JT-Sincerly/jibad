@@ -27,7 +27,6 @@ export default async function handler(req, res) {
     }
 
     try {
-        // Verify admin session
         const authorization = req.headers.authorization;
 
         if (!authorization || !authorization.startsWith("Bearer ")) {
@@ -42,7 +41,6 @@ export default async function handler(req, res) {
         const authResponse = await fetch(
             `${SUPABASE_URL}/auth/v1/user`,
             {
-                method: "GET",
                 headers: {
                     apikey: SUPABASE_KEY,
                     Authorization: `Bearer ${token}`
@@ -53,7 +51,7 @@ export default async function handler(req, res) {
         if (!authResponse.ok) {
             return res.status(401).json({
                 success: false,
-                error: "Invalid or expired session"
+                error: "Invalid or expired administrator session"
             });
         }
 
@@ -69,7 +67,6 @@ export default async function handler(req, res) {
             });
         }
 
-        // Get requested user ID
         const userId = req.query.user_id;
 
         const uuidPattern =
@@ -82,66 +79,77 @@ export default async function handler(req, res) {
             });
         }
 
-        // Prepare secure database headers
-        const databaseHeaders = {
+        const headers = {
             apikey: SERVICE_KEY,
             Authorization: `Bearer ${SERVICE_KEY}`,
             "Content-Type": "application/json"
         };
 
-        // Fetch profile
+        // PROFILE
         const profileResponse = await fetch(
             `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=id,jibad_id,full_name,username,avatar_url,account_status,created_at,country_code`,
-            {
-                headers: databaseHeaders
-            }
+            { headers }
         );
 
         if (!profileResponse.ok) {
-            throw new Error("Unable to retrieve user profile");
+            const details = await profileResponse.text();
+
+            console.error("PROFILE QUERY FAILED:", details);
+
+            return res.status(500).json({
+                success: false,
+                error: "Profile database query failed",
+                details: details
+            });
         }
 
         const profiles = await profileResponse.json();
-        const profile = profiles[0] || null;
 
-        // Fetch wallet accounts
+        // WALLETS
         const walletsResponse = await fetch(
             `${SUPABASE_URL}/rest/v1/wallet_accounts?user_id=eq.${encodeURIComponent(userId)}&select=id,user_id,currency,balance,status,created_at,country_code,is_default&order=created_at.desc`,
-            {
-                headers: databaseHeaders
-            }
+            { headers }
         );
 
         if (!walletsResponse.ok) {
-            throw new Error("Unable to retrieve wallet accounts");
+            const details = await walletsResponse.text();
+
+            console.error("WALLET QUERY FAILED:", details);
+
+            return res.status(500).json({
+                success: false,
+                error: "Wallet database query failed",
+                details: details
+            });
         }
 
         const wallets = await walletsResponse.json();
 
-        // Fetch transaction history
+        // TRANSACTIONS
         const transactionsResponse = await fetch(
             `${SUPABASE_URL}/rest/v1/wallet_transactions?user_id=eq.${encodeURIComponent(userId)}&select=id,wallet_id,user_id,transaction_type,amount,currency,status,reference,description,created_at,sender_jibad_id,sender_name,recipient_jibad_id,recipient_name&order=created_at.desc&limit=100`,
-            {
-                headers: databaseHeaders
-            }
+            { headers }
         );
 
         if (!transactionsResponse.ok) {
-            throw new Error("Unable to retrieve transaction history");
+            const details = await transactionsResponse.text();
+
+            console.error("TRANSACTION QUERY FAILED:", details);
+
+            return res.status(500).json({
+                success: false,
+                error: "Transaction database query failed",
+                details: details
+            });
         }
 
         const transactions = await transactionsResponse.json();
 
-        // Return user information
         return res.status(200).json({
             success: true,
-
-            profile: profile,
-
+            profile: profiles[0] || null,
             wallets: wallets,
-
             transactions: transactions,
-
             summary: {
                 wallet_count: wallets.length,
                 transaction_count: transactions.length,
@@ -150,11 +158,12 @@ export default async function handler(req, res) {
         });
 
     } catch (error) {
-        console.error("Admin user profile error:", error);
+        console.error("ADMIN PROFILE ERROR:", error);
 
         return res.status(500).json({
             success: false,
-            error: "Unable to load user information"
+            error: "Server error",
+            details: error.message
         });
     }
 }
