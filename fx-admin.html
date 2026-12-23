@@ -25,7 +25,7 @@ button:disabled{opacity:.6;cursor:wait}
 .secondary{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
 .danger{background:#FFF0F0;color:#B42E2E;border:1px solid #F3CCCC}
 .success-button{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
-.status{padding:14px;background:#F2F9F4;border-radius:12px;margin-top:15px;font-size:13px;line-height:1.6;display:none;overflow-wrap:anywhere}
+.status{padding:14px;background:#F2F9F4;border-radius:12px;margin-top:15px;font-size:13px;line-height:1.6;display:none;overflow-wrap:anywhere;white-space:pre-wrap}
 label{display:block;font-size:13px;font-weight:bold;margin:15px 0 8px}
 input,select,textarea{width:100%;padding:15px;border:1px solid #DCE8DF;border-radius:12px;background:white;font-size:16px;color:#18382A;outline:none;font-family:Arial,sans-serif}
 textarea{resize:vertical;min-height:85px}
@@ -723,8 +723,6 @@ html+='</div>';
 
 });
 
-/* ACCOUNT CONTROL PANEL */
-
 html+='<div class="section-title">ACCOUNT SECURITY & CONTROL</div>';
 
 html+='<div class="action-card">';
@@ -860,8 +858,6 @@ reactivateButton.addEventListener("click",()=>changeUserStatus("reactivate"));
 
 }
 
-/* SUSPEND AND REACTIVATE */
-
 async function changeUserStatus(action){
 
 if(!currentProfileUserId){
@@ -941,8 +937,6 @@ throw new Error(
 
 }
 
-showStatus(profileStatus,result.message||"Account updated successfully.",true);
-
 await openUserProfile(currentProfileUserId);
 await loadUsers();
 
@@ -965,8 +959,6 @@ alert("JIBAD ACCOUNT UPDATE FAILED:\n\n"+error.message);
 if(button){
 button.disabled=false;
 button.textContent=isSuspending?"SUSPEND ACCOUNT":"REACTIVATE ACCOUNT";
-}
-
 }
 
 }
@@ -1126,9 +1118,15 @@ updateEditor();
 
 }
 
+/* UPDATED ADMIN REQUEST FUNCTION */
+
 async function adminRequest(payload){
 
 const session=await getAdminSession();
+
+if(!session||!session.access_token){
+throw new Error("Admin session expired. Please sign in again.");
+}
 
 const response=await fetch("/api/fx-manual",{
 method:"POST",
@@ -1139,10 +1137,26 @@ headers:{
 body:JSON.stringify(payload)
 });
 
-const result=await response.json();
+const responseText=await response.text();
 
-if(!response.ok){
-throw new Error(result.message||result.error||"Request failed.");
+let result;
+
+try{
+result=JSON.parse(responseText);
+}catch{
+throw new Error("Invalid server response: "+responseText);
+}
+
+if(!response.ok||!result.success){
+
+const message=result.message||"Administrator operation failed.";
+
+const details=result.error
+?"\nDetails: "+result.error
+:"";
+
+throw new Error(message+details);
+
 }
 
 return result;
@@ -1427,28 +1441,38 @@ renderFeeType("bridge","bridgeFeeContainer");
 
 }
 
+/* UPDATED FEE RENDERING FUNCTION */
+
 function renderFeeType(type,containerId){
 
 const container=document.getElementById(containerId);
 
 container.innerHTML="";
 
-FEE_NETWORKS.forEach(network=>{
+const settings=feeSettings.filter(item=>
+item.fee_type===type
+);
 
-const key=type+":"+network.id;
+if(settings.length===0){
 
-const setting=feeSettings.find(item=>
-item.fee_key===key
-)||{
+container.innerHTML=
+'<div class="loading">No fee settings are configured for this category.</div>';
 
-fee_key:key,
-fee_type:type,
-network:network.id,
-fee_bps:0,
-revenue_wallet:"",
-enabled:false
+return;
 
-};
+}
+
+settings.forEach(setting=>{
+
+const network=FEE_NETWORKS.find(item=>
+item.id===setting.network
+);
+
+const networkName=network
+?network.name
+:setting.network;
+
+const key=setting.fee_key;
 
 const card=document.createElement("div");
 
@@ -1458,7 +1482,7 @@ card.className="fee-network";
 
 const title=document.createElement("h4");
 
-title.textContent=network.name;
+title.textContent=networkName;
 
 /* INPUT GRID */
 
@@ -1480,9 +1504,7 @@ percentageInput.type="number";
 percentageInput.min="0";
 percentageInput.max="5";
 percentageInput.step="0.01";
-
 percentageInput.value=feePercentage(setting.fee_bps);
-
 percentageInput.id="fee-percent-"+key;
 
 percentageWrapper.append(
@@ -1501,11 +1523,8 @@ walletLabel.textContent="Revenue wallet";
 const walletInput=document.createElement("input");
 
 walletInput.type="text";
-
 walletInput.placeholder="0x...";
-
 walletInput.value=setting.revenue_wallet||"";
-
 walletInput.id="fee-wallet-"+key;
 
 walletWrapper.append(
@@ -1527,9 +1546,7 @@ switchLabel.className="fee-switch";
 const enabledInput=document.createElement("input");
 
 enabledInput.type="checkbox";
-
 enabledInput.checked=setting.enabled===true;
-
 enabledInput.id="fee-enabled-"+key;
 
 const switchText=document.createElement("span");
@@ -1551,7 +1568,7 @@ saveButton.addEventListener("click",()=>{
 
 saveFeeSetting(
 type,
-network.id,
+setting.network,
 saveButton
 );
 
@@ -1597,8 +1614,6 @@ return;
 
 }
 
-/* Convert percentage to basis points */
-
 const feeBps=Math.round(percentage*100);
 
 const wallet=walletInput.value.trim();
@@ -1613,8 +1628,6 @@ document.getElementById("feesStatus"),
 return;
 
 }
-
-/* Confirmation */
 
 if(!confirm(
 
@@ -1651,8 +1664,6 @@ document.getElementById("feesStatus"),
 result.message||"Fee settings saved successfully.",
 true
 );
-
-/* Refresh from database */
 
 await loadFeeSettings();
 
@@ -1731,8 +1742,6 @@ saveRateButton.disabled=false;
 document.getElementById("refreshUsersButton").disabled=false;
 
 document.getElementById("refreshFeesButton").disabled=false;
-
-/* LOAD ALL DASHBOARD DATA */
 
 await Promise.all([
 
