@@ -14,12 +14,20 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (!SUPABASE_URL || !SUPABASE_KEY || !SERVICE_KEY || !ADMIN_EMAIL) {
-      return res.status(500).json({
-        success: false,
-        message: "Server configuration incomplete"
-      });
-    }
+    const missing = [];
+
+if (!SUPABASE_URL) missing.push("SUPABASE_URL");
+if (!SUPABASE_KEY) missing.push("SUPABASE_PUBLISHABLE_KEY");
+if (!SERVICE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+if (!ADMIN_EMAIL) missing.push("FX_ADMIN_EMAIL");
+
+if (missing.length > 0) {
+  return res.status(500).json({
+    success: false,
+    message: "Missing environment variables",
+    missing: missing
+  });
+}
 
     const authHeader = req.headers.authorization || "";
     const accessToken = authHeader.startsWith("Bearer ")
