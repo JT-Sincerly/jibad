@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "ethers": "^6.13.5"
+    "ethers": "^6.13.5",
+    "@reown/appkit": "^2.0.0",
+    "@reown/appkit-adapter-ethers": "^2.0.0"
   }
 }
