@@ -35,9 +35,9 @@ td{padding:14px 5px;border-bottom:1px solid #EDF2EE;vertical-align:top}
 td:last-child,th:last-child{text-align:right}
 .rate{font-weight:bold;color:#216338}
 .muted{color:#829087;font-size:12px;margin-top:12px;line-height:1.6}
-.stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #EDF2EE;font-size:13px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #EDF2EE;font-size:13px;gap:10px}
 .stat-row:last-child{border-bottom:none}
-.stat-value{font-weight:bold;color:#216338}
+.stat-value{font-weight:bold;color:#216338;text-align:right;overflow-wrap:anywhere}
 .loading{text-align:center;padding:25px 5px;color:#829087;font-size:13px}
 .tag{display:inline-block;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:bold}
 .manual{background:#FFF3D9;color:#986000}
@@ -48,6 +48,18 @@ td:last-child,th:last-child{text-align:right}
 .user-id{font-size:10px;color:#9AA69E;margin-top:5px;overflow-wrap:anywhere}
 .user-stat{background:#F2F9F4;border-radius:14px;padding:15px;margin:15px 0}
 .user-stat strong{display:block;font-size:25px;color:#216338;margin-top:6px}
+.user-row{cursor:pointer;transition:background .2s}
+.user-row:hover{background:#F2F9F4}
+.user-row:focus{outline:2px solid #1F4D30;outline-offset:-2px}
+.profile-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.profile-heading h3{margin:0}
+.profile-avatar{width:65px;height:65px;border-radius:50%;object-fit:cover;background:#E9F8ED}
+.profile-name{font-size:22px;font-weight:bold;margin-top:15px}
+.section-title{font-size:14px;font-weight:bold;margin:22px 0 10px;color:#216338}
+.wallet-card{border:1px solid #E2ECE5;background:#FAFCFA;border-radius:14px;padding:15px;margin-top:12px}
+.wallet-balance{font-size:23px;font-weight:bold;color:#216338;margin:12px 0}
+.transaction-status{font-size:10px;font-weight:bold;padding:5px 8px;border-radius:8px;background:#E9F8ED;color:#216338}
+.hidden{display:none!important}
 footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 </style>
 </head>
@@ -73,9 +85,10 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 
 <!-- USER MANAGEMENT -->
 
-<section class="card">
+<section class="card" id="userManagement">
+
 <h3>User Management</h3>
-<p class="muted">View registered JIBAD accounts and their account information.</p>
+<p class="muted">Select a registered user to view their complete JIBAD account information.</p>
 
 <div class="user-stat">
 <span class="muted">Total registered users</span>
@@ -108,6 +121,26 @@ REFRESH USER LIST
 </div>
 
 <p class="muted" id="usersUpdated">User information has not been loaded.</p>
+
+</section>
+
+<!-- INDIVIDUAL USER PROFILE -->
+
+<section class="card hidden" id="userProfile">
+
+<div class="profile-heading">
+<h3>User Account Profile</h3>
+<button class="secondary" id="backToUsers" style="width:auto;margin:0;padding:10px 14px">
+← BACK
+</button>
+</div>
+
+<div id="profileContent">
+<div class="loading">Select a user to view their profile.</div>
+</div>
+
+<div class="status" id="profileStatus"></div>
+
 </section>
 
 <!-- FX SYNCHRONISATION -->
@@ -256,6 +289,16 @@ hour:"2-digit",minute:"2-digit"
 });
 }
 
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+})[char]);
+}
+
 /* USER MANAGEMENT */
 
 async function loadUsers(){
@@ -353,6 +396,10 @@ return;
 filtered.forEach(user=>{
 
 const row=document.createElement("tr");
+row.className="user-row";
+row.tabIndex=0;
+row.setAttribute("role","button");
+row.setAttribute("aria-label","Open profile for "+(user.email||"user"));
 
 const userCell=document.createElement("td");
 
@@ -385,6 +432,16 @@ const loginCell=document.createElement("td");
 loginCell.textContent=formatDate(user.last_sign_in_at);
 
 row.append(userCell,statusCell,registeredCell,loginCell);
+
+row.addEventListener("click",()=>openUserProfile(user.id));
+
+row.addEventListener("keydown",event=>{
+if(event.key==="Enter"||event.key===" "){
+event.preventDefault();
+openUserProfile(user.id);
+}
+});
+
 table.appendChild(row);
 
 });
@@ -394,6 +451,211 @@ table.appendChild(row);
 document.getElementById("userSearch").addEventListener("input",renderUsers);
 
 document.getElementById("refreshUsersButton").addEventListener("click",loadUsers);
+
+/* INDIVIDUAL USER PROFILE */
+
+async function openUserProfile(userId){
+
+document.getElementById("userManagement").classList.add("hidden");
+document.getElementById("userProfile").classList.remove("hidden");
+
+const content=document.getElementById("profileContent");
+const profileStatus=document.getElementById("profileStatus");
+
+profileStatus.style.display="none";
+
+content.innerHTML='<div class="loading">Loading complete user profile...</div>';
+
+document.getElementById("userProfile").scrollIntoView({
+behavior:"smooth",
+block:"start"
+});
+
+try{
+
+const {data,error}=await db.auth.getSession();
+
+if(error||!data.session){
+throw new Error("Your administrator session has expired.");
+}
+
+const response=await fetch(
+"/api/admin-user-profile?user_id="+encodeURIComponent(userId),
+{
+method:"GET",
+headers:{
+"Authorization":"Bearer "+data.session.access_token
+}
+}
+);
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.error||result.message||"Unable to retrieve user profile.");
+}
+
+renderUserProfile(result,userId);
+
+}catch(error){
+
+console.error(error);
+
+content.innerHTML=
+'<div class="loading">Could not load this user profile.</div>';
+
+showStatus(profileStatus,error.message);
+
+}
+
+}
+
+function renderUserProfile(result,userId){
+
+const content=document.getElementById("profileContent");
+
+const profile=result.profile||{};
+const wallets=Array.isArray(result.wallets)?result.wallets:[];
+const transactions=Array.isArray(result.transactions)?result.transactions:[];
+
+const user=usersData.find(item=>item.id===userId)||{};
+
+let html="";
+
+const avatar=profile.avatar_url
+?'<img class="profile-avatar" src="'+escapeHTML(profile.avatar_url)+'" alt="User avatar">'
+:'<div class="profile-avatar" style="display:flex;align-items:center;justify-content:center;font-size:26px">👤</div>';
+
+html+=avatar;
+
+html+='<div class="profile-name">'+escapeHTML(profile.full_name||user.name||"Unnamed User")+'</div>';
+
+html+='<p class="email">'+escapeHTML(user.email||"Email unavailable")+'</p>';
+
+html+='<div class="section-title">PERSONAL INFORMATION</div>';
+
+const personalRows=[
+["Full name",profile.full_name],
+["Username",profile.username],
+["JIBAD ID",profile.jibad_id],
+["Country code",profile.country_code],
+["Account status",profile.account_status],
+["Email verified",user.verified?"Yes":"No"],
+["Registration date",formatDate(profile.created_at||user.created_at)],
+["Last login",formatDate(user.last_sign_in_at)],
+["Authentication ID",userId]
+];
+
+personalRows.forEach(([label,value])=>{
+
+html+='<div class="stat-row">';
+html+='<span>'+escapeHTML(label)+'</span>';
+html+='<strong class="stat-value">'+escapeHTML(value||"Not available")+'</strong>';
+html+='</div>';
+
+});
+
+html+='<div class="section-title">WALLET ACCOUNTS ('+wallets.length+')</div>';
+
+if(wallets.length===0){
+
+html+='<div class="loading">No wallet accounts found.</div>';
+
+}else{
+
+wallets.forEach(wallet=>{
+
+html+='<div class="wallet-card">';
+
+html+='<div style="display:flex;justify-content:space-between;gap:10px">';
+html+='<strong>'+escapeHTML(wallet.currency||"Unknown currency")+'</strong>';
+html+='<span class="tag '+(wallet.status==="active"?"verified":"unverified")+'">'+escapeHTML(wallet.status||"UNKNOWN")+'</span>';
+html+='</div>';
+
+html+='<div class="wallet-balance">'+
+escapeHTML(wallet.currency||"")+' '+formatRate(wallet.balance||0)+'</div>';
+
+html+='<div class="stat-row"><span>Wallet ID</span><strong class="stat-value">'+escapeHTML(wallet.id)+'</strong></div>';
+
+html+='<div class="stat-row"><span>Country</span><strong class="stat-value">'+escapeHTML(wallet.country_code||"Not available")+'</strong></div>';
+
+html+='<div class="stat-row"><span>Default wallet</span><strong class="stat-value">'+(wallet.is_default?"YES":"NO")+'</strong></div>';
+
+html+='<div class="stat-row"><span>Created</span><strong class="stat-value">'+escapeHTML(formatDate(wallet.created_at))+'</strong></div>';
+
+html+='</div>';
+
+});
+
+}
+
+html+='<div class="section-title">TRANSACTION HISTORY ('+transactions.length+')</div>';
+
+if(transactions.length===0){
+
+html+='<div class="loading">No transactions found for this user.</div>';
+
+}else{
+
+html+='<div class="table-wrap"><table style="min-width:600px">';
+
+html+='<thead><tr>';
+html+='<th>TYPE</th>';
+html+='<th>AMOUNT</th>';
+html+='<th>STATUS</th>';
+html+='<th>REFERENCE</th>';
+html+='<th>DATE</th>';
+html+='</tr></thead><tbody>';
+
+transactions.forEach(transaction=>{
+
+html+='<tr>';
+
+html+='<td>'+escapeHTML(transaction.transaction_type||"Unknown")+'</td>';
+
+html+='<td><strong>'+escapeHTML(transaction.currency||"")+' '+formatRate(transaction.amount||0)+'</strong></td>';
+
+html+='<td><span class="transaction-status">'+escapeHTML(transaction.status||"UNKNOWN")+'</span></td>';
+
+html+='<td>'+escapeHTML(transaction.reference||"Not available")+'</td>';
+
+html+='<td>'+escapeHTML(formatDate(transaction.created_at))+'</td>';
+
+html+='</tr>';
+
+html+='<tr><td colspan="5" style="font-size:11px;color:#829087">';
+
+html+='Description: '+escapeHTML(transaction.description||"No description");
+
+html+='<br>Sender: '+escapeHTML(transaction.sender_name||transaction.sender_jibad_id||"Not available");
+
+html+='<br>Recipient: '+escapeHTML(transaction.recipient_name||transaction.recipient_jibad_id||"Not available");
+
+html+='</td></tr>';
+
+});
+
+html+='</tbody></table></div>';
+
+}
+
+html+='<p class="muted">Showing up to 100 most recent transactions. This profile is read-only.</p>';
+
+content.innerHTML=html;
+
+}
+
+document.getElementById("backToUsers").addEventListener("click",()=>{
+
+document.getElementById("userProfile").classList.add("hidden");
+document.getElementById("userManagement").classList.remove("hidden");
+
+document.getElementById("userManagement").scrollIntoView({
+behavior:"smooth",
+block:"start"
+});
+
+});
 
 /* FX MANAGEMENT */
 
@@ -744,7 +1006,7 @@ headers:{
 const result=await response.json();
 
 if(!response.ok){
-throw new Error(result.message+(result.error?": "+result.error:""));
+throw new Error((result.message||"Update failed")+(result.error?": "+result.error:""));
 }
 
 showStatus(
