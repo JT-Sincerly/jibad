@@ -140,13 +140,27 @@ if(error||!data.session){
 throw new Error("Your login session has expired. Please log in again.");
 }
 
-const response=await fetch("/api/fx-rates",{
-method:"POST",
-headers:{
-"Authorization":"Bearer "+data.session.access_token,
-"Content-Type":"application/json"
+const response = await fetch(”/api/fx-rates”, {
+method: “POST”,
+headers: {
+“Authorization”: “Bearer “ + data.session.access_token,
+“Content-Type”: “application/json”
 }
 });
+
+const result = await response.json();
+
+if (!response.ok) {
+if (result.missing && result.missing.length > 0) {
+throw new Error(
+“Missing variables: “ + result.missing.join(”, “)
+);
+}
+
+throw new Error(result.message || “Exchange rate update failed”);
+}
+
+console.log(“FX UPDATE RESULT:”, result);
 
 const result=await response.json();
 
