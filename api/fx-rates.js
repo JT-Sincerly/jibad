@@ -1,6 +1,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const FX_SECRET = process.env.FX_SYNC_SECRET;
+const ADMIN_EMAIL = (process.env.FX_ADMIN_EMAIL || "").toLowerCase();
 
 const CURRENCIES = ["NGN", "USD", "GHS", "CNY", "GBP"];
 
@@ -13,20 +14,56 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (!FX_SECRET || req.headers.authorization !== `Bearer ${FX_SECRET}`) {
-      return res.status(401).json({
-        success: false,
-        message: "Unauthorized"
-      });
-    }
-
-    if (!SUPABASE_URL || !SERVICE_KEY) {
+    if (!SUPABASE_URL || !SUPABASE_KEY || !SERVICE_KEY || !ADMIN_EMAIL) {
       return res.status(500).json({
         success: false,
-        message: "Missing Supabase environment variables"
+        message: "Server configuration incomplete"
       });
     }
 
+    const authHeader = req.headers.authorization || "";
+    const accessToken = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : "";
+
+    if (!accessToken) {
+      return res.status(401).json({
+        success: false,
+        message: "JIBAD login required"
+      });
+    }
+
+    // Verify the user's access token directly with Supabase Auth.
+    const authResponse = await fetch(
+      `${SUPABASE_URL}/auth/v1/user`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${accessToken}`
+        }
+      }
+    );
+
+    if (!authResponse.ok) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired JIBAD session"
+      });
+    }
+
+    const user = await authResponse.json();
+
+    if (
+      !user.email ||
+      user.email.toLowerCase() !== ADMIN_EMAIL
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Administrator access required"
+      });
+    }
+
+    // Fetch USD-based exchange rates.
     const response = await fetch(
       "https://open.er-api.com/v6/latest/USD"
     );
@@ -83,9 +120,9 @@ module.exports = async function handler(req, res) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": SERVICE_KEY,
-          "Authorization": `Bearer ${SERVICE_KEY}`,
-          "Prefer": "resolution=merge-duplicates,return=minimal"
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`,
+          Prefer: "resolution=merge-duplicates,return=minimal"
         },
         body: JSON.stringify(rows)
       }
