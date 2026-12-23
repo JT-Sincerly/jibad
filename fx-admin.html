@@ -24,10 +24,12 @@ button{width:100%;border:0;border-radius:13px;padding:15px;background:#1F4D30;co
 button:disabled{opacity:.6;cursor:wait}
 .secondary{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
 .danger{background:#FFF0F0;color:#B42E2E;border:1px solid #F3CCCC}
+.success-button{background:#E9F8ED;color:#216338;border:1px solid #CDE7D3}
 .status{padding:14px;background:#F2F9F4;border-radius:12px;margin-top:15px;font-size:13px;line-height:1.6;display:none;overflow-wrap:anywhere}
 label{display:block;font-size:13px;font-weight:bold;margin:15px 0 8px}
-input,select{width:100%;padding:15px;border:1px solid #DCE8DF;border-radius:12px;background:white;font-size:16px;color:#18382A;outline:none}
-input:focus,select:focus{border-color:#1F4D30}
+input,select,textarea{width:100%;padding:15px;border:1px solid #DCE8DF;border-radius:12px;background:white;font-size:16px;color:#18382A;outline:none;font-family:Arial,sans-serif}
+textarea{resize:vertical;min-height:85px}
+input:focus,select:focus,textarea:focus{border-color:#1F4D30}
 .table-wrap{width:100%;overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:360px}
 th{text-align:left;padding:12px 5px;color:#829087;font-size:11px;border-bottom:1px solid #E5EDE7}
@@ -41,8 +43,9 @@ td:last-child,th:last-child{text-align:right}
 .loading{text-align:center;padding:25px 5px;color:#829087;font-size:13px}
 .tag{display:inline-block;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:bold}
 .manual{background:#FFF3D9;color:#986000}
-.automatic,.verified{background:#E9F8ED;color:#216338}
+.automatic,.verified,.active-tag{background:#E9F8ED;color:#216338}
 .unverified{background:#FFF3D9;color:#986000}
+.suspended-tag{background:#FFF0F0;color:#B42E2E}
 .user-email{font-weight:bold;overflow-wrap:anywhere;max-width:180px}
 .user-name{font-size:12px;color:#829087;margin-top:5px}
 .user-id{font-size:10px;color:#9AA69E;margin-top:5px;overflow-wrap:anywhere}
@@ -61,6 +64,10 @@ td:last-child,th:last-child{text-align:right}
 .transaction-status{font-size:10px;font-weight:bold;padding:5px 8px;border-radius:8px;background:#E9F8ED;color:#216338}
 .hidden{display:none!important}
 footer{text-align:center;padding:20px;color:#829087;font-size:12px}
+.action-card{background:#FAFCFA;border:1px solid #E2ECE5;border-radius:14px;padding:16px;margin-top:15px}
+.action-title{font-size:14px;font-weight:bold;color:#18382A}
+.action-description{font-size:12px;color:#829087;line-height:1.6;margin-top:7px}
+.account-status-large{display:inline-block;margin-top:12px;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:bold}
 </style>
 </head>
 
@@ -83,8 +90,6 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 <p class="email" id="adminEmail">Checking login...</p>
 </section>
 
-<!-- USER MANAGEMENT -->
-
 <section class="card" id="userManagement">
 
 <h3>User Management</h3>
@@ -96,7 +101,7 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 </div>
 
 <label for="userSearch">Search users</label>
-<input id="userSearch" type="search" placeholder="Search by email or name">
+<input id="userSearch" type="search" placeholder="Search by email, name or ID">
 
 <button class="secondary" id="refreshUsersButton" disabled>
 REFRESH USER LIST
@@ -124,8 +129,6 @@ REFRESH USER LIST
 
 </section>
 
-<!-- INDIVIDUAL USER PROFILE -->
-
 <section class="card hidden" id="userProfile">
 
 <div class="profile-heading">
@@ -143,16 +146,12 @@ REFRESH USER LIST
 
 </section>
 
-<!-- FX SYNCHRONISATION -->
-
 <section class="card">
 <h3>Exchange Rate Synchronisation</h3>
 <p class="muted">Fetch the latest available exchange rates. Manually locked rates should remain unchanged.</p>
 <button id="updateButton" disabled>UPDATE EXCHANGE RATES</button>
 <div class="status" id="status"></div>
 </section>
-
-<!-- MANUAL FX EDITOR -->
 
 <section class="card">
 <h3>Manual Rate Editor</h3>
@@ -183,8 +182,6 @@ REFRESH USER LIST
 <p class="muted">Manual rates are protected from automatic synchronisation until you restore automatic mode.</p>
 </section>
 
-<!-- FX OVERVIEW -->
-
 <section class="card">
 <h3>Exchange Rate Overview</h3>
 <div class="stat-row">
@@ -204,8 +201,6 @@ REFRESH USER LIST
 <strong class="stat-value" id="manualCount">Loading...</strong>
 </div>
 </section>
-
-<!-- LIVE RATES -->
 
 <section class="card">
 <h3>Live Exchange Rates</h3>
@@ -268,6 +263,8 @@ const currencyPair=document.getElementById("currencyPair");
 let ratesData=[];
 let usersData=[];
 let sessionReady=false;
+let currentProfileUserId=null;
+let currentProfileData=null;
 
 function showStatus(element,message,success=false){
 element.style.display="block";
@@ -299,6 +296,18 @@ return String(value??"").replace(/[&<>"']/g,char=>({
 })[char]);
 }
 
+async function getAdminSession(){
+
+const {data,error}=await db.auth.getSession();
+
+if(error||!data.session){
+throw new Error("Your login session has expired. Please log in again.");
+}
+
+return data.session;
+
+}
+
 /* USER MANAGEMENT */
 
 async function loadUsers(){
@@ -311,16 +320,12 @@ button.textContent="LOADING USERS...";
 
 try{
 
-const {data,error}=await db.auth.getSession();
-
-if(error||!data.session){
-throw new Error("Your login session has expired. Please log in again.");
-}
+const session=await getAdminSession();
 
 const response=await fetch("/api/admin-users",{
 method:"GET",
 headers:{
-"Authorization":"Bearer "+data.session.access_token
+"Authorization":"Bearer "+session.access_token
 }
 });
 
@@ -399,7 +404,6 @@ const row=document.createElement("tr");
 row.className="user-row";
 row.tabIndex=0;
 row.setAttribute("role","button");
-row.setAttribute("aria-label","Open profile for "+(user.email||"user"));
 
 const userCell=document.createElement("td");
 
@@ -456,6 +460,8 @@ document.getElementById("refreshUsersButton").addEventListener("click",loadUsers
 
 async function openUserProfile(userId){
 
+currentProfileUserId=userId;
+
 document.getElementById("userManagement").classList.add("hidden");
 document.getElementById("userProfile").classList.remove("hidden");
 
@@ -473,18 +479,14 @@ block:"start"
 
 try{
 
-const {data,error}=await db.auth.getSession();
-
-if(error||!data.session){
-throw new Error("Your administrator session has expired.");
-}
+const session=await getAdminSession();
 
 const response=await fetch(
 "/api/admin-user-profile?user_id="+encodeURIComponent(userId),
 {
 method:"GET",
 headers:{
-"Authorization":"Bearer "+data.session.access_token
+"Authorization":"Bearer "+session.access_token
 }
 }
 );
@@ -497,6 +499,8 @@ throw new Error(
 (result.details?" | Details: "+result.details:"")
 );
 }
+
+currentProfileData=result;
 
 renderUserProfile(result,userId);
 
@@ -523,6 +527,9 @@ const transactions=Array.isArray(result.transactions)?result.transactions:[];
 
 const user=usersData.find(item=>item.id===userId)||{};
 
+const accountStatus=(profile.account_status||"active").toLowerCase();
+const suspended=accountStatus==="suspended";
+
 let html="";
 
 const avatar=profile.avatar_url
@@ -542,7 +549,6 @@ const personalRows=[
 ["Username",profile.username],
 ["JIBAD ID",profile.jibad_id],
 ["Country code",profile.country_code],
-["Account status",profile.account_status],
 ["Email verified",user.verified?"Yes":"No"],
 ["Registration date",formatDate(profile.created_at||user.created_at)],
 ["Last login",formatDate(user.last_sign_in_at)],
@@ -557,6 +563,42 @@ html+='<strong class="stat-value">'+escapeHTML(value||"Not available")+'</strong
 html+='</div>';
 
 });
+
+/* ACCOUNT CONTROL PANEL */
+
+html+='<div class="section-title">ACCOUNT SECURITY & CONTROL</div>';
+
+html+='<div class="action-card">';
+
+html+='<div class="action-title">Account access status</div>';
+
+html+='<span class="account-status-large '+(suspended?"suspended-tag":"active-tag")+'">';
+html+=suspended?"SUSPENDED — LOGIN BLOCKED":"ACTIVE — LOGIN ALLOWED";
+html+='</span>';
+
+html+='<p class="action-description">';
+
+html+=suspended
+?"This account is marked as suspended. Reactivating it will restore login access."
+:"This account is active. Suspending it will block the user from logging in.";
+
+html+='</p>';
+
+if(suspended){
+
+html+='<button type="button" class="success-button" id="reactivateAccountButton">REACTIVATE ACCOUNT</button>';
+
+}else{
+
+html+='<label for="suspensionReason">Reason for suspension</label>';
+
+html+='<textarea id="suspensionReason" maxlength="1000" placeholder="Enter the reason for suspending this account..."></textarea>';
+
+html+='<button type="button" class="danger" id="suspendAccountButton">SUSPEND ACCOUNT</button>';
+
+}
+
+html+='</div>';
 
 html+='<div class="section-title">WALLET ACCOUNTS ('+wallets.length+')</div>';
 
@@ -642,9 +684,131 @@ html+='</tbody></table></div>';
 
 }
 
-html+='<p class="muted">Showing up to 100 most recent transactions. This profile is read-only.</p>';
+html+='<p class="muted">Showing up to 100 most recent transactions. This profile is read-only except for account security controls.</p>';
 
 content.innerHTML=html;
+
+const suspendButton=document.getElementById("suspendAccountButton");
+const reactivateButton=document.getElementById("reactivateAccountButton");
+
+if(suspendButton){
+suspendButton.addEventListener("click",()=>changeUserStatus("suspend"));
+}
+
+if(reactivateButton){
+reactivateButton.addEventListener("click",()=>changeUserStatus("reactivate"));
+}
+
+}
+
+/* SUSPEND AND REACTIVATE */
+
+async function changeUserStatus(action){
+
+if(!currentProfileUserId)return;
+
+const profileStatus=document.getElementById("profileStatus");
+
+const isSuspending=action==="suspend";
+
+let reason="";
+
+if(isSuspending){
+
+const reasonField=document.getElementById("suspensionReason");
+
+reason=reasonField?reasonField.value.trim():"";
+
+if(!reason){
+showStatus(profileStatus,"Please enter a reason for suspending this account.");
+return;
+}
+
+if(!confirm("Are you sure you want to suspend this JIBAD account? The user will be blocked from logging in.")){
+return;
+}
+
+}else{
+
+if(!confirm("Reactivate this JIBAD account? The user will regain login access.")){
+return;
+}
+
+}
+
+const button=document.getElementById(
+isSuspending?"suspendAccountButton":"reactivateAccountButton"
+);
+
+if(button){
+button.disabled=true;
+button.textContent=isSuspending?"SUSPENDING ACCOUNT...":"REACTIVATING ACCOUNT...";
+}
+
+try{
+
+const session=await getAdminSession();
+
+const response=await fetch("/api/admin-user-status",{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+session.access_token,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+user_id:currentProfileUserId,
+action,
+reason
+})
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.message||result.error||"Account status update failed.");
+}
+
+if(result.audit_warning){
+showStatus(
+profileStatus,
+result.message||"Account updated, but the activity log could not be saved.",
+false
+);
+}else{
+showStatus(
+profileStatus,
+result.message||"Account status updated successfully.",
+true
+);
+}
+
+await openUserProfile(currentProfileUserId);
+
+await loadUsers();
+
+if(result.audit_warning){
+showStatus(
+document.getElementById("profileStatus"),
+result.message,
+false
+);
+}
+
+}catch(error){
+
+console.error(error);
+
+showStatus(
+profileStatus,
+"ACCOUNT UPDATE FAILED: "+error.message
+);
+
+if(button){
+button.disabled=false;
+button.textContent=isSuspending?"SUSPEND ACCOUNT":"REACTIVATE ACCOUNT";
+}
+
+}
 
 }
 
@@ -804,16 +968,12 @@ updateEditor();
 
 async function adminRequest(payload){
 
-const {data,error}=await db.auth.getSession();
-
-if(error||!data.session){
-throw new Error("Your login session has expired. Please log in again.");
-}
+const session=await getAdminSession();
 
 const response=await fetch("/api/fx-manual",{
 method:"POST",
 headers:{
-"Authorization":"Bearer "+data.session.access_token,
+"Authorization":"Bearer "+session.access_token,
 "Content-Type":"application/json"
 },
 body:JSON.stringify(payload)
@@ -992,16 +1152,12 @@ document.getElementById("status"),
 
 try{
 
-const {data,error}=await db.auth.getSession();
-
-if(error||!data.session){
-throw new Error("Your login session has expired.");
-}
+const session=await getAdminSession();
 
 const response=await fetch("/api/fx-rates",{
 method:"POST",
 headers:{
-"Authorization":"Bearer "+data.session.access_token,
+"Authorization":"Bearer "+session.access_token,
 "Content-Type":"application/json"
 }
 });
