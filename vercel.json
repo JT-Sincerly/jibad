@@ -7,6 +7,10 @@
     {
       "source": "/api/chain-health",
       "destination": "/api/blockchain?route=chain-health"
+    },
+    {
+      "source": "/api/quote",
+      "destination": "/api/blockchain?route=quote"
     }
   ]
 }
