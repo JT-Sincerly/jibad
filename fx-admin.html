@@ -68,6 +68,67 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 .action-title{font-size:14px;font-weight:bold;color:#18382A}
 .action-description{font-size:12px;color:#829087;line-height:1.6;margin-top:7px}
 .account-status-large{display:inline-block;margin-top:12px;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:bold}
+
+/* REVENUE AND FEES */
+
+.fee-network{
+border:1px solid #E2ECE5;
+background:#FAFCFA;
+border-radius:15px;
+padding:16px;
+margin-top:14px;
+}
+
+.fee-network h4{
+font-size:15px;
+margin-bottom:8px;
+}
+
+.fee-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.fee-grid label{
+margin-top:12px;
+}
+
+.fee-switch{
+display:flex;
+align-items:center;
+gap:9px;
+margin-top:14px;
+font-size:13px;
+font-weight:bold;
+}
+
+.fee-switch input{
+width:20px;
+height:20px;
+padding:0;
+accent-color:#1F4D30;
+}
+
+.fee-network button{
+margin-top:15px;
+}
+
+.fee-note{
+font-size:11px;
+color:#829087;
+line-height:1.5;
+margin-top:8px;
+}
+
+.fee-section-heading{
+margin-top:25px;
+font-size:16px;
+}
+
+@media(max-width:450px){
+.fee-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 
@@ -79,7 +140,7 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 <a href="index.html" class="back">← Home</a>
 </div>
 <h2>Administration Centre</h2>
-<p>Manage JIBAD users and international currency exchange rates.</p>
+<p>Manage JIBAD users, international currency exchange rates and revenue.</p>
 </header>
 
 <main class="container">
@@ -89,6 +150,8 @@ footer{text-align:center;padding:20px;color:#829087;font-size:12px}
 <h3 style="margin-top:17px">Administrator account</h3>
 <p class="email" id="adminEmail">Checking login...</p>
 </section>
+
+<!-- USER MANAGEMENT -->
 
 <section class="card" id="userManagement">
 
@@ -129,6 +192,8 @@ REFRESH USER LIST
 
 </section>
 
+<!-- USER PROFILE -->
+
 <section class="card hidden" id="userProfile">
 
 <div class="profile-heading">
@@ -146,12 +211,16 @@ REFRESH USER LIST
 
 </section>
 
+<!-- FX SYNCHRONISATION -->
+
 <section class="card">
 <h3>Exchange Rate Synchronisation</h3>
 <p class="muted">Fetch the latest available exchange rates. Manually locked rates should remain unchanged.</p>
 <button id="updateButton" disabled>UPDATE EXCHANGE RATES</button>
 <div class="status" id="status"></div>
 </section>
+
+<!-- MANUAL FX EDITOR -->
 
 <section class="card">
 <h3>Manual Rate Editor</h3>
@@ -182,6 +251,8 @@ REFRESH USER LIST
 <p class="muted">Manual rates are protected from automatic synchronisation until you restore automatic mode.</p>
 </section>
 
+<!-- FX OVERVIEW -->
+
 <section class="card">
 <h3>Exchange Rate Overview</h3>
 <div class="stat-row">
@@ -201,6 +272,8 @@ REFRESH USER LIST
 <strong class="stat-value" id="manualCount">Loading...</strong>
 </div>
 </section>
+
+<!-- LIVE RATES -->
 
 <section class="card">
 <h3>Live Exchange Rates</h3>
@@ -226,6 +299,8 @@ REFRESH USER LIST
 <p class="muted" id="ratesUpdated">Waiting for database...</p>
 </section>
 
+<!-- CURRENCIES -->
+
 <section class="card">
 <h3>Supported Currencies</h3>
 <table>
@@ -237,9 +312,71 @@ REFRESH USER LIST
 </table>
 </section>
 
+<!-- LAST SYNCHRONISATION -->
+
 <section class="card">
 <h3>Last Synchronisation</h3>
 <p id="lastUpdate" class="muted">Not updated during this session.</p>
+</section>
+
+<!-- JIBAD REVENUE AND FEES -->
+
+<section class="card" id="revenueFees">
+
+<h3>JIBAD Revenue & Fees</h3>
+
+<p class="muted">
+Configure the fees JIBAD intends to collect from swaps and cross-chain bridges.
+Manage the fee percentage and destination wallet independently for each network.
+</p>
+
+<div class="stat-row">
+<span>Revenue management</span>
+<strong class="stat-value">ADMIN CONTROLLED</strong>
+</div>
+
+<div class="stat-row">
+<span>Maximum configurable fee</span>
+<strong class="stat-value">5%</strong>
+</div>
+
+<div class="stat-row">
+<span>Fee configuration</span>
+<strong class="stat-value">SUPABASE DATABASE</strong>
+</div>
+
+<button class="secondary" id="refreshFeesButton" disabled>
+REFRESH FEE SETTINGS
+</button>
+
+<div class="status" id="feesStatus"></div>
+
+<h3 class="fee-section-heading">Swap Fees</h3>
+
+<p class="muted">
+Configure the fee charged on swaps within each supported network.
+</p>
+
+<div id="swapFeeContainer">
+<div class="loading">Loading swap fee settings...</div>
+</div>
+
+<h3 class="fee-section-heading">Bridge Fees</h3>
+
+<p class="muted">
+Configure the fee charged when users transfer assets between supported networks.
+</p>
+
+<div id="bridgeFeeContainer">
+<div class="loading">Loading bridge fee settings...</div>
+</div>
+
+<p class="fee-note">
+100 basis points = 1%. A disabled fee is not enabled for collection.
+Saving these settings does not itself execute swaps or collect blockchain fees.
+Actual fee collection must be integrated into the transaction execution system.
+</p>
+
 </section>
 
 </main>
@@ -266,27 +403,40 @@ let sessionReady=false;
 let currentProfileUserId=null;
 let currentProfileData=null;
 
+/* GENERAL HELPERS */
+
 function showStatus(element,message,success=false){
+
 element.style.display="block";
 element.style.background=success?"#E9F8ED":"#FFF0F0";
 element.style.color=success?"#216338":"#B42E2E";
 element.textContent=message;
+
 }
 
 function formatRate(value){
+
 return Number(value).toLocaleString("en-US",{maximumFractionDigits:10});
+
 }
 
 function formatDate(value){
+
 if(!value)return "Never";
+
 const date=new Date(value);
+
 if(Number.isNaN(date.getTime()))return "Unknown";
+
 return date.toLocaleDateString()+" "+date.toLocaleTimeString([],{
-hour:"2-digit",minute:"2-digit"
+hour:"2-digit",
+minute:"2-digit"
 });
+
 }
 
 function escapeHTML(value){
+
 return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;",
 "<":"&lt;",
@@ -294,6 +444,7 @@ return String(value??"").replace(/[&<>"']/g,char=>({
 '"':"&quot;",
 "'":"&#039;"
 })[char]);
+
 }
 
 async function getAdminSession(){
@@ -308,7 +459,9 @@ return data.session;
 
 }
 
-/* USER MANAGEMENT */
+/* ==========================================
+   USER MANAGEMENT
+========================================== */
 
 async function loadUsers(){
 
@@ -440,10 +593,12 @@ row.append(userCell,statusCell,registeredCell,loginCell);
 row.addEventListener("click",()=>openUserProfile(user.id));
 
 row.addEventListener("keydown",event=>{
+
 if(event.key==="Enter"||event.key===" "){
 event.preventDefault();
 openUserProfile(user.id);
 }
+
 });
 
 table.appendChild(row);
@@ -456,7 +611,9 @@ document.getElementById("userSearch").addEventListener("input",renderUsers);
 
 document.getElementById("refreshUsersButton").addEventListener("click",loadUsers);
 
-/* INDIVIDUAL USER PROFILE */
+/* ==========================================
+   INDIVIDUAL USER PROFILE
+========================================== */
 
 async function openUserProfile(userId){
 
@@ -494,10 +651,12 @@ headers:{
 const result=await response.json();
 
 if(!response.ok){
+
 throw new Error(
 (result.error||"Profile request failed")+
 (result.details?" | Details: "+result.details:"")
 );
+
 }
 
 currentProfileData=result;
@@ -703,98 +862,118 @@ reactivateButton.addEventListener("click",()=>changeUserStatus("reactivate"));
 
 /* SUSPEND AND REACTIVATE */
 
-async function changeUserStatus(action) {
+async function changeUserStatus(action){
 
-if (!currentProfileUserId) {
-    alert("No user selected.");
-    return;
+if(!currentProfileUserId){
+alert("No user selected.");
+return;
 }
-const profileStatus = document.getElementById("profileStatus");
-const isSuspending = action === "suspend";
-let reason = "";
-if (isSuspending) {
-    const reasonField = document.getElementById("suspensionReason");
-    reason = reasonField ? reasonField.value.trim() : "";
-    if (!reason) {
-        showStatus(profileStatus, "Please enter a suspension reason.");
-        return;
-    }
-    if (!confirm("Suspend this JIBAD account?")) return;
-} else {
-    if (!confirm("Reactivate this JIBAD account?")) return;
+
+const profileStatus=document.getElementById("profileStatus");
+const isSuspending=action==="suspend";
+
+let reason="";
+
+if(isSuspending){
+
+const reasonField=document.getElementById("suspensionReason");
+reason=reasonField?reasonField.value.trim():"";
+
+if(!reason){
+showStatus(profileStatus,"Please enter a suspension reason.");
+return;
 }
-const button = document.getElementById(
-    isSuspending ? "suspendAccountButton" : "reactivateAccountButton"
+
+if(!confirm("Suspend this JIBAD account?"))return;
+
+}else{
+
+if(!confirm("Reactivate this JIBAD account?"))return;
+
+}
+
+const button=document.getElementById(
+isSuspending?"suspendAccountButton":"reactivateAccountButton"
 );
-if (button) {
-    button.disabled = true;
-    button.textContent = "PROCESSING...";
+
+if(button){
+button.disabled=true;
+button.textContent="PROCESSING...";
 }
-try {
-    const session = await getAdminSession();
-    if (!session || !session.access_token) {
-        throw new Error("Administrator session or access token is missing.");
-    }
-    console.log("Selected user ID:", currentProfileUserId);
-    console.log("Requested action:", action);
-    const response = await fetch("/api/admin-user-status", {
-        method: "POST",
-        headers: {
-            "Authorization": "Bearer " + session.access_token,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            user_id: currentProfileUserId,
-            action: action,
-            reason: reason
-        })
-    });
-    const responseText = await response.text();
-    console.log("API HTTP status:", response.status);
-    console.log("API response:", responseText);
-    let result;
-    try {
-        result = JSON.parse(responseText);
-    } catch {
-        throw new Error("Server returned an invalid response: " + responseText);
-    }
-    if (!response.ok || !result.success) {
-        throw new Error(
-            result.message +
-            (result.details ? " | Details: " + result.details : "")
-        );
-    }
-    showStatus(
-        profileStatus,
-        result.message || "Account updated successfully.",
-        true
-    );
-    await openUserProfile(currentProfileUserId);
-    await loadUsers();
-    showStatus(
-        document.getElementById("profileStatus"),
-        result.message || "Account updated successfully.",
-        true
-    );
-} catch (error) {
-    console.error("JIBAD account status error:", error);
-    showStatus(
-        profileStatus,
-        "UPDATE FAILED: " + error.message,
-        false
-    );
-    alert("JIBAD ACCOUNT UPDATE FAILED:\n\n" + error.message);
-} finally {
-    if (button) {
-        button.disabled = false;
-        button.textContent = isSuspending
-            ? "SUSPEND ACCOUNT"
-            : "REACTIVATE ACCOUNT";
-    }
+
+try{
+
+const session=await getAdminSession();
+
+if(!session||!session.access_token){
+throw new Error("Administrator session or access token is missing.");
+}
+
+const response=await fetch("/api/admin-user-status",{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+session.access_token,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+user_id:currentProfileUserId,
+action:action,
+reason:reason
+})
+});
+
+const responseText=await response.text();
+
+let result;
+
+try{
+result=JSON.parse(responseText);
+}catch{
+throw new Error("Server returned an invalid response: "+responseText);
+}
+
+if(!response.ok||!result.success){
+
+throw new Error(
+(result.message||"Account update failed")+
+(result.details?" | Details: "+result.details:"")
+);
+
+}
+
+showStatus(profileStatus,result.message||"Account updated successfully.",true);
+
+await openUserProfile(currentProfileUserId);
+await loadUsers();
+
+showStatus(
+document.getElementById("profileStatus"),
+result.message||"Account updated successfully.",
+true
+);
+
+}catch(error){
+
+console.error("JIBAD account status error:",error);
+
+showStatus(profileStatus,"UPDATE FAILED: "+error.message);
+
+alert("JIBAD ACCOUNT UPDATE FAILED:\n\n"+error.message);
+
+}finally{
+
+if(button){
+button.disabled=false;
+button.textContent=isSuspending?"SUSPEND ACCOUNT":"REACTIVATE ACCOUNT";
 }
 
 }
-/* FX MANAGEMENT */
+
+}
+
+/* ==========================================
+   FX MANAGEMENT
+========================================== */
 
 function getSelectedRate(){
 
@@ -854,17 +1033,23 @@ const {data,error}=await db
 if(error){
 
 table.innerHTML='<tr><td colspan="4" class="loading">Could not load rates.</td></tr>';
+
 document.getElementById("ratesUpdated").textContent=error.message;
+
 console.error(error);
+
 return;
 
 }
 
 ratesData=data||[];
+
 table.innerHTML="";
 
 if(ratesData.length===0){
+
 table.innerHTML='<tr><td colspan="4" class="loading">No saved rates found.</td></tr>';
+
 }
 
 ratesData.forEach(item=>{
@@ -888,7 +1073,9 @@ tag.className="tag "+(item.is_manual?"manual":"automatic");
 tag.textContent=item.is_manual?"MANUAL":"AUTO";
 
 mode.appendChild(tag);
+
 row.append(from,to,rate,mode);
+
 table.appendChild(row);
 
 });
@@ -920,8 +1107,11 @@ currencyPair.innerHTML="";
 ratesData.forEach(item=>{
 
 const option=document.createElement("option");
+
 option.value=item.base_currency+"|"+item.quote_currency;
+
 option.textContent=item.base_currency+" → "+item.quote_currency;
+
 currencyPair.appendChild(option);
 
 });
@@ -959,76 +1149,30 @@ return result;
 
 }
 
-async function initialise(){
-
-try{
-
-const {data,error}=await db.auth.getUser();
-
-if(error)throw error;
-
-if(!data.user){
-window.location.replace("auth.html");
-return;
-}
-
-if(!data.user.email||
-data.user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-
-document.getElementById("adminEmail").textContent="Access denied.";
-
-showStatus(
-document.getElementById("status"),
-"This account is not authorised to access administration."
-);
-
-return;
-
-}
-
-document.getElementById("adminEmail").textContent=data.user.email;
-
-sessionReady=true;
-
-updateButton.disabled=false;
-refreshButton.disabled=false;
-currencyPair.disabled=false;
-saveRateButton.disabled=false;
-document.getElementById("refreshUsersButton").disabled=false;
-
-await Promise.all([
-loadRates(),
-loadUsers()
-]);
-
-}catch(error){
-
-console.error(error);
-
-showStatus(
-document.getElementById("status"),
-"LOGIN CHECK FAILED: "+error.message
-);
-
-}
-
-}
+/* SAVE MANUAL RATE */
 
 currencyPair.addEventListener("change",updateEditor);
 
 saveRateButton.addEventListener("click",async()=>{
 
 const item=getSelectedRate();
+
 const newRate=Number(document.getElementById("newRate").value);
 
 if(!item){
+
 showStatus(document.getElementById("manualStatus"),"Select a currency pair first.");
+
 return;
+
 }
 
 if(!Number.isFinite(newRate)||newRate<=0){
+
 showStatus(document.getElementById("manualStatus"),"Enter a valid exchange rate greater than zero.");
+
 return;
+
 }
 
 saveRateButton.disabled=true;
@@ -1067,6 +1211,8 @@ saveRateButton.textContent="SAVE MANUAL RATE";
 
 });
 
+/* RESTORE AUTOMATIC RATE */
+
 automaticButton.addEventListener("click",async()=>{
 
 const item=getSelectedRate();
@@ -1104,11 +1250,14 @@ document.getElementById("manualStatus"),
 }finally{
 
 automaticButton.textContent="RESTORE AUTOMATIC RATE";
+
 updateEditor();
 
 }
 
 });
+
+/* UPDATE FX RATES */
 
 updateButton.addEventListener("click",async()=>{
 
@@ -1135,7 +1284,12 @@ headers:{
 const result=await response.json();
 
 if(!response.ok){
-throw new Error((result.message||"Update failed")+(result.error?": "+result.error:""));
+
+throw new Error(
+(result.message||"Update failed")+
+(result.error?": "+result.error:"")
+);
+
 }
 
 showStatus(
@@ -1165,28 +1319,456 @@ updateButton.textContent="UPDATE EXCHANGE RATES";
 
 });
 
+/* REFRESH FX RATES */
+
 refreshButton.addEventListener("click",async()=>{
 
 refreshButton.disabled=true;
 refreshButton.textContent="REFRESHING...";
 
 try{
+
 await loadRates();
+
 }catch(error){
+
 console.error(error);
+
 }finally{
+
 refreshButton.disabled=false;
 refreshButton.textContent="REFRESH DISPLAYED RATES";
+
 }
 
 });
 
+/* ==========================================
+   JIBAD REVENUE & FEES MANAGEMENT
+========================================== */
+
+const FEE_NETWORKS=[
+{id:"ethereum",name:"Ethereum"},
+{id:"bsc",name:"BNB Smart Chain"},
+{id:"core",name:"Core"},
+{id:"polygon",name:"Polygon"},
+{id:"arbitrum",name:"Arbitrum"},
+{id:"optimism",name:"Optimism"},
+{id:"base",name:"Base"},
+{id:"avalanche",name:"Avalanche"}
+];
+
+let feeSettings=[];
+
+function feePercentage(bps){
+
+return (Number(bps||0)/100).toFixed(2);
+
+}
+
+/* LOAD SAVED FEE SETTINGS */
+
+async function loadFeeSettings(){
+
+const refreshButton=document.getElementById("refreshFeesButton");
+
+refreshButton.disabled=true;
+refreshButton.textContent="LOADING SETTINGS...";
+
+try{
+
+const result=await adminRequest({
+action:"get_fee_settings"
+});
+
+feeSettings=Array.isArray(result.settings)
+?result.settings
+:[];
+
+renderFeeSettings();
+
+showStatus(
+document.getElementById("feesStatus"),
+"Revenue and fee settings loaded successfully.",
+true
+);
+
+}catch(error){
+
+console.error("JIBAD fee loading error:",error);
+
+showStatus(
+document.getElementById("feesStatus"),
+"Could not load fee settings: "+error.message
+);
+
+document.getElementById("swapFeeContainer").innerHTML=
+'<div class="loading">Unable to retrieve swap fee settings.</div>';
+
+document.getElementById("bridgeFeeContainer").innerHTML=
+'<div class="loading">Unable to retrieve bridge fee settings.</div>';
+
+}finally{
+
+refreshButton.disabled=false;
+refreshButton.textContent="REFRESH FEE SETTINGS";
+
+}
+
+}
+
+/* DISPLAY FEE SETTINGS */
+
+function renderFeeSettings(){
+
+renderFeeType("swap","swapFeeContainer");
+
+renderFeeType("bridge","bridgeFeeContainer");
+
+}
+
+function renderFeeType(type,containerId){
+
+const container=document.getElementById(containerId);
+
+container.innerHTML="";
+
+FEE_NETWORKS.forEach(network=>{
+
+const key=type+":"+network.id;
+
+const setting=feeSettings.find(item=>
+item.fee_key===key
+)||{
+
+fee_key:key,
+fee_type:type,
+network:network.id,
+fee_bps:0,
+revenue_wallet:"",
+enabled:false
+
+};
+
+const card=document.createElement("div");
+
+card.className="fee-network";
+
+/* NETWORK TITLE */
+
+const title=document.createElement("h4");
+
+title.textContent=network.name;
+
+/* INPUT GRID */
+
+const grid=document.createElement("div");
+
+grid.className="fee-grid";
+
+/* FEE PERCENTAGE */
+
+const percentageWrapper=document.createElement("div");
+
+const percentageLabel=document.createElement("label");
+
+percentageLabel.textContent="Fee percentage";
+
+const percentageInput=document.createElement("input");
+
+percentageInput.type="number";
+percentageInput.min="0";
+percentageInput.max="5";
+percentageInput.step="0.01";
+
+percentageInput.value=feePercentage(setting.fee_bps);
+
+percentageInput.id="fee-percent-"+key;
+
+percentageWrapper.append(
+percentageLabel,
+percentageInput
+);
+
+/* REVENUE WALLET */
+
+const walletWrapper=document.createElement("div");
+
+const walletLabel=document.createElement("label");
+
+walletLabel.textContent="Revenue wallet";
+
+const walletInput=document.createElement("input");
+
+walletInput.type="text";
+
+walletInput.placeholder="0x...";
+
+walletInput.value=setting.revenue_wallet||"";
+
+walletInput.id="fee-wallet-"+key;
+
+walletWrapper.append(
+walletLabel,
+walletInput
+);
+
+grid.append(
+percentageWrapper,
+walletWrapper
+);
+
+/* ENABLE SWITCH */
+
+const switchLabel=document.createElement("label");
+
+switchLabel.className="fee-switch";
+
+const enabledInput=document.createElement("input");
+
+enabledInput.type="checkbox";
+
+enabledInput.checked=setting.enabled===true;
+
+enabledInput.id="fee-enabled-"+key;
+
+const switchText=document.createElement("span");
+
+switchText.textContent="Enable "+type+" fee";
+
+switchLabel.append(
+enabledInput,
+switchText
+);
+
+/* SAVE BUTTON */
+
+const saveButton=document.createElement("button");
+
+saveButton.textContent="SAVE "+type.toUpperCase()+" SETTINGS";
+
+saveButton.addEventListener("click",()=>{
+
+saveFeeSetting(
+type,
+network.id,
+saveButton
+);
+
+});
+
+/* BUILD CARD */
+
+card.append(
+title,
+grid,
+switchLabel,
+saveButton
+);
+
+container.appendChild(card);
+
+});
+
+}
+
+/* SAVE FEE SETTINGS */
+
+async function saveFeeSetting(type,network,button){
+
+const key=type+":"+network;
+
+const percentageInput=document.getElementById("fee-percent-"+key);
+
+const walletInput=document.getElementById("fee-wallet-"+key);
+
+const enabledInput=document.getElementById("fee-enabled-"+key);
+
+const percentage=Number(percentageInput.value);
+
+if(!Number.isFinite(percentage)||percentage<0||percentage>5){
+
+showStatus(
+document.getElementById("feesStatus"),
+"Fee percentage must be between 0% and 5%."
+);
+
+return;
+
+}
+
+/* Convert percentage to basis points */
+
+const feeBps=Math.round(percentage*100);
+
+const wallet=walletInput.value.trim();
+
+if(enabledInput.checked&&!wallet){
+
+showStatus(
+document.getElementById("feesStatus"),
+"Enter a revenue wallet before enabling this fee."
+);
+
+return;
+
+}
+
+/* Confirmation */
+
+if(!confirm(
+
+"Save "+type+" fee settings for "+network.toUpperCase()+
+"?\n\nFee: "+feePercentage(feeBps)+"%"+
+"\nEnabled: "+(enabledInput.checked?"Yes":"No")
+
+))return;
+
+button.disabled=true;
+
+button.textContent="SAVING...";
+
+try{
+
+const result=await adminRequest({
+
+action:"update_fee_setting",
+
+fee_type:type,
+
+network:network,
+
+fee_bps:feeBps,
+
+revenue_wallet:wallet,
+
+enabled:enabledInput.checked
+
+});
+
+showStatus(
+document.getElementById("feesStatus"),
+result.message||"Fee settings saved successfully.",
+true
+);
+
+/* Refresh from database */
+
+await loadFeeSettings();
+
+}catch(error){
+
+console.error("JIBAD fee update error:",error);
+
+showStatus(
+document.getElementById("feesStatus"),
+"FEE UPDATE FAILED: "+error.message
+);
+
+}finally{
+
+button.disabled=false;
+
+button.textContent="SAVE "+type.toUpperCase()+" SETTINGS";
+
+}
+
+}
+
+/* REFRESH FEE SETTINGS */
+
+document.getElementById("refreshFeesButton")
+.addEventListener("click",loadFeeSettings);
+
+/* ==========================================
+   ADMIN INITIALISATION
+========================================== */
+
+async function initialise(){
+
+try{
+
+const {data,error}=await db.auth.getUser();
+
+if(error)throw error;
+
+if(!data.user){
+
+window.location.replace("auth.html");
+
+return;
+
+}
+
+if(
+!data.user.email||
+data.user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()
+){
+
+document.getElementById("adminEmail").textContent="Access denied.";
+
+showStatus(
+document.getElementById("status"),
+"This account is not authorised to access administration."
+);
+
+return;
+
+}
+
+document.getElementById("adminEmail").textContent=data.user.email;
+
+sessionReady=true;
+
+updateButton.disabled=false;
+
+refreshButton.disabled=false;
+
+currencyPair.disabled=false;
+
+saveRateButton.disabled=false;
+
+document.getElementById("refreshUsersButton").disabled=false;
+
+document.getElementById("refreshFeesButton").disabled=false;
+
+/* LOAD ALL DASHBOARD DATA */
+
+await Promise.all([
+
+loadRates(),
+
+loadUsers(),
+
+loadFeeSettings()
+
+]);
+
+}catch(error){
+
+console.error(error);
+
+showStatus(
+document.getElementById("status"),
+"LOGIN CHECK FAILED: "+error.message
+);
+
+}
+
+}
+
+/* START ADMIN DASHBOARD */
+
 initialise();
+
+/* AUTOMATIC RATE REFRESH */
 
 setInterval(async()=>{
 
 if(sessionReady){
+
 await loadRates();
+
 }
 
 },60000);
