@@ -16,18 +16,18 @@ module.exports = async function handler(req, res) {
 
     const missing = [];
 
-if (!SUPABASE_URL) missing.push("SUPABASE_URL");
-if (!SUPABASE_KEY) missing.push("SUPABASE_PUBLISHABLE_KEY");
-if (!SERVICE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
-if (!ADMIN_EMAIL) missing.push("FX_ADMIN_EMAIL");
+    if (!SUPABASE_URL) missing.push("SUPABASE_URL");
+    if (!SUPABASE_KEY) missing.push("SUPABASE_PUBLISHABLE_KEY");
+    if (!SERVICE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    if (!ADMIN_EMAIL) missing.push("FX_ADMIN_EMAIL");
 
-if (missing.length > 0) {
-  return res.status(500).json({
-    success: false,
-    message: "Missing environment variables",
-    missing: missing
-  });
-}
+    if (missing.length > 0) {
+      return res.status(500).json({
+        success: false,
+        message: "Missing environment variables",
+        missing
+      });
+    }
 
     const authHeader = req.headers.authorization || "";
     const accessToken = authHeader.startsWith("Bearer ")
@@ -41,7 +41,6 @@ if (missing.length > 0) {
       });
     }
 
-    // Verify the user's access token directly with Supabase Auth.
     const authResponse = await fetch(
       `${SUPABASE_URL}/auth/v1/user`,
       {
@@ -61,32 +60,46 @@ if (missing.length > 0) {
 
     const user = await authResponse.json();
 
-    if (
-      !user.email ||
-      user.email.toLowerCase() !== ADMIN_EMAIL
-    ) {
+    if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
       return res.status(403).json({
         success: false,
         message: "Administrator access required"
       });
     }
 
-    // Fetch USD-based exchange rates.
+    // Read existing manual-rate settings.
+    const existingResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/currency_rates?select=base_currency,quote_currency,is_manual`,
+      {
+        headers: {
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`
+        }
+      }
+    );
+
+    if (!existingResponse.ok) {
+      throw new Error(
+        `Could not read existing rates: ${await existingResponse.text()}`
+      );
+    }
+
+    const existingRows = await existingResponse.json();
+
+    const manualPairs = new Set(
+      existingRows
+        .filter(row => row.is_manual === true)
+        .map(row => `${row.base_currency}_${row.quote_currency}`)
+    );
+
+    // Fetch current automatic exchange rates.
     const response = await fetch(
       "https://open.er-api.com/v6/latest/USD"
     );
 
     if (!response.ok) {
-  const missing = result.missing || [];
-
-  if (missing.length > 0) {
-    throw new Error(
-      "Missing variables: " + missing.join(", ")
-    );
-  }
-
-  throw new Error(result.message || "Update failed");
-}
+      throw new Error("Exchange rate provider unavailable");
+    }
 
     const data = await response.json();
 
@@ -99,10 +112,18 @@ if (missing.length > 0) {
     }
 
     const rows = [];
+    let manualPairsPreserved = 0;
 
     for (const base of CURRENCIES) {
       for (const quote of CURRENCIES) {
         if (base === quote) continue;
+
+        const pairKey = `${base}_${quote}`;
+
+        if (manualPairs.has(pairKey)) {
+          manualPairsPreserved++;
+          continue;
+        }
 
         const baseRate = data.rates[base];
         const quoteRate = data.rates[quote];
@@ -121,38 +142,44 @@ if (missing.length > 0) {
           quote_currency: quote,
           rate: quoteRate / baseRate,
           source: "ExchangeRate-API Open Access",
+          is_manual: false,
           updated_at: new Date().toISOString()
         });
       }
     }
 
-    if (rows.length !== 20) {
-      throw new Error("Expected 20 valid currency pairs");
+    if (rows.length === 0 && manualPairsPreserved === 0) {
+      throw new Error("No valid exchange-rate pairs were generated.");
     }
 
-    const saveResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/currency_rates?on_conflict=base_currency,quote_currency`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SERVICE_KEY,
-          Authorization: `Bearer ${SERVICE_KEY}`,
-          Prefer: "resolution=merge-duplicates,return=minimal"
-        },
-        body: JSON.stringify(rows)
-      }
-    );
+    // Save automatic rates only. Manual rates remain untouched.
+    if (rows.length > 0) {
+      const saveResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/currency_rates?on_conflict=base_currency,quote_currency`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify(rows)
+        }
+      );
 
-    if (!saveResponse.ok) {
-      const error = await saveResponse.text();
-      throw new Error(`Supabase error: ${error}`);
+      if (!saveResponse.ok) {
+        throw new Error(
+          `Supabase save error: ${await saveResponse.text()}`
+        );
+      }
     }
 
     return res.status(200).json({
       success: true,
-      message: "JIBAD exchange rates updated",
-      pairs_saved: rows.length,
+      message: "JIBAD exchange rates updated successfully.",
+      automatic_pairs_updated: rows.length,
+      manual_pairs_preserved: manualPairsPreserved,
       currencies: CURRENCIES,
       provider_last_update: data.time_last_update_utc,
       provider_next_update: data.time_next_update_utc
@@ -163,7 +190,7 @@ if (missing.length > 0) {
 
     return res.status(500).json({
       success: false,
-      message: "Exchange rate update failed",
+      message: "Exchange rate update failed.",
       error: error.message
     });
   }
