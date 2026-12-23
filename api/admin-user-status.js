@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     if (!SUPABASE_URL || !SERVICE_KEY || !ADMIN_EMAIL) {
         return res.status(500).json({
             success: false,
-            message: "Server configuration is incomplete"
+            message: "Server configuration is incomplete. Check Vercel environment variables."
         });
     }
 
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     };
 
     try {
-        // 1. Verify the administrator's session
+        // 1. Verify administrator session
         const authResponse = await fetch(
             `${SUPABASE_URL}/auth/v1/user`,
             {
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
 
         if (
             !admin.email ||
-            admin.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()
+            admin.email.toLowerCase() !== ADMIN_EMAIL.trim().toLowerCase()
         ) {
             return res.status(403).json({
                 success: false,
@@ -93,7 +93,6 @@ export default async function handler(req, res) {
             });
         }
 
-        // Prevent administrator from suspending their own account
         if (user_id === admin.id && action === "suspend") {
             return res.status(403).json({
                 success: false,
@@ -101,14 +100,22 @@ export default async function handler(req, res) {
             });
         }
 
-        // 3. Read the user's current profile
+        // 3. Read current profile
         const profileResponse = await fetch(
             `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user_id)}&select=id,full_name,account_status`,
             { headers }
         );
 
         if (!profileResponse.ok) {
-            throw new Error("Unable to retrieve user profile");
+            const error = await profileResponse.text();
+
+            console.error("Profile lookup failed:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Could not retrieve user profile",
+                details: error
+            });
         }
 
         const profiles = await profileResponse.json();
@@ -121,6 +128,7 @@ export default async function handler(req, res) {
         }
 
         const profile = profiles[0];
+
         const previousStatus = profile.account_status || "active";
 
         const newStatus =
@@ -148,24 +156,27 @@ export default async function handler(req, res) {
             }
         );
 
+        const banResult = await banResponse.text();
+
         if (!banResponse.ok) {
-            const errorText = await banResponse.text();
-            console.error("Auth update failed:", errorText);
+            console.error("Supabase Auth update failed:", banResult);
 
             return res.status(500).json({
                 success: false,
-                message: "Unable to update account login permissions"
+                stage: "AUTH_UPDATE",
+                message: "Supabase rejected the account login update",
+                details: banResult
             });
         }
 
-        // 5. Update the JIBAD profile status
+        // 5. Update JIBAD profile
         const updateResponse = await fetch(
             `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user_id)}`,
             {
                 method: "PATCH",
                 headers: {
                     ...headers,
-                    "Prefer": "return=minimal"
+                    "Prefer": "return=representation"
                 },
                 body: JSON.stringify({
                     account_status: newStatus
@@ -173,8 +184,12 @@ export default async function handler(req, res) {
             }
         );
 
+        const updateResult = await updateResponse.text();
+
         if (!updateResponse.ok) {
-            // Roll back the Auth change if profile update fails
+            console.error("Profile update failed:", updateResult);
+
+            // Roll back Auth change
             await fetch(
                 `${SUPABASE_URL}/auth/v1/admin/users/${user_id}`,
                 {
@@ -187,7 +202,12 @@ export default async function handler(req, res) {
                 }
             );
 
-            throw new Error("Profile update failed; Auth change rolled back");
+            return res.status(500).json({
+                success: false,
+                stage: "PROFILE_UPDATE",
+                message: "Supabase Auth updated, but the JIBAD profile update failed. Auth change was rolled back.",
+                details: updateResult
+            });
         }
 
         // 6. Record administrator activity
@@ -215,15 +235,14 @@ export default async function handler(req, res) {
         );
 
         if (!auditResponse.ok) {
-            console.error(
-                "Account changed, but audit logging failed:",
-                await auditResponse.text()
-            );
+            const auditError = await auditResponse.text();
+
+            console.error("Audit logging failed:", auditError);
 
             return res.status(200).json({
                 success: true,
                 audit_warning: true,
-                message: `Account ${newStatus}, but the activity log could not be saved`,
+                message: `Account ${newStatus}, but audit logging failed`,
                 account_status: newStatus
             });
         }
@@ -239,7 +258,7 @@ export default async function handler(req, res) {
 
         return res.status(500).json({
             success: false,
-            message: error.message || "An unexpected server error occurred"
+            message: error.message || "Unexpected server error"
         });
     }
 }
