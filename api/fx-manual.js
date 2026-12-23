@@ -5,7 +5,218 @@ const ADMIN_EMAIL = (process.env.FX_ADMIN_EMAIL || "").toLowerCase();
 
 const CURRENCIES = ["NGN", "USD", "GHS", "CNY", "GBP"];
 
-module.exports = async function handler(req, res) {
+const NETWORKS = [
+  "ethereum",
+  "bsc",
+  "core",
+  "polygon",
+  "arbitrum",
+  "optimism",
+  "base",
+  "avalanche"
+];
+
+const FEE_TYPES = ["swap", "bridge"];
+
+async function authenticateAdmin(req) {
+  const authHeader = req.headers.authorization || "";
+
+  const accessToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : "";
+
+  if (!accessToken) {
+    return {
+      success: false,
+      status: 401,
+      message: "JIBAD login required."
+    };
+  }
+
+  const authResponse = await fetch(
+    `${SUPABASE_URL}/auth/v1/user`,
+    {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${accessToken}`
+      }
+    }
+  );
+
+  if (!authResponse.ok) {
+    return {
+      success: false,
+      status: 401,
+      message: "Invalid or expired JIBAD session."
+    };
+  }
+
+  const user = await authResponse.json();
+
+  if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
+    return {
+      success: false,
+      status: 403,
+      message: "Administrator access required."
+    };
+  }
+
+  return {
+    success: true,
+    user
+  };
+}
+
+async function getFeeSettings() {
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/jibad_fee_settings?select=*&order=fee_type.asc,network.asc`,
+    {
+      headers: {
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(`Fee settings database error: ${error}`);
+  }
+
+  return await response.json();
+}
+
+async function updateFeeSetting(body) {
+  const {
+    fee_type,
+    network,
+    fee_bps,
+    revenue_wallet,
+    enabled
+  } = body;
+
+  if (!FEE_TYPES.includes(fee_type)) {
+    return {
+      status: 400,
+      data: {
+        success: false,
+        message: "Invalid fee type."
+      }
+    };
+  }
+
+  if (!NETWORKS.includes(network)) {
+    return {
+      status: 400,
+      data: {
+        success: false,
+        message: "Unsupported network."
+      }
+    };
+  }
+
+  const numericFee = Number(fee_bps);
+
+  if (
+    !Number.isInteger(numericFee) ||
+    numericFee < 0 ||
+    numericFee > 500
+  ) {
+    return {
+      status: 400,
+      data: {
+        success: false,
+        message: "Fee must be between 0 and 500 basis points (0%–5%)."
+      }
+    };
+  }
+
+  if (typeof enabled !== "boolean") {
+    return {
+      status: 400,
+      data: {
+        success: false,
+        message: "A valid enabled setting is required."
+      }
+    };
+  }
+
+  const wallet = typeof revenue_wallet === "string"
+    ? revenue_wallet.trim()
+    : "";
+
+  if (wallet) {
+    if (
+      network === "ethereum" ||
+      network === "bsc" ||
+      network === "core" ||
+      network === "polygon" ||
+      network === "arbitrum" ||
+      network === "optimism" ||
+      network === "base" ||
+      network === "avalanche"
+    ) {
+      if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
+        return {
+          status: 400,
+          data: {
+            success: false,
+            message: "Enter a valid EVM revenue wallet address."
+          }
+        };
+      }
+    }
+  }
+
+  const feeKey = `${fee_type}:${network}`;
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/jibad_fee_settings?fee_key=eq.${encodeURIComponent(feeKey)}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
+        fee_bps: numericFee,
+        revenue_wallet: wallet || null,
+        enabled,
+        updated_at: new Date().toISOString()
+      })
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(`Fee update database error: ${error}`);
+  }
+
+  const rows = await response.json();
+
+  if (!rows || rows.length === 0) {
+    return {
+      status: 404,
+      data: {
+        success: false,
+        message: `Fee setting ${feeKey} was not found. Check that its database row exists.`
+      }
+    };
+  }
+
+  return {
+    status: 200,
+    data: {
+      success: true,
+      message: `${fee_type.toUpperCase()} fee settings for ${network} updated successfully.`,
+      setting: rows[0]
+    }
+  };
+}
+
+export default async function handler(req, res) {
   try {
     if (req.method !== "POST") {
       return res.status(405).json({
@@ -21,45 +232,52 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const authHeader = req.headers.authorization || "";
-    const accessToken = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : "";
+    // Verify the administrator's Supabase session.
+    const auth = await authenticateAdmin(req);
 
-    if (!accessToken) {
-      return res.status(401).json({
+    if (!auth.success) {
+      return res.status(auth.status).json({
         success: false,
-        message: "JIBAD login required."
+        message: auth.message
       });
     }
 
-    const authResponse = await fetch(
-      `${SUPABASE_URL}/auth/v1/user`,
-      {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${accessToken}`
-        }
-      }
-    );
+    const body = req.body || {};
+    const { action } = body;
 
-    if (!authResponse.ok) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired JIBAD session."
+    // ==========================================
+    // REVENUE & FEES: LOAD SETTINGS
+    // ==========================================
+
+    if (action === "get_fee_settings") {
+      const settings = await getFeeSettings();
+
+      return res.status(200).json({
+        success: true,
+        message: "JIBAD fee settings loaded successfully.",
+        settings
       });
     }
 
-    const user = await authResponse.json();
+    // ==========================================
+    // REVENUE & FEES: UPDATE SETTINGS
+    // ==========================================
 
-    if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
-      return res.status(403).json({
-        success: false,
-        message: "Administrator access required."
-      });
+    if (action === "update_fee_setting") {
+      const result = await updateFeeSetting(body);
+
+      return res.status(result.status).json(result.data);
     }
 
-    const { action, base_currency, quote_currency, rate } = req.body || {};
+    // ==========================================
+    // EXISTING FX MANAGEMENT
+    // ==========================================
+
+    const {
+      base_currency,
+      quote_currency,
+      rate
+    } = body;
 
     if (
       !CURRENCIES.includes(base_currency) ||
@@ -76,6 +294,10 @@ module.exports = async function handler(req, res) {
       `${SUPABASE_URL}/rest/v1/currency_rates` +
       `?base_currency=eq.${encodeURIComponent(base_currency)}` +
       `&quote_currency=eq.${encodeURIComponent(quote_currency)}`;
+
+    // ==========================================
+    // SET MANUAL FX RATE
+    // ==========================================
 
     if (action === "set_manual") {
       const numericRate = Number(rate);
@@ -125,6 +347,10 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    // ==========================================
+    // RESTORE AUTOMATIC FX RATE
+    // ==========================================
+
     if (action === "restore_automatic") {
       const restoreResponse = await fetch(pairQuery, {
         method: "PATCH",
@@ -164,16 +390,16 @@ module.exports = async function handler(req, res) {
 
     return res.status(400).json({
       success: false,
-      message: "Invalid action. Use set_manual or restore_automatic."
+      message: "Invalid action."
     });
 
   } catch (error) {
-    console.error("JIBAD MANUAL FX ERROR:", error);
+    console.error("JIBAD ADMIN FX ERROR:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Manual exchange-rate operation failed.",
+      message: "Administrator operation failed.",
       error: error.message
     });
   }
-};
+}
