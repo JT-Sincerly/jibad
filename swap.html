@@ -1,1 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Swap & Bridge</title>
 
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #080d18;
+    color: #fff;
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #202b3d;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #35d49a;
+    letter-spacing: 1px;
+}
+
+.back {
+    color: #a9b5c9;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.container {
+    width: 100%;
+    max-width: 540px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.heading p {
+    color: #8996aa;
+    font-size: 14px;
+}
+
+.card {
+    background: #111a2a;
+    border: 1px solid #263449;
+    border-radius: 20px;
+    padding: 22px;
+}
+
+.tabs {
+    display: flex;
+    background: #080f1d;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.tab {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #9aa8bd;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #35d49a;
+    color: #06150f;
+}
+
+label {
+    display: block;
+    color: #a9b5c9;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.field {
+    margin-bottom: 20px;
+}
+
+select, input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 11px;
+    border: 1px solid #2a3a51;
+    background: #0a1322;
+    color: white;
+    outline: none;
+    font-size: 15px;
+}
+
+select:focus, input:focus {
+    border-color: #35d49a;
+}
+
+.amount-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.amount-box input {
+    flex: 1;
+}
+
+.amount-box select {
+    width: 125px;
+}
+
+.switch {
+    text-align: center;
+    margin: -7px 0 17px;
+}
+
+.switch button {
+    background: #1b2b3d;
+    color: #35d49a;
+    border: 1px solid #31445c;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.network-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.wallet-button {
+    width: 100%;
+    background: #35d49a;
+    color: #06150f;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.wallet-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.wallet-button:hover:not(:disabled) {
+    background: #26bd86;
+}
+
+.note {
+    background: #17263a;
+    border: 1px solid #2b405b;
+    padding: 13px;
+    border-radius: 10px;
+    color: #aebbd0;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 17px;
+}
+
+.hidden {
+    display: none;
+}
+
+.status {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+    color: #35d49a;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 30px 15px;
+}
+
+@media(max-width: 480px) {
+    .container {
+        margin-top: 20px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .heading h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">JIBAD</div>
+    <a href="wallet.html" class="back">← Back to Wallet</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Swap & Bridge</h1>
+        <p>Move your digital assets across supported networks.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="tabs">
+            <button class="tab active" id="swapTab" onclick="showTab('swap')">
+                Swap
+            </button>
+
+            <button class="tab" id="bridgeTab" onclick="showTab('bridge')">
+                Bridge
+            </button>
+        </div>
+
+        <!-- SWAP SECTION -->
+
+        <div id="swapSection">
+
+            <div class="field">
+                <label>Select Blockchain</label>
+                <select id="swapNetwork" onchange="updateSwapTokens()">
+                    <option value="ethereum">Ethereum</option>
+                    <option value="bsc">BNB Smart Chain</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="arbitrum">Arbitrum</option>
+                    <option value="optimism">Optimism</option>
+                    <option value="base">Base</option>
+                    <option value="avalanche">Avalanche</option>
+                    <option value="solana">Solana</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>You Pay</label>
+                <div class="amount-box">
+                    <input type="number" id="swapAmount"
+                    placeholder="0.00" min="0" step="any">
+
+                    <select id="swapFrom"></select>
+                </div>
+            </div>
+
+            <div class="switch">
+                <button onclick="reverseSwap()" title="Switch tokens">⇅</button>
+            </div>
+
+            <div class="field">
+                <label>You Receive</label>
+                <div class="amount-box">
+                    <input type="text" id="swapReceive"
+                    placeholder="Estimated amount" readonly>
+
+                    <select id="swapTo"></select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Email for receipt (Optional)</label>
+                <input type="email" id="swapEmail"
+                placeholder="Enter your email address">
+            </div>
+
+            <button class="wallet-button" onclick="continueSwap()">
+                Connect Wallet & Continue
+            </button>
+
+            <div class="note">
+                Swap allows you to exchange tokens on the same blockchain.
+                Actual exchange rates, fees and transactions are handled by
+                the configured external swap provider.
+            </div>
+
+        </div>
+
+        <!-- BRIDGE SECTION -->
+
+        <div id="bridgeSection" class="hidden">
+
+            <div class="field">
+                <label>From Blockchain</label>
+                <select id="bridgeFromNetwork"
+                onchange="updateBridgeTokens()">
+                    <option value="ethereum">Ethereum</option>
+                    <option value="bsc">BNB Smart Chain</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="arbitrum">Arbitrum</option>
+                    <option value="optimism">Optimism</option>
+                    <option value="base">Base</option>
+                    <option value="avalanche">Avalanche</option>
+                    <option value="solana">Solana</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Token to Send</label>
+                <select id="bridgeFromToken"></select>
+            </div>
+
+            <div class="field">
+                <label>Amount to Send</label>
+                <input type="number" id="bridgeAmount"
+                placeholder="Enter amount" min="0" step="any">
+            </div>
+
+            <div class="field">
+                <label>To Blockchain</label>
+                <select id="bridgeToNetwork"
+                onchange="updateBridgeTokens()">
+                    <option value="bsc">BNB Smart Chain</option>
+                    <option value="ethereum">Ethereum</option>
+                    <option value="polygon">Polygon</option>
+                    <option value="arbitrum">Arbitrum</option>
+                    <option value="optimism">Optimism</option>
+                    <option value="base">Base</option>
+                    <option value="avalanche">Avalanche</option>
+                    <option value="solana">Solana</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Token to Receive</label>
+                <select id="bridgeToToken"></select>
+            </div>
+
+            <div class="field">
+                <label>Destination Wallet Address</label>
+                <input type="text" id="recipientAddress"
+                placeholder="Enter receiving wallet address">
+            </div>
+
+            <div class="field">
+                <label>Email for receipt (Optional)</label>
+                <input type="email" id="bridgeEmail"
+                placeholder="Enter your email address">
+            </div>
+
+            <button class="wallet-button" onclick="continueBridge()">
+                Connect Wallet & Continue
+            </button>
+
+            <div class="note">
+                Bridge transfers assets from one blockchain to another.
+                Make sure the destination wallet address supports the
+                selected receiving network.
+            </div>
+
+        </div>
+
+        <div class="status" id="status"></div>
+
+    </div>
+</div>
+
+<footer>
+    © 2026 JIBAD Ecosystem. All rights reserved.
+</footer>
+
+<script>
+
+// ==================================
+// EXTERNAL PROVIDER CONFIGURATION
+// ==================================
+
+// Add your actual provider URLs when selected.
+// Until then, transactions remain disabled.
+
+const PROVIDERS = {
+    swap: "",
+    bridge: ""
+};
+
+// ==================================
+// NETWORK TOKEN LISTS
+// ==================================
+
+const TOKENS = {
+    ethereum: ["ETH", "USDT", "USDC", "DAI", "WBTC"],
+    bsc: ["BNB", "USDT", "USDC", "CAKE", "BTCB"],
+    polygon: ["POL", "USDT", "USDC", "DAI", "WETH"],
+    arbitrum: ["ETH", "USDT", "USDC", "ARB", "WBTC"],
+    optimism: ["ETH", "USDT", "USDC", "OP", "DAI"],
+    base: ["ETH", "USDC", "DAI", "WETH"],
+    avalanche: ["AVAX", "USDT", "USDC", "WETH"],
+    solana: ["SOL", "USDT", "USDC", "JUP"]
+};
+
+// ==================================
+// TAB SWITCHING
+// ==================================
+
+function showTab(tab) {
+
+    const swap = document.getElementById("swapSection");
+    const bridge = document.getElementById("bridgeSection");
+
+    document.getElementById("swapTab").classList.remove("active");
+    document.getElementById("bridgeTab").classList.remove("active");
+
+    if (tab === "swap") {
+        swap.classList.remove("hidden");
+        bridge.classList.add("hidden");
+        document.getElementById("swapTab").classList.add("active");
+    } else {
+        bridge.classList.remove("hidden");
+        swap.classList.add("hidden");
+        document.getElementById("bridgeTab").classList.add("active");
+    }
+
+    document.getElementById("status").textContent = "";
+}
+
+// ==================================
+// SWAP TOKEN OPTIONS
+// ==================================
+
+function updateSwapTokens() {
+
+    const network = document.getElementById("swapNetwork").value;
+    const tokens = TOKENS[network];
+
+    const from = document.getElementById("swapFrom");
+    const to = document.getElementById("swapTo");
+
+    from.innerHTML = "";
+    to.innerHTML = "";
+
+    tokens.forEach(token => {
+
+        from.add(new Option(token, token));
+        to.add(new Option(token, token));
+
+    });
+
+    if (tokens.length > 1) {
+        to.selectedIndex = 1;
+    }
+
+    document.getElementById("swapReceive").value = "";
+
+}
+
+function reverseSwap() {
+
+    const from = document.getElementById("swapFrom");
+    const to = document.getElementById("swapTo");
+
+    const oldFrom = from.value;
+    from.value = to.value;
+    to.value = oldFrom;
+
+}
+
+// ==================================
+// BRIDGE TOKEN OPTIONS
+// ==================================
+
+function updateBridgeTokens() {
+
+    const fromNetwork =
+        document.getElementById("bridgeFromNetwork").value;
+
+    const toNetwork =
+        document.getElementById("bridgeToNetwork").value;
+
+    const fromSelect =
+        document.getElementById("bridgeFromToken");
+
+    const toSelect =
+        document.getElementById("bridgeToToken");
+
+    fromSelect.innerHTML = "";
+    toSelect.innerHTML = "";
+
+    TOKENS[fromNetwork].forEach(token => {
+        fromSelect.add(new Option(token, token));
+    });
+
+    TOKENS[toNetwork].forEach(token => {
+        toSelect.add(new Option(token, token));
+    });
+
+}
+
+// ==================================
+// WALLET CONNECTION
+// ==================================
+
+async function connectWallet() {
+
+    if (!window.ethereum) {
+        alert("No compatible EVM wallet detected. Please open JIBAD in a supported wallet browser.");
+        return null;
+    }
+
+    try {
+
+        const accounts = await window.ethereum.request({
+            method: "eth_requestAccounts"
+        });
+
+        if (!accounts || !accounts.length) {
+            throw new Error("Wallet connection was not completed.");
+        }
+
+        return accounts[0];
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            error.message || "Wallet connection failed.";
+
+        return null;
+
+    }
+
+}
+
+// ==================================
+// PROVIDER REDIRECT
+// ==================================
+
+function buildProviderUrl(base, data) {
+
+    if (!base) {
+        return null;
+    }
+
+    const url = new URL(base);
+
+    Object.entries(data).forEach(([key, value]) => {
+
+        if (value !== undefined && value !== null && value !== "") {
+            url.searchParams.set(key, value);
+        }
+
+    });
+
+    return url.toString();
+
+}
+
+// ==================================
+// SWAP CONTINUE
+// ==================================
+
+async function continueSwap() {
+
+    const amount = Number(
+        document.getElementById("swapAmount").value
+    );
+
+    const network = document.getElementById("swapNetwork").value;
+    const from = document.getElementById("swapFrom").value;
+    const to = document.getElementById("swapTo").value;
+    const email = document.getElementById("swapEmail").value.trim();
+
+    const status = document.getElementById("status");
+
+    status.textContent = "";
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid swap amount.");
+        return;
+    }
+
+    if (from === to) {
+        alert("Select two different tokens.");
+        return;
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Enter a valid email address.");
+        return;
+    }
+
+    if (!PROVIDERS.swap) {
+        alert("Swap provider has not been configured yet. Please contact JIBAD support.");
+        return;
+    }
+
+    const wallet = await connectWallet();
+
+    if (!wallet) return;
+
+    const url = buildProviderUrl(PROVIDERS.swap, {
+        network,
+        fromToken: from,
+        toToken: to,
+        amount,
+        walletAddress: wallet,
+        email
+    });
+
+    if (!url) return;
+
+    window.location.href = url;
+
+}
+
+// ==================================
+// BRIDGE CONTINUE
+// ==================================
+
+async function continueBridge() {
+
+    const amount = Number(
+        document.getElementById("bridgeAmount").value
+    );
+
+    const fromNetwork =
+        document.getElementById("bridgeFromNetwork").value;
+
+    const toNetwork =
+        document.getElementById("bridgeToNetwork").value;
+
+    const fromToken =
+        document.getElementById("bridgeFromToken").value;
+
+    const toToken =
+        document.getElementById("bridgeToToken").value;
+
+    const recipient =
+        document.getElementById("recipientAddress").value.trim();
+
+    const email =
+        document.getElementById("bridgeEmail").value.trim();
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid bridge amount.");
+        return;
+    }
+
+    if (fromNetwork === toNetwork) {
+        alert("Choose two different blockchains.");
+        return;
+    }
+
+    if (!recipient) {
+        alert("Enter the destination wallet address.");
+        return;
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Enter a valid email address.");
+        return;
+    }
+
+    if (!PROVIDERS.bridge) {
+        alert("Bridge provider has not been configured yet. Please contact JIBAD support.");
+        return;
+    }
+
+    const wallet = await connectWallet();
+
+    if (!wallet) return;
+
+    const url = buildProviderUrl(PROVIDERS.bridge, {
+        fromNetwork,
+        toNetwork,
+        fromToken,
+        toToken,
+        amount,
+        walletAddress: wallet,
+        recipient,
+        email
+    });
+
+    if (!url) return;
+
+    window.location.href = url;
+
+}
+
+// ==================================
+// INITIALISE
+// ==================================
+
+updateSwapTokens();
+updateBridgeTokens();
+
+</script>
+
+</body>
+</html>
