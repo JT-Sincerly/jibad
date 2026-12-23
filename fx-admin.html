@@ -492,7 +492,10 @@ headers:{
 const result=await response.json();
 
 if(!response.ok){
-throw new Error(result.error||result.message||"Unable to retrieve user profile.");
+throw new Error(
+(result.error||"Profile request failed")+
+(result.details?" | Details: "+result.details:"")
+);
 }
 
 renderUserProfile(result,userId);
