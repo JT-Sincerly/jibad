@@ -129,7 +129,6 @@ let signer = null;
 let account = null;
 let chainId = null;
 let walletProvider = null;
-
 let attachedProvider = null;
 
 function emit(name, detail = {}) {
@@ -147,56 +146,121 @@ function getNetworkName(id) {
 }
 
 // ======================================
+// EXTRACT BLOCKCHAIN ERROR
+// ======================================
+
+function extractRevertData(error) {
+
+    const candidates = [
+        error?.data,
+        error?.info?.error?.data,
+        error?.info?.data,
+        error?.error?.data,
+        error?.cause?.data,
+        error?.cause?.info?.error?.data,
+        error?.value?.data
+    ];
+
+    for (const item of candidates) {
+
+        if (typeof item === "string" && item.startsWith("0x")) {
+            return item;
+        }
+
+        if (item && typeof item === "object") {
+
+            if (
+                typeof item.data === "string" &&
+                item.data.startsWith("0x")
+            ) {
+                return item.data;
+            }
+
+            if (
+                typeof item.result === "string" &&
+                item.result.startsWith("0x")
+            ) {
+                return item.result;
+            }
+        }
+    }
+
+    return null;
+}
+
+function extractErrorMessage(error) {
+
+    return (
+        error?.shortMessage ||
+        error?.reason ||
+        error?.info?.error?.message ||
+        error?.error?.message ||
+        error?.cause?.shortMessage ||
+        error?.cause?.message ||
+        error?.message ||
+        "Unknown blockchain error"
+    );
+}
+
+// ======================================
 // GET ACTIVE WALLET PROVIDER
 // ======================================
 
 async function getActiveWalletProvider() {
 
-    // First try Reown AppKit.
+    // Try Reown AppKit first.
+
     try {
+
         const reownProvider =
             await appKit.getWalletProvider("eip155");
 
         if (reownProvider) {
-            const reownAccounts = await reownProvider.request({
-                method: "eth_accounts"
-            });
+
+            const accounts =
+                await reownProvider.request({
+                    method: "eth_accounts"
+                });
 
             if (
-                Array.isArray(reownAccounts) &&
-                reownAccounts.length > 0
+                Array.isArray(accounts) &&
+                accounts.length > 0
             ) {
                 return reownProvider;
             }
         }
+
     } catch (error) {
+
         console.warn(
             "Reown provider unavailable:",
-            error.message
+            error
         );
     }
 
-    // Fall back to an injected wallet such as MetaMask
-    // or another browser-compatible wallet.
+    // Try injected wallet.
+
     if (window.ethereum) {
 
         try {
-            const injectedAccounts =
+
+            const accounts =
                 await window.ethereum.request({
                     method: "eth_accounts"
                 });
 
             if (
-                Array.isArray(injectedAccounts) &&
-                injectedAccounts.length > 0
+                Array.isArray(accounts) &&
+                accounts.length > 0
             ) {
                 return window.ethereum;
             }
 
         } catch (error) {
+
             console.warn(
                 "Injected wallet unavailable:",
-                error.message
+                error
             );
         }
     }
@@ -228,7 +292,9 @@ async function refreshProvider() {
 
     walletProvider = activeProvider;
 
-    provider = new BrowserProvider(walletProvider);
+    provider = new BrowserProvider(
+        walletProvider
+    );
 
     const accounts = await provider.send(
         "eth_accounts",
@@ -243,9 +309,12 @@ async function refreshProvider() {
 
     account = accounts[0];
 
-    signer = await provider.getSigner(account);
+    signer = await provider.getSigner(
+        account
+    );
 
-    const network = await provider.getNetwork();
+    const network =
+        await provider.getNetwork();
 
     chainId = Number(network.chainId);
 
@@ -273,7 +342,6 @@ async function connect() {
         view: "Connect"
     });
 
-    // Give the wallet connection time to complete.
     await new Promise(resolve =>
         setTimeout(resolve, 1000)
     );
@@ -281,12 +349,12 @@ async function connect() {
     let activeProvider =
         await getActiveWalletProvider();
 
-    // If AppKit has not connected, check injected wallet.
     if (!activeProvider && window.ethereum) {
 
-        const accounts = await window.ethereum.request({
-            method: "eth_requestAccounts"
-        });
+        const accounts =
+            await window.ethereum.request({
+                method: "eth_requestAccounts"
+            });
 
         if (accounts && accounts.length) {
             activeProvider = window.ethereum;
@@ -339,10 +407,11 @@ async function getWallet() {
         const browserProvider =
             new BrowserProvider(activeProvider);
 
-        const accounts = await browserProvider.send(
-            "eth_accounts",
-            []
-        );
+        const accounts =
+            await browserProvider.send(
+                "eth_accounts",
+                []
+            );
 
         if (!accounts || !accounts.length) {
 
@@ -357,36 +426,33 @@ async function getWallet() {
         const network =
             await browserProvider.getNetwork();
 
-        const currentAccount = accounts[0];
-        const currentChainId = Number(network.chainId);
+        account = accounts[0];
+        chainId = Number(network.chainId);
 
-        // Synchronize the module's internal wallet state.
         walletProvider = activeProvider;
         provider = browserProvider;
-        account = currentAccount;
-        chainId = currentChainId;
 
         signer = await browserProvider.getSigner(
-            currentAccount
+            account
         );
 
         attachWalletEvents(activeProvider);
 
         return {
             connected: true,
-            address: currentAccount,
+            address: account,
             shortAddress:
-                currentAccount.slice(0, 6) +
+                account.slice(0, 6) +
                 "..." +
-                currentAccount.slice(-4),
-            chainId: currentChainId,
-            network: getNetworkName(currentChainId)
+                account.slice(-4),
+            chainId,
+            network: getNetworkName(chainId)
         };
 
     } catch (error) {
 
         console.error(
-            "JIBAD getWallet error:",
+            "JIBAD wallet error:",
             error
         );
 
@@ -401,12 +467,13 @@ async function getWallet() {
 }
 
 // ======================================
-// ENSURE CONNECTED WALLET
+// REQUIRE WALLET
 // ======================================
 
 async function requireWallet() {
 
-    const wallet = await refreshProvider();
+    const wallet =
+        await refreshProvider();
 
     if (!wallet.connected) {
         throw new Error(
@@ -616,20 +683,17 @@ async function executeQuote(quote, expectedChainId) {
         );
     }
 
-    // IMPORTANT:
-    // Refresh the actual provider before checking connection.
+    // Refresh wallet.
+
     await requireWallet();
 
     if (chainId !== targetChain) {
-
         await switchNetwork(targetChain);
     }
 
-    // Refresh again after switching networks.
     await refreshProvider();
 
     if (chainId !== targetChain) {
-
         throw new Error(
             "Your wallet is connected to the wrong network."
         );
@@ -710,7 +774,6 @@ async function executeQuote(quote, expectedChainId) {
                 "Waiting for token approval in your wallet..."
             );
 
-            // Approve only the amount needed.
             const approval =
                 await token.approve(
                     approvalAddress,
@@ -798,22 +861,50 @@ async function executeQuote(quote, expectedChainId) {
 
         await provider.call(txRequest);
 
-        } catch (error) {
+    } catch (error) {
 
-    console.error("JIBAD SIMULATION ERROR:", error);
+        const revertData =
+            extractRevertData(error);
 
-    const reason =
-        error?.shortMessage ||
-        error?.reason ||
-        error?.info?.error?.message ||
-        error?.data?.message ||
-        error?.message ||
-        JSON.stringify(error);
+        const reason =
+            extractErrorMessage(error);
 
-    throw new Error(
-        "JIBAD BLOCKCHAIN ERROR: " + reason
-    );
-}
+        console.error(
+            "========== JIBAD SIMULATION ERROR =========="
+        );
+
+        console.error("Message:", reason);
+        console.error("Revert data:", revertData);
+        console.error("Full error:", error);
+        console.error("Transaction:", txRequest);
+        console.error("Wallet:", account);
+        console.error("Chain ID:", chainId);
+        console.error("Quote:", quote);
+
+        console.error(
+            "============================================="
+        );
+
+        const diagnostic = {
+            message: reason,
+            revertData: revertData || "No revert data returned",
+            chainId,
+            wallet: account,
+            transactionTo: transaction.to
+        };
+
+        emit(
+            "jibadSimulationFailed",
+            diagnostic
+        );
+
+        throw new Error(
+            "JIBAD SIMULATION FAILED: " +
+            reason +
+            " | Revert data: " +
+            (revertData || "Not provided by RPC")
+        );
+    }
 
     // ==================================
     // SEND TRANSACTION
@@ -873,11 +964,30 @@ async function executeQuote(quote, expectedChainId) {
 async function disconnect() {
 
     try {
+
         await appKit.disconnect();
+
     } catch (error) {
+
         console.warn(
-            "Reown disconnect:",
-            error.message
+            "Wallet disconnect:",
+            error
+        );
+    }
+
+    if (
+        attachedProvider &&
+        typeof attachedProvider.removeListener === "function"
+    ) {
+
+        attachedProvider.removeListener(
+            "accountsChanged",
+            handleAccountsChanged
+        );
+
+        attachedProvider.removeListener(
+            "chainChanged",
+            handleChainChanged
         );
     }
 
@@ -930,7 +1040,10 @@ function handleChainChanged() {
 
 function attachWalletEvents(wallet) {
 
-    if (!wallet || typeof wallet.on !== "function") {
+    if (
+        !wallet ||
+        typeof wallet.on !== "function"
+    ) {
         return;
     }
 
@@ -942,6 +1055,7 @@ function attachWalletEvents(wallet) {
         attachedProvider &&
         typeof attachedProvider.removeListener === "function"
     ) {
+
         attachedProvider.removeListener(
             "accountsChanged",
             handleAccountsChanged
@@ -983,11 +1097,13 @@ if (
 
             attachWalletEvents(wallet);
 
-            refreshProvider().then(() => {
-                emit("jibadWalletChanged");
-            }).catch(error => {
-                console.warn(error);
-            });
+            refreshProvider()
+                .then(() => {
+                    emit("jibadWalletChanged");
+                })
+                .catch(error => {
+                    console.warn(error);
+                });
         }
     });
 }
@@ -1015,6 +1131,7 @@ if (
             }
 
         } catch (error) {
+
             console.warn(error);
         }
     });
@@ -1070,7 +1187,7 @@ window.addEventListener("load", async () => {
 
         console.warn(
             "JIBAD wallet restoration:",
-            error.message
+            error
         );
     }
 });
