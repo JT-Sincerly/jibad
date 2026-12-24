@@ -528,7 +528,47 @@ footer {
         Waiting for transaction...
     </p>
 </div>
+<div id="quoteDiagnostic" style="
+    display:none;
+    margin-top:18px;
+    padding:15px;
+    background:#050b14;
+    border:1px solid #35d49a;
+    border-radius:12px;
+">
+    <h3 style="color:#35d49a;margin-bottom:10px;">
+        JIBAD SWAP DIAGNOSTICS
+    </h3>
 
+    <p style="font-size:12px;color:#a9b5c9;margin-bottom:12px;">
+        Copy this information and send it to ChatGPT for troubleshooting.
+    </p>
+
+    <textarea id="quoteDiagnosticText" readonly style="
+        width:100%;
+        height:220px;
+        padding:10px;
+        background:#080d18;
+        color:#35d49a;
+        border:1px solid #263449;
+        border-radius:8px;
+        font-size:11px;
+        resize:vertical;
+    "></textarea>
+
+    <button onclick="copyJibadDiagnostic()" style="
+        width:100%;
+        padding:13px;
+        margin-top:10px;
+        background:#35d49a;
+        color:#06150f;
+        border:0;
+        border-radius:9px;
+        font-weight:bold;
+    ">
+        COPY DIAGNOSTIC INFORMATION
+    </button>
+</div>
 <div class="status" id="status" aria-live="polite"></div>
 
 </div>
