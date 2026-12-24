@@ -546,10 +546,31 @@ function setStatus(message,error=false) {
 
 async function apiRequest(url) {
     const response = await fetch(url);
-    const data = await response.json();
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error(
+            `Server returned an invalid response. HTTP ${response.status}`
+        );
+    }
 
     if (!response.ok || data.success === false) {
-        throw new Error(data.message || "Request failed");
+        console.error("JIBAD API ERROR:", data);
+
+        const message = [
+            data.message,
+            data.error,
+            data.details
+                ? JSON.stringify(data.details)
+                : null
+        ].filter(Boolean).join(" | ");
+
+        throw new Error(
+            message || `Request failed. HTTP ${response.status}`
+        );
     }
 
     return data;
