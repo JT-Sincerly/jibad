@@ -181,6 +181,24 @@ select:focus,input:focus {
     cursor:not-allowed;
 }
 
+.execute-button {
+    width:100%;
+    background:#35d49a;
+    color:#06150f;
+    padding:17px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:12px;
+}
+
+.execute-button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
 .disconnect-button {
     width:100%;
     background:#1b2b3d;
@@ -276,6 +294,33 @@ select:focus,input:focus {
     color:#8492a8;
     line-height:1.5;
     margin-top:10px;
+}
+
+.transaction-box {
+    background:#0a1322;
+    border:1px solid #35d49a;
+    padding:15px;
+    border-radius:12px;
+    margin-top:15px;
+    display:none;
+    overflow-wrap:anywhere;
+}
+
+.transaction-box h3 {
+    color:#35d49a;
+    font-size:14px;
+    margin-bottom:12px;
+}
+
+.transaction-box p {
+    font-size:12px;
+    color:#a9b5c9;
+    line-height:1.8;
+}
+
+.transaction-box a {
+    color:#35d49a;
+    word-break:break-all;
 }
 
 footer {
@@ -382,7 +427,9 @@ footer {
     </div>
 
     <div class="quote-box" id="swapQuote">
+
         <div class="quote-title">LIVE SWAP QUOTE</div>
+
         <div class="quote-output" id="swapQuoteOutput">--</div>
 
         <div class="quote-row">
@@ -406,8 +453,10 @@ footer {
         </div>
 
         <div class="small">
-            Estimates can change before transaction execution.
+            Quotes can change before transaction execution.
+            Refresh your quote if it expires.
         </div>
+
     </div>
 
     <button class="wallet-button" id="swapButton"
@@ -415,10 +464,17 @@ footer {
         Connect Wallet & Get Quote
     </button>
 
+    <button class="execute-button hidden"
+        id="executeSwapButton"
+        onclick="executeSwap()">
+        Execute Swap
+    </button>
+
     <div class="note">
         JIBAD uses LI.FI routing infrastructure to find
         available swap routes across supported networks.
-        Transaction execution is not yet activated.
+        Review the transaction carefully before approving
+        it in your wallet.
     </div>
 
 </div>
@@ -464,7 +520,9 @@ footer {
     </div>
 
     <div class="quote-box" id="bridgeQuote">
+
         <div class="quote-title">LIVE BRIDGE QUOTE</div>
+
         <div class="quote-output" id="bridgeQuoteOutput">--</div>
 
         <div class="quote-row">
@@ -490,6 +548,7 @@ footer {
         <div class="small">
             This is an estimate only. No funds have been transferred.
         </div>
+
     </div>
 
     <button class="wallet-button" id="bridgeButton"
@@ -497,16 +556,23 @@ footer {
         Connect Wallet & Get Quote
     </button>
 
+    <button class="execute-button hidden"
+        id="executeBridgeButton"
+        onclick="executeBridge()">
+        Execute Bridge
+    </button>
+
     <div class="note">
-        JIBAD searches available cross-chain routes.
-        Always verify the destination address and receiving
-        token before authorising a transaction.
+        Verify the destination network, token and wallet address
+        before approving any bridge transaction.
     </div>
 
 </div>
 
 <div class="wallet-info" id="walletInfo">
+
     <strong>Connected Wallet</strong>
+
     <div id="walletAddress"></div>
     <div id="walletNetwork"></div>
 
@@ -514,6 +580,17 @@ footer {
         onclick="disconnectWallet()">
         Disconnect Wallet
     </button>
+
+</div>
+
+<div class="transaction-box" id="transactionBox">
+
+    <h3>TRANSACTION INFORMATION</h3>
+
+    <p id="transactionDetails">
+        Waiting for transaction...
+    </p>
+
 </div>
 
 <div class="status" id="status" aria-live="polite"></div>
@@ -532,16 +609,34 @@ const API = "/api/blockchain";
 
 let chains = [];
 let tokenCache = {};
+
 let walletAddress = null;
 let walletChainId = null;
+
 let activeQuote = null;
+let activeQuoteType = null;
+let activeQuoteChain = null;
+let activeQuoteTime = 0;
+
 let activeTab = "swap";
+let executing = false;
+
+const QUOTE_LIFETIME = 55000;
 
 const $ = id => document.getElementById(id);
 
 function setStatus(message,error=false) {
     $("status").textContent = message;
     $("status").style.color = error ? "#ff8888" : "#35d49a";
+}
+
+function showTransaction(message) {
+    $("transactionBox").style.display = "block";
+    $("transactionDetails").textContent = message;
+}
+
+function hideTransaction() {
+    $("transactionBox").style.display = "none";
 }
 
 async function apiRequest(url) {
@@ -558,7 +653,7 @@ async function apiRequest(url) {
     }
 
     if (!response.ok || data.success === false) {
-        console.error("JIBAD API ERROR:", data);
+        console.error("JIBAD API ERROR:",data);
 
         const message = [
             data.message,
@@ -577,15 +672,32 @@ async function apiRequest(url) {
 }
 
 function updateActionButtons() {
-    const connected = Boolean(walletAddress);
-
-    $("swapButton").textContent = connected
+    $("swapButton").textContent = walletAddress
         ? "Get Swap Quote"
         : "Connect Wallet & Get Quote";
 
-    $("bridgeButton").textContent = connected
+    $("bridgeButton").textContent = walletAddress
         ? "Get Bridge Quote"
         : "Connect Wallet & Get Quote";
+}
+
+function hideExecutionButtons() {
+    $("executeSwapButton").classList.add("hidden");
+    $("executeBridgeButton").classList.add("hidden");
+}
+
+function clearQuote() {
+    $("swapQuote").style.display = "none";
+    $("bridgeQuote").style.display = "none";
+
+    $("swapReceive").value = "";
+
+    activeQuote = null;
+    activeQuoteType = null;
+    activeQuoteChain = null;
+    activeQuoteTime = 0;
+
+    hideExecutionButtons();
 }
 
 function showTab(tab) {
@@ -598,14 +710,9 @@ function showTab(tab) {
     $("bridgeTab").classList.toggle("active",tab === "bridge");
 
     clearQuote();
-    setStatus("");
-}
+    hideTransaction();
 
-function clearQuote() {
-    $("swapQuote").style.display = "none";
-    $("bridgeQuote").style.display = "none";
-    $("swapReceive").value = "";
-    activeQuote = null;
+    setStatus("");
 }
 
 function shorten(address) {
@@ -615,7 +722,9 @@ function shorten(address) {
 }
 
 function getChain(id) {
-    return chains.find(chain => Number(chain.id) === Number(id));
+    return chains.find(
+        chain => Number(chain.id) === Number(id)
+    );
 }
 
 async function loadChains() {
@@ -655,6 +764,7 @@ function populateChainSelects() {
 
     selects.forEach(select => {
         const oldValue = select.value;
+
         select.innerHTML = "";
 
         chains.forEach(chain => {
@@ -674,10 +784,13 @@ function populateChainSelects() {
 }
 
 async function getTokens(chainId) {
-    if (tokenCache[chainId]) return tokenCache[chainId];
+    if (tokenCache[chainId]) {
+        return tokenCache[chainId];
+    }
 
     const data = await apiRequest(
-        API + "?route=tokens&chainId=" + encodeURIComponent(chainId)
+        API + "?route=tokens&chainId=" +
+        encodeURIComponent(chainId)
     );
 
     tokenCache[chainId] = data.tokens || [];
@@ -737,6 +850,7 @@ function getTokenByAddress(chainId,address) {
 function formatUnits(value,decimals) {
     const raw = BigInt(value);
     const divisor = 10n ** BigInt(decimals);
+
     const whole = raw / divisor;
     const fraction = raw % divisor;
 
@@ -805,7 +919,6 @@ async function connectWallet() {
     );
 
     displayWallet();
-    updateActionButtons();
 
     return walletAddress;
 }
@@ -832,6 +945,7 @@ async function restoreWalletConnection() {
         } else {
             walletAddress = null;
             walletChainId = null;
+
             $("walletInfo").style.display = "none";
         }
 
@@ -919,11 +1033,11 @@ async function ensureNetwork(chainId) {
 function disconnectWallet() {
     walletAddress = null;
     walletChainId = null;
-    activeQuote = null;
+
+    clearQuote();
 
     $("walletInfo").style.display = "none";
 
-    clearQuote();
     updateActionButtons();
 
     setStatus(
@@ -935,9 +1049,10 @@ if (window.ethereum) {
     window.ethereum.on("accountsChanged",accounts => {
         walletAddress = accounts[0] || null;
 
+        clearQuote();
+
         if (walletAddress) {
             displayWallet();
-            clearQuote();
             setStatus("Wallet account changed.");
         } else {
             disconnectWallet();
@@ -949,9 +1064,10 @@ if (window.ethereum) {
     window.ethereum.on("chainChanged",chainId => {
         walletChainId = Number(chainId);
 
+        clearQuote();
+
         if (walletAddress) {
             displayWallet();
-            clearQuote();
             setStatus("Wallet network changed.");
         }
 
@@ -1015,7 +1131,9 @@ async function getSwapQuote() {
             throw new Error("Choose two different tokens.");
         }
 
-        const rawAmount = parseUnits(amount,Number(from.decimals));
+        const rawAmount = parseUnits(
+            amount,Number(from.decimals)
+        );
 
         setStatus("Finding the best swap route...");
 
@@ -1034,7 +1152,16 @@ async function getSwapQuote() {
             API + "?" + params.toString()
         );
 
+        if (!data.quote || !data.quote.transactionRequest) {
+            throw new Error(
+                "The provider did not return executable transaction data."
+            );
+        }
+
         activeQuote = data.quote;
+        activeQuoteType = "swap";
+        activeQuoteChain = chainId;
+        activeQuoteTime = Date.now();
 
         displayQuote(
             data.quote,
@@ -1048,8 +1175,10 @@ async function getSwapQuote() {
             Number(to.decimals)
         );
 
+        $("executeSwapButton").classList.remove("hidden");
+
         setStatus(
-            "Live swap quote received. No transaction submitted."
+            "Live swap quote received. Review it before executing."
         );
 
     } catch(error) {
@@ -1070,6 +1199,7 @@ async function getBridgeQuote() {
 
         const fromChain = Number($("bridgeFromNetwork").value);
         const toChain = Number($("bridgeToNetwork").value);
+
         const amount = $("bridgeAmount").value;
         const recipient = $("recipientAddress").value.trim();
         const email = $("bridgeEmail").value.trim();
@@ -1132,7 +1262,16 @@ async function getBridgeQuote() {
             API + "?" + params.toString()
         );
 
+        if (!data.quote || !data.quote.transactionRequest) {
+            throw new Error(
+                "The provider did not return executable transaction data."
+            );
+        }
+
         activeQuote = data.quote;
+        activeQuoteType = "bridge";
+        activeQuoteChain = fromChain;
+        activeQuoteTime = Date.now();
 
         displayQuote(
             data.quote,
@@ -1141,8 +1280,10 @@ async function getBridgeQuote() {
             Number(to.decimals)
         );
 
+        $("executeBridgeButton").classList.remove("hidden");
+
         setStatus(
-            "Live bridge quote received. No funds transferred."
+            "Live bridge quote received. Review it before executing."
         );
 
     } catch(error) {
@@ -1162,7 +1303,9 @@ function displayQuote(quote,type,symbol,decimals) {
 
     const estimate = quote.estimate;
 
-    const output = formatUnits(estimate.toAmount,decimals);
+    const output = formatUnits(
+        estimate.toAmount,decimals
+    );
 
     const minimum = formatUnits(
         estimate.toAmountMin || estimate.toAmount,
@@ -1189,7 +1332,9 @@ function displayQuote(quote,type,symbol,decimals) {
     );
 
     $(type + "Route").textContent =
-        routeNames.length ? routeNames.join(" → ") : "Direct route";
+        routeNames.length
+            ? routeNames.join(" → ")
+            : (quote.tool || "Direct route");
 
     const gasCosts = estimate.gasCosts || [];
 
@@ -1201,6 +1346,284 @@ function displayQuote(quote,type,symbol,decimals) {
 
     $(type + "Gas").textContent =
         gas.length ? gas.join(", ") : "Not available";
+}
+
+function getExplorerUrl(chainId,txHash) {
+    const chain = getChain(chainId);
+
+    const explorer =
+        chain?.metamask?.blockExplorerUrls?.[0] ||
+        chain?.metamask?.blockExplorerUrl;
+
+    if (!explorer) return null;
+
+    return explorer.replace(/\/$/,"") +
+        "/tx/" + encodeURIComponent(txHash);
+}
+
+async function pollBridgeStatus(txHash,fromChain,toChain) {
+    setStatus("Source transaction confirmed. Tracking bridge transfer...");
+
+    showTransaction(
+        "Source transaction: " + txHash +
+        "\nWaiting for destination-chain confirmation."
+    );
+
+    for (let attempt = 0; attempt < 30; attempt++) {
+        try {
+            const params = new URLSearchParams({
+                route:"status",
+                txHash:txHash,
+                fromChain:String(fromChain),
+                toChain:String(toChain)
+            });
+
+            const data = await apiRequest(
+                API + "?" + params.toString()
+            );
+
+            const result = data.status || data;
+            const status = String(
+                result.status || "PENDING"
+            ).toUpperCase();
+
+            if (status === "DONE") {
+                const receivingHash =
+                    result.receiving?.txHash || "";
+
+                showTransaction(
+                    "Bridge status: COMPLETED\n" +
+                    "Source transaction: " + txHash +
+                    (receivingHash
+                        ? "\nDestination transaction: " + receivingHash
+                        : "")
+                );
+
+                setStatus("Bridge transfer completed successfully.");
+
+                return;
+            }
+
+            if (status === "FAILED") {
+                showTransaction(
+                    "Bridge status: FAILED\n" +
+                    "Source transaction: " + txHash +
+                    "\nCheck the provider status for recovery information."
+                );
+
+                setStatus(
+                    "The bridge provider reported a failed transfer. Check its recovery instructions.",
+                    true
+                );
+
+                return;
+            }
+
+            setStatus(
+                "Bridge transfer pending. Checking destination status..."
+            );
+
+        } catch(error) {
+            console.warn("Bridge status check:",error.message);
+
+            setStatus(
+                "Source transaction confirmed. Destination status is still being checked..."
+            );
+        }
+
+        await new Promise(resolve => setTimeout(resolve,10000));
+    }
+
+    setStatus(
+        "Source transaction confirmed. Bridge tracking is still pending. Check the transaction again later."
+    );
+
+    showTransaction(
+        "Source transaction: " + txHash +
+        "\nBridge destination status has not yet been confirmed."
+    );
+}
+
+async function executeTransaction(type) {
+    if (executing) return;
+
+    const button = type === "swap"
+        ? $("executeSwapButton")
+        : $("executeBridgeButton");
+
+    try {
+        if (!activeQuote || activeQuoteType !== type) {
+            throw new Error("Please get a new quote first.");
+        }
+
+        if (Date.now() - activeQuoteTime > QUOTE_LIFETIME) {
+            clearQuote();
+
+            throw new Error(
+                "Your quote has expired. Get a fresh quote before executing."
+            );
+        }
+
+        if (!window.ethereum) {
+            throw new Error("A supported wallet is required.");
+        }
+
+        if (!window.JIBADWallet ||
+            typeof window.JIBADWallet.executeQuote !== "function") {
+            throw new Error(
+                "JIBAD wallet execution module is not ready. Check swap-wallet.js."
+            );
+        }
+
+        executing = true;
+        button.disabled = true;
+
+        hideExecutionButtons();
+
+        await connectWallet();
+
+        const sourceChain = Number(activeQuoteChain);
+
+        await ensureNetwork(sourceChain);
+
+        const transactionRequest = activeQuote.transactionRequest;
+
+        if (!transactionRequest || !transactionRequest.to ||
+            !transactionRequest.data) {
+            throw new Error(
+                "The quote does not contain a valid transaction request."
+            );
+        }
+
+        if (transactionRequest.chainId &&
+            Number(transactionRequest.chainId) !== sourceChain) {
+            throw new Error(
+                "Transaction network does not match the selected source network."
+            );
+        }
+
+        if (activeQuote.action?.fromAddress &&
+            activeQuote.action.fromAddress.toLowerCase() !== walletAddress.toLowerCase()) {
+            throw new Error(
+                "The quote wallet does not match the connected wallet."
+            );
+        }
+
+        if (activeQuote.action?.fromChainId &&
+            Number(activeQuote.action.fromChainId) !== sourceChain) {
+            throw new Error(
+                "The quote source network does not match."
+            );
+        }
+
+        const confirmed = confirm(
+            "You are about to execute a real blockchain transaction.\n\n" +
+            "Network: " + (getChain(sourceChain)?.name || sourceChain) +
+            "\nType: " + type.toUpperCase() +
+            "\n\nCheck the transaction carefully in your wallet.\n\nContinue?"
+        );
+
+        if (!confirmed) {
+            throw new Error("Transaction cancelled.");
+        }
+
+        setStatus(
+            "Preparing transaction. Follow the approval requests in your wallet..."
+        );
+
+        showTransaction(
+            "Preparing " + type.toUpperCase() +
+            " transaction..."
+        );
+
+        const result = await window.JIBADWallet.executeQuote(
+            activeQuote,
+            sourceChain
+        );
+
+        const txHash =
+            result?.hash ||
+            result?.transactionHash ||
+            result?.txHash;
+
+        if (!txHash) {
+            throw new Error(
+                "Execution returned without a transaction hash. Check your wallet and transaction history."
+            );
+        }
+
+        const explorerUrl = getExplorerUrl(sourceChain,txHash);
+
+        showTransaction(
+            type.toUpperCase() + " source transaction submitted.\n" +
+            "Transaction hash: " + txHash +
+            (explorerUrl ? "\nExplorer: " + explorerUrl : "")
+        );
+
+        if (explorerUrl) {
+            const link = document.createElement("a");
+
+            link.href = explorerUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "View source transaction";
+
+            $("transactionDetails").appendChild(
+                document.createElement("br")
+            );
+
+            $("transactionDetails").appendChild(link);
+        }
+
+        if (type === "swap") {
+            setStatus(
+                "Swap transaction confirmed on the source blockchain."
+            );
+
+        } else {
+            const destinationChain =
+                Number(activeQuote.action?.toChainId ||
+                    $("bridgeToNetwork").value);
+
+            await pollBridgeStatus(
+                txHash,
+                sourceChain,
+                destinationChain
+            );
+        }
+
+        activeQuote = null;
+        activeQuoteType = null;
+
+    } catch(error) {
+        console.error("JIBAD EXECUTION ERROR:",error);
+
+        setStatus(error.message || "Transaction failed.",true);
+
+        if (!activeQuote) {
+            hideExecutionButtons();
+        } else if (
+            Date.now() - activeQuoteTime <= QUOTE_LIFETIME
+        ) {
+            if (type === "swap") {
+                $("executeSwapButton").classList.remove("hidden");
+            } else {
+                $("executeBridgeButton").classList.remove("hidden");
+            }
+        }
+
+    } finally {
+        executing = false;
+        button.disabled = false;
+    }
+}
+
+async function executeSwap() {
+    await executeTransaction("swap");
+}
+
+async function executeBridge() {
+    await executeTransaction("bridge");
 }
 
 $("swapNetwork").addEventListener("change",async () => {
