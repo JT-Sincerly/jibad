@@ -1,152 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JIBAD Scanner</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD Universal Scanner</title>
 
-    <script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
 
-        body {
-            background: #071b12;
-            color: white;
-            min-height: 100vh;
-            padding: 20px;
-        }
+body {
+    background: #071b12;
+    color: white;
+    min-height: 100vh;
+    padding: 18px;
+}
 
-        .container {
-            max-width: 500px;
-            margin: auto;
-        }
+.container {
+    max-width: 520px;
+    margin: auto;
+}
 
-        .top {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 30px;
-        }
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
 
-        .back {
-            color: #9cffc5;
-            text-decoration: none;
-            font-size: 15px;
-        }
+.back {
+    color: #9cffc5;
+    text-decoration: none;
+    font-size: 15px;
+}
 
-        .logo {
-            width: 45px;
-            height: 45px;
-            object-fit: contain;
-        }
+.logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+}
 
-        h1 {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
+h1 {
+    font-size: 29px;
+    margin-bottom: 9px;
+}
 
-        .subtitle {
-            color: #a5b8ad;
-            font-size: 14px;
-            line-height: 1.5;
-            margin-bottom: 25px;
-        }
+.subtitle {
+    color: #a5b8ad;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
 
-        .scanner-box {
-            background: #10291c;
-            padding: 15px;
-            border-radius: 20px;
-            border: 1px solid #245b3c;
-        }
+.scanner-box {
+    background: #10291c;
+    padding: 15px;
+    border-radius: 22px;
+    border: 1px solid #245b3c;
+}
 
-        #reader {
-            width: 100%;
-            overflow: hidden;
-            border-radius: 12px;
-        }
+.scanner-heading {
+    color: #9cffc5;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 13px;
+}
 
-        #reader video {
-            border-radius: 12px;
-        }
+#reader {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #071b12;
+}
 
-        .buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 18px;
-        }
+#reader video {
+    border-radius: 14px;
+}
 
-        button {
-            border: none;
-            border-radius: 12px;
-            padding: 15px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+#reader__dashboard_section_csr button {
+    background: #19c66a !important;
+    color: #061b10 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 9px !important;
+}
 
-        .start {
-            background: #19c66a;
-            color: #061b10;
-            flex: 1;
-        }
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+}
 
-        .stop {
-            background: #263c30;
-            color: white;
-            flex: 1;
-        }
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        .result {
-            background: #10291c;
-            border: 1px solid #245b3c;
-            padding: 20px;
-            border-radius: 18px;
-            margin-top: 22px;
-            display: none;
-        }
+.start {
+    background: #19c66a;
+    color: #061b10;
+    flex: 1;
+}
 
-        .result h3 {
-            color: #54e99a;
-            margin-bottom: 12px;
-        }
+.stop {
+    background: #263c30;
+    color: white;
+    flex: 1;
+}
 
-        #scanResult {
-            background: #071b12;
-            padding: 14px;
-            border-radius: 10px;
-            word-break: break-word;
-            font-size: 14px;
-            line-height: 1.5;
-        }
+.result {
+    background: #10291c;
+    border: 1px solid #245b3c;
+    padding: 20px;
+    border-radius: 18px;
+    margin-top: 22px;
+    display: none;
+}
 
-        .copy {
-            width: 100%;
-            margin-top: 12px;
-            background: #19c66a;
-            color: #061b10;
-        }
+.result h3 {
+    color: #54e99a;
+    margin-bottom: 12px;
+}
 
-        .status {
-            text-align: center;
-            color: #9cffc5;
-            font-size: 13px;
-            margin-top: 15px;
-        }
+.code-type {
+    display: inline-block;
+    background: #174b30;
+    color: #9cffc5;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 13px;
+}
 
-        .note {
-            color: #82988b;
-            font-size: 12px;
-            line-height: 1.5;
-            margin-top: 20px;
-            text-align: center;
-        }
-    </style>
+#scanResult {
+    background: #071b12;
+    padding: 14px;
+    border-radius: 10px;
+    word-break: break-word;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 13px;
+}
+
+.copy {
+    width: 100%;
+    background: #19c66a;
+    color: #061b10;
+}
+
+.open-profile {
+    display: none;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    padding: 15px;
+    background: #d9fbe5;
+    color: #073d2c;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.status {
+    text-align: center;
+    color: #9cffc5;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.note {
+    color: #82988b;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 22px;
+    text-align: center;
+}
+
+.supported {
+    background: #10291c;
+    border: 1px solid #245b3c;
+    border-radius: 17px;
+    padding: 17px;
+    margin-top: 20px;
+}
+
+.supported h3 {
+    font-size: 15px;
+    color: #54e99a;
+    margin-bottom: 12px;
+}
+
+.supported p {
+    font-size: 13px;
+    color: #b1c6b9;
+    line-height: 1.8;
+}
+
+</style>
 </head>
 
 <body>
@@ -154,29 +221,40 @@
 <div class="container">
 
     <div class="top">
-        <a href="index.html" class="back">← Back</a>
-        <img src="jibad-logo.png" class="logo" alt="JIBAD">
+        <a href="index.html" class="back">← Back to JIBAD</a>
+
+        <img
+            src="jibad-logo.png.PNG"
+            class="logo"
+            alt="JIBAD Logo"
+        >
     </div>
 
     <h1>JIBAD Scanner</h1>
 
     <p class="subtitle">
-        Scan QR codes, barcodes and JIBAD identification codes
-        using your phone camera.
+        One scanner for QR codes, barcodes and JIBAD identification.
+        Scan codes using your phone camera.
     </p>
 
     <div class="scanner-box">
 
+        <div class="scanner-heading">
+            UNIVERSAL CODE READER
+        </div>
+
         <div id="reader"></div>
 
         <div class="buttons">
-            <button class="start" onclick="startScanner()">
+
+            <button class="start" id="startButton" onclick="startScanner()">
                 Start Scanning
             </button>
 
             <button class="stop" onclick="stopScanner()">
-                Stop
+                Stop Camera
             </button>
+
         </div>
 
         <p class="status" id="status">
@@ -189,124 +267,289 @@
 
         <h3>Scan Successful ✓</h3>
 
+        <div class="code-type" id="codeType">
+            CODE DETECTED
+        </div>
+
         <div id="scanResult"></div>
 
-        <button class="copy" onclick="copyResult()">
-            Copy Scanned Information
-        </button>
+        <div class="result-actions">
+
+            <a href="#" class="open-profile" id="openProfile">
+                Open JIBAD Profile
+            </a>
+
+            <button class="copy" onclick="copyResult()">
+                Copy Scanned Information
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="supported">
+
+        <h3>Supported Codes</h3>
+
+        <p>
+            ✓ QR Code<br>
+            ✓ Code 128<br>
+            ✓ Code 39<br>
+            ✓ Code 93<br>
+            ✓ EAN-13<br>
+            ✓ EAN-8<br>
+            ✓ UPC-A<br>
+            ✓ UPC-E<br>
+            ✓ ITF<br>
+            ✓ Data Matrix<br>
+            ✓ PDF417<br>
+            ✓ Aztec<br>
+            ✓ JIBAD Orbit identification payloads
+        </p>
 
     </div>
 
     <p class="note">
-        Allow camera access when your browser requests permission.
-        Your camera must be used on a secure HTTPS website.
+        Allow camera access when requested. Camera scanning requires
+        HTTPS. JIBAD Orbit's custom circular visual decoder is still
+        under development.
     </p>
 
 </div>
 
 <script>
 
-    let scanner = null;
-    let scanning = false;
-    let lastResult = "";
+let scanner = null;
+let scanning = false;
+let lastResult = "";
 
-    const statusText = document.getElementById("status");
-    const resultBox = document.getElementById("resultBox");
-    const scanResult = document.getElementById("scanResult");
+const statusText = document.getElementById("status");
+const resultBox = document.getElementById("resultBox");
+const scanResult = document.getElementById("scanResult");
+const codeType = document.getElementById("codeType");
+const openProfile = document.getElementById("openProfile");
 
-    async function startScanner() {
+const SUPPORTED_FORMATS = [
+    Html5QrcodeSupportedFormats.QR_CODE,
+    Html5QrcodeSupportedFormats.CODE_128,
+    Html5QrcodeSupportedFormats.CODE_39,
+    Html5QrcodeSupportedFormats.CODE_93,
+    Html5QrcodeSupportedFormats.EAN_13,
+    Html5QrcodeSupportedFormats.EAN_8,
+    Html5QrcodeSupportedFormats.UPC_A,
+    Html5QrcodeSupportedFormats.UPC_E,
+    Html5QrcodeSupportedFormats.ITF,
+    Html5QrcodeSupportedFormats.DATA_MATRIX,
+    Html5QrcodeSupportedFormats.PDF_417,
+    Html5QrcodeSupportedFormats.AZTEC
+];
 
-        if (scanning) return;
+async function startScanner() {
 
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            statusText.textContent =
-                "Camera access is unavailable. Open the HTTPS website in a supported browser.";
-            return;
+    if (scanning) return;
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+        statusText.textContent =
+            "Camera unavailable. Open JIBAD using HTTPS.";
+
+        return;
+    }
+
+    try {
+
+        resultBox.style.display = "none";
+
+        scanner = new Html5Qrcode("reader", {
+            formatsToSupport: SUPPORTED_FORMATS,
+            verbose: false
+        });
+
+        statusText.textContent = "Starting camera...";
+
+        await scanner.start(
+            { facingMode: "environment" },
+            {
+                fps: 12,
+                qrbox: function(viewWidth, viewHeight) {
+                    const size = Math.min(
+                        Math.floor(viewWidth * 0.85),
+                        300
+                    );
+
+                    return {
+                        width: size,
+                        height: size
+                    };
+                },
+                aspectRatio: 1.0
+            },
+            onScanSuccess,
+            function() {}
+        );
+
+        scanning = true;
+
+        statusText.textContent =
+            "Camera active. Point it at a QR code or barcode.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusText.textContent =
+            "Unable to start camera. Check browser camera permissions.";
+
+    }
+
+}
+
+function identifyCode(text) {
+
+    const value = text.trim();
+
+    // JIBAD ORBIT IDENTIFICATION FORMAT
+    if (
+        value.startsWith("JIBAD-ORBIT:") ||
+        value.startsWith("JBO1|")
+    ) {
+
+        return {
+            type: "JIBAD ORBIT CODE",
+            profile: extractOrbitProfile(value)
+        };
+
+    }
+
+    // Normal URL
+    if (/^https?:\/\//i.test(value)) {
+
+        return {
+            type: "QR CODE / WEB LINK",
+            profile: null
+        };
+
+    }
+
+    // Other scanned information
+    return {
+        type: "BARCODE / CODE DATA",
+        profile: null
+    };
+
+}
+
+function extractOrbitProfile(value) {
+
+    try {
+
+        let id = "";
+
+        if (value.startsWith("JIBAD-ORBIT:")) {
+            id = value.substring("JIBAD-ORBIT:".length).trim();
         }
+
+        if (value.startsWith("JBO1|")) {
+            const parts = value.split("|");
+            id = parts[2] || "";
+        }
+
+        if (!id) return null;
+
+        // Only allow a safe profile identifier.
+        if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
+            return null;
+        }
+
+        return id;
+
+    } catch (error) {
+
+        return null;
+
+    }
+
+}
+
+function onScanSuccess(decodedText, decodedResult) {
+
+    if (!decodedText || decodedText === lastResult) return;
+
+    lastResult = decodedText;
+
+    const detected = identifyCode(decodedText);
+
+    scanResult.textContent = decodedText;
+    codeType.textContent = detected.type;
+
+    resultBox.style.display = "block";
+
+    // Only direct recognised JIBAD Orbit IDs to a profile.
+    if (detected.profile) {
+
+        openProfile.href =
+            "public-profile.html?id=" +
+            encodeURIComponent(detected.profile);
+
+        openProfile.style.display = "block";
+
+        statusText.textContent =
+            "JIBAD Orbit identification detected!";
+
+    } else {
+
+        openProfile.style.display = "none";
+
+        statusText.textContent =
+            "Code successfully scanned!";
+
+    }
+
+    stopScanner();
+
+}
+
+async function stopScanner() {
+
+    if (scanner && scanning) {
 
         try {
 
-            scanner = new Html5Qrcode("reader", {
-                formatsToSupport: [
-                    Html5QrcodeSupportedFormats.QR_CODE,
-                    Html5QrcodeSupportedFormats.CODE_128,
-                    Html5QrcodeSupportedFormats.CODE_39,
-                    Html5QrcodeSupportedFormats.CODE_93,
-                    Html5QrcodeSupportedFormats.EAN_13,
-                    Html5QrcodeSupportedFormats.EAN_8,
-                    Html5QrcodeSupportedFormats.UPC_A,
-                    Html5QrcodeSupportedFormats.UPC_E,
-                    Html5QrcodeSupportedFormats.ITF,
-                    Html5QrcodeSupportedFormats.DATA_MATRIX,
-                    Html5QrcodeSupportedFormats.PDF_417,
-                    Html5QrcodeSupportedFormats.AZTEC
-                ]
-            });
-
-            statusText.textContent = "Starting camera...";
-
-            await scanner.start(
-                { facingMode: "environment" },
-                {
-                    fps: 10,
-                    qrbox: { width: 250, height: 250 },
-                    aspectRatio: 1.0
-                },
-                onScanSuccess,
-                () => {}
-            );
-
-            scanning = true;
-            statusText.textContent = "Camera active. Point it at a code.";
+            await scanner.stop();
+            await scanner.clear();
 
         } catch (error) {
-
-            statusText.textContent =
-                "Unable to start camera. Check your camera permission and try again.";
 
             console.error(error);
+
         }
+
+        scanning = false;
+
+        statusText.textContent = "Camera stopped.";
+
     }
 
-    function onScanSuccess(decodedText) {
+}
 
-        if (decodedText === lastResult) return;
+async function copyResult() {
 
-        lastResult = decodedText;
+    if (!lastResult) return;
 
-        scanResult.textContent = decodedText;
-        resultBox.style.display = "block";
+    try {
 
-        statusText.textContent = "Code successfully scanned!";
+        await navigator.clipboard.writeText(lastResult);
 
-        stopScanner();
+        alert("Scanned information copied!");
+
+    } catch (error) {
+
+        alert("Unable to copy. Select and copy the result manually.");
+
     }
 
-    async function stopScanner() {
-
-        if (scanner && scanning) {
-
-            try {
-                await scanner.stop();
-                scanner.clear();
-            } catch (error) {
-                console.error(error);
-            }
-
-            scanning = false;
-            statusText.textContent = "Camera stopped.";
-        }
-    }
-
-    async function copyResult() {
-
-        try {
-            await navigator.clipboard.writeText(lastResult);
-            alert("Scanned information copied!");
-        } catch (error) {
-            alert("Unable to copy. Please select and copy the result manually.");
-        }
-    }
+}
 
 </script>
 
