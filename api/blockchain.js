@@ -443,7 +443,7 @@ export default async function handler(req, res) {
                 });
         }
 
-    } catch (error) {
+        } catch (error) {
 
         console.error(
             "JIBAD Blockchain API Error:",
@@ -464,9 +464,15 @@ export default async function handler(req, res) {
             {
                 success: false,
 
-                message: `JIBAD ${route} request failed.`,
+                // Show the real error to the frontend
+                message: error.message ||
+                    `JIBAD ${route} request failed.`,
 
                 error: error.message,
+
+                upstreamStatus: error.status || null,
+
+                details: error.details || null,
 
                 provider: "LI.FI",
 
