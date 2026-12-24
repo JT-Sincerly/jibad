@@ -2,8 +2,30 @@ import {
     BrowserProvider,
     Contract,
     formatEther,
-    formatUnits
+    formatUnits,
+    isAddress
 } from "ethers";
+
+import { createAppKit } from "@reown/appkit";
+import { EthersAdapter } from "@reown/appkit-adapter-ethers";
+
+import {
+    mainnet,
+    bsc,
+    polygon,
+    arbitrum,
+    optimism,
+    base,
+    avalanche
+} from "@reown/appkit/networks";
+
+// ======================================
+// JIBAD CONFIGURATION
+// ======================================
+
+const PROJECT_ID =
+    import.meta.env.VITE_PROJECT_ID ||
+    "1cf81dd40ebc79629933f2c544388cf8";
 
 const ERC20_ABI = [
     "function balanceOf(address owner) view returns (uint256)",
@@ -24,33 +46,136 @@ const NETWORKS = {
     1116: "Core"
 };
 
-const MAX_UINT256 =
-    "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
-
 const ZERO_ADDRESS =
     "0x0000000000000000000000000000000000000000";
+
+const NATIVE_TOKEN =
+    "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+// ======================================
+// REOWN NETWORK CONFIGURATION
+// ======================================
+
+const coreNetwork = {
+    id: 1116,
+    caipNetworkId: "eip155:1116",
+    chainNamespace: "eip155",
+    name: "Core",
+    nativeCurrency: {
+        name: "Core",
+        symbol: "CORE",
+        decimals: 18
+    },
+    rpcUrls: {
+        default: {
+            http: ["https://rpc.coredao.org"]
+        }
+    },
+    blockExplorers: {
+        default: {
+            name: "Core Explorer",
+            url: "https://scan.coredao.org"
+        }
+    }
+};
+
+const supportedNetworks = [
+    mainnet,
+    bsc,
+    polygon,
+    arbitrum,
+    optimism,
+    base,
+    avalanche,
+    coreNetwork
+];
+
+const metadata = {
+    name: "JIBAD",
+    description: "JIBAD Multi-Chain Swap and Bridge Ecosystem",
+    url: window.location.origin,
+    icons: [
+        window.location.origin + "/jibad-logo.png.PNG"
+    ]
+};
+
+// ======================================
+// INITIALIZE REOWN APPKIT
+// ======================================
+
+const appKit = createAppKit({
+    adapters: [
+        new EthersAdapter()
+    ],
+    networks: supportedNetworks,
+    defaultNetwork: mainnet,
+    projectId: PROJECT_ID,
+    metadata,
+    features: {
+        analytics: true,
+        email: false,
+        socials: false,
+        swaps: false,
+        onramp: false
+    }
+});
+
+// ======================================
+// WALLET STATE
+// ======================================
 
 let provider = null;
 let signer = null;
 let account = null;
 let chainId = null;
+let walletProvider = null;
 
-function getInjectedWallet() {
-    if (!window.ethereum) {
+let walletEventListeners = [];
+
+function emit(name, detail = {}) {
+    window.dispatchEvent(
+        new CustomEvent(name, { detail })
+    );
+}
+
+function status(message) {
+    emit("jibadTransactionStatus", message);
+}
+
+function getNetworkName(id) {
+    return NETWORKS[Number(id)] || "Unknown Network";
+}
+
+// ======================================
+// GET REOWN WALLET PROVIDER
+// ======================================
+
+async function refreshProvider() {
+
+    const wallet = await appKit.getWalletProvider("eip155");
+
+    if (!wallet) {
         throw new Error(
-            "No compatible wallet detected. Open JIBAD inside your wallet browser."
+            "No connected wallet provider. Connect your wallet first."
         );
     }
 
-    return window.ethereum;
-}
+    walletProvider = wallet;
 
-async function refreshProvider() {
-    const wallet = getInjectedWallet();
+    provider = new BrowserProvider(walletProvider);
 
-    provider = new BrowserProvider(wallet);
-    signer = await provider.getSigner();
-    account = await signer.getAddress();
+    const accounts = await provider.send(
+        "eth_accounts",
+        []
+    );
+
+    if (!accounts || !accounts.length) {
+        throw new Error("No wallet account is connected.");
+    }
+
+    account = accounts[0];
+
+    signer = await provider.getSigner(account);
 
     const network = await provider.getNetwork();
 
@@ -59,69 +184,149 @@ async function refreshProvider() {
     return getWallet();
 }
 
+// ======================================
+// CONNECT WALLET
+// ======================================
+
 async function connect() {
-    const wallet = getInjectedWallet();
 
-    provider = new BrowserProvider(wallet);
+    await appKit.open({
+        view: "Connect"
+    });
 
-    await provider.send("eth_requestAccounts", []);
+    // Allow the wallet connection state to update.
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    return refreshProvider();
-}
+    const wallet = await appKit.getWalletProvider("eip155");
 
-async function getWallet() {
-    if (!provider) {
-        provider = new BrowserProvider(getInjectedWallet());
+    if (!wallet) {
+        return getWallet();
     }
 
-    const accounts = await provider.send(
-        "eth_accounts",
-        []
-    );
+    await refreshProvider();
 
-    if (!accounts.length) {
+    emit("jibadWalletChanged");
+
+    return getWallet();
+}
+
+// ======================================
+// OPEN WALLET MODAL
+// ======================================
+
+async function openModal() {
+    await appKit.open({
+        view: "Connect"
+    });
+}
+
+// ======================================
+// GET WALLET
+// ======================================
+
+async function getWallet() {
+
+    try {
+
+        const wallet = await appKit.getWalletProvider("eip155");
+
+        if (!wallet) {
+            return {
+                connected: false,
+                address: null,
+                chainId: null,
+                network: null
+            };
+        }
+
+        walletProvider = wallet;
+
+        provider = new BrowserProvider(walletProvider);
+
+        const accounts = await provider.send(
+            "eth_accounts",
+            []
+        );
+
+        if (!accounts.length) {
+            return {
+                connected: false,
+                address: null,
+                chainId: null,
+                network: null
+            };
+        }
+
+        account = accounts[0];
+
+        signer = await provider.getSigner(account);
+
+        const network = await provider.getNetwork();
+
+        chainId = Number(network.chainId);
+
+        return {
+            connected: true,
+            address: account,
+            shortAddress:
+                account.slice(0, 6) +
+                "..." +
+                account.slice(-4),
+            chainId,
+            network: getNetworkName(chainId)
+        };
+
+    } catch (error) {
+
         return {
             connected: false,
             address: null,
             chainId: null,
-            network: null
+            network: null,
+            error: error.message
         };
     }
-
-    account = accounts[0];
-
-    const network = await provider.getNetwork();
-
-    chainId = Number(network.chainId);
-
-    return {
-        connected: true,
-        address: account,
-        shortAddress:
-            account.slice(0, 6) +
-            "..." +
-            account.slice(-4),
-        chainId,
-        network: NETWORKS[chainId] || "Unknown Network"
-    };
 }
 
-async function getNativeBalance() {
-    if (!account || !provider) {
+// ======================================
+// ENSURE CONNECTED WALLET
+// ======================================
+
+async function requireWallet() {
+
+    const wallet = await getWallet();
+
+    if (!wallet.connected) {
         throw new Error("Connect your wallet first.");
     }
+
+    await refreshProvider();
+
+    return wallet;
+}
+
+// ======================================
+// NATIVE BALANCE
+// ======================================
+
+async function getNativeBalance() {
+
+    await requireWallet();
 
     const balance = await provider.getBalance(account);
 
     return formatEther(balance);
 }
 
-async function getTokenBalance(tokenAddress) {
-    if (!account || !provider) {
-        throw new Error("Connect your wallet first.");
-    }
+// ======================================
+// TOKEN BALANCE
+// ======================================
 
-    if (!/^0x[a-fA-F0-9]{40}$/.test(tokenAddress)) {
+async function getTokenBalance(tokenAddress) {
+
+    await requireWallet();
+
+    if (!isAddress(tokenAddress)) {
         throw new Error("Invalid token address.");
     }
 
@@ -131,12 +336,15 @@ async function getTokenBalance(tokenAddress) {
         provider
     );
 
-    const [balance, decimals, symbol] =
-        await Promise.all([
-            token.balanceOf(account),
-            token.decimals(),
-            token.symbol()
-        ]);
+    const [
+        balance,
+        decimals,
+        symbol
+    ] = await Promise.all([
+        token.balanceOf(account),
+        token.decimals(),
+        token.symbol()
+    ]);
 
     return {
         symbol,
@@ -146,17 +354,28 @@ async function getTokenBalance(tokenAddress) {
     };
 }
 
+// ======================================
+// GET ALL BALANCES
+// ======================================
+
 async function getBalances(tokenAddresses = []) {
+
+    await requireWallet();
+
     const nativeBalance = await getNativeBalance();
 
     const tokens = await Promise.all(
         tokenAddresses.map(async address => {
+
             try {
+
                 return {
                     address,
                     ...(await getTokenBalance(address))
                 };
+
             } catch (error) {
+
                 return {
                     address,
                     error: error.message
@@ -173,22 +392,88 @@ async function getBalances(tokenAddresses = []) {
     };
 }
 
+// ======================================
+// SWITCH NETWORK
+// ======================================
+
 async function switchNetwork(targetChainId) {
-    const wallet = getInjectedWallet();
+
+    await requireWallet();
+
+    const target = Number(targetChainId);
+
+    if (!NETWORKS[target]) {
+        throw new Error("Unsupported JIBAD network.");
+    }
 
     const hexChainId =
-        "0x" + Number(targetChainId).toString(16);
+        "0x" + target.toString(16);
 
-    await wallet.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId: hexChainId }]
-    });
+    try {
+
+        await walletProvider.request({
+            method: "wallet_switchEthereumChain",
+            params: [
+                { chainId: hexChainId }
+            ]
+        });
+
+    } catch (error) {
+
+        if (error.code === 4902) {
+            throw new Error(
+                "This network is not configured in your wallet. Add it to your wallet first."
+            );
+        }
+
+        throw error;
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 800));
 
     return refreshProvider();
 }
 
 // ======================================
-// EXECUTE LI.FI SWAP OR BRIDGE QUOTE
+// VALIDATE TRANSACTION
+// ======================================
+
+function validateTransaction(transaction) {
+
+    if (!transaction || !transaction.to || !transaction.data) {
+        throw new Error(
+            "Incomplete transaction request."
+        );
+    }
+
+    if (!isAddress(transaction.to)) {
+        throw new Error(
+            "Invalid transaction destination."
+        );
+    }
+
+    if (
+        typeof transaction.data !== "string" ||
+        !transaction.data.startsWith("0x")
+    ) {
+        throw new Error(
+            "Invalid transaction data."
+        );
+    }
+
+    if (
+        transaction.data.length < 10
+    ) {
+        throw new Error(
+            "Transaction data is incomplete."
+        );
+    }
+
+    return true;
+}
+
+// ======================================
+// EXECUTE LI.FI SWAP OR BRIDGE
 // ======================================
 
 async function executeQuote(quote, expectedChainId) {
@@ -201,11 +486,14 @@ async function executeQuote(quote, expectedChainId) {
 
     const targetChain = Number(expectedChainId);
 
-    if (!Number.isInteger(targetChain) || targetChain <= 0) {
+    if (
+        !Number.isInteger(targetChain) ||
+        targetChain <= 0
+    ) {
         throw new Error("Invalid transaction network.");
     }
 
-    await refreshProvider();
+    await requireWallet();
 
     if (chainId !== targetChain) {
         await switchNetwork(targetChain);
@@ -222,20 +510,11 @@ async function executeQuote(quote, expectedChainId) {
     const transaction = quote.transactionRequest;
     const estimate = quote.estimate;
 
-    if (
-        !transaction.to ||
-        !transaction.data
-    ) {
-        throw new Error(
-            "The quote contains an incomplete transaction request."
-        );
-    }
+    validateTransaction(transaction);
 
-    if (
-        !/^0x[a-fA-F0-9]{40}$/.test(transaction.to)
-    ) {
+    if (!estimate || !estimate.fromAmount) {
         throw new Error(
-            "Invalid transaction destination."
+            "The quote is missing its source amount."
         );
     }
 
@@ -243,36 +522,38 @@ async function executeQuote(quote, expectedChainId) {
         estimate.fromAmount
     );
 
-    const approvalAddress =
-        estimate.approvalAddress;
+    if (fromAmount <= 0n) {
+        throw new Error(
+            "Invalid transaction amount."
+        );
+    }
 
     const tokenAddress =
         estimate.fromToken?.address;
 
+    const approvalAddress =
+        estimate.approvalAddress;
+
     const isNativeToken =
         !tokenAddress ||
         tokenAddress.toLowerCase() === ZERO_ADDRESS.toLowerCase() ||
-        tokenAddress.toLowerCase() ===
-            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        tokenAddress.toLowerCase() === NATIVE_TOKEN.toLowerCase();
 
-    // ERC-20 TOKEN APPROVAL
+    // ==================================
+    // ERC20 APPROVAL
+    // ==================================
 
     if (!isNativeToken) {
 
-        if (
-            !/^0x[a-fA-F0-9]{40}$/.test(tokenAddress)
-        ) {
+        if (!isAddress(tokenAddress)) {
             throw new Error(
                 "Invalid source token address."
             );
         }
 
-        if (
-            !approvalAddress ||
-            !/^0x[a-fA-F0-9]{40}$/.test(approvalAddress)
-        ) {
+        if (!approvalAddress || !isAddress(approvalAddress)) {
             throw new Error(
-                "LI.FI did not provide a valid token approval address."
+                "LI.FI did not provide a valid approval address."
             );
         }
 
@@ -289,57 +570,66 @@ async function executeQuote(quote, expectedChainId) {
 
         if (allowance < fromAmount) {
 
-            window.dispatchEvent(
-                new CustomEvent("jibadTransactionStatus", {
-                    detail: "Waiting for token approval in your wallet..."
-                })
+            status(
+                "Waiting for token approval in your wallet..."
             );
 
+            // Approve only the amount required by this quote.
             const approval = await token.approve(
                 approvalAddress,
-                MAX_UINT256
+                fromAmount
             );
 
-            window.dispatchEvent(
-                new CustomEvent("jibadTransactionStatus", {
-                    detail: "Token approval submitted. Waiting for confirmation..."
-                })
+            status(
+                "Approval submitted. Waiting for confirmation..."
             );
 
-            await approval.wait(1);
+            const approvalReceipt = await approval.wait(1);
 
-            window.dispatchEvent(
-                new CustomEvent("jibadTransactionStatus", {
-                    detail: "Token approved successfully."
-                })
-            );
+            if (
+                !approvalReceipt ||
+                Number(approvalReceipt.status) !== 1
+            ) {
+                throw new Error(
+                    "Token approval failed."
+                );
+            }
+
+            status("Token approved successfully.");
         }
     }
 
-    // CHECK TRANSACTION NETWORK AGAIN
+    // ==================================
+    // CHECK NETWORK BEFORE EXECUTION
+    // ==================================
 
     const currentNetwork = await provider.getNetwork();
 
     if (Number(currentNetwork.chainId) !== targetChain) {
         throw new Error(
-            "Wallet network changed. Please request a new quote."
+            "Wallet network changed. Request a new quote."
         );
     }
 
-    // SEND TRANSACTION
+    // ==================================
+    // BUILD TRANSACTION
+    // ==================================
 
     const txRequest = {
+        from: account,
         to: transaction.to,
         data: transaction.data,
         value: transaction.value || "0"
     };
 
     if (transaction.gasLimit) {
-        txRequest.gasLimit = BigInt(transaction.gasLimit);
+        txRequest.gasLimit =
+            BigInt(transaction.gasLimit);
     }
 
     if (transaction.gasPrice) {
-        txRequest.gasPrice = BigInt(transaction.gasPrice);
+        txRequest.gasPrice =
+            BigInt(transaction.gasPrice);
     }
 
     if (transaction.maxFeePerGas) {
@@ -352,32 +642,54 @@ async function executeQuote(quote, expectedChainId) {
             BigInt(transaction.maxPriorityFeePerGas);
     }
 
-    window.dispatchEvent(
-        new CustomEvent("jibadTransactionStatus", {
-            detail: "Waiting for your transaction approval..."
-        })
+    // ==================================
+    // SIMULATE TRANSACTION
+    // ==================================
+
+    status(
+        "Checking transaction before wallet confirmation..."
+    );
+
+    try {
+
+        await provider.call(txRequest);
+
+    } catch (error) {
+
+        console.error(
+            "JIBAD transaction simulation failed:",
+            error
+        );
+
+        throw new Error(
+            "Transaction simulation failed. Your funds have not been sent. Request a fresh quote or check the selected wallet and network."
+        );
+    }
+
+    // ==================================
+    // SEND TRANSACTION
+    // ==================================
+
+    status(
+        "Simulation passed. Waiting for your wallet confirmation..."
     );
 
     const submitted = await signer.sendTransaction(
         txRequest
     );
 
-    window.dispatchEvent(
-        new CustomEvent("jibadTransactionSubmitted", {
-            detail: {
-                hash: submitted.hash,
-                chainId: targetChain
-            }
-        })
+    emit("jibadTransactionSubmitted", {
+        hash: submitted.hash,
+        chainId: targetChain
+    });
+
+    status(
+        "Transaction submitted. Waiting for blockchain confirmation..."
     );
 
-    window.dispatchEvent(
-        new CustomEvent("jibadTransactionStatus", {
-            detail: "Transaction submitted. Waiting for blockchain confirmation..."
-        })
-    );
-
-    // WAIT FOR SOURCE CHAIN CONFIRMATION
+    // ==================================
+    // WAIT FOR SOURCE CHAIN
+    // ==================================
 
     const receipt = await submitted.wait(1);
 
@@ -387,15 +699,11 @@ async function executeQuote(quote, expectedChainId) {
         );
     }
 
-    window.dispatchEvent(
-        new CustomEvent("jibadTransactionConfirmed", {
-            detail: {
-                hash: submitted.hash,
-                chainId: targetChain,
-                blockNumber: receipt.blockNumber
-            }
-        })
-    );
+    emit("jibadTransactionConfirmed", {
+        hash: submitted.hash,
+        chainId: targetChain,
+        blockNumber: receipt.blockNumber
+    });
 
     return {
         hash: submitted.hash,
@@ -406,70 +714,216 @@ async function executeQuote(quote, expectedChainId) {
     };
 }
 
-function disconnect() {
+// ======================================
+// DISCONNECT
+// ======================================
+
+async function disconnect() {
+
+    try {
+        await appKit.disconnect();
+    } catch (error) {
+        console.warn(
+            "Wallet disconnect:",
+            error.message
+        );
+    }
+
     provider = null;
     signer = null;
     account = null;
     chainId = null;
+    walletProvider = null;
+
+    emit("jibadWalletChanged");
 
     return true;
 }
 
 // ======================================
-// WALLET EVENTS
+// APPKIT STATE LISTENER
 // ======================================
 
-if (window.ethereum) {
+if (typeof appKit.subscribeState === "function") {
 
-    window.ethereum.on(
-        "accountsChanged",
-        async accounts => {
+    appKit.subscribeState(async state => {
 
-            if (!accounts.length) {
-                disconnect();
-            } else {
-                await getWallet();
+        try {
+
+            if (
+                state &&
+                state.open === false
+            ) {
+                const wallet = await getWallet();
+
+                if (wallet.connected) {
+                    emit("jibadWalletChanged");
+                }
             }
 
-            window.dispatchEvent(
-                new CustomEvent("jibadWalletChanged")
-            );
+        } catch (error) {
+            console.warn(error);
         }
-    );
-
-    window.ethereum.on(
-        "chainChanged",
-        async () => {
-
-            provider = null;
-            signer = null;
-
-            await getWallet();
-
-            window.dispatchEvent(
-                new CustomEvent("jibadNetworkChanged")
-            );
-        }
-    );
+    });
 }
 
 // ======================================
-// PUBLIC JIBAD WALLET FUNCTIONS
+// WALLET PROVIDER EVENTS
+// ======================================
+
+function attachWalletEvents(wallet) {
+
+    if (!wallet || typeof wallet.on !== "function") {
+        return;
+    }
+
+    wallet.removeListener?.(
+        "accountsChanged",
+        handleAccountsChanged
+    );
+
+    wallet.removeListener?.(
+        "chainChanged",
+        handleChainChanged
+    );
+
+    wallet.on(
+        "accountsChanged",
+        handleAccountsChanged
+    );
+
+    wallet.on(
+        "chainChanged",
+        handleChainChanged
+    );
+}
+
+async function handleAccountsChanged(accounts) {
+
+    if (!accounts || !accounts.length) {
+
+        provider = null;
+        signer = null;
+        account = null;
+        chainId = null;
+
+    } else {
+
+        try {
+            await refreshProvider();
+        } catch (error) {
+            console.warn(error);
+        }
+    }
+
+    emit("jibadWalletChanged");
+}
+
+async function handleChainChanged() {
+
+    provider = null;
+    signer = null;
+
+    try {
+        await refreshProvider();
+    } catch (error) {
+        console.warn(error);
+    }
+
+    emit("jibadNetworkChanged");
+}
+
+// ======================================
+// CONNECTED PROVIDER TRACKING
+// ======================================
+
+async function syncWalletProvider() {
+
+    try {
+
+        const wallet = await appKit.getWalletProvider("eip155");
+
+        if (wallet) {
+            attachWalletEvents(wallet);
+        }
+
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+if (typeof appKit.subscribeProviders === "function") {
+
+    appKit.subscribeProviders(providers => {
+
+        const wallet = providers?.["eip155"];
+
+        if (wallet) {
+            attachWalletEvents(wallet);
+        }
+    });
+}
+
+// ======================================
+// PUBLIC JIBAD WALLET API
 // ======================================
 
 window.JIBADWallet = {
+
     connect,
+
+    openModal,
+
     getWallet,
+
     getNativeBalance,
+
     getTokenBalance,
+
     getBalances,
+
     switchNetwork,
+
     executeQuote,
-    disconnect
+
+    disconnect,
+
+    getAppKit: () => appKit
+
 };
+
+// ======================================
+// AUTO RESTORE SESSION
+// ======================================
+
+window.addEventListener("load", async () => {
+
+    try {
+
+        await syncWalletProvider();
+
+        const wallet = await getWallet();
+
+        if (wallet.connected) {
+            await refreshProvider();
+            emit("jibadWalletChanged");
+        }
+
+    } catch (error) {
+        console.warn(
+            "JIBAD wallet restoration:",
+            error.message
+        );
+    }
+});
+
+// ======================================
+// EXPORTS
+// ======================================
 
 export {
     connect,
+    openModal,
     getWallet,
     getNativeBalance,
     getTokenBalance,
