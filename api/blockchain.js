@@ -3,7 +3,8 @@ const LIFI_API = "https://li.quest/v1";
 const ALLOWED_ROUTES = [
     "chains",
     "tokens",
-    "quote"
+    "quote",
+    "status"
 ];
 
 function response(res, status, data) {
@@ -15,13 +16,17 @@ function validAddress(address) {
 }
 
 function validAmount(amount) {
-    return /^\d+$/.test(String(amount)) &&
-        BigInt(amount) > 0n;
+    try {
+        return /^\d+$/.test(String(amount)) &&
+            BigInt(amount) > 0n;
+    } catch {
+        return false;
+    }
 }
 
 async function lifiRequest(endpoint) {
     const headers = {
-        "Accept": "application/json"
+        Accept: "application/json"
     };
 
     if (process.env.LIFI_API_KEY) {
@@ -50,10 +55,7 @@ async function lifiRequest(endpoint) {
     return data;
 }
 
-// ========================================
 // GET SUPPORTED BLOCKCHAINS
-// ========================================
-
 async function getChains(res) {
     const data = await lifiRequest("/chains");
 
@@ -61,21 +63,16 @@ async function getChains(res) {
         success: true,
         service: "JIBAD Multi-Chain API",
         provider: "LI.FI",
+        totalChains: (data.chains || []).length,
         chains: data.chains || []
     });
 }
 
-// ========================================
 // GET TOKENS
-// ========================================
-
 async function getTokens(req, res) {
     const chainId = req.query.chainId;
 
-    if (
-        !chainId ||
-        !/^\d+$/.test(String(chainId))
-    ) {
+    if (!chainId || !/^\d+$/.test(String(chainId))) {
         return response(res, 400, {
             success: false,
             message: "A valid chainId is required."
@@ -86,8 +83,7 @@ async function getTokens(req, res) {
         `/tokens?chains=${encodeURIComponent(chainId)}`
     );
 
-    const tokens =
-        data.tokens?.[chainId] || [];
+    const tokens = data.tokens?.[chainId] || [];
 
     return response(res, 200, {
         success: true,
@@ -97,10 +93,7 @@ async function getTokens(req, res) {
     });
 }
 
-// ========================================
 // GET SWAP OR BRIDGE QUOTE
-// ========================================
-
 async function getQuote(req, res) {
     const {
         fromChain,
@@ -109,6 +102,7 @@ async function getQuote(req, res) {
         toToken,
         fromAmount,
         fromAddress,
+        toAddress,
         slippage
     } = req.query;
 
@@ -122,8 +116,7 @@ async function getQuote(req, res) {
     ) {
         return response(res, 400, {
             success: false,
-            message:
-                "Required: fromChain, toChain, fromToken, toToken, fromAmount and fromAddress."
+            message: "Missing required quote parameters."
         });
     }
 
@@ -148,6 +141,13 @@ async function getQuote(req, res) {
         });
     }
 
+    if (toAddress && !validAddress(toAddress)) {
+        return response(res, 400, {
+            success: false,
+            message: "Invalid destination address."
+        });
+    }
+
     if (!validAmount(fromAmount)) {
         return response(res, 400, {
             success: false,
@@ -156,7 +156,9 @@ async function getQuote(req, res) {
     }
 
     const slippageValue =
-        slippage === undefined ? 0.005 : Number(slippage);
+        slippage === undefined
+            ? 0.005
+            : Number(slippage);
 
     if (
         !Number.isFinite(slippageValue) ||
@@ -165,8 +167,7 @@ async function getQuote(req, res) {
     ) {
         return response(res, 400, {
             success: false,
-            message:
-                "Slippage must be between 0.1% and 5%."
+            message: "Slippage must be between 0.1% and 5%."
         });
     }
 
@@ -180,6 +181,10 @@ async function getQuote(req, res) {
         slippage: String(slippageValue)
     });
 
+    if (toAddress) {
+        params.set("toAddress", toAddress);
+    }
+
     const data = await lifiRequest(
         `/quote?${params.toString()}`
     );
@@ -188,25 +193,53 @@ async function getQuote(req, res) {
         success: true,
         service: "JIBAD Swap & Bridge",
         provider: "LI.FI",
-
         quote: data,
-
         execution: {
             transactionAvailable:
                 Boolean(data.transactionRequest),
             submitted: false
         },
-
         quotedAt: new Date().toISOString()
     });
 }
 
-// ========================================
+// CHECK TRANSACTION STATUS
+async function getStatus(req, res) {
+    const {
+        txHash,
+        bridge,
+        fromChain,
+        toChain
+    } = req.query;
+
+    if (!txHash) {
+        return response(res, 400, {
+            success: false,
+            message: "Transaction hash is required."
+        });
+    }
+
+    const params = new URLSearchParams({
+        txHash: String(txHash)
+    });
+
+    if (bridge) params.set("bridge", bridge);
+    if (fromChain) params.set("fromChain", fromChain);
+    if (toChain) params.set("toChain", toChain);
+
+    const data = await lifiRequest(
+        `/status?${params.toString()}`
+    );
+
+    return response(res, 200, {
+        success: true,
+        provider: "LI.FI",
+        status: data
+    });
+}
+
 // MAIN API HANDLER
-// ========================================
-
 export default async function handler(req, res) {
-
     res.setHeader(
         "Access-Control-Allow-Origin",
         "*"
@@ -222,10 +255,7 @@ export default async function handler(req, res) {
         "Content-Type"
     );
 
-    res.setHeader(
-        "Cache-Control",
-        "no-store"
-    );
+    res.setHeader("Cache-Control", "no-store");
 
     if (req.method === "OPTIONS") {
         return res.status(200).end();
@@ -250,7 +280,6 @@ export default async function handler(req, res) {
     }
 
     try {
-
         if (route === "chains") {
             return await getChains(res);
         }
@@ -263,8 +292,11 @@ export default async function handler(req, res) {
             return await getQuote(req, res);
         }
 
-    } catch (error) {
+        if (route === "status") {
+            return await getStatus(req, res);
+        }
 
+    } catch (error) {
         console.error(
             "JIBAD Blockchain API Error:",
             error
