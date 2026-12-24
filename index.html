@@ -474,7 +474,8 @@ body {
             <span class="arrow">›</span>
         </a>
 
-        <a href="auth.html" class="card">
+        <!-- PROFILE NOW OPENS profile.html -->
+        <a href="profile.html" class="card">
             <div class="icon-box">👤</div>
             <div class="card-info"><h3>Profile</h3><p>Manage Account • JIBAD ID</p></div>
             <span class="arrow">›</span>
@@ -535,8 +536,9 @@ async function updateAccountPanel() {
         details.textContent = "JIBAD ID: " + profile.jibad_id;
     }
 
+    // MY ACCOUNT NOW OPENS profile.html
     actions.innerHTML = `
-        <a href="auth.html" class="account-btn">My Account</a>
+        <a href="profile.html" class="account-btn">My Account</a>
         <button class="account-btn secondary" id="logoutButton">Logout</button>
     `;
 
