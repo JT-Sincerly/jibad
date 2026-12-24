@@ -7,202 +7,236 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#F2F9F4;
+color:#18382A;
+min-height:100vh;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #F2F9F4;
-    color: #18382A;
-    min-height: 100vh;
+header{
+background:linear-gradient(135deg,#1F4D30,#1B452C);
+color:white;
+padding:25px 20px 65px;
+border-radius:0 0 28px 28px;
 }
 
-header {
-    background: linear-gradient(135deg, #1F4D30, #1B452C);
-    color: white;
-    padding: 25px 20px 65px;
-    border-radius: 0 0 28px 28px;
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
 }
 
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.logo{font-size:25px;font-weight:800}
+.back{color:white;text-decoration:none;font-size:14px}
+
+header h2{margin-top:35px;font-size:25px}
+header p{margin-top:8px;color:#D6E9DC;font-size:14px}
+
+.container{
+max-width:600px;
+margin:-35px auto 40px;
+padding:0 16px;
 }
 
-.logo {
-    font-size: 25px;
-    font-weight: 800;
+.card{
+background:white;
+border:1px solid #E2ECE5;
+border-radius:22px;
+padding:22px;
+margin-bottom:17px;
+box-shadow:0 5px 18px rgba(20,60,35,.04);
 }
 
-.back {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
+.avatar{
+width:82px;height:82px;
+border-radius:50%;
+background:#ABE7AE;
+color:#1F4D30;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:34px;
+font-weight:bold;
+margin:0 auto 15px;
 }
 
-header h2 {
-    margin-top: 35px;
-    font-size: 25px;
+.identity{text-align:center}
+.identity h3{font-size:21px;margin-bottom:6px}
+.identity p{color:#7B8981;font-size:13px}
+
+.jibad-id{
+background:#F0F8F2;
+padding:15px;
+border-radius:14px;
+text-align:center;
+margin-top:20px;
 }
 
-header p {
-    margin-top: 8px;
-    color: #D6E9DC;
-    font-size: 14px;
+.jibad-id small{
+display:block;
+color:#7B8981;
+margin-bottom:8px;
 }
 
-.container {
-    max-width: 600px;
-    margin: -35px auto 40px;
-    padding: 0 16px;
+.jibad-id strong{
+font-size:17px;
+color:#1F4D30;
+overflow-wrap:anywhere;
 }
 
-.card {
-    background: #FFFFFF;
-    border: 1px solid #E2ECE5;
-    border-radius: 22px;
-    padding: 22px;
-    margin-bottom: 17px;
-    box-shadow: 0 5px 18px rgba(20,60,35,0.04);
+.section-title{font-size:17px;margin-bottom:18px}
+
+input{
+width:100%;
+padding:14px;
+border:1px solid #DDEBE1;
+background:#F9FCFA;
+border-radius:12px;
+outline:none;
+font-size:15px;
+color:#18382A;
+margin-bottom:17px;
 }
 
-.avatar {
-    width: 82px;
-    height: 82px;
-    border-radius: 50%;
-    background: #ABE7AE;
-    color: #1F4D30;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 34px;
-    font-weight: bold;
-    margin: 0 auto 15px;
+input:focus{border-color:#4A9863}
+input[readonly]{background:#EDF3EF;color:#758179}
+
+label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin-bottom:8px;
 }
 
-.identity {
-    text-align: center;
+button{
+border:none;
+border-radius:12px;
+padding:14px;
+font-size:14px;
+font-weight:bold;
+cursor:pointer;
 }
 
-.identity h3 {
-    font-size: 21px;
-    margin-bottom: 6px;
+button:disabled{opacity:.6;cursor:not-allowed}
+
+.save{
+background:#1F4D30;
+color:white;
+width:100%;
 }
 
-.identity p {
-    color: #7B8981;
-    font-size: 13px;
+.logout{
+background:#FFF0F0;
+color:#BD3333;
+width:100%;
 }
 
-.jibad-id {
-    background: #F0F8F2;
-    padding: 15px;
-    border-radius: 14px;
-    text-align: center;
-    margin-top: 20px;
+.message{
+padding:12px;
+border-radius:10px;
+font-size:13px;
+margin-bottom:15px;
+display:none;
 }
 
-.jibad-id small {
-    display: block;
-    color: #7B8981;
-    margin-bottom: 8px;
+.success{display:block;background:#E9F8ED;color:#216338}
+.error{display:block;background:#FFF0F0;color:#B42E2E}
+
+.loading{text-align:center;padding:30px;color:#718078}
+
+.orbit-card{
+text-align:center;
+overflow:hidden;
 }
 
-.jibad-id strong {
-    font-size: 17px;
-    color: #1F4D30;
-    overflow-wrap: anywhere;
+.orbit-status{
+display:inline-flex;
+align-items:center;
+gap:7px;
+background:#E9F8ED;
+color:#216338;
+padding:8px 13px;
+border-radius:30px;
+font-size:12px;
+font-weight:bold;
+margin-bottom:15px;
 }
 
-h3.section-title {
-    font-size: 17px;
-    margin-bottom: 18px;
+.status-dot{
+width:8px;height:8px;
+border-radius:50%;
+background:#25A653;
 }
 
-label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 8px;
+.orbit-description{
+font-size:13px;
+color:#718078;
+line-height:1.6;
+margin-bottom:15px;
 }
 
-input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #DDEBE1;
-    background: #F9FCFA;
-    border-radius: 12px;
-    outline: none;
-    font-size: 15px;
-    color: #18382A;
-    margin-bottom: 17px;
+.orbit-wrap{
+width:100%;
+max-width:300px;
+margin:0 auto 15px;
+padding:12px;
+background:#F4F9F5;
+border-radius:22px;
 }
 
-input:focus {
-    border-color: #4A9863;
+#orbitSvg{
+width:100%;
+height:auto;
+display:block;
 }
 
-input[readonly] {
-    background: #EDF3EF;
-    color: #758179;
+.orbit-id{
+font-weight:bold;
+font-size:16px;
+letter-spacing:1px;
+color:#1F4D30;
+margin:12px 0 5px;
 }
 
-button {
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
+.orbit-caption{
+font-size:11px;
+color:#829087;
 }
 
-.save {
-    background: #1F4D30;
-    color: white;
-    width: 100%;
+.orbit-actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:18px;
 }
 
-.logout {
-    background: #FFF0F0;
-    color: #BD3333;
-    width: 100%;
+.orbit-actions button{width:100%}
+
+.share-btn{
+background:#1F4D30;
+color:white;
 }
 
-.message {
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    margin-bottom: 15px;
-    display: none;
+.download-btn{
+background:#EAF4EC;
+color:#1F4D30;
 }
 
-.success {
-    display: block;
-    background: #E9F8ED;
-    color: #216338;
+.copy-btn{
+background:#EAF4EC;
+color:#1F4D30;
+width:100%;
+margin-top:10px;
 }
 
-.error {
-    display: block;
-    background: #FFF0F0;
-    color: #B42E2E;
-}
-
-.loading {
-    text-align: center;
-    padding: 30px;
-    color: #718078;
-}
-
-footer {
-    text-align: center;
-    padding: 20px;
-    color: #829087;
-    font-size: 12px;
+footer{
+text-align:center;
+padding:20px;
+color:#829087;
+font-size:12px;
 }
 </style>
 </head>
@@ -210,214 +244,478 @@ footer {
 <body>
 
 <header>
-    <div class="topbar">
-        <div class="logo">JIBAD</div>
-        <a href="index.html" class="back">← Home</a>
-    </div>
-    <h2>My Profile</h2>
-    <p>Manage your JIBAD identity and account information.</p>
+<div class="topbar">
+<div class="logo">JIBAD</div>
+<a href="index.html" class="back">← Home</a>
+</div>
+<h2>My Profile</h2>
+<p>Manage your JIBAD identity and Orbit Code.</p>
 </header>
 
 <main class="container">
 
-    <div id="loading" class="loading">Loading your JIBAD account...</div>
+<div id="loading" class="loading">
+Loading your JIBAD account...
+</div>
 
-    <div id="profileContent" style="display:none;">
+<div id="profileContent" style="display:none;">
 
-        <section class="card">
-            <div class="avatar" id="avatar">J</div>
+<section class="card">
 
-            <div class="identity">
-                <h3 id="displayName">JIBAD User</h3>
-                <p id="displayEmail"></p>
-            </div>
+<div class="avatar" id="avatar">J</div>
 
-            <div class="jibad-id">
-                <small>Your unique JIBAD ID</small>
-                <strong id="displayJibadId">Loading...</strong>
-            </div>
-        </section>
+<div class="identity">
+<h3 id="displayName">JIBAD User</h3>
+<p id="displayEmail"></p>
+</div>
 
-        <section class="card">
-            <h3 class="section-title">Personal Information</h3>
+<div class="jibad-id">
+<small>Your unique JIBAD ID</small>
+<strong id="displayJibadId">Loading...</strong>
+</div>
 
-            <div id="message" class="message"></div>
+</section>
 
-            <form id="profileForm">
-                <label for="fullName">Full Name</label>
-                <input type="text" id="fullName" required maxlength="100">
+<section class="card orbit-card">
 
-                <label for="username">Username</label>
-                <input type="text" id="username" required maxlength="30">
+<h3 class="section-title">My JIBAD Orbit</h3>
 
-                <label for="email">Email Address</label>
-                <input type="email" id="email" readonly>
+<div class="orbit-status">
+<span class="status-dot"></span>
+ORBIT ACTIVE
+</div>
 
-                <button type="submit" class="save" id="saveButton">
-                    Save Changes
-                </button>
-            </form>
-        </section>
+<p class="orbit-description">
+Your personal JIBAD identity code.
+Share it with others so they can identify your JIBAD profile.
+</p>
 
-        <section class="card">
-            <h3 class="section-title">Account</h3>
-            <button class="logout" id="logoutButton">Log Out</button>
-        </section>
+<div class="orbit-wrap">
+<svg id="orbitSvg" viewBox="0 0 300 300"
+xmlns="http://www.w3.org/2000/svg"
+role="img" aria-label="Personal JIBAD Orbit Code">
+</svg>
+</div>
 
-    </div>
+<div class="orbit-id" id="orbitId">Generating...</div>
+<div class="orbit-caption">PERSONAL JIBAD ORBIT ID</div>
 
+<div class="orbit-actions">
+<button class="share-btn" id="shareOrbit">
+Share Orbit
+</button>
+<button class="download-btn" id="downloadOrbit">
+Download Code
+</button>
+</div>
+
+<button class="copy-btn" id="copyOrbit">
+Copy JIBAD ID
+</button>
+
+</section>
+
+<section class="card">
+
+<h3 class="section-title">Personal Information</h3>
+
+<div id="message" class="message"></div>
+
+<form id="profileForm">
+
+<label for="fullName">Full Name</label>
+<input type="text" id="fullName" required maxlength="100">
+
+<label for="username">Username</label>
+<input type="text" id="username" required maxlength="30">
+
+<label for="email">Email Address</label>
+<input type="email" id="email" readonly>
+
+<button type="submit" class="save" id="saveButton">
+Save Changes
+</button>
+
+</form>
+</section>
+
+<section class="card">
+<h3 class="section-title">Account</h3>
+<button class="logout" id="logoutButton">Log Out</button>
+</section>
+
+</div>
 </main>
 
 <footer>JIBAD — Your Digital Ecosystem</footer>
 
 <script>
-const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+const SUPABASE_URL =
+"https://neqsgepqbgbmznxwbvlo.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 
 const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
 let currentUser = null;
+let currentProfile = null;
 
 const loading = document.getElementById("loading");
 const profileContent = document.getElementById("profileContent");
 const message = document.getElementById("message");
 
-function showMessage(text, type) {
-    message.textContent = text;
-    message.className = "message " + type;
+function showMessage(text,type){
+message.textContent=text;
+message.className="message "+type;
 }
 
-async function loadProfile() {
-    loading.style.display = "block";
-    profileContent.style.display = "none";
+function escapeText(value){
+return String(value ?? "").replace(
+/[&<>"']/g,
+c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c])
+);
+}
 
-    const { data, error } = await db.auth.getUser();
+/*
+JIBAD ORBIT VISUAL GENERATOR
 
-    if (error || !data.user) {
-        window.location.replace("auth.html");
-        return;
-    }
+This first version creates a repeatable visual identity
+from the user's registered JIBAD ID.
 
-    currentUser = data.user;
+It is a visual prototype, not yet the final camera-decodable
+Orbit protocol.
+*/
 
-    const { data: profile, error: profileError } = await db
-        .from("profiles")
-        .select("jibad_id, full_name, username")
-        .eq("id", currentUser.id)
-        .single();
+function hashString(text){
+let h=2166136261;
 
-    if (profileError || !profile) {
-        loading.textContent =
-            "Your profile could not be loaded. Please contact JIBAD support.";
-        return;
-    }
+for(let i=0;i<text.length;i++){
+h^=text.charCodeAt(i);
+h=Math.imul(h,16777619);
+}
 
-    document.getElementById("displayName").textContent =
-        profile.full_name || "JIBAD User";
+return h>>>0;
+}
 
-    document.getElementById("displayEmail").textContent =
-        currentUser.email || "";
+function randomGenerator(seed){
+let value=seed>>>0;
 
-    document.getElementById("displayJibadId").textContent =
-        profile.jibad_id;
+return function(){
+value+=0x6D2B79F5;
+let t=value;
+t=Math.imul(t^(t>>>15),t|1);
+t^=t+Math.imul(t^(t>>>7),t|61);
+return ((t^(t>>>14))>>>0)/4294967296;
+};
+}
 
-    document.getElementById("fullName").value =
-        profile.full_name || "";
+function generateOrbit(identity){
 
-    document.getElementById("username").value =
-        profile.username || "";
+const svg=document.getElementById("orbitSvg");
+const rand=randomGenerator(hashString(identity));
 
-    document.getElementById("email").value =
-        currentUser.email || "";
+let output=`
+<rect width="300" height="300" rx="24" fill="#FFFFFF"/>
 
-    document.getElementById("avatar").textContent =
-        (profile.full_name || "J").trim().charAt(0).toUpperCase();
+<circle cx="150" cy="150" r="137"
+fill="none" stroke="#1F4D30" stroke-width="2"/>
 
-    loading.style.display = "none";
-    profileContent.style.display = "block";
+<circle cx="150" cy="150" r="126"
+fill="none" stroke="#A9D5B2" stroke-width="1"/>
+
+<circle cx="150" cy="150" r="108"
+fill="none" stroke="#1F4D30" stroke-width="2"
+stroke-dasharray="2 5"/>
+
+<circle cx="150" cy="150" r="91"
+fill="none" stroke="#A9D5B2" stroke-width="2"/>
+
+<circle cx="150" cy="150" r="73"
+fill="none" stroke="#1F4D30" stroke-width="1"
+stroke-dasharray="3 4"/>
+`;
+
+for(let i=0;i<64;i++){
+
+const angle=(i/64)*Math.PI*2;
+const radius=116;
+
+const x=150+Math.cos(angle)*radius;
+const y=150+Math.sin(angle)*radius;
+
+const length=rand()*13+5;
+const width=rand()*3+1.5;
+
+const x2=150+Math.cos(angle)*(radius+length);
+const y2=150+Math.sin(angle)*(radius+length);
+
+output+=`
+<line
+x1="${x}" y1="${y}"
+x2="${x2}" y2="${y2}"
+stroke="${rand()>.35?"#1F4D30":"#83C995"}"
+stroke-width="${width}"
+stroke-linecap="round"
+/>
+`;
+
+if(i%2===0){
+const dotRadius=rand()*3+1.5;
+const dx=150+Math.cos(angle)*87;
+const dy=150+Math.sin(angle)*87;
+
+output+=`
+<circle cx="${dx}" cy="${dy}"
+r="${dotRadius}" fill="#1F4D30"/>
+`;
+}
+}
+
+for(let i=0;i<12;i++){
+
+const angle=(i/12)*Math.PI*2;
+const x=150+Math.cos(angle)*58;
+const y=150+Math.sin(angle)*58;
+
+output+=`
+<circle cx="${x}" cy="${y}"
+r="${rand()*3+2}" fill="#64AE78"/>
+`;
+}
+
+output+=`
+<circle cx="150" cy="150" r="45"
+fill="#1F4D30"/>
+
+<circle cx="150" cy="150" r="37"
+fill="none" stroke="#A9E1B4" stroke-width="1.5"/>
+
+<text x="150" y="155"
+text-anchor="middle"
+font-family="Arial"
+font-weight="800"
+font-size="18"
+fill="white">JIBAD</text>
+
+<circle cx="150" cy="150" r="136"
+fill="none" stroke="#64AE78"
+stroke-width="3" stroke-dasharray="12 8"/>
+`;
+
+svg.innerHTML=output;
+}
+
+function getProfileLink(){
+
+const base=window.location.href.split("?")[0];
+
+return base.replace(/profile\.html$/i,"public-profile.html")
++"?id="+encodeURIComponent(currentProfile.jibad_id);
+}
+
+async function loadProfile(){
+
+loading.style.display="block";
+profileContent.style.display="none";
+
+const {data,error}=await db.auth.getUser();
+
+if(error||!data.user){
+window.location.replace("auth.html");
+return;
+}
+
+currentUser=data.user;
+
+const {data:profile,error:profileError}=await db
+.from("profiles")
+.select("jibad_id,full_name,username")
+.eq("id",currentUser.id)
+.single();
+
+if(profileError||!profile){
+loading.textContent="Your profile could not be loaded.";
+return;
+}
+
+currentProfile=profile;
+
+document.getElementById("displayName").textContent=
+profile.full_name||"JIBAD User";
+
+document.getElementById("displayEmail").textContent=
+currentUser.email||"";
+
+document.getElementById("displayJibadId").textContent=
+profile.jibad_id;
+
+document.getElementById("fullName").value=
+profile.full_name||"";
+
+document.getElementById("username").value=
+profile.username||"";
+
+document.getElementById("email").value=
+currentUser.email||"";
+
+document.getElementById("avatar").textContent=
+(profile.full_name||"J").trim().charAt(0).toUpperCase();
+
+document.getElementById("orbitId").textContent=
+profile.jibad_id;
+
+generateOrbit(profile.jibad_id);
+
+loading.style.display="none";
+profileContent.style.display="block";
 }
 
 document.getElementById("profileForm").addEventListener(
-    "submit",
-    async function(event) {
+"submit",async function(event){
 
-        event.preventDefault();
+event.preventDefault();
 
-        const fullName = document.getElementById("fullName")
-            .value.trim();
+const fullName=document.getElementById("fullName").value.trim();
 
-        const username = document.getElementById("username")
-            .value.trim().toLowerCase();
+const username=document.getElementById("username")
+.value.trim().toLowerCase();
 
-        const saveButton = document.getElementById("saveButton");
+const saveButton=document.getElementById("saveButton");
 
-        if (!fullName || !username) {
-            showMessage("Please complete all required fields.", "error");
-            return;
-        }
+if(!fullName||!username){
+showMessage("Complete all required fields.","error");
+return;
+}
 
-        if (!/^[a-z0-9_]{3,30}$/.test(username)) {
-            showMessage(
-                "Username must be 3–30 characters and contain only letters, numbers or underscores.",
-                "error"
-            );
-            return;
-        }
-
-        saveButton.disabled = true;
-        saveButton.textContent = "Saving...";
-
-        const { error } = await db
-            .from("profiles")
-            .update({
-                full_name: fullName,
-                username: username
-            })
-            .eq("id", currentUser.id);
-
-        saveButton.disabled = false;
-        saveButton.textContent = "Save Changes";
-
-        if (error) {
-            if (error.code === "23505") {
-                showMessage("That username is already taken.", "error");
-            } else {
-                showMessage(error.message, "error");
-            }
-            return;
-        }
-
-        document.getElementById("displayName").textContent = fullName;
-        document.getElementById("avatar").textContent =
-            fullName.charAt(0).toUpperCase();
-
-        showMessage("Your profile has been updated successfully!", "success");
-    }
+if(!/^[a-z0-9_]{3,30}$/.test(username)){
+showMessage(
+"Username must contain 3–30 letters, numbers or underscores.",
+"error"
 );
+return;
+}
+
+saveButton.disabled=true;
+saveButton.textContent="Saving...";
+
+const {error}=await db
+.from("profiles")
+.update({
+full_name:fullName,
+username:username
+})
+.eq("id",currentUser.id);
+
+saveButton.disabled=false;
+saveButton.textContent="Save Changes";
+
+if(error){
+showMessage(
+error.code==="23505"
+?"That username is already taken."
+:error.message,
+"error"
+);
+return;
+}
+
+currentProfile.full_name=fullName;
+currentProfile.username=username;
+
+document.getElementById("displayName").textContent=fullName;
+document.getElementById("avatar").textContent=
+fullName.charAt(0).toUpperCase();
+
+showMessage("Profile updated successfully!","success");
+});
+
+document.getElementById("copyOrbit").addEventListener(
+"click",async()=>{
+
+try{
+await navigator.clipboard.writeText(currentProfile.jibad_id);
+showMessage("Your JIBAD ID has been copied!","success");
+}catch(e){
+showMessage("Unable to copy. Please copy your ID manually.","error");
+}
+});
+
+document.getElementById("shareOrbit").addEventListener(
+"click",async()=>{
+
+const link=getProfileLink();
+
+try{
+
+if(navigator.share){
+await navigator.share({
+title:"My JIBAD Profile",
+text:"Connect with me on JIBAD.",
+url:link
+});
+}else{
+await navigator.clipboard.writeText(link);
+showMessage("Your profile link has been copied!","success");
+}
+
+}catch(e){
+if(e.name!=="AbortError"){
+showMessage("Unable to share your profile.","error");
+}
+}
+});
+
+document.getElementById("downloadOrbit").addEventListener(
+"click",()=>{
+
+const svg=document.getElementById("orbitSvg");
+const data=new XMLSerializer().serializeToString(svg);
+
+const blob=new Blob(
+[data],
+{type:"image/svg+xml;charset=utf-8"}
+);
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+
+a.href=url;
+a.download="JIBAD-ORBIT-"+currentProfile.jibad_id+".svg";
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+URL.revokeObjectURL(url);
+});
 
 document.getElementById("logoutButton").addEventListener(
-    "click",
-    async function() {
+"click",async function(){
 
-        const button = this;
-        button.disabled = true;
-        button.textContent = "Logging out...";
+this.disabled=true;
+this.textContent="Logging out...";
 
-        const { error } = await db.auth.signOut();
+const {error}=await db.auth.signOut();
 
-        if (error) {
-            showMessage(error.message, "error");
-            button.disabled = false;
-            button.textContent = "Log Out";
-            return;
-        }
+if(error){
+showMessage(error.message,"error");
+this.disabled=false;
+this.textContent="Log Out";
+return;
+}
 
-        window.location.replace("auth.html");
-    }
-);
+window.location.replace("auth.html");
+});
 
 loadProfile();
 </script>
