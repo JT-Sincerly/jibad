@@ -4,1153 +4,653 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD CHATS</title>
-
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #F3FAF5;
-    color: #18382A;
-    height: 100vh;
-    overflow: hidden;
-}
-
-.header {
-    background: linear-gradient(135deg, #1F4D30, #1B452C);
-    color: white;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.logo {
-    font-size: 21px;
-    font-weight: bold;
-}
-
-.header-actions {
-    display: flex;
-    gap: 9px;
-}
-
-.header-btn {
-    background: rgba(255,255,255,.15);
-    color: white;
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-size: 17px;
-}
-
-button {
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.app {
-    height: calc(100vh - 60px);
-    max-width: 1100px;
-    margin: auto;
-    display: flex;
-    background: white;
-}
-
-.sidebar {
-    width: 350px;
-    border-right: 1px solid #E2ECE5;
-    display: flex;
-    flex-direction: column;
-    background: #F7FCF9;
-}
-
-.sidebar-top {
-    padding: 15px;
-}
-
-.sidebar-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.sidebar-heading h2 {
-    font-size: 19px;
-}
-
-.new-chat {
-    background: #DDF5E3;
-    color: #1F4D30;
-    padding: 10px;
-    border-radius: 10px;
-    font-size: 18px;
-}
-
-.search {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #DDEBE1;
-    border-radius: 11px;
-    outline: none;
-    background: white;
-}
-
-.tabs {
-    display: flex;
-    gap: 7px;
-    margin-top: 13px;
-}
-
-.tab {
-    padding: 8px 13px;
-    border-radius: 20px;
-    background: #EAF4ED;
-    color: #486451;
-    font-size: 12px;
-}
-
-.tab.active {
-    background: #1F4D30;
-    color: white;
-}
-
-.contact-list {
-    flex: 1;
-    overflow-y: auto;
-}
-
-.contact {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 13px 15px;
-    cursor: pointer;
-    border-bottom: 1px solid #EEF3EF;
-}
-
-.contact:hover,
-.contact.active {
-    background: #E9F6EC;
-}
-
-.avatar {
-    width: 47px;
-    height: 47px;
-    border-radius: 50%;
-    background: #DDF5E3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    flex-shrink: 0;
-    position: relative;
-}
-
-.online-dot {
-    width: 11px;
-    height: 11px;
-    background: #2EBB62;
-    border: 2px solid white;
-    border-radius: 50%;
-    position: absolute;
-    bottom: 1px;
-    right: 0;
-}
-
-.contact-details {
-    flex: 1;
-    min-width: 0;
-}
-
-.contact-name {
-    font-weight: bold;
-    font-size: 13px;
-    display: flex;
-    justify-content: space-between;
-    gap: 5px;
-}
-
-.contact-preview {
-    color: #7B8981;
-    font-size: 11px;
-    margin-top: 6px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.contact-time {
-    color: #8B9890;
-    font-size: 10px;
-    font-weight: normal;
-}
-
-.unread {
-    background: #32824C;
-    color: white;
-    font-size: 10px;
-    padding: 3px 7px;
-    border-radius: 20px;
-    margin-top: 5px;
-    display: inline-block;
-}
-
-.chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    background: #F9FCFA;
-}
-
-.chat-header {
-    background: white;
-    padding: 12px 15px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border-bottom: 1px solid #E2ECE5;
-}
-
-.back-btn {
-    display: none;
-    background: #EAF4ED;
-    color: #1F4D30;
-    padding: 9px;
-    border-radius: 9px;
-}
-
-.chat-user {
-    flex: 1;
-}
-
-.chat-user h3 {
-    font-size: 14px;
-}
-
-.chat-user p {
-    font-size: 11px;
-    color: #32824C;
-    margin-top: 4px;
-}
-
-.chat-header-actions {
-    display: flex;
-    gap: 7px;
-}
-
-.chat-header-actions button {
-    background: #EAF4ED;
-    color: #1F4D30;
-    padding: 10px;
-    border-radius: 9px;
-    font-size: 15px;
-}
-
-.messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 18px 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.date-label {
-    text-align: center;
-    color: #849188;
-    font-size: 10px;
-    margin: 8px;
-}
-
-.message {
-    max-width: 80%;
-    padding: 11px 13px;
-    border-radius: 14px;
-    font-size: 13px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    position: relative;
-}
-
-.message.received {
-    background: white;
-    border: 1px solid #E2ECE5;
-    align-self: flex-start;
-    border-bottom-left-radius: 3px;
-}
-
-.message.sent {
-    background: #DDF5E3;
-    align-self: flex-end;
-    border-bottom-right-radius: 3px;
-}
-
-.message-time {
-    display: block;
-    text-align: right;
-    color: #839187;
-    font-size: 9px;
-    margin-top: 5px;
-}
-
-.message-image {
-    max-width: 100%;
-    max-height: 200px;
-    border-radius: 9px;
-    display: block;
-}
-
-.message audio {
-    max-width: 220px;
-}
-
-.chat-input-section {
-    background: white;
-    padding: 10px;
-    border-top: 1px solid #E2ECE5;
-}
-
-.attachment-preview {
-    display: none;
-    padding: 8px;
-    margin-bottom: 8px;
-    background: #EAF4ED;
-    border-radius: 9px;
-    font-size: 12px;
-}
-
-.input-row {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-}
-
-.input-action {
-    background: #EAF4ED;
-    color: #1F4D30;
-    border-radius: 50%;
-    width: 39px;
-    height: 39px;
-    font-size: 17px;
-    flex-shrink: 0;
-}
-
-.message-input {
-    flex: 1;
-    min-width: 0;
-    padding: 13px;
-    border: 1px solid #DDEBE1;
-    border-radius: 22px;
-    outline: none;
-}
-
-.send-btn {
-    background: #1F4D30;
-    color: white;
-    border-radius: 50%;
-    width: 42px;
-    height: 42px;
-    font-size: 17px;
-    flex-shrink: 0;
-}
-
-.emoji-picker {
-    display: none;
-    background: white;
-    border: 1px solid #E2ECE5;
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-    gap: 7px;
-}
-
-.emoji-picker button {
-    background: #F0F8F2;
-    padding: 7px;
-    border-radius: 8px;
-    font-size: 21px;
-}
-
-.empty-state {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 25px;
-}
-
-.empty-state .icon {
-    font-size: 65px;
-    margin-bottom: 15px;
-}
-
-.empty-state h2 {
-    font-size: 20px;
-    margin-bottom: 8px;
-}
-
-.empty-state p {
-    color: #849188;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.45);
-    z-index: 20;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.modal-content {
-    background: white;
-    width: 100%;
-    max-width: 380px;
-    padding: 20px;
-    border-radius: 17px;
-}
-
-.modal-content h3 {
-    margin-bottom: 14px;
-}
-
-.modal-content input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #DDEBE1;
-    border-radius: 10px;
-    margin: 8px 0;
-    outline: none;
-}
-
-.modal-buttons {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-}
-
-.modal-buttons button {
-    flex: 1;
-    padding: 12px;
-    border-radius: 10px;
-}
-
-.cancel-btn {
-    background: #EAF4ED;
-    color: #1F4D30;
-}
-
-.confirm-btn {
-    background: #1F4D30;
-    color: white;
-}
-
-.recording {
-    background: #FCE6E6 !important;
-    color: #C62828 !important;
-}
-
-@media(max-width:650px) {
-
-    .app {
-        height: calc(100vh - 58px);
-    }
-
-    .sidebar {
-        width: 100%;
-        border-right: none;
-    }
-
-    .chat-area {
-        display: none;
-        width: 100%;
-    }
-
-    .app.chat-open .sidebar {
-        display: none;
-    }
-
-    .app.chat-open .chat-area {
-        display: flex;
-    }
-
-    .back-btn {
-        display: block;
-    }
-
-    .message {
-        max-width: 88%;
-    }
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#F3FAF5;color:#18382A;height:100vh;overflow:hidden}
+button{border:0;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.6;cursor:not-allowed}
+.header{background:linear-gradient(135deg,#1F4D30,#1B452C);color:white;padding:16px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:21px;font-weight:bold}
+.header-actions{display:flex;gap:9px}
+.header-btn{background:rgba(255,255,255,.15);color:white;padding:9px 12px;border-radius:10px;font-size:17px}
+.app{height:calc(100vh - 60px);max-width:1100px;margin:auto;display:flex;background:white}
+.sidebar{width:350px;border-right:1px solid #E2ECE5;display:flex;flex-direction:column;background:#F7FCF9}
+.sidebar-top{padding:15px}
+.sidebar-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.sidebar-heading h2{font-size:19px}
+.new-chat{background:#DDF5E3;color:#1F4D30;padding:10px;border-radius:10px;font-size:18px}
+.search{width:100%;padding:13px;border:1px solid #DDEBE1;border-radius:11px;outline:none;background:white}
+.tabs{display:flex;gap:7px;margin-top:13px}
+.tab{padding:8px 13px;border-radius:20px;background:#EAF4ED;color:#486451;font-size:12px}
+.tab.active{background:#1F4D30;color:white}
+.contact-list{flex:1;overflow-y:auto}
+.contact{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer;border-bottom:1px solid #EEF3EF}
+.contact:hover,.contact.active{background:#E9F6EC}
+.avatar{width:47px;height:47px;border-radius:50%;background:#DDF5E3;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.contact-details{flex:1;min-width:0}
+.contact-name{font-weight:bold;font-size:13px;display:flex;justify-content:space-between;gap:5px}
+.contact-preview{color:#7B8981;font-size:11px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact-time{color:#8B9890;font-size:10px;font-weight:normal}
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0;background:#F9FCFA}
+.chat-header{background:white;padding:12px 15px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E2ECE5}
+.back-btn{display:none;background:#EAF4ED;color:#1F4D30;padding:9px;border-radius:9px}
+.chat-user{flex:1;min-width:0}
+.chat-user h3{font-size:14px}
+.chat-user p{font-size:11px;color:#32824C;margin-top:4px}
+.chat-header-actions{display:flex;gap:7px}
+.chat-header-actions button{background:#EAF4ED;color:#1F4D30;padding:10px;border-radius:9px;font-size:15px}
+.messages{flex:1;overflow-y:auto;padding:18px 13px;display:flex;flex-direction:column;gap:12px}
+.date-label{text-align:center;color:#849188;font-size:10px;margin:8px}
+.message{max-width:80%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.message.received{background:white;border:1px solid #E2ECE5;align-self:flex-start;border-bottom-left-radius:3px}
+.message.sent{background:#DDF5E3;align-self:flex-end;border-bottom-right-radius:3px}
+.message-time{display:block;text-align:right;color:#839187;font-size:9px;margin-top:5px}
+.chat-input-section{background:white;padding:10px;border-top:1px solid #E2ECE5}
+.input-row{display:flex;gap:7px;align-items:center}
+.input-action{background:#EAF4ED;color:#1F4D30;border-radius:50%;width:39px;height:39px;font-size:17px;flex-shrink:0}
+.message-input{flex:1;min-width:0;padding:13px;border:1px solid #DDEBE1;border-radius:22px;outline:none}
+.send-btn{background:#1F4D30;color:white;border-radius:50%;width:42px;height:42px;font-size:17px;flex-shrink:0}
+.emoji-picker{display:none;background:white;border:1px solid #E2ECE5;border-radius:12px;padding:10px;margin-bottom:8px;flex-wrap:wrap;gap:7px}
+.emoji-picker button{background:#F0F8F2;padding:7px;border-radius:8px;font-size:21px}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px}
+.empty-state .icon{font-size:65px;margin-bottom:15px}
+.empty-state h2{font-size:20px;margin-bottom:8px}
+.empty-state p{color:#849188;font-size:13px;line-height:1.6}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:center;justify-content:center;padding:20px}
+.modal-content{background:white;width:100%;max-width:380px;padding:20px;border-radius:17px}
+.modal-content h3{margin-bottom:14px}
+.modal-content input{width:100%;padding:13px;border:1px solid #DDEBE1;border-radius:10px;margin:8px 0;outline:none}
+.modal-buttons{display:flex;gap:8px;margin-top:12px}
+.modal-buttons button{flex:1;padding:12px;border-radius:10px}
+.cancel-btn{background:#EAF4ED;color:#1F4D30}
+.confirm-btn{background:#1F4D30;color:white}
+.status{padding:15px;text-align:center;color:#617568;font-size:12px;line-height:1.6}
+@media(max-width:650px){
+.app{height:calc(100vh - 58px)}
+.sidebar{width:100%;border-right:none}
+.chat-area{display:none;width:100%}
+.app.chat-open .sidebar{display:none}
+.app.chat-open .chat-area{display:flex}
+.back-btn{display:block}
+.message{max-width:88%}
 }
 </style>
 </head>
-
 <body>
 
 <header class="header">
-
-    <div class="logo">JIBAD CHATS</div>
-
-    <div class="header-actions">
-        <button class="header-btn" onclick="openNewChat()">✏️</button>
-        <button class="header-btn" onclick="showProfile()">👤</button>
-    </div>
-
+<div class="logo">JIBAD CHATS</div>
+<div class="header-actions">
+<button class="header-btn" type="button" onclick="openNewChat()">✏️</button>
+<button class="header-btn" type="button" onclick="showProfile()">👤</button>
+</div>
 </header>
 
-
 <div class="app" id="app">
-
-    <!-- CONTACT SIDEBAR -->
-
-    <aside class="sidebar">
-
-        <div class="sidebar-top">
-
-            <div class="sidebar-heading">
-                <h2>Messages</h2>
-
-                <button class="new-chat" onclick="openNewChat()">
-                    ✏️
-                </button>
-            </div>
-
-            <input
-                class="search"
-                id="searchInput"
-                placeholder="Search chats or JIBAD ID..."
-                oninput="searchChats()"
-            >
-
-            <div class="tabs">
-
-                <button class="tab active" onclick="filterChats('all',this)">
-                    All
-                </button>
-
-                <button class="tab" onclick="filterChats('unread',this)">
-                    Unread
-                </button>
-
-                <button class="tab" onclick="filterChats('online',this)">
-                    Online
-                </button>
-
-            </div>
-
-        </div>
-
-        <div class="contact-list" id="contactList"></div>
-
-    </aside>
-
-
-    <!-- CHAT AREA -->
-
-    <section class="chat-area" id="chatArea">
-
-        <div class="empty-state">
-
-            <div class="icon">💬</div>
-
-            <h2>Welcome to JIBAD Chats</h2>
-
-            <p>
-                Select a conversation to start chatting,
-                or create a new conversation.
-            </p>
-
-            <button
-                class="confirm-btn"
-                style="padding:13px 20px;border-radius:10px;margin-top:18px;"
-                onclick="openNewChat()"
-            >
-                Start New Chat
-            </button>
-
-        </div>
-
-    </section>
-
+<aside class="sidebar">
+<div class="sidebar-top">
+<div class="sidebar-heading">
+<h2>Messages</h2>
+<button class="new-chat" type="button" onclick="openNewChat()">✏️</button>
 </div>
+<input class="search" id="searchInput" placeholder="Search chats or JIBAD ID..." oninput="searchChats()">
+<div class="tabs">
+<button class="tab active" type="button" onclick="filterChats('all',this)">All</button>
+<button class="tab" type="button" onclick="filterChats('unread',this)">Unread</button>
+<button class="tab" type="button" onclick="filterChats('online',this)">Online</button>
+</div>
+</div>
+<div class="contact-list" id="contactList">
+<div class="status">Connecting to JIBAD Chats...</div>
+</div>
+</aside>
 
-
-<!-- NEW CHAT MODAL -->
+<section class="chat-area" id="chatArea">
+<div class="empty-state">
+<div class="icon">💬</div>
+<h2>Welcome to JIBAD Chats</h2>
+<p>Select a conversation to start chatting, or create a new conversation.</p>
+<button class="confirm-btn" style="padding:13px 20px;border-radius:10px;margin-top:18px" onclick="openNewChat()">Start New Chat</button>
+</div>
+</section>
+</div>
 
 <div class="modal" id="newChatModal">
-
-    <div class="modal-content">
-
-        <h3>Start a New Chat</h3>
-
-        <p style="font-size:12px;color:#7B8981;">
-            Enter a person's JIBAD ID.
-        </p>
-
-        <input
-            id="newChatId"
-            placeholder="Enter JIBAD ID"
-        >
-
-        <div class="modal-buttons">
-
-            <button class="cancel-btn" onclick="closeNewChat()">
-                Cancel
-            </button>
-
-            <button class="confirm-btn" onclick="createNewChat()">
-                Continue
-            </button>
-
-        </div>
-
-    </div>
-
+<div class="modal-content">
+<h3>Start a New Chat</h3>
+<p style="font-size:12px;color:#7B8981">Enter a person's JIBAD ID.</p>
+<input id="newChatId" placeholder="Enter JIBAD ID" autocomplete="off">
+<div id="modalStatus" style="font-size:12px;color:#617568;margin-top:5px"></div>
+<div class="modal-buttons">
+<button class="cancel-btn" onclick="closeNewChat()">Cancel</button>
+<button class="confirm-btn" id="continueBtn" onclick="createNewChat()">Continue</button>
+</div>
+</div>
 </div>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+"use strict";
 
-const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
+const SUPABASE_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+let supabaseClient=null;
+let currentUser=null;
+let currentProfile=null;
+let contacts=[];
+let activeChat=null;
+let currentFilter="all";
+let messageSubscription=null;
+let loading=false;
+
+function showStatus(message,isError=false){
+const list=document.getElementById("contactList");
+if(list) list.innerHTML=`<div class="status" style="color:${isError?"#C62828":"#617568"}">${escapeHTML(message)}</div>`;
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+function getTime(value){
+return new Date(value).toLocaleTimeString([],{
+hour:"2-digit",minute:"2-digit"
+});
+}
+
+function getDisplayName(profile){
+return profile.full_name||profile.username||profile.jibad_id||"JIBAD User";
+}
+
+function getAvatar(profile){
+if(profile.avatar_url){
+return `<img src="${escapeHTML(profile.avatar_url)}" alt="">`;
+}
+return "👤";
+}
+
+function openNewChat(){
+if(!currentUser){
+alert("Please log in to your JIBAD account first.");
+return;
+}
+document.getElementById("newChatModal").style.display="flex";
+document.getElementById("modalStatus").textContent="";
+document.getElementById("newChatId").focus();
+}
+
+function closeNewChat(){
+document.getElementById("newChatModal").style.display="none";
+}
+
+function showProfile(){
+location.href="profile.html";
+}
+
+function searchChats(){
+renderContacts();
+}
+
+function filterChats(filter,button){
+currentFilter=filter;
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+button.classList.add("active");
+renderContacts();
+}
+
+function getOtherUser(conversation){
+return conversation.user_one===currentUser.id
+?conversation.user_two:conversation.user_one;
+}
+
+async function initializeChat(){
+showStatus("Connecting to JIBAD...");
+
+try{
+if(!window.supabase||!window.supabase.createClient){
+throw new Error("Supabase library did not load. Check your internet connection and reload the page.");
+}
+
+supabaseClient=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-let currentUser = null;
-let currentProfile = null;
-let contacts = [];
-let activeChat = null;
-let currentFilter = "all";
-let messageSubscription = null;
-let recorder = null;
-let audioChunks = [];
+const {data,error}=await supabaseClient.auth.getUser();
 
-async function initializeChat() {
-    const { data, error } = await supabase.auth.getUser();
+if(error) throw error;
 
-    if (error || !data.user) {
-        document.getElementById("chatArea").innerHTML = `
-            <div class="empty-state">
-                <div class="icon">🔐</div>
-                <h2>Login Required</h2>
-                <p>Please log in to your JIBAD account to use JIBAD Chats.</p>
-                <button class="confirm-btn"
-                    style="padding:13px 20px;border-radius:10px;margin-top:18px"
-                    onclick="location.href='auth.html'">
-                    Login to JIBAD
-                </button>
-            </div>`;
-        return;
-    }
-
-    currentUser = data.user;
-
-    const result = await supabase
-        .from("profiles")
-        .select("id,jibad_id,full_name,username,avatar_url,account_status,country_code")
-        .eq("id", currentUser.id)
-        .single();
-
-    if (result.error || !result.data) {
-        alert("Your JIBAD profile could not be loaded.");
-        return;
-    }
-
-    currentProfile = result.data;
-
-    document.querySelector(".logo").textContent =
-        "JIBAD CHATS";
-
-    await loadConversations();
-    renderContacts();
+if(!data.user){
+document.getElementById("chatArea").innerHTML=`
+<div class="empty-state">
+<div class="icon">🔐</div>
+<h2>Login Required</h2>
+<p>Please log in to your JIBAD account to use JIBAD Chats.</p>
+<button class="confirm-btn" style="padding:13px 20px;border-radius:10px;margin-top:18px" onclick="location.href='auth.html'">Login to JIBAD</button>
+</div>`;
+showStatus("Please log in to access your conversations.");
+return;
 }
 
-function escapeHTML(value) {
-    return String(value || "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
+currentUser=data.user;
+
+const {data:profile,error:profileError}=await supabaseClient
+.from("profiles")
+.select("id,jibad_id,full_name,username,avatar_url,account_status,country_code")
+.eq("id",currentUser.id)
+.single();
+
+if(profileError) throw profileError;
+if(!profile) throw new Error("Your JIBAD profile was not found.");
+
+currentProfile=profile;
+
+await loadConversations();
+
+}catch(error){
+console.error("JIBAD CHAT INITIALIZATION ERROR:",error);
+showStatus("Unable to load chats: "+(error.message||"Unknown error"),true);
+
+document.getElementById("chatArea").innerHTML=`
+<div class="empty-state">
+<div class="icon">⚠️</div>
+<h2>Chat Loading Error</h2>
+<p>${escapeHTML(error.message||"Something went wrong.")}</p>
+<button class="confirm-btn" style="padding:13px 20px;border-radius:10px;margin-top:18px" onclick="initializeChat()">Try Again</button>
+</div>`;
+}
 }
 
-function getTime(value = new Date()) {
-    return new Date(value).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
+async function loadConversations(){
+showStatus("Loading your conversations...");
+
+const {data,error}=await supabaseClient
+.from("conversations")
+.select("*")
+.or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`);
+
+if(error) throw error;
+
+contacts=[];
+
+for(const conversation of data||[]){
+const otherId=getOtherUser(conversation);
+
+const {data:profile,error:profileError}=await supabaseClient
+.from("profiles")
+.select("id,jibad_id,full_name,username,avatar_url,account_status")
+.eq("id",otherId)
+.single();
+
+if(profileError||!profile) continue;
+
+const {data:messages,error:messageError}=await supabaseClient
+.from("messages")
+.select("*")
+.eq("conversation_id",conversation.id)
+.order("created_at",{ascending:true});
+
+if(messageError) console.error(messageError);
+
+contacts.push({
+id:profile.id,
+jibad_id:profile.jibad_id,
+name:getDisplayName(profile),
+avatar:getAvatar(profile),
+profile,
+conversation_id:conversation.id,
+online:false,
+unread:0,
+messages:(messages||[]).map(m=>({
+id:m.id,
+type:m.sender_id===currentUser.id?"sent":"received",
+text:m.body,
+time:getTime(m.created_at)
+}))
+});
 }
 
-function getDisplayName(profile) {
-    return profile.full_name ||
-        profile.username ||
-        profile.jibad_id;
+renderContacts();
 }
 
-function getAvatar(profile) {
-    if (profile.avatar_url) {
-        return `<img src="${escapeHTML(profile.avatar_url)}"
-            style="width:100%;height:100%;object-fit:cover;border-radius:50%"
-            onerror="this.style.display='none'">`;
-    }
+function renderContacts(){
+const list=document.getElementById("contactList");
+if(!list)return;
 
-    return "👤";
+list.innerHTML="";
+
+const query=document.getElementById("searchInput").value.trim().toLowerCase();
+
+let filtered=contacts.filter(contact=>{
+if(currentFilter==="unread"&&contact.unread===0)return false;
+if(currentFilter==="online"&&!contact.online)return false;
+
+return contact.name.toLowerCase().includes(query)||
+(contact.jibad_id||"").toLowerCase().includes(query);
+});
+
+if(!filtered.length){
+list.innerHTML=`<div class="status">${contacts.length?"No matching conversations.":"No conversations yet.<br>Tap ✏️ to start a chat using a JIBAD ID."}</div>`;
+return;
 }
 
-function getOtherUser(conversation) {
-    return conversation.user_one === currentUser.id
-        ? conversation.user_two
-        : conversation.user_one;
+filtered.forEach(contact=>{
+const last=contact.messages[contact.messages.length-1];
+
+const item=document.createElement("div");
+item.className="contact"+(activeChat===contact.conversation_id?" active":"");
+item.innerHTML=`
+<div class="avatar">${contact.avatar}</div>
+<div class="contact-details">
+<div class="contact-name">
+<span>${escapeHTML(contact.name)}</span>
+<span class="contact-time">${last?escapeHTML(last.time):""}</span>
+</div>
+<div class="contact-preview">${last?escapeHTML(last.text):"Start a conversation"}</div>
+</div>`;
+
+item.addEventListener("click",()=>openChat(contact.conversation_id));
+list.appendChild(item);
+});
 }
 
-async function loadConversations() {
-    const { data, error } = await supabase
-        .from("conversations")
-        .select("*")
-        .or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`);
+async function createNewChat(){
+if(loading)return;
 
-    if (error) {
-        console.error(error);
-        alert("Could not load your conversations.");
-        return;
-    }
+const input=document.getElementById("newChatId");
+const status=document.getElementById("modalStatus");
+const button=document.getElementById("continueBtn");
+const jibadId=input.value.trim().toUpperCase();
 
-    contacts = [];
-
-    for (const conversation of data || []) {
-        const otherId = getOtherUser(conversation);
-
-        const { data: profile, error: profileError } = await supabase
-            .from("profiles")
-            .select("id,jibad_id,full_name,username,avatar_url,account_status")
-            .eq("id", otherId)
-            .single();
-
-        if (profileError || !profile) continue;
-
-        const { data: messages } = await supabase
-            .from("messages")
-            .select("*")
-            .eq("conversation_id", conversation.id)
-            .order("created_at", { ascending: true });
-
-        contacts.push({
-            id: profile.id,
-            jibad_id: profile.jibad_id,
-            name: getDisplayName(profile),
-            avatar: getAvatar(profile),
-            profile: profile,
-            conversation_id: conversation.id,
-            online: false,
-            unread: 0,
-            messages: (messages || []).map(message => ({
-                id: message.id,
-                type: message.sender_id === currentUser.id
-                    ? "sent" : "received",
-                text: message.body,
-                time: getTime(message.created_at)
-            }))
-        });
-    }
-
-    renderContacts();
+if(!jibadId){
+status.textContent="Please enter a JIBAD ID.";
+return;
 }
 
-function renderContacts() {
-    const list = document.getElementById("contactList");
-    list.innerHTML = "";
-
-    let filtered = contacts.filter(contact => {
-        if (currentFilter === "unread" && contact.unread === 0)
-            return false;
-        if (currentFilter === "online" && !contact.online)
-            return false;
-        return true;
-    });
-
-    const query = document.getElementById("searchInput").value
-        .toLowerCase();
-
-    filtered = filtered.filter(contact =>
-        contact.name.toLowerCase().includes(query) ||
-        contact.jibad_id.toLowerCase().includes(query)
-    );
-
-    if (!filtered.length) {
-        list.innerHTML = `
-            <p style="padding:25px;text-align:center;color:#849188;font-size:13px">
-                No conversations yet.
-                Start a new chat using someone's JIBAD ID.
-            </p>`;
-        return;
-    }
-
-    filtered.forEach(contact => {
-        const last = contact.messages[contact.messages.length - 1];
-
-        const item = document.createElement("div");
-        item.className = "contact" +
-            (activeChat === contact.conversation_id ? " active" : "");
-
-        item.onclick = () => openChat(contact.conversation_id);
-
-        item.innerHTML = `
-            <div class="avatar">${contact.avatar}</div>
-            <div class="contact-details">
-                <div class="contact-name">
-                    <span>${escapeHTML(contact.name)}</span>
-                    <span class="contact-time">
-                        ${last ? escapeHTML(last.time) : ""}
-                    </span>
-                </div>
-                <div class="contact-preview">
-                    ${last ? escapeHTML(last.text) : "Start a conversation"}
-                </div>
-            </div>`;
-        list.appendChild(item);
-    });
+if(!currentUser||!supabaseClient){
+status.textContent="Your session is not ready. Please reload the page.";
+return;
 }
 
-function filterChats(filter, button) {
-    currentFilter = filter;
+loading=true;
+button.disabled=true;
+button.textContent="Searching...";
+status.textContent="Finding JIBAD account...";
 
-    document.querySelectorAll(".tab").forEach(tab =>
-        tab.classList.remove("active")
-    );
+try{
+const {data:profile,error}=await supabaseClient
+.from("profiles")
+.select("id,jibad_id,full_name,username,avatar_url,account_status")
+.eq("jibad_id",jibadId)
+.maybeSingle();
 
-    button.classList.add("active");
-    renderContacts();
+if(error)throw error;
+if(!profile)throw new Error("No JIBAD account found with that ID.");
+if(profile.id===currentUser.id)throw new Error("You cannot chat with yourself.");
+
+if(profile.account_status&&profile.account_status.toLowerCase()!=="active"){
+throw new Error("This JIBAD account is not currently active.");
 }
 
-function searchChats() {
-    renderContacts();
+const ids=[currentUser.id,profile.id].sort();
+
+status.textContent="Checking existing conversations...";
+
+let {data:conversation,error:findError}=await supabaseClient
+.from("conversations")
+.select("*")
+.eq("user_one",ids[0])
+.eq("user_two",ids[1])
+.maybeSingle();
+
+if(findError)throw findError;
+
+if(!conversation){
+status.textContent="Creating conversation...";
+
+const {data:created,error:createError}=await supabaseClient
+.from("conversations")
+.insert({
+user_one:ids[0],
+user_two:ids[1]
+})
+.select()
+.single();
+
+if(createError){
+const retry=await supabaseClient
+.from("conversations")
+.select("*")
+.eq("user_one",ids[0])
+.eq("user_two",ids[1])
+.maybeSingle();
+
+if(retry.error||!retry.data)throw createError;
+conversation=retry.data;
+}else{
+conversation=created;
+}
 }
 
-async function createNewChat() {
-    const input = document.getElementById("newChatId");
-    const jibadId = input.value.trim().toUpperCase();
+input.value="";
+closeNewChat();
 
-    if (!jibadId) {
-        alert("Enter a JIBAD ID.");
-        return;
-    }
+await loadConversations();
+openChat(conversation.id);
 
-    if (!currentUser) {
-        alert("Please log in first.");
-        return;
-    }
-
-    const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("id,jibad_id,full_name,username,avatar_url,account_status")
-        .eq("jibad_id", jibadId)
-        .maybeSingle();
-
-    if (error || !profile) {
-        alert("No JIBAD account found with that ID.");
-        return;
-    }
-
-    if (profile.id === currentUser.id) {
-        alert("You cannot start a chat with yourself.");
-        return;
-    }
-
-    if (profile.account_status &&
-        profile.account_status.toLowerCase() !== "active") {
-        alert("This JIBAD account is not currently active.");
-        return;
-    }
-
-    const ids = [currentUser.id, profile.id].sort();
-
-    let { data: conversation, error: findError } = await supabase
-        .from("conversations")
-        .select("*")
-        .eq("user_one", ids[0])
-        .eq("user_two", ids[1])
-        .maybeSingle();
-
-    if (findError) {
-        alert("Could not check existing conversations.");
-        return;
-    }
-
-    if (!conversation) {
-        const { data: created, error: createError } = await supabase
-            .from("conversations")
-            .insert({
-                user_one: ids[0],
-                user_two: ids[1]
-            })
-            .select()
-            .single();
-
-        if (createError) {
-            // Another request may have created the same conversation.
-            const retry = await supabase
-                .from("conversations")
-                .select("*")
-                .eq("user_one", ids[0])
-                .eq("user_two", ids[1])
-                .maybeSingle();
-
-            if (retry.error || !retry.data) {
-                console.error(createError);
-                alert("Could not create the conversation. Check your database permissions.");
-                return;
-            }
-
-            conversation = retry.data;
-        } else {
-            conversation = created;
-        }
-    }
-
-    input.value = "";
-    closeNewChat();
-
-    await loadConversations();
-    openChat(conversation.id);
+}catch(error){
+console.error("NEW CHAT ERROR:",error);
+status.textContent=error.message||"Could not create conversation.";
+}finally{
+loading=false;
+button.disabled=false;
+button.textContent="Continue";
+}
 }
 
-function openNewChat() {
-    document.getElementById("newChatModal").style.display = "flex";
+function openChat(conversationId){
+const contact=contacts.find(c=>c.conversation_id===conversationId);
+if(!contact)return;
+
+activeChat=conversationId;
+
+if(messageSubscription){
+supabaseClient.removeChannel(messageSubscription);
+messageSubscription=null;
 }
 
-function closeNewChat() {
-    document.getElementById("newChatModal").style.display = "none";
+document.getElementById("app").classList.add("chat-open");
+
+document.getElementById("chatArea").innerHTML=`
+<div class="chat-header">
+<button class="back-btn" onclick="backToChats()">←</button>
+<div class="avatar">${contact.avatar}</div>
+<div class="chat-user">
+<h3>${escapeHTML(contact.name)}</h3>
+<p>${escapeHTML(contact.jibad_id)}</p>
+</div>
+<div class="chat-header-actions">
+<button onclick="startCall('voice')">📞</button>
+<button onclick="startCall('video')">📹</button>
+<button onclick="showContactInfo()">⋮</button>
+</div>
+</div>
+
+<div class="messages" id="messages">
+<div class="date-label">MESSAGES</div>
+</div>
+
+<div class="chat-input-section">
+<div class="emoji-picker" id="emojiPicker">
+${["😀","😂","❤️","🔥","😍","👍","🙏","🥳","😭","💚"].map(e=>`<button onclick="insertEmoji('${e}')">${e}</button>`).join("")}
+</div>
+<div class="input-row">
+<button class="input-action" onclick="toggleEmoji()">😊</button>
+<input class="message-input" id="messageInput" placeholder="Write a message..." maxlength="2000" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}">
+<button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+</div>
+</div>`;
+
+renderMessages();
+renderContacts();
+subscribeToMessages(conversationId);
+document.getElementById("messageInput").focus();
 }
 
-function openChat(conversationId) {
-    const contact = contacts.find(
-        item => item.conversation_id === conversationId
-    );
+function renderMessages(){
+const contact=contacts.find(c=>c.conversation_id===activeChat);
+const box=document.getElementById("messages");
 
-    if (!contact) return;
+if(!contact||!box)return;
 
-    activeChat = conversationId;
-    document.getElementById("app").classList.add("chat-open");
+box.innerHTML='<div class="date-label">MESSAGES</div>';
 
-    document.getElementById("chatArea").innerHTML = `
-        <div class="chat-header">
-            <button class="back-btn" onclick="backToChats()">←</button>
-            <div class="avatar">${contact.avatar}</div>
-            <div class="chat-user">
-                <h3>${escapeHTML(contact.name)}</h3>
-                <p>${escapeHTML(contact.jibad_id)}</p>
-            </div>
-            <div class="chat-header-actions">
-                <button onclick="startCall('voice')">📞</button>
-                <button onclick="startCall('video')">📹</button>
-                <button onclick="showContactInfo()">⋮</button>
-            </div>
-        </div>
+contact.messages.forEach(message=>{
+const row=document.createElement("div");
+row.className="message "+message.type;
+row.textContent=message.text;
 
-        <div class="messages" id="messages">
-            <div class="date-label">MESSAGES</div>
-        </div>
+const time=document.createElement("span");
+time.className="message-time";
+time.textContent=message.time+(message.type==="sent"?" ✓":"");
 
-        <div class="chat-input-section">
-            <div class="emoji-picker" id="emojiPicker">
-                ${["😀","😂","❤️","🔥","😍","👍","🙏","🥳","😭","💚"]
-                    .map(emoji => `<button onclick="insertEmoji('${emoji}')">${emoji}</button>`)
-                    .join("")}
-            </div>
+row.appendChild(time);
+box.appendChild(row);
+});
 
-            <div class="input-row">
-                <button class="input-action" onclick="toggleEmoji()">😊</button>
-                <input class="message-input" id="messageInput"
-                    placeholder="Write a message..."
-                    maxlength="2000"
-                    onkeydown="if(event.key==='Enter')sendMessage()">
-                <button class="send-btn" onclick="sendMessage()">➤</button>
-            </div>
-        </div>`;
-
-    renderMessages();
-    renderContacts();
-    subscribeToMessages(conversationId);
+box.scrollTop=box.scrollHeight;
 }
 
-function renderMessages() {
-    const contact = contacts.find(
-        item => item.conversation_id === activeChat
-    );
+async function sendMessage(){
+const input=document.getElementById("messageInput");
+const button=document.getElementById("sendBtn");
 
-    const box = document.getElementById("messages");
+if(!input||!activeChat)return;
 
-    if (!contact || !box) return;
+const body=input.value.trim();
+if(!body)return;
 
-    box.innerHTML = '<div class="date-label">MESSAGES</div>';
+input.disabled=true;
+button.disabled=true;
 
-    contact.messages.forEach(message => {
-        const row = document.createElement("div");
-        row.className = "message " + message.type;
-        row.textContent = message.text;
+try{
+const {error}=await supabaseClient
+.from("messages")
+.insert({
+conversation_id:activeChat,
+sender_id:currentUser.id,
+body
+});
 
-        const time = document.createElement("span");
-        time.className = "message-time";
-        time.textContent = message.time +
-            (message.type === "sent" ? " ✓" : "");
+if(error)throw error;
 
-        row.appendChild(time);
-        box.appendChild(row);
-    });
+input.value="";
+await loadMessages(activeChat);
 
-    box.scrollTop = box.scrollHeight;
+}catch(error){
+console.error("SEND MESSAGE ERROR:",error);
+alert("Message could not be sent: "+error.message);
+}finally{
+input.disabled=false;
+button.disabled=false;
+input.focus();
+}
 }
 
-async function sendMessage() {
-    const input = document.getElementById("messageInput");
-    if (!input || !activeChat) return;
+async function loadMessages(conversationId){
+const {data,error}=await supabaseClient
+.from("messages")
+.select("*")
+.eq("conversation_id",conversationId)
+.order("created_at",{ascending:true});
 
-    const body = input.value.trim();
-    if (!body) return;
-
-    input.disabled = true;
-
-    const { error } = await supabase
-        .from("messages")
-        .insert({
-            conversation_id: activeChat,
-            sender_id: currentUser.id,
-            body: body
-        });
-
-    input.disabled = false;
-
-    if (error) {
-        console.error(error);
-        alert("Message could not be sent.");
-        return;
-    }
-
-    input.value = "";
-    await loadMessages(activeChat);
+if(error){
+console.error(error);
+return;
 }
 
-async function loadMessages(conversationId) {
-    const { data, error } = await supabase
-        .from("messages")
-        .select("*")
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true });
+const contact=contacts.find(c=>c.conversation_id===conversationId);
+if(!contact)return;
 
-    if (error) {
-        console.error(error);
-        return;
-    }
+contact.messages=(data||[]).map(m=>({
+id:m.id,
+type:m.sender_id===currentUser.id?"sent":"received",
+text:m.body,
+time:getTime(m.created_at)
+}));
 
-    const contact = contacts.find(
-        item => item.conversation_id === conversationId
-    );
-
-    if (!contact) return;
-
-    contact.messages = (data || []).map(message => ({
-        id: message.id,
-        type: message.sender_id === currentUser.id
-            ? "sent" : "received",
-        text: message.body,
-        time: getTime(message.created_at)
-    }));
-
-    if (activeChat === conversationId) {
-        renderMessages();
-    }
-
-    renderContacts();
+if(activeChat===conversationId)renderMessages();
+renderContacts();
 }
 
-function subscribeToMessages(conversationId) {
-    if (messageSubscription) {
-        supabase.removeChannel(messageSubscription);
-    }
-
-    messageSubscription = supabase
-        .channel("chat-" + conversationId)
-        .on(
-            "postgres_changes",
-            {
-                event: "INSERT",
-                schema: "public",
-                table: "messages",
-                filter: "conversation_id=eq." + conversationId
-            },
-            () => loadMessages(conversationId)
-        )
-        .subscribe();
+function subscribeToMessages(conversationId){
+messageSubscription=supabaseClient
+.channel("jibad-chat-"+conversationId)
+.on("postgres_changes",{
+event:"INSERT",
+schema:"public",
+table:"messages",
+filter:"conversation_id=eq."+conversationId
+},payload=>{
+loadMessages(conversationId);
+})
+.subscribe(status=>{
+console.log("JIBAD realtime status:",status);
+});
 }
 
-function backToChats() {
-    if (messageSubscription) {
-        supabase.removeChannel(messageSubscription);
-        messageSubscription = null;
-    }
-
-    activeChat = null;
-    document.getElementById("app").classList.remove("chat-open");
-    renderContacts();
+function backToChats(){
+if(messageSubscription){
+supabaseClient.removeChannel(messageSubscription);
+messageSubscription=null;
 }
 
-function toggleEmoji() {
-    const picker = document.getElementById("emojiPicker");
-    picker.style.display =
-        picker.style.display === "flex" ? "none" : "flex";
+activeChat=null;
+document.getElementById("app").classList.remove("chat-open");
+renderContacts();
 }
 
-function insertEmoji(emoji) {
-    const input = document.getElementById("messageInput");
-    if (!input) return;
-    input.value += emoji;
-    input.focus();
+function toggleEmoji(){
+const picker=document.getElementById("emojiPicker");
+if(!picker)return;
+picker.style.display=picker.style.display==="flex"?"none":"flex";
 }
 
-function startCall(type) {
-    alert(type === "voice"
-        ? "JIBAD voice calling is not connected yet."
-        : "JIBAD video calling is not connected yet.");
+function insertEmoji(emoji){
+const input=document.getElementById("messageInput");
+if(!input)return;
+input.value+=emoji;
+input.focus();
 }
 
-function showContactInfo() {
-    const contact = contacts.find(
-        item => item.conversation_id === activeChat
-    );
-
-    if (!contact) return;
-
-    alert(
-        "Name: " + contact.name +
-        "\nJIBAD ID: " + contact.jibad_id
-    );
+function startCall(type){
+alert(type==="voice"?"JIBAD voice calling is not connected yet.":"JIBAD video calling is not connected yet.");
 }
 
-function showProfile() {
-    location.href = "profile.html";
+function showContactInfo(){
+const contact=contacts.find(c=>c.conversation_id===activeChat);
+if(!contact)return;
+
+alert("Name: "+contact.name+"\nJIBAD ID: "+contact.jibad_id);
 }
+
+window.addEventListener("error",event=>{
+console.error("JIBAD PAGE ERROR:",event.message);
+});
+
+window.addEventListener("unhandledrejection",event=>{
+console.error("JIBAD ASYNC ERROR:",event.reason);
+});
+
+document.getElementById("newChatModal").addEventListener("click",event=>{
+if(event.target.id==="newChatModal")closeNewChat();
+});
 
 initializeChat();
 </script>
-
 </body>
 </html>
