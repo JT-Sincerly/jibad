@@ -800,23 +800,20 @@ async function executeQuote(quote, expectedChainId) {
 
         } catch (error) {
 
-        console.error(
-            "JIBAD SIMULATION ERROR:",
-            error
-        );
+    console.error("JIBAD SIMULATION ERROR:", error);
 
-        const reason =
-            error?.shortMessage ||
-            error?.reason ||
-            error?.info?.error?.message ||
-            error?.data?.message ||
-            error?.message ||
-            "Unknown blockchain error";
+    const reason =
+        error?.shortMessage ||
+        error?.reason ||
+        error?.info?.error?.message ||
+        error?.data?.message ||
+        error?.message ||
+        JSON.stringify(error);
 
-        throw new Error(
-            "Swap simulation failed: " + reason
-        );
-    }
+    throw new Error(
+        "JIBAD BLOCKCHAIN ERROR: " + reason
+    );
+}
 
     // ==================================
     // SEND TRANSACTION
