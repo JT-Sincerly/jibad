@@ -28,23 +28,19 @@ header {
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
 }
 
-.logo img {
-  display: block;
-  width: 220px;
-  height: 75px;
-  object-fit: contain;
-}
-
-@media (max-width: 480px) {
-  .logo img {
-    width: 180px;
-    height: 65px;
-  }
+.brand-logo {
+    width:100px;
+    height:100px;
+    object-fit:cover;
+    object-position:center;
+    margin-right:18px;
+    mix-blend-mode:screen;
+    flex-shrink:0;
 }
 
 .back {
@@ -299,10 +295,6 @@ footer {
     .heading h1 {
         font-size:23px;
     }
-
-    .logo img {
-        width:180px;
-    }
 }
 </style>
 </head>
@@ -311,7 +303,9 @@ footer {
 
 <header>
     <div class="logo">
-        <img src="/jibad-logo.png.PNG" alt="JIBAD Logo">
+        <img src="/jibad-logo.png.PNG"
+             alt="JIBAD Logo"
+             class="brand-logo">
     </div>
 
     <a href="wallet.html" class="back">← Back to Wallet</a>
@@ -333,8 +327,6 @@ footer {
     <button class="tab" id="bridgeTab"
         onclick="showTab('bridge')">Bridge</button>
 </div>
-
-<!-- SWAP -->
 
 <div id="swapSection">
 
@@ -374,9 +366,7 @@ footer {
     </div>
 
     <div class="quote-box" id="swapQuote">
-
         <div class="quote-title">LIVE SWAP QUOTE</div>
-
         <div class="quote-output" id="swapQuoteOutput">--</div>
 
         <div class="quote-row">
@@ -402,7 +392,6 @@ footer {
         <div class="small">
             Estimates can change before transaction execution.
         </div>
-
     </div>
 
     <button class="wallet-button" id="swapButton"
@@ -417,8 +406,6 @@ footer {
     </div>
 
 </div>
-
-<!-- BRIDGE -->
 
 <div id="bridgeSection" class="hidden">
 
@@ -461,9 +448,7 @@ footer {
     </div>
 
     <div class="quote-box" id="bridgeQuote">
-
         <div class="quote-title">LIVE BRIDGE QUOTE</div>
-
         <div class="quote-output" id="bridgeQuoteOutput">--</div>
 
         <div class="quote-row">
@@ -489,7 +474,6 @@ footer {
         <div class="small">
             This is an estimate only. No funds have been transferred.
         </div>
-
     </div>
 
     <button class="wallet-button" id="bridgeButton"
@@ -528,7 +512,6 @@ footer {
 <script src="/wallet.js"></script>
 
 <script>
-
 const API = "/api/blockchain";
 
 let chains = [];
@@ -540,14 +523,9 @@ let activeTab = "swap";
 
 const $ = id => document.getElementById(id);
 
-// ===================================
-// STATUS
-// ===================================
-
 function setStatus(message,error=false) {
     $("status").textContent = message;
-    $("status").style.color =
-        error ? "#ff8888" : "#35d49a";
+    $("status").style.color = error ? "#ff8888" : "#35d49a";
 }
 
 async function apiRequest(url) {
@@ -561,10 +539,6 @@ async function apiRequest(url) {
     return data;
 }
 
-// ===================================
-// BUTTON STATE
-// ===================================
-
 function updateActionButtons() {
     const connected = Boolean(walletAddress);
 
@@ -576,10 +550,6 @@ function updateActionButtons() {
         ? "Get Bridge Quote"
         : "Connect Wallet & Get Quote";
 }
-
-// ===================================
-// TABS
-// ===================================
 
 function showTab(tab) {
     activeTab = tab;
@@ -608,10 +578,6 @@ function shorten(address) {
 function getChain(id) {
     return chains.find(chain => Number(chain.id) === Number(id));
 }
-
-// ===================================
-// LOAD CHAINS
-// ===================================
 
 async function loadChains() {
     try {
@@ -667,10 +633,6 @@ function populateChainSelects() {
     if (getChain(56)) $("bridgeFromNetwork").value = "56";
     if (getChain(1)) $("bridgeToNetwork").value = "1";
 }
-
-// ===================================
-// TOKEN LISTS
-// ===================================
 
 async function getTokens(chainId) {
     if (tokenCache[chainId]) return tokenCache[chainId];
@@ -731,10 +693,6 @@ function getTokenByAddress(chainId,address) {
     );
 }
 
-// ===================================
-// TOKEN AMOUNT HELPERS
-// ===================================
-
 function formatUnits(value,decimals) {
     const raw = BigInt(value);
     const divisor = 10n ** BigInt(decimals);
@@ -772,10 +730,6 @@ function parseUnits(value,decimals) {
         BigInt(fraction || "0")
     ).toString();
 }
-
-// ===================================
-// WALLET CONNECTION
-// ===================================
 
 async function connectWallet() {
     if (!window.ethereum) {
@@ -816,10 +770,6 @@ async function connectWallet() {
     return walletAddress;
 }
 
-// ===================================
-// RESTORE WALLET
-// ===================================
-
 async function restoreWalletConnection() {
     try {
         if (!window.ethereum) return;
@@ -851,10 +801,6 @@ async function restoreWalletConnection() {
     updateActionButtons();
 }
 
-// ===================================
-// DISPLAY WALLET
-// ===================================
-
 function displayWallet() {
     if (!walletAddress) {
         $("walletInfo").style.display = "none";
@@ -874,10 +820,6 @@ function displayWallet() {
 
     updateActionButtons();
 }
-
-// ===================================
-// NETWORK SWITCH
-// ===================================
 
 async function ensureNetwork(chainId) {
     const target = getChain(chainId);
@@ -932,10 +874,6 @@ async function ensureNetwork(chainId) {
     return true;
 }
 
-// ===================================
-// DISCONNECT
-// ===================================
-
 function disconnectWallet() {
     walletAddress = null;
     walletChainId = null;
@@ -950,10 +888,6 @@ function disconnectWallet() {
         "JIBAD connection cleared. Wallet permissions may remain active."
     );
 }
-
-// ===================================
-// WALLET EVENTS
-// ===================================
 
 if (window.ethereum) {
     window.ethereum.on("accountsChanged",accounts => {
@@ -983,17 +917,9 @@ if (window.ethereum) {
     });
 }
 
-// ===================================
-// EMAIL VALIDATION
-// ===================================
-
 function validEmail(email) {
     return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
-
-// ===================================
-// SWAP
-// ===================================
 
 function reverseSwap() {
     const from = $("swapFrom");
@@ -1093,10 +1019,6 @@ async function getSwapQuote() {
     }
 }
 
-// ===================================
-// BRIDGE
-// ===================================
-
 async function getBridgeQuote() {
     const button = $("bridgeButton");
 
@@ -1190,10 +1112,6 @@ async function getBridgeQuote() {
     }
 }
 
-// ===================================
-// DISPLAY QUOTE
-// ===================================
-
 function displayQuote(quote,type,symbol,decimals) {
     if (!quote || !quote.estimate) {
         throw new Error("Invalid quote returned.");
@@ -1242,10 +1160,6 @@ function displayQuote(quote,type,symbol,decimals) {
         gas.length ? gas.join(", ") : "Not available";
 }
 
-// ===================================
-// NETWORK CHANGE EVENTS
-// ===================================
-
 $("swapNetwork").addEventListener("change",async () => {
     clearQuote();
     await loadTokens("swapNetwork","swapFrom","swapTo");
@@ -1261,10 +1175,6 @@ $("bridgeToNetwork").addEventListener("change",async () => {
     await loadTokens("bridgeToNetwork","bridgeToToken");
 });
 
-// ===================================
-// CLEAR OLD QUOTES
-// ===================================
-
 [
     "swapAmount",
     "swapFrom",
@@ -1278,10 +1188,6 @@ $("bridgeToNetwork").addEventListener("change",async () => {
     $(id).addEventListener("change",clearQuote);
 });
 
-// ===================================
-// INITIALISE
-// ===================================
-
 async function initialiseJIBAD() {
     updateActionButtons();
 
@@ -1293,7 +1199,6 @@ async function initialiseJIBAD() {
 }
 
 initialiseJIBAD();
-
 </script>
 
 <script type="module" src="/swap-wallet.js"></script>
