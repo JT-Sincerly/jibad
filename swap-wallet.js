@@ -798,15 +798,23 @@ async function executeQuote(quote, expectedChainId) {
 
         await provider.call(txRequest);
 
-    } catch (error) {
+        } catch (error) {
 
         console.error(
-            "JIBAD transaction simulation failed:",
+            "JIBAD SIMULATION ERROR:",
             error
         );
 
+        const reason =
+            error?.shortMessage ||
+            error?.reason ||
+            error?.info?.error?.message ||
+            error?.data?.message ||
+            error?.message ||
+            "Unknown blockchain error";
+
         throw new Error(
-            "Transaction simulation failed. Your funds have not been sent. Request a fresh quote or check the selected wallet and network."
+            "Swap simulation failed: " + reason
         );
     }
 
