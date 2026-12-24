@@ -6,327 +6,310 @@
 <title>JIBAD | Swap & Bridge</title>
 
 <style>
-:root {
-    --bg: #080d13;
-    --card: #111a23;
-    --card2: #17232e;
-    --green: #16d99a;
-    --text: #f4f8fa;
-    --muted: #8c9ba8;
-    --border: rgba(255,255,255,.08);
-    --red: #ff647c;
-}
-
 * {
-    box-sizing: border-box;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
 }
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, sans-serif;
-    padding: 18px;
+    background:#080d18;
+    color:white;
+    min-height:100vh;
 }
 
-.container {
-    max-width: 510px;
-    margin: auto;
+header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    min-height:195px;
+    padding:8px 20px;
+    border-bottom:1px solid #202b3d;
+    gap:10px;
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 25px;
+.logo {
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.brand img {
-    width: 55px;
-    height: 55px;
-    object-fit: contain;
-}
-
-.brand h2 {
-    font-size: 23px;
-    margin: 0;
-    letter-spacing: 2px;
-}
-
-.brand span {
-    color: var(--green);
+.brand-logo {
+    width:180px;
+    height:180px;
+    object-fit:contain;
+    object-position:center;
+    flex-shrink:0;
+    display:block;
 }
 
 .back {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 13px;
+    color:#a9b5c9;
+    text-decoration:none;
+    font-size:14px;
+    white-space:nowrap;
 }
 
-.title {
-    font-size: 25px;
-    margin-bottom: 7px;
+.container {
+    width:100%;
+    max-width:540px;
+    margin:35px auto;
+    padding:15px;
 }
 
-.subtitle {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 22px;
+.heading {
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.heading h1 {
+    font-size:27px;
+    margin-bottom:9px;
+}
+
+.heading p {
+    color:#8996aa;
+    font-size:14px;
+}
+
+.card {
+    background:#111a2a;
+    border:1px solid #263449;
+    border-radius:20px;
+    padding:22px;
 }
 
 .tabs {
-    display: flex;
-    background: var(--card);
-    border-radius: 13px;
-    padding: 5px;
-    margin-bottom: 20px;
+    display:flex;
+    background:#080f1d;
+    padding:5px;
+    border-radius:12px;
+    margin-bottom:25px;
 }
 
 .tab {
-    flex: 1;
-    border: none;
-    padding: 14px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--muted);
-    font-weight: bold;
-    cursor: pointer;
+    flex:1;
+    padding:13px;
+    border:none;
+    border-radius:9px;
+    background:transparent;
+    color:#9aa8bd;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
 }
 
 .tab.active {
-    background: var(--green);
-    color: #06150f;
+    background:#35d49a;
+    color:#06150f;
 }
 
-.panel {
-    display: none;
+label {
+    display:block;
+    color:#a9b5c9;
+    font-size:13px;
+    margin-bottom:9px;
 }
 
-.panel.active {
-    display: block;
+.field {
+    margin-bottom:20px;
 }
 
-.box {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    padding: 17px;
-    margin-bottom: 12px;
+select,input {
+    width:100%;
+    padding:15px;
+    border-radius:11px;
+    border:1px solid #2a3a51;
+    background:#0a1322;
+    color:white;
+    outline:none;
+    font-size:15px;
 }
 
-.box-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 12px;
+select:focus,input:focus {
+    border-color:#35d49a;
 }
 
-.input-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.amount-box {
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
 
-input, select {
-    background: var(--card2);
-    color: white;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 13px;
-    outline: none;
-    min-width: 0;
+.amount-box input {
+    flex:1;
+    min-width:0;
 }
 
-input {
-    flex: 1;
-    width: 100%;
-    font-size: 18px;
+.amount-box select {
+    width:145px;
+    max-width:45%;
 }
 
-select {
-    max-width: 48%;
-    font-size: 13px;
+.switch {
+    text-align:center;
+    margin:-7px 0 17px;
 }
 
-.full-select {
-    width: 100%;
-    max-width: 100%;
+.switch button {
+    background:#1b2b3d;
+    color:#35d49a;
+    border:1px solid #31445c;
+    width:43px;
+    height:43px;
+    border-radius:50%;
+    font-size:21px;
+    cursor:pointer;
 }
 
-.network-select {
-    width: 100%;
-    max-width: 100%;
-    margin-bottom: 12px;
+.wallet-button {
+    width:100%;
+    background:#35d49a;
+    color:#06150f;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:5px;
 }
 
-.reverse {
-    display: flex;
-    justify-content: center;
-    margin: -3px 0;
-    position: relative;
-    z-index: 2;
+.wallet-button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
 }
 
-.reverse button {
-    background: var(--card2);
-    color: var(--green);
-    border: 1px solid var(--border);
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    font-size: 20px;
-    cursor: pointer;
+.disconnect-button {
+    width:100%;
+    background:#1b2b3d;
+    color:#ff8b8b;
+    border:1px solid #31445c;
+    padding:12px;
+    border-radius:10px;
+    margin-top:10px;
+    cursor:pointer;
 }
 
-.receive-box {
-    border: 1px solid rgba(22,217,154,.25);
+.note {
+    background:#17263a;
+    border:1px solid #2b405b;
+    padding:13px;
+    border-radius:10px;
+    color:#aebbd0;
+    font-size:12px;
+    line-height:1.6;
+    margin-top:17px;
 }
 
-.receive-value {
-    font-size: 25px;
-    font-weight: bold;
-    color: var(--green);
-    overflow-wrap: anywhere;
+.hidden {
+    display:none!important;
 }
 
-.receive-symbol {
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 8px;
+.status {
+    margin-top:15px;
+    font-size:13px;
+    text-align:center;
+    color:#35d49a;
+    line-height:1.6;
+    overflow-wrap:anywhere;
 }
 
-.primary {
-    width: 100%;
-    background: var(--green);
-    color: #04150e;
-    border: none;
-    padding: 17px;
-    border-radius: 13px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 8px;
+.wallet-info {
+    background:#0a1322;
+    border:1px solid #2a3a51;
+    padding:13px;
+    border-radius:10px;
+    margin-top:15px;
+    font-size:12px;
+    color:#a9b5c9;
+    display:none;
+    overflow-wrap:anywhere;
 }
 
-.primary:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+.wallet-info strong {
+    color:#35d49a;
 }
 
-.details {
-    background: var(--card);
-    padding: 16px;
-    border-radius: 14px;
-    margin-top: 15px;
-    display: none;
+.quote-box {
+    background:#0a1322;
+    border:1px solid #35d49a;
+    padding:15px;
+    border-radius:12px;
+    margin:15px 0;
+    display:none;
 }
 
-.detail-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
+.quote-title {
+    color:#35d49a;
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:12px;
 }
 
-.detail-row:last-child {
-    border: none;
+.quote-output {
+    font-size:23px;
+    font-weight:bold;
+    margin-bottom:12px;
+    overflow-wrap:anywhere;
 }
 
-.detail-row span:first-child {
-    color: var(--muted);
+.quote-row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    color:#a9b5c9;
+    font-size:12px;
+    padding:7px 0;
+    border-top:1px solid #202b3d;
 }
 
-.detail-row span:last-child {
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-.wallet {
-    margin-top: 20px;
-    padding: 16px;
-    background: var(--card);
-    border-radius: 14px;
-    border: 1px solid var(--border);
-}
-
-.wallet-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.wallet-address {
-    color: var(--green);
-    font-size: 12px;
-    margin-top: 10px;
-    overflow-wrap: anywhere;
-}
-
-.disconnect {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--red);
-    border-radius: 8px;
-    padding: 8px;
-    cursor: pointer;
-}
-
-.message {
-    padding: 13px;
-    border-radius: 10px;
-    margin-top: 13px;
-    font-size: 12px;
-    display: none;
-    overflow-wrap: anywhere;
-}
-
-.success {
-    background: rgba(22,217,154,.1);
-    color: var(--green);
-}
-
-.error {
-    background: rgba(255,100,124,.1);
-    color: var(--red);
-}
-
-.loading {
-    opacity: .7;
-}
-
-.footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 25px;
-    line-height: 1.6;
+.quote-row span:last-child {
+    text-align:right;
+    color:white;
+    overflow-wrap:anywhere;
 }
 
 .small {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 8px;
+    font-size:11px;
+    color:#8492a8;
+    line-height:1.5;
+    margin-top:10px;
 }
 
-@media(max-width:380px) {
-    body {
-        padding: 12px;
+footer {
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:30px 15px;
+}
+
+@media(max-width:480px) {
+    header {
+        min-height:155px;
+        padding:8px 12px;
     }
 
-    .input-row {
-        flex-wrap: wrap;
+    .brand-logo {
+        width:140px;
+        height:140px;
     }
 
-    select {
-        max-width: 100%;
-        width: 100%;
+    .back {
+        font-size:12px;
+    }
+
+    .container {
+        margin-top:20px;
+    }
+
+    .card {
+        padding:17px;
+    }
+
+    .heading h1 {
+        font-size:23px;
     }
 }
 </style>
@@ -334,1606 +317,913 @@ select {
 
 <body>
 
+<header>
+    <div class="logo">
+        <img src="jibad-logo.png.PNG"
+             alt="JIBAD Logo"
+             class="brand-logo">
+    </div>
+
+    <a href="wallet.html" class="back">← Back to Wallet</a>
+</header>
+
 <div class="container">
 
-    <header class="header">
-        <div class="brand">
-            <img src="/jibad-logo.png.PNG" alt="JIBAD">
-            <h2>JI<span>BAD</span></h2>
-        </div>
+<div class="heading">
+    <h1>Swap & Bridge</h1>
+    <p>Move your digital assets across supported networks.</p>
+</div>
 
-        <a href="wallet.html" class="back">← Back to wallet</a>
-    </header>
+<div class="card">
 
-    <h1 class="title">Swap & Bridge</h1>
-    <p class="subtitle">
-        Exchange tokens and explore cross-chain transfers.
-    </p>
+<div class="tabs">
+    <button class="tab active" id="swapTab"
+        onclick="showTab('swap')">Swap</button>
 
-    <div class="tabs">
-        <button class="tab active" onclick="showTab('swap',this)">
-            Swap
-        </button>
+    <button class="tab" id="bridgeTab"
+        onclick="showTab('bridge')">Bridge</button>
+</div>
 
-        <button class="tab" onclick="showTab('bridge',this)">
-            Bridge
-        </button>
+<div id="swapSection">
+
+    <div class="field">
+        <label>Select Blockchain</label>
+        <select id="swapNetwork">
+            <option value="">Loading networks...</option>
+        </select>
     </div>
 
-    <!-- SWAP SECTION -->
-
-    <section id="swap" class="panel active">
-
-        <div class="box">
-            <div class="box-label">Network</div>
-            <select id="swapNetwork" class="network-select"
-                onchange="loadTokens('swap')">
-                <option value="">Loading networks...</option>
-            </select>
-
-            <div class="box-label">You Pay</div>
-
-            <div class="input-row">
-                <input id="swapAmount" type="number"
-                    min="0" step="any" placeholder="0.00">
-
-                <select id="swapFrom">
-                    <option value="">Token</option>
-                </select>
-            </div>
+    <div class="field">
+        <label>You Pay</label>
+        <div class="amount-box">
+            <input type="number" id="swapAmount"
+                placeholder="0.00" min="0" step="any">
+            <select id="swapFrom"></select>
         </div>
-
-        <div class="reverse">
-            <button onclick="reverseSwap()">↕</button>
-        </div>
-
-        <div class="box receive-box">
-            <div class="box-label">You Receive</div>
-
-            <div class="input-row">
-                <div id="swapReceive" class="receive-value">0.00</div>
-
-                <select id="swapTo">
-                    <option value="">Token</option>
-                </select>
-            </div>
-
-            <div class="receive-symbol">
-                Estimated receiving amount
-            </div>
-        </div>
-
-        <div class="box">
-            <div class="box-label">Email (Optional)</div>
-            <input id="swapEmail" type="email"
-                placeholder="Enter email address">
-        </div>
-
-        <button class="primary" id="swapButton"
-            onclick="getSwapQuote()">
-            Get Swap Quote
-        </button>
-
-        <div id="swapDetails" class="details"></div>
-
-        <div id="swapMessage" class="message"></div>
-
-    </section>
-
-
-    <!-- BRIDGE SECTION -->
-
-    <section id="bridge" class="panel">
-
-        <div class="box">
-
-            <div class="box-label">From Network</div>
-
-            <select id="bridgeFromNetwork"
-                class="network-select"
-                onchange="loadTokens('bridgeFrom')">
-                <option value="">Loading networks...</option>
-            </select>
-
-            <div class="box-label">Token to Send</div>
-
-            <div class="input-row">
-                <input id="bridgeAmount"
-                    type="number"
-                    min="0"
-                    step="any"
-                    placeholder="0.00">
-
-                <select id="bridgeFromToken">
-                    <option value="">Token</option>
-                </select>
-            </div>
-
-        </div>
-
-        <div class="reverse">
-            <button onclick="reverseBridge()">↕</button>
-        </div>
-
-        <div class="box">
-
-            <div class="box-label">Destination Network</div>
-
-            <select id="bridgeToNetwork"
-                class="network-select"
-                onchange="loadTokens('bridgeTo')">
-                <option value="">Loading networks...</option>
-            </select>
-
-            <div class="box-label">Token to Receive</div>
-
-            <select id="bridgeToToken" class="full-select">
-                <option value="">Select receiving token</option>
-            </select>
-
-        </div>
-
-        <!-- IMPORTANT: RECEIVING AMOUNT -->
-
-        <div class="box receive-box">
-
-            <div class="box-label">You Will Receive</div>
-
-            <div class="receive-value" id="bridgeReceive">
-                0.00
-            </div>
-
-            <div class="receive-symbol" id="bridgeReceiveSymbol">
-                Estimated destination token amount
-            </div>
-
-            <div class="small" id="bridgeReceiveNote">
-                Enter an amount and request a bridge quote.
-            </div>
-
-        </div>
-
-        <div class="box">
-
-            <div class="box-label">
-                Destination Wallet Address
-            </div>
-
-            <input id="bridgeAddress"
-                type="text"
-                placeholder="Enter destination wallet address"
-                style="width:100%;font-size:13px;">
-
-            <div class="small">
-                This is the wallet that will receive your destination tokens.
-            </div>
-
-        </div>
-
-        <div class="box">
-
-            <div class="box-label">Email (Optional)</div>
-
-            <input id="bridgeEmail"
-                type="email"
-                placeholder="Enter email address"
-                style="width:100%;font-size:14px;">
-
-        </div>
-
-        <button class="primary"
-            id="bridgeButton"
-            onclick="getBridgeQuote()">
-            Get Bridge Quote
-        </button>
-
-        <div id="bridgeDetails" class="details">
-
-            <div class="detail-row">
-                <span>Amount to send</span>
-                <span id="bridgeDetailSend">-</span>
-            </div>
-
-            <div class="detail-row">
-                <span>Estimated receive</span>
-                <span id="bridgeDetailReceive">-</span>
-            </div>
-
-            <div class="detail-row">
-                <span>Minimum receive</span>
-                <span id="bridgeDetailMinimum">-</span>
-            </div>
-
-            <div class="detail-row">
-                <span>Estimated fees</span>
-                <span id="bridgeDetailFees">-</span>
-            </div>
-
-            <div class="detail-row">
-                <span>Estimated time</span>
-                <span id="bridgeDetailTime">-</span>
-            </div>
-
-            <div class="detail-row">
-                <span>Route</span>
-                <span id="bridgeDetailRoute">-</span>
-            </div>
-
-        </div>
-
-        <div id="bridgeMessage" class="message"></div>
-
-    </section>
-
-
-    <!-- WALLET -->
-
-    <div class="wallet">
-
-        <div class="wallet-top">
-            <strong>Wallet Connection</strong>
-
-            <button class="disconnect"
-                id="disconnectButton"
-                onclick="disconnectWallet()"
-                style="display:none">
-                Disconnect
-            </button>
-        </div>
-
-        <div id="walletStatus" class="small">
-            Wallet not connected
-        </div>
-
-        <div id="walletAddressDisplay"
-            class="wallet-address"></div>
-
-        <button class="primary"
-            id="connectButton"
-            onclick="connectWallet()">
-            Connect Wallet
-        </button>
-
     </div>
 
-    <div class="footer">
-        JIBAD MULTI-CHAIN ECOSYSTEM<br>
-        Powered by LI.FI routing infrastructure.
-        <br><br>
+    <div class="switch">
+        <button onclick="reverseSwap()">⇅</button>
+    </div>
+
+    <div class="field">
+        <label>You Receive</label>
+        <div class="amount-box">
+            <input type="text" id="swapReceive"
+                placeholder="Estimated amount" readonly>
+            <select id="swapTo"></select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Email for receipt (Optional)</label>
+        <input type="email" id="swapEmail"
+            placeholder="Enter your email address">
+    </div>
+
+    <div class="quote-box" id="swapQuote">
+        <div class="quote-title">LIVE SWAP QUOTE</div>
+        <div class="quote-output" id="swapQuoteOutput">--</div>
+
+        <div class="quote-row">
+            <span>Minimum received</span>
+            <span id="swapMinimum">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Estimated time</span>
+            <span id="swapTime">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Route</span>
+            <span id="swapRoute">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Gas estimate</span>
+            <span id="swapGas">--</span>
+        </div>
+
+        <div class="small">
+            Estimates can change before transaction execution.
+        </div>
+    </div>
+
+    <button class="wallet-button" id="swapButton"
+        onclick="getSwapQuote()">
+        Connect Wallet & Get Quote
+    </button>
+
+    <div class="note">
+        JIBAD uses LI.FI routing infrastructure to find
+        available swap routes across supported networks.
         Transaction execution is not yet activated.
-        Quotes do not mean a transaction has been submitted.
     </div>
 
 </div>
 
+<div id="bridgeSection" class="hidden">
+
+    <div class="field">
+        <label>From Blockchain</label>
+        <select id="bridgeFromNetwork"></select>
+    </div>
+
+    <div class="field">
+        <label>Token to Send</label>
+        <select id="bridgeFromToken"></select>
+    </div>
+
+    <div class="field">
+        <label>Amount to Send</label>
+        <input type="number" id="bridgeAmount"
+            placeholder="Enter amount" min="0" step="any">
+    </div>
+
+    <div class="field">
+        <label>To Blockchain</label>
+        <select id="bridgeToNetwork"></select>
+    </div>
+
+    <div class="field">
+        <label>Token to Receive</label>
+        <select id="bridgeToToken"></select>
+    </div>
+
+    <div class="field">
+        <label>Destination Wallet Address</label>
+        <input type="text" id="recipientAddress"
+            placeholder="Enter receiving wallet address">
+    </div>
+
+    <div class="field">
+        <label>Email for receipt (Optional)</label>
+        <input type="email" id="bridgeEmail"
+            placeholder="Enter your email address">
+    </div>
+
+    <div class="quote-box" id="bridgeQuote">
+        <div class="quote-title">LIVE BRIDGE QUOTE</div>
+        <div class="quote-output" id="bridgeQuoteOutput">--</div>
+
+        <div class="quote-row">
+            <span>Minimum received</span>
+            <span id="bridgeMinimum">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Estimated time</span>
+            <span id="bridgeTime">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Route</span>
+            <span id="bridgeRoute">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Gas estimate</span>
+            <span id="bridgeGas">--</span>
+        </div>
+
+        <div class="small">
+            This is an estimate only. No funds have been transferred.
+        </div>
+    </div>
+
+    <button class="wallet-button" id="bridgeButton"
+        onclick="getBridgeQuote()">
+        Connect Wallet & Get Quote
+    </button>
+
+    <div class="note">
+        JIBAD searches available cross-chain routes.
+        Always verify the destination address and receiving
+        token before authorising a transaction.
+    </div>
+
+</div>
+
+<div class="wallet-info" id="walletInfo">
+    <strong>Connected Wallet</strong>
+    <div id="walletAddress"></div>
+    <div id="walletNetwork"></div>
+
+    <button class="disconnect-button"
+        onclick="disconnectWallet()">
+        Disconnect Wallet
+    </button>
+</div>
+
+<div class="status" id="status" aria-live="polite"></div>
+
+</div>
+</div>
+
+<footer>
+    © 2026 JIBAD Ecosystem. All rights reserved.
+</footer>
+
+<script src="/wallet.js"></script>
 
 <script>
-
 const API = "/api/blockchain";
 
 let chains = [];
-let currentWallet = null;
+let tokenCache = {};
+let walletAddress = null;
 let walletChainId = null;
-
-let lastSwapQuote = null;
-let lastBridgeQuote = null;
+let activeQuote = null;
+let activeTab = "swap";
 
 const $ = id => document.getElementById(id);
 
-
-/* ------------------------------
-   GENERAL FUNCTIONS
------------------------------- */
-
-function showTab(name, button) {
-
-    document.querySelectorAll(".panel")
-        .forEach(p => p.classList.remove("active"));
-
-    document.querySelectorAll(".tab")
-        .forEach(t => t.classList.remove("active"));
-
-    $(name).classList.add("active");
-
-    button.classList.add("active");
+function setStatus(message,error=false) {
+    $("status").textContent = message;
+    $("status").style.color = error ? "#ff8888" : "#35d49a";
 }
-
-
-function showMessage(id, message, type = "error") {
-
-    const box = $(id);
-
-    box.textContent = message;
-
-    box.className = "message " + type;
-
-    box.style.display = "block";
-}
-
-
-function hideMessage(id) {
-
-    $(id).style.display = "none";
-
-}
-
-
-function formatAmount(value, decimals = 6) {
-
-    const number = Number(value);
-
-    if (!Number.isFinite(number)) return "0.00";
-
-    return number.toLocaleString("en-US", {
-        maximumFractionDigits: decimals
-    });
-
-}
-
-
-function formatUnits(value, decimals = 18) {
-
-    try {
-
-        if (value === undefined || value === null) {
-            return "0";
-        }
-
-        const raw = BigInt(value);
-
-        const divisor = 10n ** BigInt(decimals);
-
-        const whole = raw / divisor;
-
-        const remainder = raw % divisor;
-
-        const fraction = remainder
-            .toString()
-            .padStart(decimals, "0")
-            .replace(/0+$/, "");
-
-        return fraction
-            ? whole.toString() + "." + fraction
-            : whole.toString();
-
-    } catch (error) {
-
-        return "0";
-
-    }
-
-}
-
-
-function getTokenDecimals(token) {
-
-    return Number(token?.decimals ?? 18);
-
-}
-
-
-function getTokenSymbol(token) {
-
-    return token?.symbol || "TOKEN";
-
-}
-
-
-function getSelectedChain(id) {
-
-    return chains.find(c => String(c.id) === String($(id).value));
-
-}
-
-
-function getSelectedToken(id) {
-
-    const select = $(id);
-
-    return select.options[select.selectedIndex]?.tokenData || null;
-
-}
-
-
-function clearQuote(type) {
-
-    if (type === "swap") {
-
-        lastSwapQuote = null;
-
-        $("swapReceive").textContent = "0.00";
-
-        $("swapDetails").style.display = "none";
-
-    } else {
-
-        lastBridgeQuote = null;
-
-        $("bridgeReceive").textContent = "0.00";
-
-        $("bridgeReceiveNote").textContent =
-            "Enter an amount and request a bridge quote.";
-
-        $("bridgeDetails").style.display = "none";
-
-    }
-
-}
-
-
-/* ------------------------------
-   API CONNECTION
------------------------------- */
 
 async function apiRequest(url) {
-
     const response = await fetch(url);
-
-    let data;
-
-    try {
-
-        data = await response.json();
-
-    } catch (error) {
-
-        throw new Error(
-            "The server returned an invalid response."
-        );
-
-    }
+    const data = await response.json();
 
     if (!response.ok || data.success === false) {
-
-        throw new Error(
-            data.message ||
-            data.error ||
-            "Request failed. HTTP " + response.status
-        );
-
+        throw new Error(data.message || "Request failed");
     }
 
     return data;
-
 }
 
+function updateActionButtons() {
+    const connected = Boolean(walletAddress);
 
-/* ------------------------------
-   LOAD BLOCKCHAINS
------------------------------- */
+    $("swapButton").textContent = connected
+        ? "Get Swap Quote"
+        : "Connect Wallet & Get Quote";
+
+    $("bridgeButton").textContent = connected
+        ? "Get Bridge Quote"
+        : "Connect Wallet & Get Quote";
+}
+
+function showTab(tab) {
+    activeTab = tab;
+
+    $("swapSection").classList.toggle("hidden",tab !== "swap");
+    $("bridgeSection").classList.toggle("hidden",tab !== "bridge");
+
+    $("swapTab").classList.toggle("active",tab === "swap");
+    $("bridgeTab").classList.toggle("active",tab === "bridge");
+
+    clearQuote();
+    setStatus("");
+}
+
+function clearQuote() {
+    $("swapQuote").style.display = "none";
+    $("bridgeQuote").style.display = "none";
+    $("swapReceive").value = "";
+    activeQuote = null;
+}
+
+function shorten(address) {
+    return address
+        ? address.slice(0,6) + "..." + address.slice(-4)
+        : "";
+}
+
+function getChain(id) {
+    return chains.find(chain => Number(chain.id) === Number(id));
+}
 
 async function loadChains() {
-
     try {
+        setStatus("Loading supported blockchains...");
 
-        $("walletStatus").textContent =
-            "Loading blockchain networks...";
+        const data = await apiRequest(API + "?route=chains");
 
-        const data = await apiRequest(
-            API + "?route=chains"
-        );
-
-        const allChains = data.chains || [];
-
-        chains = allChains.filter(chain =>
-            chain.mainnet &&
-            chain.chainType === "EVM" &&
-            chain.id
+        chains = (data.chains || []).filter(
+            chain => chain.mainnet && chain.chainType === "EVM"
         );
 
         if (!chains.length) {
-
-            throw new Error("No supported EVM networks were returned.");
-
+            throw new Error("No supported EVM networks found.");
         }
 
-        populateNetworks();
+        populateChainSelects();
 
-        await Promise.allSettled([
+        await loadTokens("swapNetwork","swapFrom","swapTo");
+        await loadTokens("bridgeFromNetwork","bridgeFromToken");
+        await loadTokens("bridgeToNetwork","bridgeToToken");
 
-            loadTokens("swap"),
+        setStatus("JIBAD blockchain services are ready.");
 
-            loadTokens("bridgeFrom"),
-
-            loadTokens("bridgeTo")
-
-        ]);
-
-        $("walletStatus").textContent =
-            "Blockchain services connected.";
-
-    } catch (error) {
-
-        $("walletStatus").textContent =
-            "Network loading failed.";
-
-        showMessage(
-            "swapMessage",
-            error.message
-        );
-
-        showMessage(
-            "bridgeMessage",
-            error.message
-        );
-
+    } catch(error) {
+        console.error(error);
+        setStatus(error.message,true);
     }
-
 }
 
-
-/* ------------------------------
-   POPULATE NETWORKS
------------------------------- */
-
-function populateNetworks() {
-
+function populateChainSelects() {
     const selects = [
-        "swapNetwork",
-        "bridgeFromNetwork",
-        "bridgeToNetwork"
+        $("swapNetwork"),
+        $("bridgeFromNetwork"),
+        $("bridgeToNetwork")
     ];
 
-    selects.forEach(id => {
-
-        const select = $(id);
-
+    selects.forEach(select => {
+        const oldValue = select.value;
         select.innerHTML = "";
 
         chains.forEach(chain => {
-
-            const option = document.createElement("option");
-
-            option.value = chain.id;
-
-            option.textContent = chain.name;
-
-            select.appendChild(option);
-
+            select.add(new Option(chain.name,chain.id));
         });
 
+        if (oldValue && [...select.options].some(
+            option => option.value === oldValue
+        )) {
+            select.value = oldValue;
+        }
     });
 
-    setNetwork("swapNetwork", 1);
-
-    setNetwork("bridgeFromNetwork", 56);
-
-    setNetwork("bridgeToNetwork", 1);
-
+    if (getChain(1)) $("swapNetwork").value = "1";
+    if (getChain(56)) $("bridgeFromNetwork").value = "56";
+    if (getChain(1)) $("bridgeToNetwork").value = "1";
 }
 
+async function getTokens(chainId) {
+    if (tokenCache[chainId]) return tokenCache[chainId];
 
-function setNetwork(id, preferred) {
+    const data = await apiRequest(
+        API + "?route=tokens&chainId=" + encodeURIComponent(chainId)
+    );
 
-    const select = $(id);
+    tokenCache[chainId] = data.tokens || [];
 
-    const exists = [...select.options]
-        .some(o => String(o.value) === String(preferred));
-
-    if (exists) {
-
-        select.value = String(preferred);
-
-    } else if (select.options.length) {
-
-        select.selectedIndex = 0;
-
-    }
-
+    return tokenCache[chainId];
 }
 
-
-/* ------------------------------
-   LOAD TOKEN LISTS
------------------------------- */
-
-async function loadTokens(type) {
-
-    let chainSelect;
-    let tokenSelect;
-
-    if (type === "swap") {
-
-        chainSelect = $("swapNetwork");
-
-    } else if (type === "bridgeFrom") {
-
-        chainSelect = $("bridgeFromNetwork");
-
-    } else {
-
-        chainSelect = $("bridgeToNetwork");
-
-    }
-
-    const chainId = chainSelect.value;
-
-    if (!chainId) return;
-
-    if (type === "swap") {
-
-        $("swapFrom").innerHTML =
-            '<option value="">Loading...</option>';
-
-        $("swapTo").innerHTML =
-            '<option value="">Loading...</option>';
-
-    } else if (type === "bridgeFrom") {
-
-        $("bridgeFromToken").innerHTML =
-            '<option value="">Loading...</option>';
-
-    } else {
-
-        $("bridgeToToken").innerHTML =
-            '<option value="">Loading...</option>';
-
-    }
-
-    clearQuote(type === "swap" ? "swap" : "bridge");
-
-    try {
-
-        const data = await apiRequest(
-            API + "?route=tokens&chainId=" +
-            encodeURIComponent(chainId)
-        );
-
-        const tokens = data.tokens || [];
-
-        if (!tokens.length) {
-
-            throw new Error("No tokens available for this network.");
-
-        }
-
-        if (type === "swap") {
-
-            fillTokenSelect("swapFrom", tokens);
-
-            fillTokenSelect("swapTo", tokens);
-
-        } else if (type === "bridgeFrom") {
-
-            fillTokenSelect("bridgeFromToken", tokens);
-
-        } else {
-
-            fillTokenSelect("bridgeToToken", tokens);
-
-        }
-
-    } catch (error) {
-
-        const id = type === "swap"
-            ? "swapFrom"
-            : type === "bridgeFrom"
-                ? "bridgeFromToken"
-                : "bridgeToToken";
-
-        $(id).innerHTML =
-            '<option value="">Token loading failed</option>';
-
-        if (type === "swap") {
-
-            $("swapTo").innerHTML =
-                '<option value="">Token loading failed</option>';
-
-            showMessage("swapMessage", error.message);
-
-        } else {
-
-            showMessage("bridgeMessage", error.message);
-
-        }
-
-    }
-
-}
-
-
-function fillTokenSelect(id, tokens) {
-
-    const select = $(id);
-
+function addTokenOptions(select,tokens) {
     select.innerHTML = "";
 
     tokens.forEach(token => {
-
-        if (!token.address) return;
-
-        const option = document.createElement("option");
-
-        option.value = token.address;
-
-        option.textContent =
-            token.symbol + " — " + token.name;
-
-        option.tokenData = token;
-
-        select.appendChild(option);
-
+        select.add(new Option(
+            `${token.symbol} — ${token.name || "Token"}`,
+            token.address
+        ));
     });
-
 }
 
+async function loadTokens(networkSelect,fromSelect,toSelect=null) {
+    const chainId = $(networkSelect).value;
 
-/* ------------------------------
-   WALLET CONNECTION
------------------------------- */
+    if (!chainId) return;
+
+    try {
+        setStatus("Loading token information...");
+
+        const tokens = await getTokens(chainId);
+
+        if (!tokens.length) {
+            throw new Error("No tokens available for this network.");
+        }
+
+        addTokenOptions($(fromSelect),tokens);
+
+        if (toSelect) {
+            addTokenOptions($(toSelect),tokens);
+
+            if ($(toSelect).options.length > 1) {
+                $(toSelect).selectedIndex = 1;
+            }
+        }
+
+    } catch(error) {
+        console.error(error);
+        setStatus(error.message,true);
+    }
+}
+
+function getTokenByAddress(chainId,address) {
+    const list = tokenCache[chainId] || [];
+
+    return list.find(token =>
+        token.address.toLowerCase() === address.toLowerCase()
+    );
+}
+
+function formatUnits(value,decimals) {
+    const raw = BigInt(value);
+    const divisor = 10n ** BigInt(decimals);
+    const whole = raw / divisor;
+    const fraction = raw % divisor;
+
+    const fractionText = fraction.toString()
+        .padStart(decimals,"0")
+        .slice(0,6)
+        .replace(/0+$/,"");
+
+    return fractionText
+        ? whole.toString() + "." + fractionText
+        : whole.toString();
+}
+
+function parseUnits(value,decimals) {
+    const amount = String(value).trim();
+
+    if (!/^\d+(\.\d+)?$/.test(amount)) {
+        throw new Error("Enter a valid amount.");
+    }
+
+    const parts = amount.split(".");
+
+    if (parts[1] && parts[1].length > decimals) {
+        throw new Error("Too many decimal places for this token.");
+    }
+
+    const fraction = (parts[1] || "").padEnd(decimals,"0");
+
+    return (
+        BigInt(parts[0]) * (10n ** BigInt(decimals)) +
+        BigInt(fraction || "0")
+    ).toString();
+}
 
 async function connectWallet() {
-
     if (!window.ethereum) {
-
-        showMessage(
-            "swapMessage",
-            "No compatible browser wallet detected. Open JIBAD inside your wallet browser."
-        );
-
-        return false;
-
-    }
-
-    try {
-
-        const accounts = await window.ethereum.request({
-            method: "eth_requestAccounts"
-        });
-
-        if (!accounts.length) {
-
-            throw new Error("No wallet account was selected.");
-
-        }
-
-        currentWallet = accounts[0];
-
-        const chainId = await window.ethereum.request({
-            method: "eth_chainId"
-        });
-
-        walletChainId = parseInt(chainId, 16);
-
-        updateWalletDisplay();
-
-        return true;
-
-    } catch (error) {
-
-        showMessage(
-            "swapMessage",
-            error.message
-        );
-
-        return false;
-
-    }
-
-}
-
-
-function updateWalletDisplay() {
-
-    $("walletStatus").textContent =
-        "Wallet connected";
-
-    $("walletAddressDisplay").textContent =
-        currentWallet;
-
-    $("connectButton").style.display = "none";
-
-    $("disconnectButton").style.display = "block";
-
-}
-
-
-async function restoreWallet() {
-
-    if (!window.ethereum) return;
-
-    try {
-
-        const accounts = await window.ethereum.request({
-            method: "eth_accounts"
-        });
-
-        if (accounts.length) {
-
-            currentWallet = accounts[0];
-
-            const chainId = await window.ethereum.request({
-                method: "eth_chainId"
-            });
-
-            walletChainId = parseInt(chainId, 16);
-
-            updateWalletDisplay();
-
-        }
-
-    } catch (error) {
-
-        console.log(error);
-
-    }
-
-}
-
-
-function disconnectWallet() {
-
-    currentWallet = null;
-
-    walletChainId = null;
-
-    $("walletStatus").textContent =
-        "Wallet not connected";
-
-    $("walletAddressDisplay").textContent = "";
-
-    $("connectButton").style.display = "block";
-
-    $("disconnectButton").style.display = "none";
-
-}
-
-
-if (window.ethereum) {
-
-    window.ethereum.on("accountsChanged", accounts => {
-
-        if (!accounts.length) {
-
-            disconnectWallet();
-
-        } else {
-
-            currentWallet = accounts[0];
-
-            updateWalletDisplay();
-
-        }
-
-    });
-
-    window.ethereum.on("chainChanged", chainId => {
-
-        walletChainId = parseInt(chainId, 16);
-
-        console.log("Wallet network changed:", walletChainId);
-
-    });
-
-}
-
-
-/* ------------------------------
-   NETWORK SWITCHING
------------------------------- */
-
-async function ensureNetwork(chain) {
-
-    if (!window.ethereum) {
-
-        throw new Error("Connect an EVM wallet first.");
-
-    }
-
-    const metamask = chain.metamask;
-
-    if (!metamask || !metamask.chainId) {
-
         throw new Error(
-            "Wallet network configuration is unavailable."
+            "Open JIBAD inside a supported EVM wallet browser."
         );
-
     }
 
-    const targetChainId = parseInt(
-        metamask.chainId,
-        metamask.chainId.startsWith("0x") ? 16 : 10
+    setStatus("Checking wallet connection...");
+
+    let accounts = await window.ethereum.request({
+        method:"eth_accounts"
+    });
+
+    if (!accounts || !accounts.length) {
+        setStatus("Waiting for wallet approval...");
+
+        accounts = await window.ethereum.request({
+            method:"eth_requestAccounts"
+        });
+    }
+
+    if (!accounts || !accounts.length) {
+        throw new Error("Wallet connection was not completed.");
+    }
+
+    walletAddress = accounts[0];
+
+    walletChainId = Number(
+        await window.ethereum.request({
+            method:"eth_chainId"
+        })
     );
 
-    const currentChain = await window.ethereum.request({
-        method: "eth_chainId"
-    });
+    displayWallet();
+    updateActionButtons();
 
-    const currentId = parseInt(currentChain, 16);
+    return walletAddress;
+}
 
-    if (currentId === targetChainId) {
-
-        walletChainId = currentId;
-
-        return;
-
-    }
-
+async function restoreWalletConnection() {
     try {
+        if (!window.ethereum) return;
 
-        await window.ethereum.request({
-
-            method: "wallet_switchEthereumChain",
-
-            params: [{
-                chainId: metamask.chainId
-            }]
-
+        const accounts = await window.ethereum.request({
+            method:"eth_accounts"
         });
 
-    } catch (error) {
+        if (accounts && accounts.length) {
+            walletAddress = accounts[0];
 
-        if (error.code !== 4902 && error.code !== -32603) {
-
-            throw error;
-
-        }
-
-        if (!metamask.rpcUrls?.length) {
-
-            throw new Error(
-                "RPC information is unavailable for this network."
+            walletChainId = Number(
+                await window.ethereum.request({
+                    method:"eth_chainId"
+                })
             );
 
+            displayWallet();
+
+        } else {
+            walletAddress = null;
+            walletChainId = null;
+            $("walletInfo").style.display = "none";
         }
 
+    } catch(error) {
+        console.error("Wallet restoration failed:",error);
+    }
+
+    updateActionButtons();
+}
+
+function displayWallet() {
+    if (!walletAddress) {
+        $("walletInfo").style.display = "none";
+        updateActionButtons();
+        return;
+    }
+
+    $("walletInfo").style.display = "block";
+
+    $("walletAddress").textContent =
+        "Address: " + shorten(walletAddress);
+
+    const chain = getChain(walletChainId);
+
+    $("walletNetwork").textContent =
+        "Network: " + (chain ? chain.name : "Unknown network");
+
+    updateActionButtons();
+}
+
+async function ensureNetwork(chainId) {
+    const target = getChain(chainId);
+
+    if (!target) {
+        throw new Error("Unsupported network.");
+    }
+
+    const targetHex = "0x" + Number(chainId).toString(16);
+
+    walletChainId = Number(
         await window.ethereum.request({
+            method:"eth_chainId"
+        })
+    );
 
-            method: "wallet_addEthereumChain",
-
-            params: [{
-
-                chainId: metamask.chainId,
-
-                chainName: metamask.chainName || chain.name,
-
-                rpcUrls: metamask.rpcUrls,
-
-                nativeCurrency: metamask.nativeCurrency,
-
-                blockExplorerUrls:
-                    metamask.blockExplorerUrls || []
-
-            }]
-
-        });
-
+    if (walletChainId === Number(chainId)) {
+        displayWallet();
+        return true;
     }
 
-    const updated = await window.ethereum.request({
-        method: "eth_chainId"
-    });
-
-    walletChainId = parseInt(updated, 16);
-
-    if (walletChainId !== targetChainId) {
-
-        throw new Error("Wallet network switch was not completed.");
-
-    }
-
-}
-
-
-/* ------------------------------
-   SWAP REVERSE
------------------------------- */
-
-function reverseSwap() {
-
-    const from = $("swapFrom");
-
-    const to = $("swapTo");
-
-    const oldFrom = from.value;
-
-    const oldTo = to.value;
-
-    from.value = oldTo;
-
-    to.value = oldFrom;
-
-    clearQuote("swap");
-
-}
-
-
-/* ------------------------------
-   BRIDGE REVERSE
------------------------------- */
-
-function reverseBridge() {
-
-    const from = $("bridgeFromNetwork");
-
-    const to = $("bridgeToNetwork");
-
-    const oldFrom = from.value;
-
-    const oldTo = to.value;
-
-    from.value = oldTo;
-
-    to.value = oldFrom;
-
-    loadTokens("bridgeFrom");
-
-    loadTokens("bridgeTo");
-
-    clearQuote("bridge");
-
-}
-
-
-/* ------------------------------
-   GET SWAP QUOTE
------------------------------- */
-
-async function getSwapQuote() {
-
-    hideMessage("swapMessage");
-
-    clearQuote("swap");
-
-    const amount = $("swapAmount").value;
-
-    const chain = getSelectedChain("swapNetwork");
-
-    const fromToken = getSelectedToken("swapFrom");
-
-    const toToken = getSelectedToken("swapTo");
-
-    if (!amount || Number(amount) <= 0) {
-
-        return showMessage(
-            "swapMessage",
-            "Enter a valid amount."
-        );
-
-    }
-
-    if (!chain || !fromToken || !toToken) {
-
-        return showMessage(
-            "swapMessage",
-            "Select a network and both tokens."
-        );
-
-    }
-
-    if (fromToken.address.toLowerCase() ===
-        toToken.address.toLowerCase()) {
-
-        return showMessage(
-            "swapMessage",
-            "Choose two different tokens."
-        );
-
-    }
-
-    const connected = await connectWallet();
-
-    if (!connected) return;
+    setStatus("Requesting network switch...");
 
     try {
+        await window.ethereum.request({
+            method:"wallet_switchEthereumChain",
+            params:[{chainId:targetHex}]
+        });
 
-        $("swapButton").disabled = true;
+    } catch(error) {
+        if (error.code === 4902 && target.metamask) {
+            await window.ethereum.request({
+                method:"wallet_addEthereumChain",
+                params:[target.metamask]
+            });
+        } else {
+            throw error;
+        }
+    }
 
-        $("swapButton").textContent = "Getting quote...";
+    walletChainId = Number(
+        await window.ethereum.request({
+            method:"eth_chainId"
+        })
+    );
 
-        await ensureNetwork(chain);
+    if (walletChainId !== Number(chainId)) {
+        throw new Error("Please switch to the requested network.");
+    }
 
-        const rawAmount = toBaseUnits(
-            amount,
-            getTokenDecimals(fromToken)
+    displayWallet();
+
+    return true;
+}
+
+function disconnectWallet() {
+    walletAddress = null;
+    walletChainId = null;
+    activeQuote = null;
+
+    $("walletInfo").style.display = "none";
+
+    clearQuote();
+    updateActionButtons();
+
+    setStatus(
+        "JIBAD connection cleared. Wallet permissions may remain active."
+    );
+}
+
+if (window.ethereum) {
+    window.ethereum.on("accountsChanged",accounts => {
+        walletAddress = accounts[0] || null;
+
+        if (walletAddress) {
+            displayWallet();
+            clearQuote();
+            setStatus("Wallet account changed.");
+        } else {
+            disconnectWallet();
+        }
+
+        updateActionButtons();
+    });
+
+    window.ethereum.on("chainChanged",chainId => {
+        walletChainId = Number(chainId);
+
+        if (walletAddress) {
+            displayWallet();
+            clearQuote();
+            setStatus("Wallet network changed.");
+        }
+
+        updateActionButtons();
+    });
+}
+
+function validEmail(email) {
+    return !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function reverseSwap() {
+    const from = $("swapFrom");
+    const to = $("swapTo");
+
+    const previous = from.value;
+
+    from.value = to.value;
+    to.value = previous;
+
+    clearQuote();
+}
+
+async function getSwapQuote() {
+    const button = $("swapButton");
+
+    try {
+        clearQuote();
+
+        const chainId = Number($("swapNetwork").value);
+        const amount = $("swapAmount").value;
+        const email = $("swapEmail").value.trim();
+
+        if (!amount || Number(amount) <= 0) {
+            throw new Error("Enter a valid swap amount.");
+        }
+
+        if (!validEmail(email)) {
+            throw new Error("Enter a valid email address.");
+        }
+
+        button.disabled = true;
+
+        const wallet = await connectWallet();
+
+        await ensureNetwork(chainId);
+
+        const from = getTokenByAddress(
+            chainId,$("swapFrom").value
         );
 
+        const to = getTokenByAddress(
+            chainId,$("swapTo").value
+        );
+
+        if (!from || !to) {
+            throw new Error("Please select valid tokens.");
+        }
+
+        if (from.address.toLowerCase() === to.address.toLowerCase()) {
+            throw new Error("Choose two different tokens.");
+        }
+
+        const rawAmount = parseUnits(amount,Number(from.decimals));
+
+        setStatus("Finding the best swap route...");
+
         const params = new URLSearchParams({
-
-            route: "quote",
-
-            fromChain: String(chain.id),
-
-            toChain: String(chain.id),
-
-            fromToken: fromToken.address,
-
-            toToken: toToken.address,
-
-            fromAmount: rawAmount,
-
-            fromAddress: currentWallet,
-
-            slippage: "0.5"
-
+            route:"quote",
+            fromChain:String(chainId),
+            toChain:String(chainId),
+            fromToken:from.address,
+            toToken:to.address,
+            fromAmount:rawAmount,
+            fromAddress:wallet,
+            slippage:"0.005"
         });
 
         const data = await apiRequest(
             API + "?" + params.toString()
         );
 
-        const quote = data.quote || data;
+        activeQuote = data.quote;
 
-        lastSwapQuote = quote;
-
-        displaySwapQuote(quote, fromToken, toToken);
-
-        showMessage(
-            "swapMessage",
-            "Swap quote successfully received. Transaction has not been submitted.",
-            "success"
+        displayQuote(
+            data.quote,
+            "swap",
+            to.symbol,
+            Number(to.decimals)
         );
 
-    } catch (error) {
-
-        showMessage(
-            "swapMessage",
-            error.message
+        $("swapReceive").value = formatUnits(
+            data.quote.estimate.toAmount,
+            Number(to.decimals)
         );
+
+        setStatus(
+            "Live swap quote received. No transaction submitted."
+        );
+
+    } catch(error) {
+        console.error(error);
+        setStatus(error.message,true);
 
     } finally {
-
-        $("swapButton").disabled = false;
-
-        $("swapButton").textContent = "Get Swap Quote";
-
+        button.disabled = false;
+        updateActionButtons();
     }
-
 }
-
-
-/* ------------------------------
-   SWAP QUOTE DISPLAY
------------------------------- */
-
-function displaySwapQuote(quote, fromToken, toToken) {
-
-    const estimate = quote.estimate || {};
-
-    const received = formatUnits(
-        estimate.toAmount,
-        getTokenDecimals(toToken)
-    );
-
-    $("swapReceive").textContent =
-        formatAmount(received, 8);
-
-    $("swapDetails").style.display = "block";
-
-    $("swapDetails").innerHTML = `
-
-        <div class="detail-row">
-            <span>Estimated receive</span>
-            <span>${formatAmount(received,8)} ${getTokenSymbol(toToken)}</span>
-        </div>
-
-        <div class="detail-row">
-            <span>Minimum receive</span>
-            <span>${formatAmount(
-                formatUnits(
-                    estimate.toAmountMin,
-                    getTokenDecimals(toToken)
-                ),8
-            )} ${getTokenSymbol(toToken)}</span>
-        </div>
-
-        <div class="detail-row">
-            <span>Estimated time</span>
-            <span>${formatTime(estimate.executionDuration)}</span>
-        </div>
-
-        <div class="detail-row">
-            <span>Transaction</span>
-            <span>Not submitted</span>
-        </div>
-
-    `;
-
-}
-
-
-/* ------------------------------
-   GET BRIDGE QUOTE
------------------------------- */
 
 async function getBridgeQuote() {
-
-    hideMessage("bridgeMessage");
-
-    clearQuote("bridge");
-
-    const amount = $("bridgeAmount").value;
-
-    const fromChain = getSelectedChain(
-        "bridgeFromNetwork"
-    );
-
-    const toChain = getSelectedChain(
-        "bridgeToNetwork"
-    );
-
-    const fromToken = getSelectedToken(
-        "bridgeFromToken"
-    );
-
-    const toToken = getSelectedToken(
-        "bridgeToToken"
-    );
-
-    const destination = $("bridgeAddress").value.trim();
-
-    if (!amount || Number(amount) <= 0) {
-
-        return showMessage(
-            "bridgeMessage",
-            "Enter a valid bridge amount."
-        );
-
-    }
-
-    if (!fromChain || !toChain ||
-        !fromToken || !toToken) {
-
-        return showMessage(
-            "bridgeMessage",
-            "Select both networks and tokens."
-        );
-
-    }
-
-    if (!destination) {
-
-        return showMessage(
-            "bridgeMessage",
-            "Enter the destination wallet address."
-        );
-
-    }
-
-    if (!/^0x[a-fA-F0-9]{40}$/.test(destination)) {
-
-        return showMessage(
-            "bridgeMessage",
-            "Enter a valid EVM destination wallet address."
-        );
-
-    }
-
-    if (Number(fromChain.id) === Number(toChain.id)) {
-
-        return showMessage(
-            "bridgeMessage",
-            "Choose two different networks for bridging."
-        );
-
-    }
-
-    const connected = await connectWallet();
-
-    if (!connected) return;
+    const button = $("bridgeButton");
 
     try {
+        clearQuote();
 
-        $("bridgeButton").disabled = true;
+        const fromChain = Number($("bridgeFromNetwork").value);
+        const toChain = Number($("bridgeToNetwork").value);
+        const amount = $("bridgeAmount").value;
+        const recipient = $("recipientAddress").value.trim();
+        const email = $("bridgeEmail").value.trim();
 
-        $("bridgeButton").textContent =
-            "Calculating bridge...";
+        if (!amount || Number(amount) <= 0) {
+            throw new Error("Enter a valid bridge amount.");
+        }
+
+        if (fromChain === toChain) {
+            throw new Error("Choose two different blockchains.");
+        }
+
+        if (!/^0x[a-fA-F0-9]{40}$/.test(recipient)) {
+            throw new Error("Enter a valid EVM destination address.");
+        }
+
+        if (!validEmail(email)) {
+            throw new Error("Enter a valid email address.");
+        }
+
+        button.disabled = true;
+
+        const wallet = await connectWallet();
 
         await ensureNetwork(fromChain);
 
-        const rawAmount = toBaseUnits(
-            amount,
-            getTokenDecimals(fromToken)
+        const from = getTokenByAddress(
+            fromChain,$("bridgeFromToken").value
         );
 
+        const to = getTokenByAddress(
+            toChain,$("bridgeToToken").value
+        );
+
+        if (!from || !to) {
+            throw new Error(
+                "Please select valid source and destination tokens."
+            );
+        }
+
+        const rawAmount = parseUnits(
+            amount,Number(from.decimals)
+        );
+
+        setStatus("Finding available bridge routes...");
+
         const params = new URLSearchParams({
-
-            route: "quote",
-
-            fromChain: String(fromChain.id),
-
-            toChain: String(toChain.id),
-
-            fromToken: fromToken.address,
-
-            toToken: toToken.address,
-
-            fromAmount: rawAmount,
-
-            fromAddress: currentWallet,
-
-            toAddress: destination,
-
-            slippage: "0.5"
-
+            route:"quote",
+            fromChain:String(fromChain),
+            toChain:String(toChain),
+            fromToken:from.address,
+            toToken:to.address,
+            fromAmount:rawAmount,
+            fromAddress:wallet,
+            toAddress:recipient,
+            slippage:"0.005"
         });
 
         const data = await apiRequest(
             API + "?" + params.toString()
         );
 
-        const quote = data.quote || data;
+        activeQuote = data.quote;
 
-        lastBridgeQuote = quote;
-
-        displayBridgeQuote(
-            quote,
-            fromToken,
-            toToken,
-            amount
+        displayQuote(
+            data.quote,
+            "bridge",
+            to.symbol,
+            Number(to.decimals)
         );
 
-        showMessage(
-            "bridgeMessage",
-            "Bridge quote successfully received. No transaction has been submitted.",
-            "success"
+        setStatus(
+            "Live bridge quote received. No funds transferred."
         );
 
-    } catch (error) {
-
-        showMessage(
-            "bridgeMessage",
-            error.message
-        );
+    } catch(error) {
+        console.error(error);
+        setStatus(error.message,true);
 
     } finally {
-
-        $("bridgeButton").disabled = false;
-
-        $("bridgeButton").textContent =
-            "Get Bridge Quote";
-
+        button.disabled = false;
+        updateActionButtons();
     }
-
 }
 
-
-/* ------------------------------
-   BRIDGE RECEIVING AMOUNT FIX
------------------------------- */
-
-function displayBridgeQuote(
-    quote,
-    fromToken,
-    toToken,
-    sendAmount
-) {
-
-    const estimate = quote.estimate || {};
-
-    /*
-       LI.FI returns toAmount in the smallest
-       unit of the destination token.
-
-       We divide it by the destination token
-       decimals to display the actual amount.
-    */
-
-    const receiveRaw = estimate.toAmount;
-
-    const minimumRaw = estimate.toAmountMin;
-
-    if (
-        receiveRaw === undefined ||
-        receiveRaw === null
-    ) {
-
-        throw new Error(
-            "The bridge provider did not return a receiving amount."
-        );
-
+function displayQuote(quote,type,symbol,decimals) {
+    if (!quote || !quote.estimate) {
+        throw new Error("Invalid quote returned.");
     }
 
-    const receiveAmount = formatUnits(
-        receiveRaw,
-        getTokenDecimals(toToken)
+    const estimate = quote.estimate;
+
+    const output = formatUnits(estimate.toAmount,decimals);
+
+    const minimum = formatUnits(
+        estimate.toAmountMin || estimate.toAmount,
+        decimals
     );
 
-    const minimumAmount = formatUnits(
-        minimumRaw,
-        getTokenDecimals(toToken)
+    $(type + "Quote").style.display = "block";
+
+    $(type + "QuoteOutput").textContent =
+        output + " " + symbol;
+
+    $(type + "Minimum").textContent =
+        minimum + " " + symbol;
+
+    $(type + "Time").textContent =
+        estimate.executionDuration
+            ? Math.ceil(estimate.executionDuration / 60) + " minutes"
+            : "Not available";
+
+    const steps = quote.includedSteps || [];
+
+    const routeNames = steps.map(step =>
+        step.toolDetails?.name || step.tool || "Route"
     );
 
-    /*
-       MAIN RECEIVING AMOUNT
-    */
-
-    $("bridgeReceive").textContent =
-        formatAmount(receiveAmount, 8);
-
-    $("bridgeReceiveSymbol").textContent =
-        getTokenSymbol(toToken);
-
-    $("bridgeReceiveNote").textContent =
-        "Estimated amount arriving on " +
-        getSelectedChain("bridgeToNetwork").name;
-
-    /*
-       DETAILED BRIDGE INFORMATION
-    */
-
-    $("bridgeDetailSend").textContent =
-        sendAmount + " " + getTokenSymbol(fromToken);
-
-    $("bridgeDetailReceive").textContent =
-        formatAmount(receiveAmount, 8) +
-        " " + getTokenSymbol(toToken);
-
-    $("bridgeDetailMinimum").textContent =
-        formatAmount(minimumAmount, 8) +
-        " " + getTokenSymbol(toToken);
-
-    /*
-       FEES
-    */
+    $(type + "Route").textContent =
+        routeNames.length ? routeNames.join(" → ") : "Direct route";
 
     const gasCosts = estimate.gasCosts || [];
 
-    const feeValues = gasCosts.map(fee => {
+    const gas = gasCosts.map(item =>
+        item.amountUSD
+            ? "$" + Number(item.amountUSD).toFixed(4)
+            : item.token?.symbol || "Gas"
+    );
 
-        const feeAmount = fee.amount
-            ? formatUnits(
-                fee.amount,
-                Number(fee.token?.decimals ?? 18)
-            )
-            : "0";
-
-        return formatAmount(feeAmount, 6) +
-            " " + (fee.token?.symbol || "");
-
-    });
-
-    $("bridgeDetailFees").textContent =
-        feeValues.length
-            ? feeValues.join(" + ")
-            : "Provider estimate unavailable";
-
-    /*
-       TIME
-    */
-
-    $("bridgeDetailTime").textContent =
-        formatTime(estimate.executionDuration);
-
-    /*
-       ROUTE
-    */
-
-    const routeNames = (quote.includedSteps || [])
-        .map(step =>
-            step.toolDetails?.name ||
-            step.tool ||
-            step.type
-        )
-        .filter(Boolean);
-
-    $("bridgeDetailRoute").textContent =
-        routeNames.length
-            ? routeNames.join(" → ")
-            : "Provider route";
-
-    $("bridgeDetails").style.display = "block";
-
+    $(type + "Gas").textContent =
+        gas.length ? gas.join(", ") : "Not available";
 }
 
-
-/* ------------------------------
-   AMOUNT CONVERSION
------------------------------- */
-
-function toBaseUnits(amount, decimals) {
-
-    const value = String(amount).trim();
-
-    if (!/^\d+(\.\d+)?$/.test(value)) {
-
-        throw new Error("Invalid amount.");
-
-    }
-
-    const parts = value.split(".");
-
-    const whole = parts[0] || "0";
-
-    const fraction = parts[1] || "";
-
-    if (fraction.length > decimals) {
-
-        throw new Error(
-            "Too many decimal places for this token."
-        );
-
-    }
-
-    const padded = fraction.padEnd(decimals, "0");
-
-    return (
-        BigInt(whole) * (10n ** BigInt(decimals)) +
-        BigInt(padded || "0")
-    ).toString();
-
-}
-
-
-/* ------------------------------
-   TIME FORMAT
------------------------------- */
-
-function formatTime(seconds) {
-
-    const value = Number(seconds);
-
-    if (!Number.isFinite(value) || value <= 0) {
-
-        return "Not available";
-
-    }
-
-    if (value < 60) {
-
-        return Math.ceil(value) + " seconds";
-
-    }
-
-    if (value < 3600) {
-
-        return Math.ceil(value / 60) + " minutes";
-
-    }
-
-    return (value / 3600).toFixed(1) + " hours";
-
-}
-
-
-/* ------------------------------
-   INPUT CHANGE EVENTS
------------------------------- */
-
-$("swapAmount").addEventListener("input", () => {
-    clearQuote("swap");
+$("swapNetwork").addEventListener("change",async () => {
+    clearQuote();
+    await loadTokens("swapNetwork","swapFrom","swapTo");
 });
 
-$("swapFrom").addEventListener("change", () => {
-    clearQuote("swap");
+$("bridgeFromNetwork").addEventListener("change",async () => {
+    clearQuote();
+    await loadTokens("bridgeFromNetwork","bridgeFromToken");
 });
 
-$("swapTo").addEventListener("change", () => {
-    clearQuote("swap");
+$("bridgeToNetwork").addEventListener("change",async () => {
+    clearQuote();
+    await loadTokens("bridgeToNetwork","bridgeToToken");
 });
 
-$("bridgeAmount").addEventListener("input", () => {
-    clearQuote("bridge");
+[
+    "swapAmount",
+    "swapFrom",
+    "swapTo",
+    "bridgeAmount",
+    "bridgeFromToken",
+    "bridgeToToken",
+    "recipientAddress"
+].forEach(id => {
+    $(id).addEventListener("input",clearQuote);
+    $(id).addEventListener("change",clearQuote);
 });
-
-$("bridgeFromToken").addEventListener("change", () => {
-    clearQuote("bridge");
-});
-
-$("bridgeToToken").addEventListener("change", () => {
-    clearQuote("bridge");
-});
-
-$("bridgeAddress").addEventListener("input", () => {
-    clearQuote("bridge");
-});
-
-
-/* ------------------------------
-   START JIBAD
------------------------------- */
 
 async function initialiseJIBAD() {
+    updateActionButtons();
 
-    await restoreWallet();
+    await restoreWalletConnection();
 
     await loadChains();
 
+    updateActionButtons();
 }
 
 initialiseJIBAD();
-
 </script>
+
+<script type="module" src="/swap-wallet.js"></script>
 
 </body>
 </html>
