@@ -28,15 +28,23 @@ header {
 }
 
 .logo {
-    display:flex;
-    align-items:center;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .logo img {
-    display:block;
-    width:145px;
-    max-height:55px;
-    object-fit:contain;
+  display: block;
+  width: 220px;
+  height: 75px;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  .logo img {
+    width: 180px;
+    height: 65px;
+  }
 }
 
 .back {
