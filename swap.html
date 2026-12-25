@@ -294,6 +294,11 @@ select:focus,input:focus {
     white-space:nowrap;
 }
 
+.custom-token-area button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
 .token-hint {
     color:#8492a8;
     font-size:11px;
@@ -1015,6 +1020,16 @@ const tokenPickerConfig = {
     }
 };
 
+/*
+ IMPORTANT FIX:
+
+ The original version used container.innerHTML = "".
+ That deleted the original SELECT element.
+
+ This corrected version preserves the SELECT and only
+ creates the searchable button beside it.
+*/
+
 function createTokenPicker(selectId) {
 
     const config = tokenPickerConfig[selectId];
@@ -1024,11 +1039,30 @@ function createTokenPicker(selectId) {
     const select = $(selectId);
     const container = $(config.picker);
 
-    if (!select || !container) return;
+    if (!select || !container) {
 
-    container.innerHTML = "";
+        console.error(
+            "Token picker element missing:",
+            selectId
+        );
 
-    const button = document.createElement("button");
+        return;
+    }
+
+    // Preserve the original select element.
+    select.style.display = "none";
+
+    // Prevent duplicate buttons.
+    let button = $(selectId + "Trigger");
+
+    if (button) {
+
+        updateTokenTrigger(selectId);
+
+        return;
+    }
+
+    button = document.createElement("button");
 
     button.type = "button";
     button.className = "token-select-trigger";
@@ -1036,14 +1070,17 @@ function createTokenPicker(selectId) {
 
     button.innerHTML = `
         <span class="token-trigger-content">
-            <span class="token-icon" style="width:28px;height:28px;font-size:11px;">?</span>
-            <span class="token-trigger-symbol">Select</span>
+            <span class="token-icon"
+                style="width:28px;height:28px;font-size:11px;">?</span>
+            <span class="token-trigger-symbol">Select Token</span>
         </span>
         <span class="token-trigger-arrow">⌄</span>
     `;
 
-    button.addEventListener("click",() => {
+    button.addEventListener("click",function() {
+
         openTokenModal(selectId);
+
     });
 
     container.appendChild(button);
@@ -1053,14 +1090,17 @@ function createTokenPicker(selectId) {
 
 function updateTokenTrigger(selectId) {
 
-    const select = $(selectId);
+    const config = tokenPickerConfig[selectId];
 
+    if (!config) return;
+
+    const select = $(selectId);
     const button = $(selectId + "Trigger");
 
     if (!select || !button) return;
 
     const token = getTokenByAddress(
-        $(tokenPickerConfig[selectId].network).value,
+        $(config.network).value,
         select.value
     );
 
@@ -1087,20 +1127,25 @@ function updateTokenTrigger(selectId) {
         img.alt = "";
         img.loading = "lazy";
 
-        img.onerror = () => {
-            icon.textContent = (token.symbol || "?").slice(0,2);
+        img.onerror = function() {
+
+            icon.textContent =
+                (token.symbol || "?").slice(0,2);
+
         };
 
         icon.appendChild(img);
 
     } else {
 
-        icon.textContent = (token?.symbol || "?").slice(0,2);
+        icon.textContent =
+            (token?.symbol || "?").slice(0,2);
     }
 
     const symbol = document.createElement("span");
 
     symbol.className = "token-trigger-symbol";
+
     symbol.textContent = token?.symbol || "Select";
 
     content.appendChild(icon);
@@ -1129,8 +1174,10 @@ function openTokenModal(selectId) {
 
     renderTokenList(tokens);
 
-    setTimeout(() => {
+    setTimeout(function() {
+
         $("tokenSearchInput").focus();
+
     },100);
 }
 
@@ -1144,6 +1191,7 @@ function closeTokenModal() {
 function handleTokenModalBackground(event) {
 
     if (event.target === $("tokenModal")) {
+
         closeTokenModal();
     }
 }
@@ -1166,7 +1214,7 @@ function renderTokenList(tokens) {
         return;
     }
 
-    tokens.slice(0,150).forEach(token => {
+    tokens.slice(0,150).forEach(function(token) {
 
         const button = document.createElement("button");
 
@@ -1189,15 +1237,19 @@ function renderTokenList(tokens) {
             img.alt = "";
             img.loading = "lazy";
 
-            img.onerror = () => {
-                icon.textContent = (token.symbol || "?").slice(0,2);
+            img.onerror = function() {
+
+                icon.textContent =
+                    (token.symbol || "?").slice(0,2);
+
             };
 
             icon.appendChild(img);
 
         } else {
 
-            icon.textContent = (token.symbol || "?").slice(0,2);
+            icon.textContent =
+                (token.symbol || "?").slice(0,2);
         }
 
         const info = document.createElement("div");
@@ -1217,7 +1269,6 @@ function renderTokenList(tokens) {
         const address = document.createElement("div");
 
         address.className = "token-item-address";
-
         address.textContent = shorten(token.address);
 
         info.appendChild(symbol);
@@ -1239,8 +1290,10 @@ function renderTokenList(tokens) {
         button.appendChild(main);
         button.appendChild(verification);
 
-        button.addEventListener("click",() => {
+        button.addEventListener("click",function() {
+
             selectToken(token);
+
         });
 
         list.appendChild(button);
@@ -1248,6 +1301,8 @@ function renderTokenList(tokens) {
 }
 
 function filterTokens() {
+
+    if (!currentTokenPicker) return;
 
     const search = $("tokenSearchInput")
         .value.trim().toLowerCase();
@@ -1264,7 +1319,7 @@ function filterTokens() {
         return;
     }
 
-    const filtered = tokens.filter(token => {
+    const filtered = tokens.filter(function(token) {
 
         const name = String(token.name || "").toLowerCase();
 
@@ -1293,11 +1348,16 @@ function selectToken(token) {
 
     const select = $(currentTokenPicker);
 
+    if (!select || !token.address) return;
+
     const address = token.address;
 
-    let option = [...select.options].find(
-        item => item.value.toLowerCase() === address.toLowerCase()
-    );
+    let option = [...select.options].find(function(item) {
+
+        return item.value.toLowerCase() ===
+            address.toLowerCase();
+
+    });
 
     if (!option) {
 
@@ -1337,7 +1397,10 @@ function decodeAbiString(hex) {
 
         if (clean.length >= 128) {
 
-            const offset = parseInt(clean.slice(0,64),16) * 2;
+            const offset = parseInt(
+                clean.slice(0,64),
+                16
+            ) * 2;
 
             const length = parseInt(
                 clean.slice(offset,offset + 64),
@@ -1358,14 +1421,16 @@ function decodeAbiString(hex) {
                     16
                 );
 
-                if (code) result += String.fromCharCode(code);
+                if (code) {
+                    result += String.fromCharCode(code);
+                }
             }
 
             return result;
         }
 
         return "";
-        
+
     } catch(error) {
 
         return "";
@@ -1384,7 +1449,10 @@ function decodeBytes32(hex) {
 
         for (let i = 0; i < clean.length; i += 2) {
 
-            const code = parseInt(clean.slice(i,i+2),16);
+            const code = parseInt(
+                clean.slice(i,i+2),
+                16
+            );
 
             if (!code) break;
 
@@ -1408,7 +1476,9 @@ async function callTokenContract(provider,address,method) {
     };
 
     return provider.request({
+
         method:"eth_call",
+
         params:[
             {
                 to:address,
@@ -1416,6 +1486,7 @@ async function callTokenContract(provider,address,method) {
             },
             "latest"
         ]
+
     });
 }
 
@@ -1496,6 +1567,7 @@ async function getProviderForChain(chainId) {
         walletState.provider &&
         Number(walletState.chainId) === Number(chainId)
     ) {
+
         return walletState.provider;
     }
 
@@ -1503,6 +1575,7 @@ async function getProviderForChain(chainId) {
         window.ethereum &&
         Number(walletState.chainId) === Number(chainId)
     ) {
+
         return window.ethereum;
     }
 
@@ -1513,32 +1586,41 @@ async function getProviderForChain(chainId) {
         ...(chain?.rpcUrls || [])
     ];
 
-    const rpcUrl = rpcUrls.find(url =>
-        typeof url === "string" &&
-        url.startsWith("https://")
-    );
+    const rpcUrl = rpcUrls.find(function(url) {
+
+        return typeof url === "string" &&
+            url.startsWith("https://");
+
+    });
 
     if (rpcUrl) {
 
         return {
-            request:async ({method,params}) => {
+
+            request:async function({method,params}) {
 
                 const response = await fetch(rpcUrl,{
+
                     method:"POST",
+
                     headers:{
                         "Content-Type":"application/json"
                     },
+
                     body:JSON.stringify({
+
                         jsonrpc:"2.0",
                         id:1,
                         method,
                         params
+
                     })
                 });
 
                 const data = await response.json();
 
                 if (data.error) {
+
                     throw new Error(data.error.message);
                 }
 
@@ -1569,10 +1651,9 @@ async function searchCustomToken() {
         return;
     }
 
-    const networkId =
-        Number(
-            $(tokenPickerConfig[currentTokenPicker].network).value
-        );
+    const networkId = Number(
+        $(tokenPickerConfig[currentTokenPicker].network).value
+    );
 
     const existing = getTokenByAddress(
         networkId,
@@ -1661,9 +1742,10 @@ function safeDiagnosticValue(value) {
 
         return JSON.parse(JSON.stringify(
             value,
-            (key,item) => {
+            function(key,item) {
 
                 if (typeof item === "bigint") {
+
                     return item.toString();
                 }
 
@@ -1776,7 +1858,10 @@ async function copyJibadDiagnostic() {
 
     if (!textarea || !textarea.value) {
 
-        setStatus("No diagnostic information available yet.",true);
+        setStatus(
+            "No diagnostic information available yet.",
+            true
+        );
 
         return;
     }
@@ -1785,7 +1870,9 @@ async function copyJibadDiagnostic() {
 
         await navigator.clipboard.writeText(textarea.value);
 
-        setStatus("Diagnostic information copied. Send it here.");
+        setStatus(
+            "Diagnostic information copied. Send it here."
+        );
 
     } catch(error) {
 
@@ -1797,11 +1884,16 @@ async function copyJibadDiagnostic() {
 
         if (copied) {
 
-            setStatus("Diagnostic information copied. Send it here.");
+            setStatus(
+                "Diagnostic information copied. Send it here."
+            );
 
         } else {
 
-            setStatus("Please select and copy the diagnostic text manually.",true);
+            setStatus(
+                "Please select and copy the diagnostic text manually.",
+                true
+            );
         }
     }
 }
@@ -1835,10 +1927,15 @@ async function waitForWalletModule() {
     for (let i = 0; i < 100; i++) {
 
         if (window.JIBADWallet) {
+
             return window.JIBADWallet;
         }
 
-        await new Promise(resolve => setTimeout(resolve,100));
+        await new Promise(function(resolve) {
+
+            setTimeout(resolve,100);
+
+        });
     }
 
     throw new Error(
@@ -1854,7 +1951,10 @@ async function readWalletState() {
 
         const wallet = await waitForWalletModule();
 
-        if (wallet && typeof wallet.getWallet === "function") {
+        if (
+            wallet &&
+            typeof wallet.getWallet === "function"
+        ) {
 
             moduleState = await wallet.getWallet();
         }
@@ -1887,11 +1987,15 @@ async function readWalletState() {
         try {
 
             const accounts = await window.ethereum.request({
+
                 method:"eth_accounts"
+
             });
 
             const chainHex = await window.ethereum.request({
+
                 method:"eth_chainId"
+
             });
 
             if (accounts && accounts.length > 0) {
@@ -1910,7 +2014,10 @@ async function readWalletState() {
 
         } catch(error) {
 
-            console.warn("Injected wallet detection:",error);
+            console.warn(
+                "Injected wallet detection:",
+                error
+            );
         }
     }
 
@@ -1960,7 +2067,8 @@ async function apiRequest(url) {
         ].filter(Boolean).join(" | ");
 
         throw new Error(
-            message || `Request failed. HTTP ${response.status}`
+            message ||
+            `Request failed. HTTP ${response.status}`
         );
     }
 
@@ -2009,19 +2117,23 @@ function showTab(tab) {
     activeTab = tab;
 
     $("swapSection").classList.toggle(
-        "hidden",tab !== "swap"
+        "hidden",
+        tab !== "swap"
     );
 
     $("bridgeSection").classList.toggle(
-        "hidden",tab !== "bridge"
+        "hidden",
+        tab !== "bridge"
     );
 
     $("swapTab").classList.toggle(
-        "active",tab === "swap"
+        "active",
+        tab === "swap"
     );
 
     $("bridgeTab").classList.toggle(
-        "active",tab === "bridge"
+        "active",
+        tab === "bridge"
     );
 
     clearQuote();
@@ -2042,9 +2154,11 @@ function getChain(id) {
 
     if (id === null || id === undefined) return null;
 
-    return chains.find(
-        chain => Number(chain.id) === Number(id)
-    );
+    return chains.find(function(chain) {
+
+        return Number(chain.id) === Number(id);
+
+    });
 }
 
 /* =========================================
@@ -2061,32 +2175,41 @@ async function loadChains() {
             API + "?route=chains"
         );
 
-        chains = (data.chains || []).filter(
-            chain =>
-                chain.mainnet &&
-                chain.chainType === "EVM"
-        );
+        chains = (data.chains || []).filter(function(chain) {
+
+            return chain.mainnet &&
+                chain.chainType === "EVM";
+
+        });
 
         if (!chains.length) {
 
-            throw new Error("No supported EVM networks found.");
+            throw new Error(
+                "No supported EVM networks found."
+            );
         }
 
         populateChainSelects();
 
         await loadTokens(
-            "swapNetwork","swapFrom","swapTo"
+            "swapNetwork",
+            "swapFrom",
+            "swapTo"
         );
 
         await loadTokens(
-            "bridgeFromNetwork","bridgeFromToken"
+            "bridgeFromNetwork",
+            "bridgeFromToken"
         );
 
         await loadTokens(
-            "bridgeToNetwork","bridgeToToken"
+            "bridgeToNetwork",
+            "bridgeToToken"
         );
 
-        setStatus("JIBAD blockchain services are ready.");
+        setStatus(
+            "JIBAD blockchain services are ready."
+        );
 
     } catch(error) {
 
@@ -2105,15 +2228,16 @@ function populateChainSelects() {
         $("bridgeFromNetwork"),
 
         $("bridgeToNetwork")
+
     ];
 
-    selects.forEach(select => {
+    selects.forEach(function(select) {
 
         const oldValue = select.value;
 
         select.innerHTML = "";
 
-        chains.forEach(chain => {
+        chains.forEach(function(chain) {
 
             select.add(
                 new Option(chain.name,chain.id)
@@ -2122,9 +2246,11 @@ function populateChainSelects() {
 
         if (
             oldValue &&
-            [...select.options].some(
-                option => option.value === oldValue
-            )
+            [...select.options].some(function(option) {
+
+                return option.value === oldValue;
+
+            })
         ) {
 
             select.value = oldValue;
@@ -2132,14 +2258,17 @@ function populateChainSelects() {
     });
 
     if (getChain(1)) {
+
         $("swapNetwork").value = "1";
     }
 
     if (getChain(56)) {
+
         $("bridgeFromNetwork").value = "56";
     }
 
     if (getChain(1)) {
+
         $("bridgeToNetwork").value = "1";
     }
 }
@@ -2156,8 +2285,10 @@ async function getTokens(chainId) {
     }
 
     const data = await apiRequest(
+
         API + "?route=tokens&chainId=" +
         encodeURIComponent(chainId)
+
     );
 
     tokenCache[chainId] = data.tokens || [];
@@ -2167,9 +2298,11 @@ async function getTokens(chainId) {
 
 function addTokenOptions(select,tokens) {
 
+    if (!select) return;
+
     select.innerHTML = "";
 
-    tokens.forEach(token => {
+    tokens.forEach(function(token) {
 
         select.add(
             new Option(
@@ -2194,14 +2327,22 @@ async function loadTokens(networkSelect,fromSelect,toSelect=null) {
 
         if (!tokens.length) {
 
-            throw new Error("No tokens available for this network.");
+            throw new Error(
+                "No tokens available for this network."
+            );
         }
 
-        addTokenOptions($(fromSelect),tokens);
+        addTokenOptions(
+            $(fromSelect),
+            tokens
+        );
 
         if (toSelect) {
 
-            addTokenOptions($(toSelect),tokens);
+            addTokenOptions(
+                $(toSelect),
+                tokens
+            );
 
             if ($(toSelect).options.length > 1) {
 
@@ -2209,9 +2350,11 @@ async function loadTokens(networkSelect,fromSelect,toSelect=null) {
             }
         }
 
+        // Refresh the visible token buttons after loading.
         updateTokenTrigger(fromSelect);
 
         if (toSelect) {
+
             updateTokenTrigger(toSelect);
         }
 
@@ -2229,10 +2372,12 @@ function getTokenByAddress(chainId,address) {
 
     const list = tokenCache[chainId] || [];
 
-    return list.find(token =>
-        String(token.address).toLowerCase() ===
-        String(address).toLowerCase()
-    );
+    return list.find(function(token) {
+
+        return String(token.address).toLowerCase() ===
+            String(address).toLowerCase();
+
+    });
 }
 
 function formatUnits(value,decimals) {
@@ -2333,7 +2478,10 @@ async function connectWallet() {
 
         } catch(error) {
 
-            console.warn("Module connection attempt:",error);
+            console.warn(
+                "Module connection attempt:",
+                error
+            );
         }
 
         current = await readWalletState();
@@ -2343,7 +2491,9 @@ async function connectWallet() {
             try {
 
                 await window.ethereum.request({
+
                     method:"eth_requestAccounts"
+
                 });
 
                 current = await readWalletState();
@@ -2399,7 +2549,10 @@ async function restoreWalletConnection() {
 
     } catch(error) {
 
-        console.warn("Wallet restoration:",error.message);
+        console.warn(
+            "Wallet restoration:",
+            error.message
+        );
     }
 
     updateActionButtons();
@@ -2464,7 +2617,10 @@ async function ensureNetwork(chainId) {
 
         } catch(error) {
 
-            console.warn("Module network switch:",error);
+            console.warn(
+                "Module network switch:",
+                error
+            );
         }
 
         current = await readWalletState();
@@ -2485,6 +2641,7 @@ async function ensureNetwork(chainId) {
                             chainId:"0x" + target.toString(16)
                         }
                     ]
+
                 });
 
             } catch(error) {
@@ -2546,7 +2703,9 @@ async function disconnectWallet() {
 
         updateActionButtons();
 
-        setStatus("Wallet disconnected from JIBAD.");
+        setStatus(
+            "Wallet disconnected from JIBAD."
+        );
 
     } catch(error) {
 
@@ -2558,66 +2717,81 @@ async function disconnectWallet() {
    WALLET EVENTS
 ========================================= */
 
-window.addEventListener("jibadWalletChanged",async () => {
+window.addEventListener(
+    "jibadWalletChanged",
+    async function() {
 
-    await restoreWalletConnection();
+        await restoreWalletConnection();
 
-    clearQuote();
-});
+        clearQuote();
+    }
+);
 
-window.addEventListener("jibadNetworkChanged",async () => {
+window.addEventListener(
+    "jibadNetworkChanged",
+    async function() {
 
-    await restoreWalletConnection();
+        await restoreWalletConnection();
 
-    clearQuote();
-
-    setStatus(
-        "Wallet network changed. Request a new quote."
-    );
-});
-
-window.addEventListener("jibadTransactionStatus",event => {
-
-    if (event.detail) {
+        clearQuote();
 
         setStatus(
-            typeof event.detail === "string"
-                ? event.detail
-                : JSON.stringify(event.detail)
+            "Wallet network changed. Request a new quote."
         );
     }
-});
+);
+
+window.addEventListener(
+    "jibadTransactionStatus",
+    function(event) {
+
+        if (event.detail) {
+
+            setStatus(
+                typeof event.detail === "string"
+                    ? event.detail
+                    : JSON.stringify(event.detail)
+            );
+        }
+    }
+);
 
 if (window.ethereum) {
 
-    window.ethereum.on?.("accountsChanged",async accounts => {
+    window.ethereum.on?.(
+        "accountsChanged",
+        async function(accounts) {
 
-        if (accounts && accounts.length) {
+            if (accounts && accounts.length) {
 
-            walletAddress = accounts[0];
+                walletAddress = accounts[0];
 
-        } else {
+            } else {
 
-            walletAddress = null;
+                walletAddress = null;
 
-            walletChainId = null;
+                walletChainId = null;
+            }
+
+            await restoreWalletConnection();
+
+            clearQuote();
         }
+    );
 
-        await restoreWalletConnection();
+    window.ethereum.on?.(
+        "chainChanged",
+        async function() {
 
-        clearQuote();
-    });
+            await restoreWalletConnection();
 
-    window.ethereum.on?.("chainChanged",async () => {
+            clearQuote();
 
-        await restoreWalletConnection();
-
-        clearQuote();
-
-        setStatus(
-            "Network changed. Request a fresh quote."
-        );
-    });
+            setStatus(
+                "Network changed. Request a fresh quote."
+            );
+        }
+    );
 }
 
 function validEmail(email) {
@@ -2651,7 +2825,9 @@ async function getSwapQuote() {
 
         $("quoteDiagnostic").style.display = "none";
 
-        const chainId = Number($("swapNetwork").value);
+        const chainId = Number(
+            $("swapNetwork").value
+        );
 
         const amount = $("swapAmount").value;
 
@@ -2659,12 +2835,16 @@ async function getSwapQuote() {
 
         if (!amount || Number(amount) <= 0) {
 
-            throw new Error("Enter a valid swap amount.");
+            throw new Error(
+                "Enter a valid swap amount."
+            );
         }
 
         if (!validEmail(email)) {
 
-            throw new Error("Enter a valid email address.");
+            throw new Error(
+                "Enter a valid email address."
+            );
         }
 
         button.disabled = true;
@@ -2685,7 +2865,9 @@ async function getSwapQuote() {
 
         if (!from || !to) {
 
-            throw new Error("Please select valid tokens.");
+            throw new Error(
+                "Please select valid tokens."
+            );
         }
 
         if (
@@ -2693,7 +2875,9 @@ async function getSwapQuote() {
             to.address.toLowerCase()
         ) {
 
-            throw new Error("Choose two different tokens.");
+            throw new Error(
+                "Choose two different tokens."
+            );
         }
 
         const rawAmount = parseUnits(
@@ -2703,10 +2887,14 @@ async function getSwapQuote() {
 
         if (BigInt(rawAmount) <= 0n) {
 
-            throw new Error("Swap amount must be greater than zero.");
+            throw new Error(
+                "Swap amount must be greater than zero."
+            );
         }
 
-        setStatus("Finding the best swap route...");
+        setStatus(
+            "Finding the best swap route..."
+        );
 
         const params = new URLSearchParams({
 
@@ -2725,6 +2913,7 @@ async function getSwapQuote() {
             fromAddress:connectedAddress,
 
             slippage:"0.005"
+
         });
 
         const data = await apiRequest(
@@ -2743,7 +2932,9 @@ async function getSwapQuote() {
 
         if (!data.quote.estimate?.toAmount) {
 
-            throw new Error("The provider returned an incomplete quote.");
+            throw new Error(
+                "The provider returned an incomplete quote."
+            );
         }
 
         activeQuote = data.quote;
@@ -2754,7 +2945,11 @@ async function getSwapQuote() {
 
         activeQuoteTime = Date.now();
 
-        captureJibadQuote(data.quote,data,"swap");
+        captureJibadQuote(
+            data.quote,
+            data,
+            "swap"
+        );
 
         displayQuote(
             data.quote,
@@ -2776,7 +2971,10 @@ async function getSwapQuote() {
 
     } catch(error) {
 
-        console.error("JIBAD SWAP QUOTE ERROR:",error);
+        console.error(
+            "JIBAD SWAP QUOTE ERROR:",
+            error
+        );
 
         setStatus(error.message,true);
 
@@ -2829,22 +3027,30 @@ async function getBridgeQuote() {
 
         if (!amount || Number(amount) <= 0) {
 
-            throw new Error("Enter a valid bridge amount.");
+            throw new Error(
+                "Enter a valid bridge amount."
+            );
         }
 
         if (fromChain === toChain) {
 
-            throw new Error("Choose two different blockchains.");
+            throw new Error(
+                "Choose two different blockchains."
+            );
         }
 
         if (!/^0x[a-fA-F0-9]{40}$/.test(recipient)) {
 
-            throw new Error("Enter a valid EVM destination address.");
+            throw new Error(
+                "Enter a valid EVM destination address."
+            );
         }
 
         if (!validEmail(email)) {
 
-            throw new Error("Enter a valid email address.");
+            throw new Error(
+                "Enter a valid email address."
+            );
         }
 
         button.disabled = true;
@@ -2877,10 +3083,14 @@ async function getBridgeQuote() {
 
         if (BigInt(rawAmount) <= 0n) {
 
-            throw new Error("Bridge amount must be greater than zero.");
+            throw new Error(
+                "Bridge amount must be greater than zero."
+            );
         }
 
-        setStatus("Finding available bridge routes...");
+        setStatus(
+            "Finding available bridge routes..."
+        );
 
         const params = new URLSearchParams({
 
@@ -2901,6 +3111,7 @@ async function getBridgeQuote() {
             toAddress:recipient,
 
             slippage:"0.005"
+
         });
 
         const data = await apiRequest(
@@ -2919,7 +3130,9 @@ async function getBridgeQuote() {
 
         if (!data.quote.estimate?.toAmount) {
 
-            throw new Error("The provider returned an incomplete quote.");
+            throw new Error(
+                "The provider returned an incomplete quote."
+            );
         }
 
         activeQuote = data.quote;
@@ -2930,7 +3143,11 @@ async function getBridgeQuote() {
 
         activeQuoteTime = Date.now();
 
-        captureJibadQuote(data.quote,data,"bridge");
+        captureJibadQuote(
+            data.quote,
+            data,
+            "bridge"
+        );
 
         displayQuote(
             data.quote,
@@ -2947,7 +3164,10 @@ async function getBridgeQuote() {
 
     } catch(error) {
 
-        console.error("JIBAD BRIDGE QUOTE ERROR:",error);
+        console.error(
+            "JIBAD BRIDGE QUOTE ERROR:",
+            error
+        );
 
         setStatus(error.message,true);
 
@@ -2967,7 +3187,9 @@ function displayQuote(quote,type,symbol,decimals) {
 
     if (!quote || !quote.estimate) {
 
-        throw new Error("Invalid quote returned.");
+        throw new Error(
+            "Invalid quote returned."
+        );
     }
 
     const estimate = quote.estimate;
@@ -2997,11 +3219,13 @@ function displayQuote(quote,type,symbol,decimals) {
 
     const steps = quote.includedSteps || [];
 
-    const routeNames = steps.map(step =>
-        step.toolDetails?.name ||
-        step.tool ||
-        "Route"
-    );
+    const routeNames = steps.map(function(step) {
+
+        return step.toolDetails?.name ||
+            step.tool ||
+            "Route";
+
+    });
 
     $(type + "Route").textContent =
         routeNames.length
@@ -3010,11 +3234,13 @@ function displayQuote(quote,type,symbol,decimals) {
 
     const gasCosts = estimate.gasCosts || [];
 
-    const gas = gasCosts.map(item =>
-        item.amountUSD
+    const gas = gasCosts.map(function(item) {
+
+        return item.amountUSD
             ? "$" + Number(item.amountUSD).toFixed(4)
-            : item.token?.symbol || "Gas"
-    );
+            : item.token?.symbol || "Gas";
+
+    });
 
     $(type + "Gas").textContent =
         gas.length
@@ -3067,6 +3293,7 @@ async function pollBridgeStatus(txHash,fromChain,toChain) {
                 fromChain:String(fromChain),
 
                 toChain:String(toChain)
+
             });
 
             const data = await apiRequest(
@@ -3129,14 +3356,21 @@ async function pollBridgeStatus(txHash,fromChain,toChain) {
 
         } catch(error) {
 
-            console.warn("Bridge status check:",error.message);
+            console.warn(
+                "Bridge status check:",
+                error.message
+            );
 
             setStatus(
                 "Source transaction confirmed. Destination status is still being checked..."
             );
         }
 
-        await new Promise(resolve => setTimeout(resolve,10000));
+        await new Promise(function(resolve) {
+
+            setTimeout(resolve,10000);
+
+        });
     }
 
     setStatus(
@@ -3168,7 +3402,9 @@ async function executeTransaction(type) {
             activeQuoteType !== type
         ) {
 
-            throw new Error("Please get a new quote first.");
+            throw new Error(
+                "Please get a new quote first."
+            );
         }
 
         if (
@@ -3252,11 +3488,14 @@ async function executeTransaction(type) {
             "\nType: " + type.toUpperCase() +
 
             "\n\nCheck the transaction carefully in your wallet.\n\nContinue?"
+
         );
 
         if (!confirmed) {
 
-            throw new Error("Transaction cancelled.");
+            throw new Error(
+                "Transaction cancelled."
+            );
         }
 
         setStatus(
@@ -3346,6 +3585,7 @@ async function executeTransaction(type) {
                 activeQuote.action?.toChainId ||
 
                 $("bridgeToNetwork").value
+
             );
 
             await pollBridgeStatus(
@@ -3361,7 +3601,10 @@ async function executeTransaction(type) {
 
     } catch(error) {
 
-        console.error("JIBAD EXECUTION ERROR:",error);
+        console.error(
+            "JIBAD EXECUTION ERROR:",
+            error
+        );
 
         captureJibadExecutionError(error);
 
@@ -3407,36 +3650,45 @@ async function executeBridge() {
    FORM EVENTS
 ========================================= */
 
-$("swapNetwork").addEventListener("change",async () => {
+$("swapNetwork").addEventListener(
+    "change",
+    async function() {
 
-    clearQuote();
+        clearQuote();
 
-    await loadTokens(
-        "swapNetwork",
-        "swapFrom",
-        "swapTo"
-    );
-});
+        await loadTokens(
+            "swapNetwork",
+            "swapFrom",
+            "swapTo"
+        );
+    }
+);
 
-$("bridgeFromNetwork").addEventListener("change",async () => {
+$("bridgeFromNetwork").addEventListener(
+    "change",
+    async function() {
 
-    clearQuote();
+        clearQuote();
 
-    await loadTokens(
-        "bridgeFromNetwork",
-        "bridgeFromToken"
-    );
-});
+        await loadTokens(
+            "bridgeFromNetwork",
+            "bridgeFromToken"
+        );
+    }
+);
 
-$("bridgeToNetwork").addEventListener("change",async () => {
+$("bridgeToNetwork").addEventListener(
+    "change",
+    async function() {
 
-    clearQuote();
+        clearQuote();
 
-    await loadTokens(
-        "bridgeToNetwork",
-        "bridgeToToken"
-    );
-});
+        await loadTokens(
+            "bridgeToNetwork",
+            "bridgeToToken"
+        );
+    }
+);
 
 [
     "swapAmount",
@@ -3446,11 +3698,18 @@ $("bridgeToNetwork").addEventListener("change",async () => {
     "bridgeFromToken",
     "bridgeToToken",
     "recipientAddress"
-].forEach(id => {
 
-    $(id).addEventListener("input",clearQuote);
+].forEach(function(id) {
 
-    $(id).addEventListener("change",clearQuote);
+    $(id).addEventListener(
+        "input",
+        clearQuote
+    );
+
+    $(id).addEventListener(
+        "change",
+        clearQuote
+    );
 });
 
 /* =========================================
@@ -3466,6 +3725,7 @@ async function initialiseJIBAD() {
         "swapTo",
         "bridgeFromToken",
         "bridgeToToken"
+
     ].forEach(createTokenPicker);
 
     try {
