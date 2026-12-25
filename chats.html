@@ -2,176 +2,82 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JIBAD SOCIAL</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-:root{--green:#1F4D30;--light:#EAF5ED;--bg:#F3F7F4;--border:#E1EAE3}
+:root{--g:#1F4D30;--light:#EAF5ED;--bg:#F3F7F4;--border:#E1EAE3}
 body{background:var(--bg);color:#18382A;min-height:100vh}
 button{border:0;cursor:pointer;font-weight:bold}
-input,textarea{font:inherit}
 button:disabled{opacity:.5;cursor:not-allowed}
-
-/* HEADER */
-.header{
-position:sticky;top:0;z-index:50;
-height:85px;background:white;border-bottom:1px solid var(--border);
-display:flex;align-items:center;padding:8px 22px;
-justify-content:space-between;gap:15px
-}
-.logo-area{display:flex;align-items:center;min-width:0}
-.logo{width:210px;height:68px;object-fit:contain;display:block}
-.header-search{max-width:390px;flex:1}
-.header-search input{
-width:100%;padding:13px 17px;border:0;
-border-radius:25px;background:#F0F5F1;outline:none
-}
+input,textarea,select{font:inherit}
+.header{height:85px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:12px;position:sticky;top:0;z-index:50}
+.logo{width:190px;height:65px;object-fit:contain}
+.header-search{flex:1;max-width:400px}
+.header-search input{width:100%;padding:13px 17px;border:0;border-radius:25px;background:#F0F5F1;outline:none}
 .header-actions{display:flex;gap:9px;align-items:center}
-.header-btn{
-width:43px;height:43px;border-radius:50%;
-background:#EDF5EF;color:var(--green);font-size:19px
-}
-.user-mini{
-width:42px;height:42px;border-radius:50%;
-background:#DDF5E3;display:flex;align-items:center;
-justify-content:center;overflow:hidden;font-size:19px
-}
-.user-mini img{width:100%;height:100%;object-fit:cover}
-
-/* NAVIGATION */
-.navigation{
-background:white;border-bottom:1px solid var(--border);
-display:flex;justify-content:center;gap:5px;
-position:sticky;top:85px;z-index:40;padding:5px 10px
-}
-.nav-btn{
-flex:1;max-width:150px;padding:13px 5px;
-background:white;color:#718078;border-radius:9px;font-size:13px
-}
-.nav-btn.active{color:var(--green);background:#EAF5ED}
+.header-btn{width:42px;height:42px;border-radius:50%;background:#EDF5EF;color:var(--g);font-size:19px}
+.user-mini,.avatar{width:42px;height:42px;border-radius:50%;background:#DDF5E3;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.user-mini img,.avatar img{width:100%;height:100%;object-fit:cover}
+.navigation{background:white;border-bottom:1px solid var(--border);display:flex;justify-content:center;gap:5px;position:sticky;top:85px;z-index:40;padding:5px 10px}
+.nav-btn{flex:1;max-width:150px;padding:12px 5px;background:white;color:#718078;border-radius:9px;font-size:13px}
+.nav-btn.active{color:var(--g);background:var(--light)}
 .nav-btn span{display:block;font-size:20px;margin-bottom:4px}
-
-/* LAYOUT */
-.layout{
-max-width:1250px;margin:18px auto;padding:0 15px;
-display:grid;grid-template-columns:235px minmax(0,650px) 260px;
-gap:18px;align-items:start
-}
+.layout{max-width:1250px;margin:18px auto;padding:0 15px;display:grid;grid-template-columns:220px minmax(0,650px) 250px;gap:18px;align-items:start}
 .panel{background:white;border:1px solid var(--border);border-radius:14px}
 .left-panel,.right-panel{padding:15px;position:sticky;top:155px}
 .section-title{font-size:15px;margin-bottom:14px}
-.side-item{
-display:flex;align-items:center;gap:12px;
-padding:12px 9px;border-radius:10px;
-cursor:pointer;font-size:13px;font-weight:bold
-}
+.side-item{display:flex;align-items:center;gap:12px;padding:12px 9px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:bold}
 .side-item:hover{background:var(--light)}
-.side-icon{font-size:21px;width:27px;text-align:center}
-.side-avatar{
-width:32px;height:32px;border-radius:50%;
-background:#DDF5E3;display:flex;align-items:center;
-justify-content:center;overflow:hidden
-}
-.side-avatar img{width:100%;height:100%;object-fit:cover}
 .side-divider{height:1px;background:var(--border);margin:12px 0}
 .small-muted{font-size:11px;color:#829087;line-height:1.5}
-
-/* PAGES */
 .page{display:none}
 .page.active{display:block}
-
-/* STORIES */
 .stories{display:flex;gap:10px;overflow-x:auto;margin-bottom:15px}
-.story{
-min-width:105px;height:145px;border-radius:13px;
-background:linear-gradient(160deg,#D7F1DF,#568B65);
-display:flex;align-items:flex-end;padding:10px;
-color:white;font-size:12px;font-weight:bold;
-position:relative;overflow:hidden
-}
+.story{min-width:105px;height:140px;border-radius:13px;background:linear-gradient(160deg,#D7F1DF,#568B65);display:flex;align-items:flex-end;padding:10px;color:white;font-size:12px;font-weight:bold;position:relative;cursor:pointer}
 .story:first-child{background:linear-gradient(160deg,#244E32,#78A982)}
-.story-add{
-position:absolute;top:10px;left:10px;
-width:28px;height:28px;border-radius:50%;
-background:white;color:var(--green);
-display:flex;align-items:center;justify-content:center;font-size:20px
-}
-
-/* CREATE POST */
+.story-add{position:absolute;top:10px;left:10px;width:28px;height:28px;border-radius:50%;background:white;color:var(--g);display:flex;align-items:center;justify-content:center;font-size:20px}
 .create-post{padding:16px;margin-bottom:15px}
 .create-top{display:flex;gap:10px;align-items:center}
-.avatar{
-width:43px;height:43px;border-radius:50%;
-background:#DDF5E3;display:flex;align-items:center;
-justify-content:center;overflow:hidden;flex-shrink:0
-}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.create-input{
-flex:1;background:#F1F6F2;border-radius:25px;
-padding:13px 16px;color:#7B8981;font-size:13px;
-cursor:pointer
-}
-.create-actions{
-display:flex;justify-content:space-around;
-border-top:1px solid var(--border);margin-top:14px;padding-top:12px
-}
+.create-input{flex:1;background:#F1F6F2;border-radius:25px;padding:13px 16px;color:#7B8981;font-size:13px;cursor:pointer}
+.create-actions{display:flex;justify-content:space-around;border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
 .create-action{background:white;color:#617568;font-size:12px;padding:7px}
 .create-action span{font-size:18px;margin-right:5px}
-
-/* POSTS */
 .post{padding:16px;margin-bottom:15px}
 .post-head{display:flex;align-items:center;gap:10px}
 .post-author{flex:1;min-width:0}
 .post-author strong{font-size:13px}
 .post-author small{display:block;color:#849188;font-size:10px;margin-top:4px}
-.post-menu{background:#F1F6F2;border-radius:50%;width:32px;height:32px}
 .post-content{font-size:14px;line-height:1.6;margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .post-media{width:100%;max-height:500px;object-fit:contain;border-radius:11px;background:#F1F5F2}
 .post-stats{display:flex;justify-content:space-between;color:#87938B;font-size:11px;padding:12px 0;border-bottom:1px solid var(--border)}
 .post-actions{display:flex;gap:5px;padding-top:9px}
 .post-action{flex:1;background:white;padding:10px 3px;border-radius:8px;color:#65736A;font-size:12px}
-.post-action:hover,.post-action.liked{background:#EAF5ED;color:var(--green)}
+.post-action:hover,.post-action.liked{background:var(--light);color:var(--g)}
 .comment-area{margin-top:12px;display:none}
 .comment-area.show{display:block}
 .comment-item{padding:10px;background:#F2F6F3;border-radius:12px;margin-bottom:8px;font-size:12px}
 .comment-item strong{display:block;margin-bottom:5px}
 .comment-input-row{display:flex;gap:7px;margin-top:10px}
-.comment-input-row input{
-flex:1;min-width:0;border:0;background:#F0F5F1;
-border-radius:22px;padding:12px;outline:none;font-size:12px
-}
-.comment-input-row button{background:var(--green);color:white;padding:0 15px;border-radius:20px}
-
-/* FORMS */
+.comment-input-row input{flex:1;min-width:0;border:0;background:#F0F5F1;border-radius:22px;padding:12px;outline:none;font-size:12px}
+.comment-input-row button{background:var(--g);color:white;padding:0 15px;border-radius:20px}
 .form-card{padding:18px;margin-bottom:15px}
 .form-card h2{font-size:18px;margin-bottom:14px}
-.form-input{
-width:100%;padding:13px;border:1px solid var(--border);
-border-radius:10px;margin-bottom:10px;outline:none;background:white
-}
+.form-input{width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;outline:none;background:white}
 .form-textarea{min-height:110px;resize:vertical}
-.primary-btn{background:var(--green);color:white;padding:12px 18px;border-radius:9px}
-.secondary-btn{background:var(--light);color:var(--green);padding:11px 15px;border-radius:9px}
-.danger-btn{background:#FCE9E9;color:#B52C2C;padding:10px 14px;border-radius:9px}
+.primary-btn{background:var(--g);color:white;padding:11px 16px;border-radius:9px}
+.secondary-btn{background:var(--light);color:var(--g);padding:10px 13px;border-radius:9px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-
-/* PEOPLE */
-.person{
-padding:13px;display:flex;align-items:center;
-gap:10px;border-bottom:1px solid var(--border)
-}
+.person{padding:13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
 .person-info{flex:1;min-width:0}
 .person-info strong{font-size:13px}
 .person-info small{display:block;color:#829087;font-size:11px;margin-top:4px}
-.person button{font-size:11px;padding:9px 11px;border-radius:8px}
-
-/* MESSAGES */
-.message-layout{display:grid;grid-template-columns:190px 1fr;min-height:520px;overflow:hidden}
+.person button{font-size:11px;padding:9px}
+.message-layout{display:grid;grid-template-columns:170px 1fr;min-height:500px;overflow:hidden}
 .message-list{border-right:1px solid var(--border)}
-.message-contact{padding:13px;display:flex;gap:8px;align-items:center;cursor:pointer;border-bottom:1px solid var(--border);font-size:12px}
+.message-contact{padding:12px;display:flex;gap:8px;align-items:center;cursor:pointer;border-bottom:1px solid var(--border);font-size:12px}
 .message-contact:hover{background:var(--light)}
-.message-window{display:flex;flex-direction:column;min-width:0;min-height:520px}
+.message-window{display:flex;flex-direction:column;min-width:0;min-height:500px}
 .message-window-head{padding:14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:bold}
 .message-body{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;max-height:400px}
 .bubble{padding:10px 13px;border-radius:14px;max-width:85%;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
@@ -179,32 +85,18 @@ gap:10px;border-bottom:1px solid var(--border)
 .bubble.received{background:#F0F4F1;align-self:flex-start}
 .message-compose{padding:12px;border-top:1px solid var(--border);display:flex;gap:7px}
 .message-compose input{flex:1;min-width:0;padding:12px;border:0;background:#F0F5F1;border-radius:22px;outline:none;font-size:12px}
-.message-compose button{background:var(--green);color:white;border-radius:50%;width:42px}
-
-/* PROFILE */
+.message-compose button{background:var(--g);color:white;border-radius:50%;width:42px}
 .profile-cover{height:150px;background:linear-gradient(120deg,#153C25,#5C9A6C);border-radius:14px 14px 0 0}
 .profile-info{padding:0 18px 18px}
-.profile-big-avatar{
-width:95px;height:95px;border:5px solid white;
-border-radius:50%;background:#DDF5E3;margin-top:-48px;
-display:flex;align-items:center;justify-content:center;
-overflow:hidden;font-size:35px
-}
+.profile-big-avatar{width:95px;height:95px;border:5px solid white;border-radius:50%;background:#DDF5E3;margin-top:-48px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:35px}
 .profile-big-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-info h2{font-size:19px;margin-top:8px}
 .profile-info p{font-size:12px;color:#829087;margin-top:5px}
-
-/* NOTIFICATIONS */
 .notification{display:flex;gap:11px;padding:14px;border-bottom:1px solid var(--border);font-size:12px}
 .notification.unread{background:#F0F8F2}
 .notification-text{flex:1;line-height:1.5}
 .notification small{display:block;color:#829087;margin-top:5px}
-
-/* MODALS */
-.modal{
-display:none;position:fixed;inset:0;background:#0007;
-z-index:100;align-items:center;justify-content:center;padding:15px
-}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:100;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
 .modal-box{background:white;width:100%;max-width:480px;border-radius:16px;padding:20px;max-height:90vh;overflow-y:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
@@ -212,61 +104,39 @@ z-index:100;align-items:center;justify-content:center;padding:15px
 .close-btn{background:#F0F5F1;border-radius:50%;width:32px;height:32px}
 .modal-box textarea{width:100%;min-height:130px;resize:vertical}
 .modal-footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:8px}
-.empty{text-align:center;padding:35px 15px;color:#849188;font-size:13px;line-height:1.7}
-.loader{text-align:center;padding:30px;color:#829087;font-size:12px}
-
-/* MOBILE */
-.mobile-bottom{
-display:none;position:fixed;bottom:0;left:0;right:0;
-background:white;border-top:1px solid var(--border);
-z-index:60;padding:7px 4px env(safe-area-inset-bottom)
-}
-.mobile-bottom button{flex:1;background:white;color:#728078;font-size:19px;padding:5px}
-.mobile-bottom button.active{color:var(--green)}
+.empty{text-align:center;padding:30px 15px;color:#849188;font-size:13px;line-height:1.7}
+.loader{text-align:center;padding:25px;color:#829087;font-size:12px}
+.mobile-bottom{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);z-index:60;padding:7px 4px env(safe-area-inset-bottom)}
+.mobile-bottom button{flex:1;background:white;color:#728078;font-size:18px;padding:5px}
+.mobile-bottom button.active{color:var(--g)}
 .mobile-bottom small{display:block;font-size:9px;margin-top:3px}
-
-@media(max-width:950px){
-.layout{grid-template-columns:190px minmax(0,1fr)}
-.right-panel{display:none}
-}
+@media(max-width:950px){.layout{grid-template-columns:190px minmax(0,1fr)}.right-panel{display:none}}
 @media(max-width:650px){
-.header{height:75px;padding:6px 10px}
-.logo{width:155px;height:58px}
-.header-search{max-width:none}
-.header-search input{padding:11px;font-size:11px}
-.header-btn{width:36px;height:36px;font-size:16px}
+.header{height:70px;padding:6px 9px}.logo{width:125px;height:55px}
+.header-search input{padding:10px;font-size:11px}
+.header-btn{width:34px;height:34px;font-size:15px}
 .navigation{display:none}
-.layout{display:block;margin:12px auto;padding:0 9px;padding-bottom:75px}
-.left-panel{display:none}
-.mobile-bottom{display:flex}
+.layout{display:block;margin:12px auto;padding:0 9px 80px}
+.left-panel{display:none}.mobile-bottom{display:flex}
 .post,.create-post{padding:13px}
 .stories .story{min-width:90px;height:125px}
-.message-layout{grid-template-columns:105px 1fr}
-.message-contact{padding:9px 5px;font-size:10px;flex-direction:column;text-align:center}
-.message-window{min-height:460px}
-.message-body{max-height:340px}
+.message-layout{grid-template-columns:100px 1fr}
+.message-contact{padding:8px 4px;font-size:10px;flex-direction:column;text-align:center}
+.message-window{min-height:460px}.message-body{max-height:340px}
+.person{flex-wrap:wrap}
 }
 </style>
 </head>
-
 <body>
-
 <header class="header">
-<div class="logo-area">
 <img src="jibad-logo.png.PNG" class="logo" alt="JIBAD">
-</div>
-
-<div class="header-search">
-<input id="globalSearch" placeholder="Search JIBAD..." onkeydown="if(event.key==='Enter')searchPeople()">
-</div>
-
+<div class="header-search"><input id="globalSearch" placeholder="Search JIBAD..." onkeydown="if(event.key==='Enter'){showPage('discover');searchPeople()}"></div>
 <div class="header-actions">
-<button class="header-btn" onclick="showPage('notifications')" title="Notifications">🔔</button>
-<button class="header-btn" onclick="showPage('messages')" title="Messages">💬</button>
+<button class="header-btn" onclick="showPage('notifications')">🔔</button>
+<button class="header-btn" onclick="showPage('messages')">💬</button>
 <div class="user-mini" id="headerAvatar">👤</div>
 </div>
 </header>
-
 <nav class="navigation">
 <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>🏠</span>Home</button>
 <button class="nav-btn" data-page="friends" onclick="showPage('friends')"><span>👥</span>Friends</button>
@@ -275,106 +145,66 @@ z-index:60;padding:7px 4px env(safe-area-inset-bottom)
 <button class="nav-btn" data-page="notifications" onclick="showPage('notifications')"><span>🔔</span>Alerts</button>
 <button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span>👤</span>Profile</button>
 </nav>
-
 <div class="layout">
-
 <aside class="left-panel panel">
 <h3 class="section-title">Your JIBAD</h3>
-
-<div class="side-item" onclick="showPage('home')"><span class="side-icon">🏠</span>Home Feed</div>
-<div class="side-item" onclick="showPage('profile')"><span class="side-icon">👤</span>My Profile</div>
-<div class="side-item" onclick="showPage('friends')"><span class="side-icon">👥</span>Friends</div>
-<div class="side-item" onclick="showPage('discover')"><span class="side-icon">🌍</span>Discover People</div>
-<div class="side-item" onclick="showPage('messages')"><span class="side-icon">💬</span>Messages</div>
-<div class="side-item" onclick="showPage('notifications')"><span class="side-icon">🔔</span>Notifications</div>
-
+<div class="side-item" onclick="showPage('home')">🏠 Home Feed</div>
+<div class="side-item" onclick="showPage('profile')">👤 My Profile</div>
+<div class="side-item" onclick="showPage('friends')">👥 Friends</div>
+<div class="side-item" onclick="showPage('discover')">🌍 Discover People</div>
+<div class="side-item" onclick="showPage('messages')">💬 Messages</div>
+<div class="side-item" onclick="showPage('notifications')">🔔 Notifications</div>
 <div class="side-divider"></div>
 <p class="small-muted">JIBAD SOCIAL<br>Connect. Share. Discover.</p>
 </aside>
-
 <main>
-
-<!-- HOME -->
 <section class="page active" id="page-home">
-
 <div class="stories">
-<div class="story" onclick="openPostModal()">
-<div class="story-add">+</div>
-Create a post
-</div>
+<div class="story" onclick="openPostModal()"><div class="story-add">+</div>Create a post</div>
 <div class="story">Discover people</div>
 <div class="story">JIBAD community</div>
 <div class="story">Share your world</div>
 </div>
-
 <div class="panel create-post">
 <div class="create-top">
 <div class="avatar" id="composerAvatar">👤</div>
 <div class="create-input" onclick="openPostModal()">What's happening on JIBAD?</div>
 </div>
 <div class="create-actions">
-<button class="create-action" onclick="openPostModal('photo')"><span>🖼️</span>Photo</button>
-<button class="create-action" onclick="openPostModal('video')"><span>🎥</span>Video</button>
+<button class="create-action" onclick="openPostModal()"><span>🖼️</span>Photo</button>
+<button class="create-action" onclick="openPostModal()"><span>🎥</span>Video</button>
 <button class="create-action" onclick="openPostModal()"><span>✍️</span>Write</button>
 </div>
 </div>
-
-<div id="feed"><div class="loader">Loading JIBAD feed...</div></div>
+<div id="feed"><div class="loader">Connecting to JIBAD...</div></div>
 </section>
-
-<!-- FRIENDS -->
 <section class="page" id="page-friends">
-<div class="panel form-card">
-<h2>Friend Requests</h2>
-<div id="friendRequests"><div class="loader">Loading requests...</div></div>
-</div>
-<div class="panel form-card">
-<h2>Your Friends</h2>
-<div id="friendList"><div class="loader">Loading friends...</div></div>
-</div>
+<div class="panel form-card"><h2>Friend Requests</h2><div id="friendRequests"><div class="loader">Loading...</div></div></div>
+<div class="panel form-card"><h2>Your Friends</h2><div id="friendList"><div class="loader">Loading...</div></div></div>
 </section>
-
-<!-- DISCOVER -->
 <section class="page" id="page-discover">
 <div class="panel form-card">
 <h2>Discover People</h2>
-<input class="form-input" id="peopleSearch" placeholder="Search name or JIBAD ID..." oninput="searchPeople()">
-<div id="peopleResults"><div class="empty">Search for JIBAD users to connect with them.</div></div>
+<input class="form-input" id="peopleSearch" placeholder="Search name, username or JIBAD ID..." oninput="searchPeople()">
+<div id="peopleResults"><div class="empty">Search for JIBAD users.</div></div>
 </div>
 </section>
-
-<!-- MESSAGES -->
 <section class="page" id="page-messages">
 <div class="panel message-layout">
-<div class="message-list">
-<div style="padding:14px;font-weight:bold;font-size:14px">Messages</div>
-<div id="messageContacts"><div class="loader">Loading...</div></div>
-</div>
+<div class="message-list"><div style="padding:14px;font-weight:bold">Messages</div><div id="messageContacts"><div class="loader">Loading...</div></div></div>
 <div class="message-window">
 <div class="message-window-head" id="messageHeading">Select a conversation</div>
-<div class="message-body" id="messageBody">
-<div class="empty">Choose someone to start messaging.</div>
-</div>
-<div class="message-compose">
-<input id="messageInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
-<button onclick="sendMessage()">➤</button>
-</div>
+<div class="message-body" id="messageBody"><div class="empty">Choose someone to start messaging.</div></div>
+<div class="message-compose"><input id="messageInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="sendMessage()">➤</button></div>
 </div>
 </div>
 </section>
-
-<!-- NOTIFICATIONS -->
 <section class="page" id="page-notifications">
 <div class="panel form-card">
-<div class="row" style="justify-content:space-between">
-<h2>Notifications</h2>
-<button class="secondary-btn" onclick="markNotificationsRead()">Mark all read</button>
-</div>
-<div id="notificationList"><div class="loader">Loading notifications...</div></div>
+<div class="row" style="justify-content:space-between"><h2>Notifications</h2><button class="secondary-btn" onclick="markNotificationsRead()">Mark all read</button></div>
+<div id="notificationList"><div class="loader">Loading...</div></div>
 </div>
 </section>
-
-<!-- PROFILE -->
 <section class="page" id="page-profile">
 <div class="panel">
 <div class="profile-cover"></div>
@@ -382,24 +212,20 @@ Create a post
 <div class="profile-big-avatar" id="profileAvatar">👤</div>
 <h2 id="profileName">JIBAD User</h2>
 <p id="profileId"></p>
-<p id="profileBio" style="margin-top:10px"></p>
+<p id="profileBio"></p>
 <div class="row" style="margin-top:15px">
 <button class="secondary-btn" onclick="editProfile()">Edit profile</button>
 <button class="secondary-btn" onclick="showPage('friends')">Friends</button>
 </div>
-<div class="row" style="margin-top:17px;gap:25px">
-<strong id="postCount">0 Posts</strong>
-<strong id="followerCount">0 Followers</strong>
-<strong id="followingCount">0 Following</strong>
+<div class="row" style="margin-top:17px;gap:20px">
+<strong id="postCount">0 Posts</strong><strong id="followerCount">0 Followers</strong><strong id="followingCount">0 Following</strong>
 </div>
 </div>
 </div>
 <h3 style="margin:18px 0 12px">Your Posts</h3>
 <div id="myPosts"></div>
 </section>
-
 </main>
-
 <aside class="right-panel panel">
 <h3 class="section-title">JIBAD Community</h3>
 <p class="small-muted">Connect with people, share your thoughts and discover what's happening across JIBAD.</p>
@@ -409,12 +235,8 @@ Create a post
 <div class="side-item" onclick="showPage('friends')">👥 Friend requests</div>
 <div class="side-item" onclick="showPage('messages')">💬 Your messages</div>
 <div class="side-item" onclick="location.href='calls.html'">📞 JIBAD Calls</div>
-<div class="side-divider"></div>
-<p class="small-muted">JIBAD SOCIAL · Connect with the world.</p>
 </aside>
-
 </div>
-
 <div class="mobile-bottom">
 <button class="active" data-page="home" onclick="showPage('home')">🏠<small>Home</small></button>
 <button data-page="friends" onclick="showPage('friends')">👥<small>Friends</small></button>
@@ -423,35 +245,20 @@ Create a post
 <button data-page="notifications" onclick="showPage('notifications')">🔔<small>Alerts</small></button>
 <button data-page="profile" onclick="showPage('profile')">👤<small>Me</small></button>
 </div>
-
-<!-- POST MODAL -->
 <div class="modal" id="postModal">
 <div class="modal-box">
-<div class="modal-head">
-<h2>Create post</h2>
-<button class="close-btn" onclick="closeModal('postModal')">✕</button>
-</div>
+<div class="modal-head"><h2>Create post</h2><button class="close-btn" onclick="closeModal('postModal')">✕</button></div>
 <textarea class="form-input form-textarea" id="postContent" placeholder="What's on your mind?"></textarea>
 <input type="file" class="form-input" id="postMedia" accept="image/*,video/*">
 <select class="form-input" id="postVisibility">
-<option value="public">🌍 Public</option>
-<option value="friends">👥 Friends</option>
-<option value="private">🔒 Only me</option>
+<option value="public">🌍 Public</option><option value="friends">👥 Friends</option><option value="private">🔒 Only me</option>
 </select>
-<div class="modal-footer">
-<span class="small-muted">Share something with JIBAD.</span>
-<button class="primary-btn" id="publishButton" onclick="publishPost()">Publish</button>
+<div class="modal-footer"><span class="small-muted">Share something with JIBAD.</span><button class="primary-btn" id="publishButton" onclick="publishPost()">Publish</button></div>
 </div>
 </div>
-</div>
-
-<!-- EDIT PROFILE MODAL -->
 <div class="modal" id="profileModal">
 <div class="modal-box">
-<div class="modal-head">
-<h2>Edit profile</h2>
-<button class="close-btn" onclick="closeModal('profileModal')">✕</button>
-</div>
+<div class="modal-head"><h2>Edit profile</h2><button class="close-btn" onclick="closeModal('profileModal')">✕</button></div>
 <input class="form-input" id="editName" placeholder="Your full name">
 <input class="form-input" id="editUsername" placeholder="Username">
 <input class="form-input" id="editAvatar" placeholder="Profile picture URL">
@@ -459,120 +266,88 @@ Create a post
 <button class="primary-btn" onclick="saveProfile()">Save profile</button>
 </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 "use strict";
-
-/* SUPABASE CONFIGURATION */
-
 const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let user=null;
-let profile=null;
-let currentConversation=null;
-let currentMessageUser=null;
-let messageChannel=null;
-let posts=[];
-let people=[];
-let friendships=[];
-let follows=[];
-let notificationChannel=null;
-
-/* HELPERS */
-
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
+let user=null,profile=null,posts=[],friendships=[];
+let currentConversation=null,currentMessageUser=null;
+let messageChannel=null,notificationChannel=null;
+let searchTimer=null;
 function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-})[c]);
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
-
-function displayName(p){
-return p?.full_name||p?.username||p?.jibad_id||"JIBAD User";
-}
-
-function avatarHTML(p){
-if(p?.avatar_url)return `<img src="${esc(p.avatar_url)}" alt="">`;
-return "👤";
-}
-
+function displayName(p){return p?.full_name||p?.username||p?.jibad_id||"JIBAD User"}
+function avatarHTML(p){return p?.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:"👤"}
 function timeAgo(date){
 const seconds=Math.floor((Date.now()-new Date(date).getTime())/1000);
+if(!Number.isFinite(seconds))return "";
 if(seconds<60)return "Just now";
 if(seconds<3600)return Math.floor(seconds/60)+"m ago";
 if(seconds<86400)return Math.floor(seconds/3600)+"h ago";
 if(seconds<604800)return Math.floor(seconds/86400)+"d ago";
 return new Date(date).toLocaleDateString();
 }
-
-function notify(message){
-alert(message);
-}
-
+function notify(message){alert(message)}
+function closeModal(id){document.getElementById(id)?.classList.remove("show")}
+function openPostModal(){document.getElementById("postModal").classList.add("show")}
 function showPage(page){
+const allowed=["home","friends","discover","messages","notifications","profile"];
+if(!allowed.includes(page))return;
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 document.getElementById("page-"+page)?.classList.add("active");
-
-document.querySelectorAll("[data-page]").forEach(b=>{
-b.classList.toggle("active",b.dataset.page===page);
-});
-
+document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+if(!user)return;
 if(page==="home")loadFeed();
 if(page==="friends")loadFriends();
 if(page==="messages")loadMessageContacts();
 if(page==="notifications")loadNotifications();
 if(page==="profile")loadProfilePage();
-if(page==="discover")searchPeople();
+if(page==="discover")document.getElementById("peopleSearch").focus();
 }
-
-function closeModal(id){
-document.getElementById(id).classList.remove("show");
+function setLoadingError(message){
+document.getElementById("feed").innerHTML=`<div class="panel empty">${esc(message)}</div>`;
 }
-
-/* INITIALIZATION */
-
 async function initialize(){
 try{
-const {data,error}=await db.auth.getUser();
+if(!window.supabase){setLoadingError("Supabase library did not load. Check your internet connection and refresh.");return;}
+const {data,error}=await db.auth.getSession();
 if(error)throw error;
-
-if(!data.user){
-document.getElementById("feed").innerHTML=
-'<div class="panel empty">Please log in to use JIBAD Social.<br><br><button class="primary-btn" onclick="location.href=\'auth.html\'">Login</button></div>';
+user=data.session?.user||null;
+if(!user){
+setLoadingError("Your JIBAD session was not found. Please sign in to your main JIBAD account first.");
 return;
 }
-
-user=data.user;
-
-const result=await db.from("profiles")
-.select("*").eq("id",user.id).single();
-
+/* Reuse the existing authenticated session. Do not create another account. */
+const result=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
 if(result.error)throw result.error;
-profile=result.data;
-
+profile=result.data||{
+id:user.id,
+full_name:user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split("@")[0]||"JIBAD User",
+avatar_url:user.user_metadata?.avatar_url||null
+};
 updateUserInterface();
-
-await Promise.all([
-loadFeed(),
-loadFriends(),
-loadMessageContacts(),
-loadNotifications(),
-loadProfilePage()
-]);
-
+const tasks=[
+["feed",loadFeed],
+["friends",loadFriends],
+["messages",loadMessageContacts],
+["notifications",loadNotifications],
+["profile",loadProfilePage]
+];
+await Promise.allSettled(tasks.map(async([name,fn])=>{
+try{await fn()}
+catch(e){console.error(name+" loading error:",e)}
+}));
 subscribeNotifications();
-
 }catch(error){
-console.error(error);
-document.getElementById("feed").innerHTML=
-`<div class="panel empty">Unable to load JIBAD Social.<br>${esc(error.message)}</div>`;
+console.error("JIBAD initialization:",error);
+setLoadingError("JIBAD could not finish connecting: "+error.message);
 }
 }
-
 function updateUserInterface(){
 document.getElementById("headerAvatar").innerHTML=avatarHTML(profile);
 document.getElementById("composerAvatar").innerHTML=avatarHTML(profile);
@@ -581,693 +356,368 @@ document.getElementById("profileName").textContent=displayName(profile);
 document.getElementById("profileId").textContent=profile.jibad_id||"";
 document.getElementById("profileBio").textContent=profile.bio||"";
 }
-
 /* POSTS */
-
-function openPostModal(){
-document.getElementById("postModal").classList.add("show");
-}
-
 async function publishPost(){
+if(!user){notify("Your JIBAD session has expired.");return}
 const content=document.getElementById("postContent").value.trim();
 const file=document.getElementById("postMedia").files[0];
 const visibility=document.getElementById("postVisibility").value;
 const button=document.getElementById("publishButton");
-
-if(!content&&!file){
-notify("Write something or select a photo/video.");
-return;
-}
-
-button.disabled=true;
-button.textContent="Publishing...";
-
+if(!content&&!file){notify("Write something or select a photo/video.");return}
+button.disabled=true;button.textContent="Publishing...";
 try{
-let mediaURL=null;
-let mediaType=null;
-
+let mediaURL=null,mediaType=null;
 if(file){
-const extension=file.name.split(".").pop();
-const path=`${user.id}/${Date.now()}.${extension}`;
-
-const {error:uploadError}=await db.storage
-.from("jibad-media")
-.upload(path,file,{upsert:false,contentType:file.type});
-
-if(uploadError)throw new Error("Media upload failed. Check your Supabase Storage bucket and policies: "+uploadError.message);
-
+const path=`${user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+const {error:uploadError}=await db.storage.from("jibad-media").upload(path,file,{upsert:false,contentType:file.type});
+if(uploadError)throw new Error("Media upload failed. Create the jibad-media Storage bucket and configure its policies. "+uploadError.message);
 const {data}=db.storage.from("jibad-media").getPublicUrl(path);
 mediaURL=data.publicUrl;
 mediaType=file.type.startsWith("video/")?"video":"image";
 }
-
 const {error}=await db.from("posts").insert({
-user_id:user.id,
-content,
-media_url:mediaURL,
-media_type:mediaType,
-visibility
+user_id:user.id,content,media_url:mediaURL,media_type:mediaType,visibility
 });
-
 if(error)throw error;
-
 document.getElementById("postContent").value="";
 document.getElementById("postMedia").value="";
 closeModal("postModal");
 await loadFeed();
 notify("Your post has been published!");
-
-}catch(error){
-console.error(error);
-notify(error.message);
-}finally{
-button.disabled=false;
-button.textContent="Publish";
+}catch(e){console.error(e);notify(e.message)}
+finally{button.disabled=false;button.textContent="Publish"}
 }
-}
-
 async function loadFeed(){
 const box=document.getElementById("feed");
 if(!user)return;
-
-box.innerHTML='<div class="loader">Loading posts...</div>';
-
+box.innerHTML='<div class="loader">Loading JIBAD feed...</div>';
 try{
-const {data,error}=await db.from("posts")
-.select("*").order("created_at",{ascending:false}).limit(50);
-
+const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
 if(error)throw error;
-
 posts=data||[];
-
-const userIds=[...new Set(posts.map(p=>p.user_id))];
-let profiles={};
-
-if(userIds.length){
-const result=await db.from("profiles")
-.select("id,jibad_id,full_name,username,avatar_url")
-.in("id",userIds);
-
-(result.data||[]).forEach(p=>profiles[p.id]=p);
-}
-
-const postIds=posts.map(p=>p.id);
-let likes={};
-let comments={};
-
-if(postIds.length){
-const [likeResult,commentResult]=await Promise.all([
-db.from("post_likes").select("*").in("post_id",postIds),
-db.from("post_comments").select("*").in("post_id",postIds)
-]);
-
-(likeResult.data||[]).forEach(l=>{
-likes[l.post_id]??=[];
-likes[l.post_id].push(l);
-});
-
-(commentResult.data||[]).forEach(c=>{
-comments[c.post_id]??=[];
-comments[c.post_id].push(c);
-});
-}
-
 if(!posts.length){
 box.innerHTML='<div class="panel empty">No posts yet.<br>Be the first to share something on JIBAD!</div>';
 return;
 }
-
+const ids=[...new Set(posts.map(p=>p.user_id))];
+const postIds=posts.map(p=>p.id);
+const [profileResult,likeResult,commentResult]=await Promise.all([
+db.from("profiles").select("id,jibad_id,full_name,username,avatar_url").in("id",ids),
+db.from("post_likes").select("*").in("post_id",postIds),
+db.from("post_comments").select("*").in("post_id",postIds)
+]);
+if(profileResult.error)throw profileResult.error;
+if(likeResult.error)throw likeResult.error;
+if(commentResult.error)throw commentResult.error;
+const authors={};
+(profileResult.data||[]).forEach(p=>authors[p.id]=p);
+const likes={},comments={};
+(likeResult.data||[]).forEach(x=>(likes[x.post_id]??=[]).push(x));
+(commentResult.data||[]).forEach(x=>(comments[x.post_id]??=[]).push(x));
 box.innerHTML=posts.map(post=>{
-const author=profiles[post.user_id]||{};
-const postLikes=likes[post.id]||[];
-const postComments=comments[post.id]||[];
-const liked=postLikes.some(l=>l.user_id===user.id);
-
+const author=authors[post.user_id]||{};
+const pl=likes[post.id]||[];
+const pc=comments[post.id]||[];
+const liked=pl.some(x=>x.user_id===user.id);
 let media="";
 if(post.media_url){
 media=post.media_type==="video"
 ?`<video class="post-media" controls playsinline src="${esc(post.media_url)}"></video>`
 :`<img class="post-media" src="${esc(post.media_url)}" alt="Post image">`;
 }
-
-return `
-<article class="panel post" id="post-${post.id}">
+return `<article class="panel post" id="post-${esc(post.id)}">
 <div class="post-head">
 <div class="avatar">${avatarHTML(author)}</div>
-<div class="post-author">
-<strong>${esc(displayName(author))}</strong>
-<small>${esc(timeAgo(post.created_at))} · ${post.visibility==="private"?"🔒":post.visibility==="friends"?"👥":"🌍"}</small>
-</div>
-${post.user_id===user.id?`<button class="post-menu" onclick="deletePost('${post.id}')">⋮</button>`:""}
+<div class="post-author"><strong>${esc(displayName(author))}</strong><small>${esc(timeAgo(post.created_at))} · ${post.visibility==="private"?"🔒":post.visibility==="friends"?"👥":"🌍"}</small></div>
+${post.user_id===user.id?`<button class="secondary-btn" onclick="deletePost('${post.id}')">Delete</button>`:""}
 </div>
 ${post.content?`<div class="post-content">${esc(post.content)}</div>`:""}
 ${media}
-<div class="post-stats">
-<span>❤️ ${postLikes.length} reactions</span>
-<span>${postComments.length} comments</span>
-</div>
+<div class="post-stats"><span>❤️ ${pl.length} reactions</span><span>${pc.length} comments</span></div>
 <div class="post-actions">
 <button class="post-action ${liked?"liked":""}" onclick="toggleLike('${post.id}')">${liked?"❤️ Liked":"♡ Like"}</button>
 <button class="post-action" onclick="toggleComments('${post.id}')">💬 Comment</button>
 <button class="post-action" onclick="sharePost('${post.id}')">↗ Share</button>
 </div>
 <div class="comment-area" id="comments-${post.id}">
-<div id="comment-list-${post.id}">
-${postComments.map(c=>`
-<div class="comment-item"><strong>${esc(c.user_id===user.id?"You":c.user_id)}</strong>${esc(c.content)}</div>
-`).join("")}
-</div>
-<div class="comment-input-row">
-<input id="comment-input-${post.id}" placeholder="Write a comment...">
-<button onclick="sendComment('${post.id}')">Send</button>
-</div>
+<div id="comment-list-${post.id}">${pc.map(c=>`<div class="comment-item"><strong>${esc(c.user_id===user.id?"You":"JIBAD User")}</strong>${esc(c.content)}</div>`).join("")}</div>
+<div class="comment-input-row"><input id="comment-input-${post.id}" placeholder="Write a comment..."><button onclick="sendComment('${post.id}')">Send</button></div>
 </div>
 </article>`;
 }).join("");
-
-}catch(error){
-console.error(error);
-box.innerHTML=`<div class="panel empty">Could not load posts.<br>${esc(error.message)}</div>`;
+}catch(e){
+console.error("Feed error:",e);
+box.innerHTML=`<div class="panel empty">Could not load the feed.<br>${esc(e.message)}</div>`;
 }
 }
-
-async function toggleLike(postId){
+async function toggleLike(id){
 try{
-const {data,error}=await db.from("post_likes")
-.select("id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
-
+const {data,error}=await db.from("post_likes").select("id").eq("post_id",id).eq("user_id",user.id).maybeSingle();
 if(error)throw error;
-
 if(data){
-const result=await db.from("post_likes").delete().eq("id",data.id);
-if(result.error)throw result.error;
+const r=await db.from("post_likes").delete().eq("id",data.id);
+if(r.error)throw r.error;
 }else{
-const result=await db.from("post_likes").insert({
-post_id:postId,user_id:user.id,reaction:"like"
-});
-if(result.error)throw result.error;
-
-const post=posts.find(p=>p.id===postId);
-if(post&&post.user_id!==user.id){
-await createNotification(post.user_id,"like",postId,"liked your post");
+const r=await db.from("post_likes").insert({post_id:id,user_id:user.id,reaction:"like"});
+if(r.error)throw r.error;
+const post=posts.find(p=>p.id===id);
+if(post&&post.user_id!==user.id)await createNotification(post.user_id,"like",id,"liked your post");
 }
-}
-
 await loadFeed();
-}catch(error){
-notify(error.message);
+}catch(e){notify(e.message)}
 }
-}
-
-function toggleComments(id){
-document.getElementById("comments-"+id)?.classList.toggle("show");
-}
-
-async function sendComment(postId){
-const input=document.getElementById("comment-input-"+postId);
+function toggleComments(id){document.getElementById("comments-"+id)?.classList.toggle("show")}
+async function sendComment(id){
+const input=document.getElementById("comment-input-"+id);
 const content=input.value.trim();
 if(!content)return;
-
-const {error}=await db.from("post_comments").insert({
-post_id:postId,user_id:user.id,content
-});
-
-if(error){notify(error.message);return;}
-
-const post=posts.find(p=>p.id===postId);
-if(post&&post.user_id!==user.id){
-await createNotification(post.user_id,"comment",postId,"commented on your post");
-}
-
+const {error}=await db.from("post_comments").insert({post_id:id,user_id:user.id,content});
+if(error){notify(error.message);return}
+const post=posts.find(p=>p.id===id);
+if(post&&post.user_id!==user.id)await createNotification(post.user_id,"comment",id,"commented on your post");
 await loadFeed();
-document.getElementById("comments-"+postId)?.classList.add("show");
+document.getElementById("comments-"+id)?.classList.add("show");
 }
-
 async function deletePost(id){
 if(!confirm("Delete this post?"))return;
-
-const {error}=await db.from("posts")
-.delete().eq("id",id).eq("user_id",user.id);
-
-if(error){notify(error.message);return;}
+const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",user.id);
+if(error){notify(error.message);return}
 await loadFeed();
 }
-
 async function sharePost(id){
 const url=location.origin+location.pathname+"#post-"+id;
-if(navigator.share){
-try{await navigator.share({title:"JIBAD Social",url});}catch(e){}
-}else{
-await navigator.clipboard.writeText(url);
-notify("Post link copied.");
+try{
+if(navigator.share)await navigator.share({title:"JIBAD Social",url});
+else{await navigator.clipboard.writeText(url);notify("Post link copied.")}
+}catch(e){console.log(e)}
 }
-}
-
-/* FRIENDS AND FOLLOWERS */
-
+/* FRIENDS */
 async function loadFriends(){
 if(!user)return;
-
 const requests=document.getElementById("friendRequests");
 const friendsBox=document.getElementById("friendList");
-
-const {data:incoming,error}=await db.from("friend_requests")
-.select("*").eq("receiver_id",user.id).eq("status","pending")
-.order("created_at",{ascending:false});
-
-if(error){
-requests.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
-return;
-}
-
-if(!incoming.length){
-requests.innerHTML='<div class="empty">No pending friend requests.</div>';
-}else{
+const {data:incoming,error}=await db.from("friend_requests").select("*")
+.eq("receiver_id",user.id).eq("status","pending").order("created_at",{ascending:false});
+if(error){requests.innerHTML=`<div class="empty">${esc(error.message)}</div>`}
+else if(!incoming?.length){requests.innerHTML='<div class="empty">No pending friend requests.</div>'}
+else{
 const ids=incoming.map(r=>r.sender_id);
-const result=await db.from("profiles")
-.select("*").in("id",ids);
-
-const map={};
-(result.data||[]).forEach(p=>map[p.id]=p);
-
+const result=await db.from("profiles").select("*").in("id",ids);
+const map={};(result.data||[]).forEach(p=>map[p.id]=p);
 requests.innerHTML=incoming.map(r=>{
 const p=map[r.sender_id]||{};
-return `<div class="person">
-<div class="avatar">${avatarHTML(p)}</div>
-<div class="person-info"><strong>${esc(displayName(p))}</strong><small>${esc(p.jibad_id||"")}</small></div>
-<button class="primary-btn" onclick="acceptFriend('${r.id}','${r.sender_id}')">Accept</button>
-<button class="secondary-btn" onclick="rejectFriend('${r.id}')">Reject</button>
-</div>`;
+return `<div class="person"><div class="avatar">${avatarHTML(p)}</div><div class="person-info"><strong>${esc(displayName(p))}</strong><small>${esc(p.jibad_id||"")}</small></div><button class="primary-btn" onclick="acceptFriend('${r.id}','${r.sender_id}')">Accept</button><button class="secondary-btn" onclick="rejectFriend('${r.id}')">Reject</button></div>`;
 }).join("");
 }
-
-const {data:friendRows,error:friendError}=await db.from("friendships")
-.select("*").or(`user_one.eq.${user.id},user_two.eq.${user.id}`);
-
-if(friendError){
-friendsBox.innerHTML=`<div class="empty">${esc(friendError.message)}</div>`;
-return;
+const {data:rows,error:friendError}=await db.from("friendships").select("*").or(`user_one.eq.${user.id},user_two.eq.${user.id}`);
+if(friendError){friendsBox.innerHTML=`<div class="empty">${esc(friendError.message)}</div>`;return}
+friendships=rows||[];
+const ids=friendships.map(f=>f.user_one===user.id?f.user_two:f.user_one);
+if(!ids.length){friendsBox.innerHTML='<div class="empty">You have not added any friends yet.</div>';return}
+const result=await db.from("profiles").select("*").in("id",ids);
+if(result.error){friendsBox.innerHTML=`<div class="empty">${esc(result.error.message)}</div>`;return}
+friendsBox.innerHTML=(result.data||[]).map(p=>`<div class="person"><div class="avatar">${avatarHTML(p)}</div><div class="person-info"><strong>${esc(displayName(p))}</strong><small>${esc(p.jibad_id||"")}</small></div><button class="secondary-btn" onclick="messagePerson('${p.id}')">Message</button></div>`).join("");
 }
-
-friendships=friendRows||[];
-
-const friendIds=friendships.map(f=>f.user_one===user.id?f.user_two:f.user_one);
-
-if(!friendIds.length){
-friendsBox.innerHTML='<div class="empty">You haven't added any friends yet.</div>';
-return;
-}
-
-const peopleResult=await db.from("profiles")
-.select("*").in("id",friendIds);
-
-friendsBox.innerHTML=(peopleResult.data||[]).map(p=>`
-<div class="person">
-<div class="avatar">${avatarHTML(p)}</div>
-<div class="person-info"><strong>${esc(displayName(p))}</strong><small>${esc(p.jibad_id||"")}</small></div>
-<button class="secondary-btn" onclick="messagePerson('${p.id}')">Message</button>
-</div>`).join("");
-}
-
-async function acceptFriend(requestId,senderId){
+async function acceptFriend(id,senderId){
 try{
-const {error}=await db.from("friend_requests")
-.update({status:"accepted"}).eq("id",requestId);
-
+const {error}=await db.from("friend_requests").update({status:"accepted"}).eq("id",id);
 if(error)throw error;
-
 const ids=[user.id,senderId].sort();
-
-const result=await db.from("friendships").upsert({
-user_one:ids[0],user_two:ids[1]
-},{onConflict:"user_one,user_two"});
-
+const result=await db.from("friendships").upsert({user_one:ids[0],user_two:ids[1]},{onConflict:"user_one,user_two"});
 if(result.error)throw result.error;
-
 await createNotification(senderId,"friend",null,"accepted your friend request");
-
 await loadFriends();
 notify("Friend request accepted.");
-}catch(error){notify(error.message);}
+}catch(e){notify(e.message)}
 }
-
 async function rejectFriend(id){
-const {error}=await db.from("friend_requests")
-.update({status:"rejected"}).eq("id",id);
-
-if(error){notify(error.message);return;}
-loadFriends();
+const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",id);
+if(error){notify(error.message);return}
+await loadFriends();
 }
-
-async function sendFriendRequest(targetId){
+async function sendFriendRequest(id){
 try{
-const {data:existing}=await db.from("friend_requests")
-.select("id,status,sender_id,receiver_id")
-.or(`and(sender_id.eq.${user.id},receiver_id.eq.${targetId}),and(sender_id.eq.${targetId},receiver_id.eq.${user.id})`)
-.limit(1);
-
-if(existing?.length){
-notify("A friend request or friendship request already exists.");
-return;
-}
-
-const {error}=await db.from("friend_requests").insert({
-sender_id:user.id,receiver_id:targetId
-});
-
+const {data,error}=await db.from("friend_requests").select("id,status")
+.or(`and(sender_id.eq.${user.id},receiver_id.eq.${id}),and(sender_id.eq.${id},receiver_id.eq.${user.id})`).limit(1);
 if(error)throw error;
-
-await createNotification(targetId,"friend_request",null,"sent you a friend request");
-
+if(data?.length){notify("A friend request already exists.");return}
+const result=await db.from("friend_requests").insert({sender_id:user.id,receiver_id:id});
+if(result.error)throw result.error;
+await createNotification(id,"friend_request",null,"sent you a friend request");
 notify("Friend request sent.");
 searchPeople();
-}catch(error){notify(error.message);}
+}catch(e){notify(e.message)}
 }
-
-async function followUser(targetId){
-const {data:existing,error:checkError}=await db.from("follows")
-.select("id").eq("follower_id",user.id).eq("following_id",targetId).maybeSingle();
-
-if(checkError){notify(checkError.message);return;}
-
-if(existing){
-const {error}=await db.from("follows").delete().eq("id",existing.id);
-if(error){notify(error.message);return;}
+async function followUser(id){
+try{
+const {data,error}=await db.from("follows").select("id").eq("follower_id",user.id).eq("following_id",id).maybeSingle();
+if(error)throw error;
+if(data){
+const r=await db.from("follows").delete().eq("id",data.id);
+if(r.error)throw r.error;
 notify("You unfollowed this user.");
 }else{
-const {error}=await db.from("follows").insert({
-follower_id:user.id,following_id:targetId
-});
-if(error){notify(error.message);return;}
-
-await createNotification(targetId,"follow",null,"started following you");
+const r=await db.from("follows").insert({follower_id:user.id,following_id:id});
+if(r.error)throw r.error;
+await createNotification(id,"follow",null,"started following you");
 notify("You are now following this user.");
 }
 searchPeople();
+}catch(e){notify(e.message)}
 }
-
-/* DISCOVER PEOPLE */
-
+/* DISCOVER */
 async function searchPeople(){
 if(!user)return;
-
+clearTimeout(searchTimer);
+searchTimer=setTimeout(runPeopleSearch,300);
+}
+async function runPeopleSearch(){
 const input=document.getElementById("peopleSearch");
-const query=(input?.value||document.getElementById("globalSearch").value||"").trim();
-
+const global=document.getElementById("globalSearch");
+const query=(input.value.trim()||global.value.trim());
 const box=document.getElementById("peopleResults");
-if(!box)return;
-
-if(!query){
-box.innerHTML='<div class="empty">Search for people using their name, username or JIBAD ID.</div>';
-return;
-}
-
-const {data,error}=await db.from("profiles")
-.select("*")
+if(!query){box.innerHTML='<div class="empty">Search for people using their name, username or JIBAD ID.</div>';return}
+box.innerHTML='<div class="loader">Searching JIBAD...</div>';
+try{
+const {data,error}=await db.from("profiles").select("*")
 .or(`full_name.ilike.%${query}%,username.ilike.%${query}%,jibad_id.ilike.%${query}%`)
-.neq("id",user.id)
-.limit(30);
-
-if(error){
-box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
-return;
-}
-
-if(!data?.length){
-box.innerHTML='<div class="empty">No JIBAD users found.</div>';
-return;
-}
-
+.neq("id",user.id).limit(30);
+if(error)throw error;
+if(!data?.length){box.innerHTML='<div class="empty">No JIBAD users found.</div>';return}
 const ids=data.map(p=>p.id);
-
-const [friendsResult,followResult,requestsResult]=await Promise.all([
+const [fr,fo,req]=await Promise.all([
 db.from("friendships").select("*").or(`user_one.eq.${user.id},user_two.eq.${user.id}`),
 db.from("follows").select("*").eq("follower_id",user.id).in("following_id",ids),
 db.from("friend_requests").select("*").or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
 ]);
-
-const friendSet=new Set((friendsResult.data||[]).map(f=>f.user_one===user.id?f.user_two:f.user_one));
-const followSet=new Set((followResult.data||[]).map(f=>f.following_id));
-const requestSet=new Set((requestsResult.data||[]).map(r=>r.sender_id===user.id?r.receiver_id:r.sender_id));
-
+if(fr.error)throw fr.error;
+if(fo.error)throw fo.error;
+if(req.error)throw req.error;
+const friendSet=new Set((fr.data||[]).map(f=>f.user_one===user.id?f.user_two:f.user_one));
+const followSet=new Set((fo.data||[]).map(f=>f.following_id));
+const requestSet=new Set((req.data||[]).filter(r=>r.status==="pending").map(r=>r.sender_id===user.id?r.receiver_id:r.sender_id));
 box.innerHTML=data.map(p=>{
-const friend=friendSet.has(p.id);
-const following=followSet.has(p.id);
-const requested=requestSet.has(p.id);
-
-return `<div class="person">
-<div class="avatar">${avatarHTML(p)}</div>
-<div class="person-info"><strong>${esc(displayName(p))}</strong><small>${esc(p.jibad_id||"")}</small></div>
-<div style="display:flex;gap:5px;flex-wrap:wrap">
-${friend?'<button class="secondary-btn">Friends</button>':requested?'<button class="secondary-btn">Requested</button>':`<button class="primary-btn" onclick="sendFriendRequest('${p.id}')">Add</button>`}
-<button class="secondary-btn" onclick="followUser('${p.id}')">${following?"Following":"Follow"}</button>
-<button class="secondary-btn" onclick="messagePerson('${p.id}')">Message</button>
-</div>
-</div>`;
+const friend=friendSet.has(p.id),following=followSet.has(p.id),requested=requestSet.has(p.id);
+return `<div class="person"><div class="avatar">${avatarHTML(p)}</div><div class="person-info"><strong>${esc(displayName(p))}</strong><small>${esc(p.jibad_id||"")}</small></div><div class="row">${friend?'<button class="secondary-btn">Friends</button>':requested?'<button class="secondary-btn">Requested</button>':`<button class="primary-btn" onclick="sendFriendRequest('${p.id}')">Add</button>`}<button class="secondary-btn" onclick="followUser('${p.id}')">${following?"Following":"Follow"}</button><button class="secondary-btn" onclick="messagePerson('${p.id}')">Message</button></div></div>`;
 }).join("");
+}catch(e){console.error(e);box.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
-
 /* NOTIFICATIONS */
-
 async function createNotification(targetId,type,referenceId,content){
 try{
-await db.from("notifications").insert({
-user_id:targetId,actor_id:user.id,type,reference_id:referenceId,content
-});
-}catch(error){console.error("Notification error:",error);}
+const {error}=await db.from("notifications").insert({user_id:targetId,actor_id:user.id,type,reference_id:referenceId,content});
+if(error)console.error("Notification:",error.message);
+}catch(e){console.error(e)}
 }
-
 async function loadNotifications(){
 if(!user)return;
-
 const box=document.getElementById("notificationList");
-
-const {data,error}=await db.from("notifications")
-.select("*").eq("user_id",user.id)
-.order("created_at",{ascending:false}).limit(50);
-
-if(error){
-box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
-return;
-}
-
-if(!data?.length){
-box.innerHTML='<div class="empty">You have no notifications yet.</div>';
-return;
-}
-
-const actorIds=[...new Set(data.map(n=>n.actor_id).filter(Boolean))];
+const {data,error}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+if(error){box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+if(!data?.length){box.innerHTML='<div class="empty">You have no notifications yet.</div>';return}
+const ids=[...new Set(data.map(n=>n.actor_id).filter(Boolean))];
 let actors={};
-
-if(actorIds.length){
-const result=await db.from("profiles")
-.select("*").in("id",actorIds);
+if(ids.length){
+const result=await db.from("profiles").select("*").in("id",ids);
 (result.data||[]).forEach(p=>actors[p.id]=p);
 }
-
 box.innerHTML=data.map(n=>{
 const actor=actors[n.actor_id];
-return `<div class="notification ${n.is_read?"":"unread"}">
-<div class="avatar">${avatarHTML(actor)}</div>
-<div class="notification-text">
-<strong>${esc(displayName(actor)||"JIBAD")}</strong>
-${esc(n.content||n.type)}
-<small>${esc(timeAgo(n.created_at))}</small>
-</div>
-</div>`;
+return `<div class="notification ${n.is_read?"":"unread"}"><div class="avatar">${avatarHTML(actor)}</div><div class="notification-text"><strong>${esc(displayName(actor))}</strong> ${esc(n.content||n.type)}<small>${esc(timeAgo(n.created_at))}</small></div></div>`;
 }).join("");
 }
-
 async function markNotificationsRead(){
-const {error}=await db.from("notifications")
-.update({is_read:true}).eq("user_id",user.id);
-
-if(error){notify(error.message);return;}
-loadNotifications();
+const {error}=await db.from("notifications").update({is_read:true}).eq("user_id",user.id);
+if(error){notify(error.message);return}
+await loadNotifications();
 }
-
 function subscribeNotifications(){
-notificationChannel=db.channel("jibad-social-notifications-"+user.id)
-.on("postgres_changes",{
-event:"INSERT",schema:"public",table:"notifications",
-filter:"user_id=eq."+user.id
-},()=>{
-loadNotifications();
-})
+if(notificationChannel)db.removeChannel(notificationChannel);
+notificationChannel=db.channel("jibad-notifications-"+user.id)
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},()=>loadNotifications())
 .subscribe();
 }
-
-/* MESSAGING */
-
+/* MESSAGES */
 async function loadMessageContacts(){
 if(!user)return;
-
 const box=document.getElementById("messageContacts");
-
-const {data,error}=await db.from("conversations")
-.select("*").or(`user_one.eq.${user.id},user_two.eq.${user.id}`);
-
-if(error){
-box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
-return;
-}
-
-if(!data?.length){
-box.innerHTML='<div class="empty">No conversations yet.</div>';
-return;
-}
-
+const {data,error}=await db.from("conversations").select("*").or(`user_one.eq.${user.id},user_two.eq.${user.id}`);
+if(error){box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+if(!data?.length){box.innerHTML='<div class="empty">No conversations yet.</div>';return}
 const ids=data.map(c=>c.user_one===user.id?c.user_two:c.user_one);
 const result=await db.from("profiles").select("*").in("id",ids);
-
-const map={};
-(result.data||[]).forEach(p=>map[p.id]=p);
-
+if(result.error){box.innerHTML=`<div class="empty">${esc(result.error.message)}</div>`;return}
+const map={};(result.data||[]).forEach(p=>map[p.id]=p);
 box.innerHTML=data.map(c=>{
-const id=c.user_one===user.id?c.user_two:c.user_one;
-const p=map[id];
+const id=c.user_one===user.id?c.user_two:c.user_one,p=map[id];
 if(!p)return "";
-
-return `<div class="message-contact" onclick="openMessage('${c.id}','${id}')">
-<div class="avatar">${avatarHTML(p)}</div>
-<div>${esc(displayName(p))}</div>
-</div>`;
+return `<div class="message-contact" onclick="openMessage('${c.id}','${id}')"><div class="avatar">${avatarHTML(p)}</div><div>${esc(displayName(p))}</div></div>`;
 }).join("");
 }
-
 async function messagePerson(personId){
+try{
 const ids=[user.id,personId].sort();
-
-let {data:conversation,error}=await db.from("conversations")
-.select("*").eq("user_one",ids[0]).eq("user_two",ids[1]).maybeSingle();
-
-if(error){notify(error.message);return;}
-
+let {data:conversation,error}=await db.from("conversations").select("*").eq("user_one",ids[0]).eq("user_two",ids[1]).maybeSingle();
+if(error)throw error;
 if(!conversation){
-const result=await db.from("conversations")
-.insert({user_one:ids[0],user_two:ids[1]}).select().single();
-
-if(result.error){
-notify(result.error.message);
-return;
-}
+const result=await db.from("conversations").insert({user_one:ids[0],user_two:ids[1]}).select().single();
+if(result.error)throw result.error;
 conversation=result.data;
 }
-
 showPage("messages");
 await loadMessageContacts();
-openMessage(conversation.id,personId);
+await openMessage(conversation.id,personId);
+}catch(e){notify(e.message)}
 }
-
 async function openMessage(conversationId,personId){
 currentConversation=conversationId;
 currentMessageUser=personId;
-
-const {data:person}=await db.from("profiles")
-.select("*").eq("id",personId).single();
-
-document.getElementById("messageHeading").innerHTML=
-`${esc(displayName(person))} · <button class="secondary-btn" onclick="location.href='calls.html'">📞 Calls</button>`;
-
+const {data:person,error}=await db.from("profiles").select("*").eq("id",personId).single();
+if(error){notify(error.message);return}
+document.getElementById("messageHeading").innerHTML=`${esc(displayName(person))} · <button class="secondary-btn" onclick="location.href='calls.html'">📞 Calls</button>`;
 await loadMessages();
-
 if(messageChannel)db.removeChannel(messageChannel);
-
-messageChannel=db.channel("jibad-social-messages-"+conversationId)
-.on("postgres_changes",{
-event:"INSERT",schema:"public",table:"messages",
-filter:"conversation_id=eq."+conversationId
-},()=>loadMessages())
+messageChannel=db.channel("jibad-messages-"+conversationId)
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},()=>loadMessages())
 .subscribe();
 }
-
 async function loadMessages(){
 if(!currentConversation)return;
-
 const box=document.getElementById("messageBody");
-
-const {data,error}=await db.from("messages")
-.select("*").eq("conversation_id",currentConversation)
-.order("created_at",{ascending:true});
-
-if(error){
-box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
-return;
-}
-
-box.innerHTML=(data||[]).map(m=>`
-<div class="bubble ${m.sender_id===user.id?"sent":"received"}">
-${esc(m.body)}
-<div style="font-size:9px;text-align:right;color:#829087;margin-top:5px">${esc(timeAgo(m.created_at))}</div>
-</div>
-`).join("")||'<div class="empty">Start your conversation.</div>';
-
+const {data,error}=await db.from("messages").select("*").eq("conversation_id",currentConversation).order("created_at",{ascending:true});
+if(error){box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender_id===user.id?"sent":"received"}">${esc(m.body)}<div style="font-size:9px;text-align:right;color:#829087;margin-top:5px">${esc(timeAgo(m.created_at))}</div></div>`).join("")||'<div class="empty">Start your conversation.</div>';
 box.scrollTop=box.scrollHeight;
 }
-
 async function sendMessage(){
-const input=document.getElementById("messageInput");
-const body=input.value.trim();
-
+const input=document.getElementById("messageInput"),body=input.value.trim();
 if(!body||!currentConversation)return;
-
 input.disabled=true;
-
 try{
-const {error}=await db.from("messages").insert({
-conversation_id:currentConversation,
-sender_id:user.id,
-body
-});
-
+const {error}=await db.from("messages").insert({conversation_id:currentConversation,sender_id:user.id,body});
 if(error)throw error;
-
 input.value="";
 await loadMessages();
-
-}catch(error){
-notify(error.message);
-}finally{
-input.disabled=false;
-input.focus();
+}catch(e){notify(e.message)}
+finally{input.disabled=false;input.focus()}
 }
-}
-
 /* PROFILE */
-
 async function loadProfilePage(){
 if(!user)return;
-
-const {data:myPosts}=await db.from("posts")
-.select("*").eq("user_id",user.id);
-
-const {count:followers}=await db.from("follows")
-.select("*",{count:"exact",head:true}).eq("following_id",user.id);
-
-const {count:following}=await db.from("follows")
-.select("*",{count:"exact",head:true}).eq("follower_id",user.id);
-
-document.getElementById("postCount").textContent=(myPosts?.length||0)+" Posts";
-document.getElementById("followerCount").textContent=(followers||0)+" Followers";
-document.getElementById("followingCount").textContent=(following||0)+" Following";
-
+const [postsResult,followersResult,followingResult]=await Promise.all([
+db.from("posts").select("*").eq("user_id",user.id).order("created_at",{ascending:false}),
+db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",user.id),
+db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",user.id)
+]);
+if(postsResult.error)console.error(postsResult.error);
+const myPosts=postsResult.data||[];
+document.getElementById("postCount").textContent=myPosts.length+" Posts";
+document.getElementById("followerCount").textContent=(followersResult.count||0)+" Followers";
+document.getElementById("followingCount").textContent=(followingResult.count||0)+" Following";
 const box=document.getElementById("myPosts");
-
-if(!myPosts?.length){
-box.innerHTML='<div class="panel empty">You have not published any posts yet.</div>';
-return;
+if(!myPosts.length){box.innerHTML='<div class="panel empty">You have not published any posts yet.</div>';return}
+box.innerHTML=myPosts.map(p=>`<div class="panel post"><div class="post-author"><strong>You</strong><small>${esc(timeAgo(p.created_at))}</small></div>${p.content?`<div class="post-content">${esc(p.content)}</div>`:""}${p.media_url?(p.media_type==="video"?`<video class="post-media" controls src="${esc(p.media_url)}"></video>`:`<img class="post-media" src="${esc(p.media_url)}">`):""}</div>`).join("");
 }
-
-box.innerHTML=myPosts.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
-.map(p=>`
-<div class="panel post">
-<div class="post-author"><strong>You</strong><small>${esc(timeAgo(p.created_at))}</small></div>
-<div class="post-content">${esc(p.content)}</div>
-${p.media_url?(p.media_type==="video"?`<video class="post-media" controls src="${esc(p.media_url)}"></video>`:`<img class="post-media" src="${esc(p.media_url)}">`):""}
-</div>
-`).join("");
-}
-
 function editProfile(){
 document.getElementById("editName").value=profile.full_name||"";
 document.getElementById("editUsername").value=profile.username||"";
@@ -1275,7 +725,6 @@ document.getElementById("editAvatar").value=profile.avatar_url||"";
 document.getElementById("editBio").value=profile.bio||"";
 document.getElementById("profileModal").classList.add("show");
 }
-
 async function saveProfile(){
 const updates={
 full_name:document.getElementById("editName").value.trim(),
@@ -1283,24 +732,23 @@ username:document.getElementById("editUsername").value.trim(),
 avatar_url:document.getElementById("editAvatar").value.trim()||null,
 bio:document.getElementById("editBio").value.trim()
 };
-
-const {data,error}=await db.from("profiles")
-.update(updates).eq("id",user.id).select().single();
-
-if(error){
-notify("Profile update failed: "+error.message);
-return;
-}
-
+const {data,error}=await db.from("profiles").update(updates).eq("id",user.id).select().single();
+if(error){notify("Profile update failed: "+error.message);return}
 profile=data;
 updateUserInterface();
 closeModal("profileModal");
 notify("Profile updated.");
+loadProfilePage();
 }
-
+/* SESSION CHANGES */
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="SIGNED_OUT"){
+user=null;
+setLoadingError("You have signed out of JIBAD. Please sign in again.");
+}
+});
 /* START */
 initialize();
-
 </script>
 </body>
 </html>
