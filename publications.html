@@ -66,7 +66,7 @@ header{background:white;border-bottom:1px solid var(--border);padding:9px 6%;dis
 .form-group input,.form-group textarea,.form-group select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;outline:none;background:white}
 .form-group textarea{min-height:90px;resize:vertical}
 .full{width:100%}
-.notice{padding:13px;background:var(--light);color:var(--dark);border-radius:9px;font-size:13px;line-height:1.6;margin-bottom:15px}
+.notice{padding:13px;background:var(--light);color:var(--dark);border-radius:9px;font-size:13px;line-height:1.6;margin-bottom:15px;overflow-wrap:anywhere}
 .dashboard{display:none;padding:30px 0 60px}
 .dashboard.show{display:block}
 .dashboard-header{background:linear-gradient(120deg,#06452d,#008b4b);color:white;padding:25px;border-radius:15px;margin-bottom:20px}
@@ -1032,23 +1032,87 @@ document.getElementById("editPublicationId").value="";
 document.getElementById("publishButton").textContent="Publish Publication";
 }
 
+/* UPDATED PUBLICATION HISTORY FUNCTION */
 async function loadHistory(){
-if(!currentPublisher)return;
 const container=document.getElementById("historyList");
-const {data,error}=await supabaseClient.from("publications").select("*")
-.eq("creator_id",currentPublisher.id).order("created_at",{ascending:false});
-if(error){container.innerHTML="Unable to load publication history.";console.error(error);return}
-if(!data||!data.length){
-container.innerHTML='<div class="empty">You have not published anything yet.</div>';
+
+if(!currentPublisher){
+container.innerHTML=`
+<div class="notice">
+No publisher is currently logged in. Please log in again.
+</div>`;
 return;
 }
+
+container.innerHTML="Loading publication history...";
+
+console.log("Current publisher:",currentPublisher);
+console.log("Publisher ID:",currentPublisher.id);
+console.log("Current user:",currentUser?.id);
+
+if(!currentPublisher.id){
+container.innerHTML=`
+<div class="notice">
+Publisher ID is missing. Please log out and log in again.
+</div>`;
+return;
+}
+
+try{
+const {data,error}=await supabaseClient
+.from("publications")
+.select("*")
+.eq("creator_id",currentPublisher.id)
+.order("created_at",{ascending:false});
+
+if(error){
+console.error("PUBLICATION HISTORY ERROR:",error);
+
+container.innerHTML=`
+<div class="notice">
+<strong>Database Error</strong><br><br>
+${escapeHTML(error.message)}<br><br>
+Error Code: ${escapeHTML(error.code||"Unknown")}
+</div>`;
+return;
+}
+
+if(!data||data.length===0){
+container.innerHTML=`
+<div class="empty">
+You have not published anything yet.
+</div>`;
+return;
+}
+
 container.innerHTML=data.map(p=>`
 <div class="history-item">
 <h3>${escapeHTML(p.title)}</h3>
-<p class="muted">${escapeHTML(p.type)} • ${escapeHTML(p.status)} • ${formatDate(p.created_at)}</p>
-<button class="btn btn-light" onclick="editPublication('${p.id}')">Edit</button>
-<button class="btn btn-danger" onclick="deletePublication('${p.id}')">Delete</button>
-</div>`).join("");
+<p class="muted">
+${escapeHTML(p.type)} •
+${escapeHTML(p.status)} •
+${formatDate(p.created_at)}
+</p>
+<button class="btn btn-light"
+onclick="editPublication('${p.id}')">
+Edit
+</button>
+<button class="btn btn-danger"
+onclick="deletePublication('${p.id}')">
+Delete
+</button>
+</div>
+`).join("");
+
+}catch(error){
+console.error("HISTORY LOADING FAILED:",error);
+
+container.innerHTML=`
+<div class="notice">
+<strong>Unable to load publication history.</strong><br>
+${escapeHTML(error.message||"Unexpected error")}
+</div>`;
+}
 }
 
 async function editPublication(id){
