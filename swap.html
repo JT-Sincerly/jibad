@@ -1,79 +1,209 @@
-/* =================================
-   JIBAD PROFESSIONAL TOKEN SELECTOR
-================================= */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>JIBAD | Swap & Bridge</title>
 
-.token-select-button {
-    width:100%;
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body {
+    background:#080d18;
+    color:white;
+    min-height:100vh;
+}
+
+header {
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:12px;
-    background:#0a1322;
-    border:1px solid #2a3a51;
-    border-radius:12px;
-    color:white;
-    cursor:pointer;
-    min-width:0;
+    min-height:195px;
+    padding:8px 20px;
+    border-bottom:1px solid #202b3d;
+    gap:10px;
 }
 
-.token-select-button:hover {
+.logo {
+    display:flex;
+    align-items:center;
+}
+
+.brand-logo {
+    width:180px;
+    height:180px;
+    object-fit:contain;
+}
+
+.back {
+    color:#a9b5c9;
+    text-decoration:none;
+    font-size:14px;
+    white-space:nowrap;
+}
+
+.container {
+    width:100%;
+    max-width:540px;
+    margin:35px auto;
+    padding:15px;
+}
+
+.heading {
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.heading h1 {
+    font-size:27px;
+    margin-bottom:9px;
+}
+
+.heading p {
+    color:#8996aa;
+    font-size:14px;
+}
+
+.card {
+    background:#111a2a;
+    border:1px solid #263449;
+    border-radius:20px;
+    padding:22px;
+}
+
+.tabs {
+    display:flex;
+    background:#080f1d;
+    padding:5px;
+    border-radius:12px;
+    margin-bottom:25px;
+}
+
+.tab {
+    flex:1;
+    padding:13px;
+    border:none;
+    border-radius:9px;
+    background:transparent;
+    color:#9aa8bd;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.tab.active {
+    background:#35d49a;
+    color:#06150f;
+}
+
+label {
+    display:block;
+    color:#a9b5c9;
+    font-size:13px;
+    margin-bottom:9px;
+}
+
+.field {
+    margin-bottom:20px;
+}
+
+select,input {
+    width:100%;
+    padding:15px;
+    border-radius:11px;
+    border:1px solid #2a3a51;
+    background:#0a1322;
+    color:white;
+    outline:none;
+    font-size:15px;
+}
+
+select:focus,input:focus {
     border-color:#35d49a;
 }
 
-.token-left {
+.amount-box {
     display:flex;
     align-items:center;
     gap:10px;
+}
+
+.amount-box input {
+    flex:1;
     min-width:0;
 }
 
-.token-icon {
-    width:35px;
-    height:35px;
-    border-radius:50%;
-    background:#1b2b3d;
+/* SEARCHABLE TOKEN SELECTOR */
+
+.token-select {
+    width:145px;
+    max-width:48%;
+    min-width:0;
+    position:relative;
+}
+
+.token-select-trigger {
+    width:100%;
+    min-height:51px;
+    padding:8px 10px;
     display:flex;
     align-items:center;
-    justify-content:center;
+    justify-content:space-between;
+    gap:7px;
+    background:#0a1322;
+    color:white;
+    border:1px solid #2a3a51;
+    border-radius:11px;
+    cursor:pointer;
+    text-align:left;
+}
+
+.token-select-trigger:hover {
+    border-color:#35d49a;
+}
+
+.token-trigger-content {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+}
+
+.token-trigger-symbol {
     font-size:13px;
     font-weight:bold;
-    flex-shrink:0;
     overflow:hidden;
+    text-overflow:ellipsis;
 }
 
-.token-icon img {
-    width:100%;
-    height:100%;
-    object-fit:cover;
-}
-
-.token-name {
-    font-weight:bold;
-    font-size:14px;
-    text-align:left;
-}
-
-.token-symbol {
-    color:#8492a8;
-    font-size:11px;
-    margin-top:3px;
-    text-align:left;
-}
-
-.token-arrow {
+.token-trigger-arrow {
     color:#35d49a;
-    font-size:18px;
+    font-size:12px;
+    flex-shrink:0;
 }
+
+.token-select select {
+    display:none!important;
+}
+
+/* TOKEN MODAL */
 
 .token-modal {
     position:fixed;
     inset:0;
-    z-index:9999;
     background:rgba(0,0,0,.78);
+    z-index:9999;
     display:none;
     align-items:center;
     justify-content:center;
     padding:15px;
+    backdrop-filter:blur(7px);
 }
 
 .token-modal.open {
@@ -84,117 +214,3285 @@
     width:100%;
     max-width:440px;
     max-height:85vh;
-    overflow:hidden;
     background:#111a2a;
-    border:1px solid #2a3a51;
+    border:1px solid #30435c;
     border-radius:20px;
-    padding:20px;
+    overflow:hidden;
     display:flex;
     flex-direction:column;
+    box-shadow:0 20px 80px rgba(0,0,0,.6);
 }
 
 .token-modal-header {
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:18px;
+    padding:19px;
+    border-bottom:1px solid #263449;
 }
 
-.token-modal-header h2 {
-    font-size:19px;
+.token-modal-header h3 {
+    font-size:17px;
 }
 
 .token-close {
-    background:#1b2b3d;
-    border:none;
+    width:34px;
+    height:34px;
+    border:1px solid #30435c;
+    background:#0a1322;
     color:white;
-    width:35px;
-    height:35px;
-    border-radius:50%;
+    border-radius:9px;
     cursor:pointer;
-    font-size:19px;
+    font-size:18px;
 }
 
-.token-search {
-    width:100%;
+.token-search-area {
     padding:15px;
+    border-bottom:1px solid #263449;
+}
+
+.token-search-box {
+    position:relative;
+}
+
+.token-search-box input {
+    padding:15px 15px 15px 42px;
     background:#080f1d;
-    border:1px solid #31445c;
-    border-radius:12px;
-    color:white;
-    margin-bottom:12px;
 }
 
-.token-search:focus {
-    border-color:#35d49a;
-    outline:none;
+.search-icon {
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#8492a8;
+    font-size:17px;
+    pointer-events:none;
 }
 
-.token-results {
-    overflow-y:auto;
+.custom-token-area {
+    margin-top:12px;
+    display:flex;
+    gap:8px;
+}
+
+.custom-token-area input {
+    min-width:0;
     flex:1;
-    min-height:120px;
+    padding:12px;
+    font-size:12px;
 }
 
-.token-result {
+.custom-token-area button {
+    padding:0 14px;
+    background:#35d49a;
+    color:#06150f;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.token-hint {
+    color:#8492a8;
+    font-size:11px;
+    line-height:1.5;
+    margin-top:9px;
+}
+
+.token-list {
+    overflow-y:auto;
+    padding:8px;
+    min-height:150px;
+}
+
+.token-item {
+    width:100%;
     display:flex;
     align-items:center;
-    gap:12px;
-    width:100%;
-    padding:12px 8px;
-    background:transparent;
+    justify-content:space-between;
+    gap:10px;
+    padding:13px 11px;
     border:0;
-    border-bottom:1px solid #202b3d;
+    border-radius:11px;
+    background:transparent;
     color:white;
     cursor:pointer;
     text-align:left;
 }
 
-.token-result:hover {
+.token-item:hover {
     background:#1b2b3d;
 }
 
-.token-result-info {
-    flex:1;
+.token-item:active {
+    background:#263b4e;
+}
+
+.token-item-main {
+    display:flex;
+    align-items:center;
+    gap:11px;
     min-width:0;
 }
 
-.token-result-name {
+.token-icon {
+    width:38px;
+    height:38px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:#1c3040;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#35d49a;
+    font-weight:bold;
+    font-size:13px;
+    overflow:hidden;
+}
+
+.token-icon img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.token-item-info {
+    min-width:0;
+}
+
+.token-item-symbol {
     font-size:14px;
     font-weight:bold;
 }
 
-.token-result-symbol {
-    font-size:12px;
+.token-item-name {
     color:#8492a8;
+    font-size:11px;
     margin-top:4px;
-}
-
-.token-contract {
-    font-size:10px;
-    color:#8492a8;
     overflow-wrap:anywhere;
-    margin-top:5px;
 }
 
-.token-verification {
+.token-item-address {
+    color:#62738b;
     font-size:10px;
+    margin-top:3px;
+}
+
+.token-verified {
     color:#35d49a;
-    margin-top:4px;
+    font-size:10px;
+    white-space:nowrap;
 }
 
 .token-empty {
+    padding:25px 12px;
     text-align:center;
     color:#8492a8;
     font-size:13px;
-    padding:30px 10px;
+    line-height:1.7;
 }
 
-.token-modal-footer {
-    border-top:1px solid #263449;
-    padding-top:12px;
-    margin-top:12px;
-    color:#8492a8;
-    font-size:11px;
-    line-height:1.6;
+.token-loading {
+    padding:25px;
+    text-align:center;
+    color:#35d49a;
+    font-size:13px;
 }
+
+/* OTHER UI */
+
+.switch {
+    text-align:center;
+    margin:-7px 0 17px;
+}
+
+.switch button {
+    background:#1b2b3d;
+    color:#35d49a;
+    border:1px solid #31445c;
+    width:43px;
+    height:43px;
+    border-radius:50%;
+    font-size:21px;
+    cursor:pointer;
+}
+
+.wallet-button,
+.execute-button {
+    width:100%;
+    background:#35d49a;
+    color:#06150f;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:12px;
+}
+
+.wallet-button:disabled,
+.execute-button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.disconnect-button {
+    width:100%;
+    background:#1b2b3d;
+    color:#ff8b8b;
+    border:1px solid #31445c;
+    padding:12px;
+    border-radius:10px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.note {
+    background:#17263a;
+    border:1px solid #2b405b;
+    padding:13px;
+    border-radius:10px;
+    color:#aebbd0;
+    font-size:12px;
+    line-height:1.6;
+    margin-top:17px;
+}
+
+.hidden {
+    display:none!important;
+}
+
+.status {
+    margin-top:15px;
+    font-size:13px;
+    text-align:center;
+    color:#35d49a;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.wallet-info {
+    background:#0a1322;
+    border:1px solid #2a3a51;
+    padding:13px;
+    border-radius:10px;
+    margin-top:15px;
+    font-size:12px;
+    color:#a9b5c9;
+    display:none;
+    overflow-wrap:anywhere;
+}
+
+.wallet-info strong {
+    color:#35d49a;
+}
+
+.quote-box {
+    background:#0a1322;
+    border:1px solid #35d49a;
+    padding:15px;
+    border-radius:12px;
+    margin:15px 0;
+    display:none;
+}
+
+.quote-title {
+    color:#35d49a;
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+
+.quote-output {
+    font-size:23px;
+    font-weight:bold;
+    margin-bottom:12px;
+    overflow-wrap:anywhere;
+}
+
+.quote-row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    color:#a9b5c9;
+    font-size:12px;
+    padding:7px 0;
+    border-top:1px solid #202b3d;
+}
+
+.quote-row span:last-child {
+    text-align:right;
+    color:white;
+    overflow-wrap:anywhere;
+}
+
+.small {
+    font-size:11px;
+    color:#8492a8;
+    line-height:1.5;
+    margin-top:10px;
+}
+
+.transaction-box {
+    background:#0a1322;
+    border:1px solid #35d49a;
+    padding:15px;
+    border-radius:12px;
+    margin-top:15px;
+    display:none;
+    overflow-wrap:anywhere;
+}
+
+.transaction-box h3 {
+    color:#35d49a;
+    font-size:14px;
+    margin-bottom:12px;
+}
+
+.transaction-box p {
+    font-size:12px;
+    color:#a9b5c9;
+    line-height:1.8;
+}
+
+.transaction-box a {
+    color:#35d49a;
+    word-break:break-all;
+}
+
+#quoteDiagnostic {
+    display:none;
+    margin-top:18px;
+    padding:15px;
+    background:#050b14;
+    border:1px solid #35d49a;
+    border-radius:12px;
+}
+
+#quoteDiagnostic h3 {
+    color:#35d49a;
+    margin-bottom:10px;
+}
+
+#quoteDiagnosticText {
+    width:100%;
+    height:220px;
+    padding:10px;
+    background:#080d18;
+    color:#35d49a;
+    border:1px solid #263449;
+    border-radius:8px;
+    font-size:11px;
+    resize:vertical;
+}
+
+#copyDiagnosticButton {
+    width:100%;
+    padding:13px;
+    margin-top:10px;
+    background:#35d49a;
+    color:#06150f;
+    border:0;
+    border-radius:9px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+footer {
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:30px 15px;
+}
+
+@media(max-width:480px) {
+    header {
+        min-height:155px;
+        padding:8px 12px;
+    }
+
+    .brand-logo {
+        width:140px;
+        height:140px;
+    }
+
+    .back {
+        font-size:12px;
+    }
+
+    .container {
+        margin-top:20px;
+    }
+
+    .card {
+        padding:17px;
+    }
+
+    .heading h1 {
+        font-size:23px;
+    }
+
+    .token-modal-content {
+        max-height:88vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="jibad-logo.png.PNG"
+             alt="JIBAD Logo"
+             class="brand-logo">
+    </div>
+
+    <a href="wallet.html" class="back">← Back to Wallet</a>
+</header>
+
+<div class="container">
+
+<div class="heading">
+    <h1>Swap & Bridge</h1>
+    <p>Move your digital assets across supported networks.</p>
+</div>
+
+<div class="card">
+
+<div class="tabs">
+    <button class="tab active" id="swapTab"
+        onclick="showTab('swap')">Swap</button>
+
+    <button class="tab" id="bridgeTab"
+        onclick="showTab('bridge')">Bridge</button>
+</div>
+
+<div id="swapSection">
+
+    <div class="field">
+        <label>Select Blockchain</label>
+        <select id="swapNetwork">
+            <option value="">Loading networks...</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>You Pay</label>
+
+        <div class="amount-box">
+            <input type="number" id="swapAmount"
+                placeholder="0.00" min="0" step="any">
+
+            <div class="token-select" id="swapFromPicker">
+                <select id="swapFrom"></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="switch">
+        <button onclick="reverseSwap()">⇅</button>
+    </div>
+
+    <div class="field">
+        <label>You Receive</label>
+
+        <div class="amount-box">
+            <input type="text" id="swapReceive"
+                placeholder="Estimated amount" readonly>
+
+            <div class="token-select" id="swapToPicker">
+                <select id="swapTo"></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Email for receipt (Optional)</label>
+        <input type="email" id="swapEmail"
+            placeholder="Enter your email address">
+    </div>
+
+    <div class="quote-box" id="swapQuote">
+
+        <div class="quote-title">LIVE SWAP QUOTE</div>
+
+        <div class="quote-output" id="swapQuoteOutput">--</div>
+
+        <div class="quote-row">
+            <span>Minimum received</span>
+            <span id="swapMinimum">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Estimated time</span>
+            <span id="swapTime">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Route</span>
+            <span id="swapRoute">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Gas estimate</span>
+            <span id="swapGas">--</span>
+        </div>
+
+        <div class="small">
+            Quotes can change before transaction execution.
+            Refresh your quote if it expires.
+        </div>
+
+    </div>
+
+    <button class="wallet-button" id="swapButton"
+        onclick="getSwapQuote()">
+        Connect Wallet & Get Quote
+    </button>
+
+    <button class="execute-button hidden"
+        id="executeSwapButton"
+        onclick="executeSwap()">
+        Execute Swap
+    </button>
+
+    <div class="note">
+        JIBAD uses LI.FI routing infrastructure to find
+        available swap routes across supported networks.
+        Review the transaction carefully before approving
+        it in your wallet.
+    </div>
+
+</div>
+
+<div id="bridgeSection" class="hidden">
+
+    <div class="field">
+        <label>From Blockchain</label>
+        <select id="bridgeFromNetwork"></select>
+    </div>
+
+    <div class="field">
+        <label>Token to Send</label>
+
+        <div class="token-select" id="bridgeFromTokenPicker">
+            <select id="bridgeFromToken"></select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Amount to Send</label>
+        <input type="number" id="bridgeAmount"
+            placeholder="Enter amount" min="0" step="any">
+    </div>
+
+    <div class="field">
+        <label>To Blockchain</label>
+        <select id="bridgeToNetwork"></select>
+    </div>
+
+    <div class="field">
+        <label>Token to Receive</label>
+
+        <div class="token-select" id="bridgeToTokenPicker">
+            <select id="bridgeToToken"></select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Destination Wallet Address</label>
+        <input type="text" id="recipientAddress"
+            placeholder="Enter receiving wallet address">
+    </div>
+
+    <div class="field">
+        <label>Email for receipt (Optional)</label>
+        <input type="email" id="bridgeEmail"
+            placeholder="Enter your email address">
+    </div>
+
+    <div class="quote-box" id="bridgeQuote">
+
+        <div class="quote-title">LIVE BRIDGE QUOTE</div>
+
+        <div class="quote-output" id="bridgeQuoteOutput">--</div>
+
+        <div class="quote-row">
+            <span>Minimum received</span>
+            <span id="bridgeMinimum">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Estimated time</span>
+            <span id="bridgeTime">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Route</span>
+            <span id="bridgeRoute">--</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Gas estimate</span>
+            <span id="bridgeGas">--</span>
+        </div>
+
+        <div class="small">
+            This is an estimate only. No funds have been transferred.
+        </div>
+
+    </div>
+
+    <button class="wallet-button" id="bridgeButton"
+        onclick="getBridgeQuote()">
+        Connect Wallet & Get Quote
+    </button>
+
+    <button class="execute-button hidden"
+        id="executeBridgeButton"
+        onclick="executeBridge()">
+        Execute Bridge
+    </button>
+
+    <div class="note">
+        Verify the destination network, token and wallet address
+        before approving any bridge transaction.
+    </div>
+
+</div>
+
+<div class="wallet-info" id="walletInfo">
+
+    <strong>Connected Wallet</strong>
+
+    <div id="walletAddress"></div>
+    <div id="walletNetwork"></div>
+
+    <button class="disconnect-button"
+        onclick="disconnectWallet()">
+        Disconnect Wallet
+    </button>
+
+</div>
+
+<div class="transaction-box" id="transactionBox">
+
+    <h3>TRANSACTION INFORMATION</h3>
+
+    <p id="transactionDetails">
+        Waiting for transaction...
+    </p>
+
+</div>
+
+<div id="quoteDiagnostic">
+
+    <h3>JIBAD SWAP DIAGNOSTICS</h3>
+
+    <p style="font-size:12px;color:#a9b5c9;margin-bottom:12px;">
+        Copy this information and send it to ChatGPT for troubleshooting.
+    </p>
+
+    <textarea id="quoteDiagnosticText" readonly></textarea>
+
+    <button id="copyDiagnosticButton"
+        onclick="copyJibadDiagnostic()">
+        COPY DIAGNOSTIC INFORMATION
+    </button>
+
+</div>
+
+<div class="status" id="status" aria-live="polite"></div>
+
+</div>
+</div>
+
+<footer>
+    © 2026 JIBAD Ecosystem. All rights reserved.
+</footer>
+
+<!-- TOKEN SEARCH MODAL -->
+
+<div class="token-modal" id="tokenModal"
+     onclick="handleTokenModalBackground(event)">
+
+    <div class="token-modal-content">
+
+        <div class="token-modal-header">
+            <h3>Select a token</h3>
+            <button class="token-close"
+                onclick="closeTokenModal()">×</button>
+        </div>
+
+        <div class="token-search-area">
+
+            <div class="token-search-box">
+                <span class="search-icon">⌕</span>
+
+                <input type="search"
+                    id="tokenSearchInput"
+                    placeholder="Search name, symbol or address..."
+                    autocomplete="off">
+            </div>
+
+            <div class="custom-token-area">
+
+                <input type="text"
+                    id="customTokenAddress"
+                    placeholder="Paste token contract address">
+
+                <button id="customTokenSearchButton"
+                    onclick="searchCustomToken()">
+                    Search
+                </button>
+
+            </div>
+
+            <div class="token-hint">
+                Search available tokens or paste a contract address
+                to look up a custom token on this network.
+            </div>
+
+        </div>
+
+        <div class="token-list" id="tokenList">
+            <div class="token-loading">Loading tokens...</div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/wallet.js"></script>
+
+<script>
+const API = "/api/blockchain";
+
+let chains = [];
+let tokenCache = {};
+
+let walletAddress = null;
+let walletChainId = null;
+
+let activeQuote = null;
+let activeQuoteType = null;
+let activeQuoteChain = null;
+let activeQuoteTime = 0;
+
+let activeTab = "swap";
+let executing = false;
+
+const QUOTE_LIFETIME = 55000;
+
+const $ = id => document.getElementById(id);
+
+/* =========================================
+   SEARCHABLE TOKEN SELECTOR
+========================================= */
+
+let currentTokenPicker = null;
+
+const tokenPickerConfig = {
+    swapFrom:{
+        picker:"swapFromPicker",
+        network:"swapNetwork"
+    },
+    swapTo:{
+        picker:"swapToPicker",
+        network:"swapNetwork"
+    },
+    bridgeFromToken:{
+        picker:"bridgeFromTokenPicker",
+        network:"bridgeFromNetwork"
+    },
+    bridgeToToken:{
+        picker:"bridgeToTokenPicker",
+        network:"bridgeToNetwork"
+    }
+};
+
+function createTokenPicker(selectId) {
+
+    const config = tokenPickerConfig[selectId];
+
+    if (!config) return;
+
+    const select = $(selectId);
+    const container = $(config.picker);
+
+    if (!select || !container) return;
+
+    container.innerHTML = "";
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "token-select-trigger";
+    button.id = selectId + "Trigger";
+
+    button.innerHTML = `
+        <span class="token-trigger-content">
+            <span class="token-icon" style="width:28px;height:28px;font-size:11px;">?</span>
+            <span class="token-trigger-symbol">Select</span>
+        </span>
+        <span class="token-trigger-arrow">⌄</span>
+    `;
+
+    button.addEventListener("click",() => {
+        openTokenModal(selectId);
+    });
+
+    container.appendChild(button);
+
+    updateTokenTrigger(selectId);
+}
+
+function updateTokenTrigger(selectId) {
+
+    const select = $(selectId);
+
+    const button = $(selectId + "Trigger");
+
+    if (!select || !button) return;
+
+    const token = getTokenByAddress(
+        $(tokenPickerConfig[selectId].network).value,
+        select.value
+    );
+
+    const content = button.querySelector(
+        ".token-trigger-content"
+    );
+
+    if (!content) return;
+
+    content.innerHTML = "";
+
+    const icon = document.createElement("span");
+
+    icon.className = "token-icon";
+    icon.style.width = "28px";
+    icon.style.height = "28px";
+    icon.style.fontSize = "11px";
+
+    if (token?.logoURI) {
+
+        const img = document.createElement("img");
+
+        img.src = token.logoURI;
+        img.alt = "";
+        img.loading = "lazy";
+
+        img.onerror = () => {
+            icon.textContent = (token.symbol || "?").slice(0,2);
+        };
+
+        icon.appendChild(img);
+
+    } else {
+
+        icon.textContent = (token?.symbol || "?").slice(0,2);
+    }
+
+    const symbol = document.createElement("span");
+
+    symbol.className = "token-trigger-symbol";
+    symbol.textContent = token?.symbol || "Select";
+
+    content.appendChild(icon);
+    content.appendChild(symbol);
+}
+
+function openTokenModal(selectId) {
+
+    const select = $(selectId);
+
+    if (!select) return;
+
+    currentTokenPicker = selectId;
+
+    const modal = $("tokenModal");
+
+    modal.classList.add("open");
+
+    $("tokenSearchInput").value = "";
+    $("customTokenAddress").value = "";
+
+    const networkId =
+        $(tokenPickerConfig[selectId].network).value;
+
+    const tokens = tokenCache[networkId] || [];
+
+    renderTokenList(tokens);
+
+    setTimeout(() => {
+        $("tokenSearchInput").focus();
+    },100);
+}
+
+function closeTokenModal() {
+
+    $("tokenModal").classList.remove("open");
+
+    currentTokenPicker = null;
+}
+
+function handleTokenModalBackground(event) {
+
+    if (event.target === $("tokenModal")) {
+        closeTokenModal();
+    }
+}
+
+function renderTokenList(tokens) {
+
+    const list = $("tokenList");
+
+    list.innerHTML = "";
+
+    if (!tokens || !tokens.length) {
+
+        list.innerHTML = `
+            <div class="token-empty">
+                No tokens found.<br>
+                Try another search or paste a contract address.
+            </div>
+        `;
+
+        return;
+    }
+
+    tokens.slice(0,150).forEach(token => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "token-item";
+
+        const main = document.createElement("div");
+
+        main.className = "token-item-main";
+
+        const icon = document.createElement("div");
+
+        icon.className = "token-icon";
+
+        if (token.logoURI) {
+
+            const img = document.createElement("img");
+
+            img.src = token.logoURI;
+            img.alt = "";
+            img.loading = "lazy";
+
+            img.onerror = () => {
+                icon.textContent = (token.symbol || "?").slice(0,2);
+            };
+
+            icon.appendChild(img);
+
+        } else {
+
+            icon.textContent = (token.symbol || "?").slice(0,2);
+        }
+
+        const info = document.createElement("div");
+
+        info.className = "token-item-info";
+
+        const symbol = document.createElement("div");
+
+        symbol.className = "token-item-symbol";
+        symbol.textContent = token.symbol || "Unknown";
+
+        const name = document.createElement("div");
+
+        name.className = "token-item-name";
+        name.textContent = token.name || "Unknown token";
+
+        const address = document.createElement("div");
+
+        address.className = "token-item-address";
+
+        address.textContent = shorten(token.address);
+
+        info.appendChild(symbol);
+        info.appendChild(name);
+        info.appendChild(address);
+
+        main.appendChild(icon);
+        main.appendChild(info);
+
+        const verification = document.createElement("span");
+
+        verification.className = "token-verified";
+
+        verification.textContent =
+            token.verificationStatus === "verified"
+                ? "✓ Verified"
+                : "";
+
+        button.appendChild(main);
+        button.appendChild(verification);
+
+        button.addEventListener("click",() => {
+            selectToken(token);
+        });
+
+        list.appendChild(button);
+    });
+}
+
+function filterTokens() {
+
+    const search = $("tokenSearchInput")
+        .value.trim().toLowerCase();
+
+    const networkId =
+        $(tokenPickerConfig[currentTokenPicker].network).value;
+
+    const tokens = tokenCache[networkId] || [];
+
+    if (!search) {
+
+        renderTokenList(tokens);
+
+        return;
+    }
+
+    const filtered = tokens.filter(token => {
+
+        const name = String(token.name || "").toLowerCase();
+
+        const symbol = String(token.symbol || "").toLowerCase();
+
+        const address = String(token.address || "").toLowerCase();
+
+        return (
+            name.includes(search) ||
+            symbol.includes(search) ||
+            address.includes(search)
+        );
+    });
+
+    renderTokenList(filtered);
+}
+
+$("tokenSearchInput").addEventListener(
+    "input",
+    filterTokens
+);
+
+function selectToken(token) {
+
+    if (!currentTokenPicker) return;
+
+    const select = $(currentTokenPicker);
+
+    const address = token.address;
+
+    let option = [...select.options].find(
+        item => item.value.toLowerCase() === address.toLowerCase()
+    );
+
+    if (!option) {
+
+        option = new Option(
+            `${token.symbol} — ${token.name}`,
+            address
+        );
+
+        select.add(option);
+    }
+
+    select.value = address;
+
+    updateTokenTrigger(currentTokenPicker);
+
+    closeTokenModal();
+
+    clearQuote();
+}
+
+/* =========================================
+   CUSTOM TOKEN CONTRACT LOOKUP
+========================================= */
+
+function isValidEVMAddress(address) {
+
+    return /^0x[a-fA-F0-9]{40}$/.test(address);
+}
+
+function decodeAbiString(hex) {
+
+    if (!hex || hex === "0x") return "";
+
+    const clean = hex.slice(2);
+
+    try {
+
+        if (clean.length >= 128) {
+
+            const offset = parseInt(clean.slice(0,64),16) * 2;
+
+            const length = parseInt(
+                clean.slice(offset,offset + 64),
+                16
+            );
+
+            const data = clean.slice(
+                offset + 64,
+                offset + 64 + length * 2
+            );
+
+            let result = "";
+
+            for (let i = 0; i < data.length; i += 2) {
+
+                const code = parseInt(
+                    data.slice(i,i+2),
+                    16
+                );
+
+                if (code) result += String.fromCharCode(code);
+            }
+
+            return result;
+        }
+
+        return "";
+        
+    } catch(error) {
+
+        return "";
+    }
+}
+
+function decodeBytes32(hex) {
+
+    if (!hex || hex === "0x") return "";
+
+    try {
+
+        const clean = hex.slice(2);
+
+        let result = "";
+
+        for (let i = 0; i < clean.length; i += 2) {
+
+            const code = parseInt(clean.slice(i,i+2),16);
+
+            if (!code) break;
+
+            result += String.fromCharCode(code);
+        }
+
+        return result.trim();
+
+    } catch(error) {
+
+        return "";
+    }
+}
+
+async function callTokenContract(provider,address,method) {
+
+    const selectors = {
+        name:"0x06fdde03",
+        symbol:"0x95d89b41",
+        decimals:"0x313ce567"
+    };
+
+    return provider.request({
+        method:"eth_call",
+        params:[
+            {
+                to:address,
+                data:selectors[method]
+            },
+            "latest"
+        ]
+    });
+}
+
+async function getTokenMetadata(provider,address) {
+
+    const results = await Promise.allSettled([
+
+        callTokenContract(provider,address,"name"),
+
+        callTokenContract(provider,address,"symbol"),
+
+        callTokenContract(provider,address,"decimals")
+
+    ]);
+
+    const nameResult = results[0];
+
+    const symbolResult = results[1];
+
+    const decimalsResult = results[2];
+
+    if (
+        nameResult.status !== "fulfilled" ||
+        symbolResult.status !== "fulfilled" ||
+        decimalsResult.status !== "fulfilled"
+    ) {
+
+        throw new Error(
+            "Could not read this token's contract information. Check the network and contract address."
+        );
+    }
+
+    let name = decodeAbiString(nameResult.value);
+
+    let symbol = decodeAbiString(symbolResult.value);
+
+    if (!name) {
+        name = decodeBytes32(nameResult.value);
+    }
+
+    if (!symbol) {
+        symbol = decodeBytes32(symbolResult.value);
+    }
+
+    const decimals = parseInt(
+        decimalsResult.value,
+        16
+    );
+
+    if (
+        !name ||
+        !symbol ||
+        !Number.isInteger(decimals) ||
+        decimals < 0 ||
+        decimals > 255
+    ) {
+
+        throw new Error(
+            "This address did not return valid ERC-20 token information."
+        );
+    }
+
+    return {
+        name,
+        symbol,
+        decimals,
+        address,
+        logoURI:"",
+        verificationStatus:"unverified"
+    };
+}
+
+async function getProviderForChain(chainId) {
+
+    const walletState = await readWalletState();
+
+    if (
+        walletState.provider &&
+        Number(walletState.chainId) === Number(chainId)
+    ) {
+        return walletState.provider;
+    }
+
+    if (
+        window.ethereum &&
+        Number(walletState.chainId) === Number(chainId)
+    ) {
+        return window.ethereum;
+    }
+
+    const chain = getChain(chainId);
+
+    const rpcUrls = [
+        ...(chain?.metamask?.rpcUrls || []),
+        ...(chain?.rpcUrls || [])
+    ];
+
+    const rpcUrl = rpcUrls.find(url =>
+        typeof url === "string" &&
+        url.startsWith("https://")
+    );
+
+    if (rpcUrl) {
+
+        return {
+            request:async ({method,params}) => {
+
+                const response = await fetch(rpcUrl,{
+                    method:"POST",
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+                    body:JSON.stringify({
+                        jsonrpc:"2.0",
+                        id:1,
+                        method,
+                        params
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                return data.result;
+            }
+        };
+    }
+
+    throw new Error(
+        "No RPC connection is available for this blockchain. Connect a wallet on this network or configure its RPC endpoint."
+    );
+}
+
+async function searchCustomToken() {
+
+    const address = $("customTokenAddress").value.trim();
+
+    const button = $("customTokenSearchButton");
+
+    if (!currentTokenPicker) return;
+
+    if (!isValidEVMAddress(address)) {
+
+        setTokenMessage(
+            "Enter a valid EVM contract address."
+        );
+
+        return;
+    }
+
+    const networkId =
+        Number(
+            $(tokenPickerConfig[currentTokenPicker].network).value
+        );
+
+    const existing = getTokenByAddress(
+        networkId,
+        address
+    );
+
+    if (existing) {
+
+        selectToken(existing);
+
+        return;
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Searching...";
+
+    setTokenMessage(
+        "Reading token information from the blockchain..."
+    );
+
+    try {
+
+        const provider = await getProviderForChain(networkId);
+
+        const metadata = await getTokenMetadata(
+            provider,
+            address
+        );
+
+        metadata.chainId = networkId;
+
+        tokenCache[networkId] ||= [];
+
+        tokenCache[networkId].push(metadata);
+
+        selectToken(metadata);
+
+        setStatus(
+            "Custom token loaded: " +
+            metadata.symbol +
+            ". Verify its contract before trading."
+        );
+
+    } catch(error) {
+
+        console.error("Custom token lookup:",error);
+
+        setTokenMessage(error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Search";
+    }
+}
+
+function setTokenMessage(message) {
+
+    $("tokenList").innerHTML = "";
+
+    const box = document.createElement("div");
+
+    box.className = "token-empty";
+
+    box.textContent = message;
+
+    $("tokenList").appendChild(box);
+}
+
+/* =========================================
+   DIAGNOSTIC SYSTEM
+========================================= */
+
+let jibadDiagnosticData = {
+    quote:null,
+    executionError:null,
+    wallet:null,
+    transactionType:null
+};
+
+function safeDiagnosticValue(value) {
+
+    try {
+
+        return JSON.parse(JSON.stringify(
+            value,
+            (key,item) => {
+
+                if (typeof item === "bigint") {
+                    return item.toString();
+                }
+
+                if (item instanceof Error) {
+
+                    return {
+                        name:item.name,
+                        message:item.message,
+                        stack:item.stack
+                    };
+                }
+
+                return item;
+            }
+        ));
+
+    } catch(error) {
+
+        return String(value);
+    }
+}
+
+function updateJibadDiagnostic() {
+
+    const panel = $("quoteDiagnostic");
+
+    const textarea = $("quoteDiagnosticText");
+
+    if (!panel || !textarea) return;
+
+    const report = {
+
+        project:"JIBAD Swap & Bridge",
+
+        timestamp:new Date().toISOString(),
+
+        wallet:{
+            address:walletAddress,
+            chainId:walletChainId,
+            network:getChain(walletChainId)?.name || "Unknown"
+        },
+
+        transactionType:jibadDiagnosticData.transactionType,
+
+        quote:jibadDiagnosticData.quote,
+
+        executionError:jibadDiagnosticData.executionError
+    };
+
+    textarea.value = JSON.stringify(report,null,2);
+
+    panel.style.display = "block";
+}
+
+function captureJibadQuote(quote,response,type) {
+
+    jibadDiagnosticData.transactionType = type;
+
+    jibadDiagnosticData.quote = safeDiagnosticValue({
+
+        fullResponse:response,
+
+        transactionRequest:quote?.transactionRequest,
+
+        estimate:quote?.estimate,
+
+        action:quote?.action,
+
+        tool:quote?.tool,
+
+        includedSteps:quote?.includedSteps
+    });
+
+    jibadDiagnosticData.executionError = null;
+
+    updateJibadDiagnostic();
+}
+
+function captureJibadExecutionError(error) {
+
+    jibadDiagnosticData.executionError = {
+
+        name:error?.name || null,
+
+        message:error?.message || null,
+
+        shortMessage:error?.shortMessage || null,
+
+        reason:error?.reason || null,
+
+        code:error?.code || null,
+
+        data:error?.data || null,
+
+        info:safeDiagnosticValue(error?.info),
+
+        error:safeDiagnosticValue(error?.error),
+
+        stack:error?.stack || null,
+
+        completeError:String(error)
+    };
+
+    updateJibadDiagnostic();
+}
+
+async function copyJibadDiagnostic() {
+
+    const textarea = $("quoteDiagnosticText");
+
+    if (!textarea || !textarea.value) {
+
+        setStatus("No diagnostic information available yet.",true);
+
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(textarea.value);
+
+        setStatus("Diagnostic information copied. Send it here.");
+
+    } catch(error) {
+
+        textarea.focus();
+
+        textarea.select();
+
+        const copied = document.execCommand("copy");
+
+        if (copied) {
+
+            setStatus("Diagnostic information copied. Send it here.");
+
+        } else {
+
+            setStatus("Please select and copy the diagnostic text manually.",true);
+        }
+    }
+}
+
+/* =========================================
+   GENERAL FUNCTIONS
+========================================= */
+
+function setStatus(message,error=false) {
+
+    $("status").textContent = message;
+
+    $("status").style.color =
+        error ? "#ff8888" : "#35d49a";
+}
+
+function showTransaction(message) {
+
+    $("transactionBox").style.display = "block";
+
+    $("transactionDetails").textContent = message;
+}
+
+function hideTransaction() {
+
+    $("transactionBox").style.display = "none";
+}
+
+async function waitForWalletModule() {
+
+    for (let i = 0; i < 100; i++) {
+
+        if (window.JIBADWallet) {
+            return window.JIBADWallet;
+        }
+
+        await new Promise(resolve => setTimeout(resolve,100));
+    }
+
+    throw new Error(
+        "JIBAD wallet module failed to load. Refresh the page."
+    );
+}
+
+async function readWalletState() {
+
+    let moduleState = null;
+
+    try {
+
+        const wallet = await waitForWalletModule();
+
+        if (wallet && typeof wallet.getWallet === "function") {
+
+            moduleState = await wallet.getWallet();
+        }
+
+    } catch(error) {
+
+        console.warn("Module wallet detection:",error);
+    }
+
+    if (
+        moduleState &&
+        moduleState.connected &&
+        moduleState.address
+    ) {
+
+        return {
+
+            connected:true,
+
+            address:moduleState.address,
+
+            chainId:Number(moduleState.chainId),
+
+            provider:moduleState.provider || null
+        };
+    }
+
+    if (window.ethereum) {
+
+        try {
+
+            const accounts = await window.ethereum.request({
+                method:"eth_accounts"
+            });
+
+            const chainHex = await window.ethereum.request({
+                method:"eth_chainId"
+            });
+
+            if (accounts && accounts.length > 0) {
+
+                return {
+
+                    connected:true,
+
+                    address:accounts[0],
+
+                    chainId:parseInt(chainHex,16),
+
+                    provider:window.ethereum
+                };
+            }
+
+        } catch(error) {
+
+            console.warn("Injected wallet detection:",error);
+        }
+    }
+
+    return {
+
+        connected:false,
+
+        address:null,
+
+        chainId:null,
+
+        provider:null
+    };
+}
+
+async function apiRequest(url) {
+
+    const response = await fetch(url);
+
+    let data;
+
+    try {
+
+        data = await response.json();
+
+    } catch(error) {
+
+        throw new Error(
+            `Server returned an invalid response. HTTP ${response.status}`
+        );
+    }
+
+    if (!response.ok || data.success === false) {
+
+        console.error("JIBAD API ERROR:",data);
+
+        const message = [
+
+            data.message,
+
+            data.error,
+
+            data.details
+                ? JSON.stringify(data.details)
+                : null
+
+        ].filter(Boolean).join(" | ");
+
+        throw new Error(
+            message || `Request failed. HTTP ${response.status}`
+        );
+    }
+
+    return data;
+}
+
+function updateActionButtons() {
+
+    $("swapButton").textContent = walletAddress
+        ? "Get Swap Quote"
+        : "Connect Wallet & Get Quote";
+
+    $("bridgeButton").textContent = walletAddress
+        ? "Get Bridge Quote"
+        : "Connect Wallet & Get Quote";
+}
+
+function hideExecutionButtons() {
+
+    $("executeSwapButton").classList.add("hidden");
+
+    $("executeBridgeButton").classList.add("hidden");
+}
+
+function clearQuote() {
+
+    $("swapQuote").style.display = "none";
+
+    $("bridgeQuote").style.display = "none";
+
+    $("swapReceive").value = "";
+
+    activeQuote = null;
+
+    activeQuoteType = null;
+
+    activeQuoteChain = null;
+
+    activeQuoteTime = 0;
+
+    hideExecutionButtons();
+}
+
+function showTab(tab) {
+
+    activeTab = tab;
+
+    $("swapSection").classList.toggle(
+        "hidden",tab !== "swap"
+    );
+
+    $("bridgeSection").classList.toggle(
+        "hidden",tab !== "bridge"
+    );
+
+    $("swapTab").classList.toggle(
+        "active",tab === "swap"
+    );
+
+    $("bridgeTab").classList.toggle(
+        "active",tab === "bridge"
+    );
+
+    clearQuote();
+
+    hideTransaction();
+
+    setStatus("");
+}
+
+function shorten(address) {
+
+    return address
+        ? address.slice(0,6) + "..." + address.slice(-4)
+        : "";
+}
+
+function getChain(id) {
+
+    if (id === null || id === undefined) return null;
+
+    return chains.find(
+        chain => Number(chain.id) === Number(id)
+    );
+}
+
+/* =========================================
+   LOAD BLOCKCHAINS
+========================================= */
+
+async function loadChains() {
+
+    try {
+
+        setStatus("Loading supported blockchains...");
+
+        const data = await apiRequest(
+            API + "?route=chains"
+        );
+
+        chains = (data.chains || []).filter(
+            chain =>
+                chain.mainnet &&
+                chain.chainType === "EVM"
+        );
+
+        if (!chains.length) {
+
+            throw new Error("No supported EVM networks found.");
+        }
+
+        populateChainSelects();
+
+        await loadTokens(
+            "swapNetwork","swapFrom","swapTo"
+        );
+
+        await loadTokens(
+            "bridgeFromNetwork","bridgeFromToken"
+        );
+
+        await loadTokens(
+            "bridgeToNetwork","bridgeToToken"
+        );
+
+        setStatus("JIBAD blockchain services are ready.");
+
+    } catch(error) {
+
+        console.error(error);
+
+        setStatus(error.message,true);
+    }
+}
+
+function populateChainSelects() {
+
+    const selects = [
+
+        $("swapNetwork"),
+
+        $("bridgeFromNetwork"),
+
+        $("bridgeToNetwork")
+    ];
+
+    selects.forEach(select => {
+
+        const oldValue = select.value;
+
+        select.innerHTML = "";
+
+        chains.forEach(chain => {
+
+            select.add(
+                new Option(chain.name,chain.id)
+            );
+        });
+
+        if (
+            oldValue &&
+            [...select.options].some(
+                option => option.value === oldValue
+            )
+        ) {
+
+            select.value = oldValue;
+        }
+    });
+
+    if (getChain(1)) {
+        $("swapNetwork").value = "1";
+    }
+
+    if (getChain(56)) {
+        $("bridgeFromNetwork").value = "56";
+    }
+
+    if (getChain(1)) {
+        $("bridgeToNetwork").value = "1";
+    }
+}
+
+/* =========================================
+   TOKEN FUNCTIONS
+========================================= */
+
+async function getTokens(chainId) {
+
+    if (tokenCache[chainId]) {
+
+        return tokenCache[chainId];
+    }
+
+    const data = await apiRequest(
+        API + "?route=tokens&chainId=" +
+        encodeURIComponent(chainId)
+    );
+
+    tokenCache[chainId] = data.tokens || [];
+
+    return tokenCache[chainId];
+}
+
+function addTokenOptions(select,tokens) {
+
+    select.innerHTML = "";
+
+    tokens.forEach(token => {
+
+        select.add(
+            new Option(
+                `${token.symbol} — ${token.name || "Token"}`,
+                token.address
+            )
+        );
+    });
+}
+
+async function loadTokens(networkSelect,fromSelect,toSelect=null) {
+
+    const chainId = $(networkSelect).value;
+
+    if (!chainId) return;
+
+    try {
+
+        setStatus("Loading token information...");
+
+        const tokens = await getTokens(chainId);
+
+        if (!tokens.length) {
+
+            throw new Error("No tokens available for this network.");
+        }
+
+        addTokenOptions($(fromSelect),tokens);
+
+        if (toSelect) {
+
+            addTokenOptions($(toSelect),tokens);
+
+            if ($(toSelect).options.length > 1) {
+
+                $(toSelect).selectedIndex = 1;
+            }
+        }
+
+        updateTokenTrigger(fromSelect);
+
+        if (toSelect) {
+            updateTokenTrigger(toSelect);
+        }
+
+    } catch(error) {
+
+        console.error(error);
+
+        setStatus(error.message,true);
+    }
+}
+
+function getTokenByAddress(chainId,address) {
+
+    if (!address) return null;
+
+    const list = tokenCache[chainId] || [];
+
+    return list.find(token =>
+        String(token.address).toLowerCase() ===
+        String(address).toLowerCase()
+    );
+}
+
+function formatUnits(value,decimals) {
+
+    const raw = BigInt(value);
+
+    const divisor = 10n ** BigInt(decimals);
+
+    const whole = raw / divisor;
+
+    const fraction = raw % divisor;
+
+    const fractionText = fraction.toString()
+        .padStart(decimals,"0")
+        .slice(0,6)
+        .replace(/0+$/,"");
+
+    return fractionText
+        ? whole.toString() + "." + fractionText
+        : whole.toString();
+}
+
+function parseUnits(value,decimals) {
+
+    const amount = String(value).trim();
+
+    if (!/^\d+(\.\d+)?$/.test(amount)) {
+
+        throw new Error("Enter a valid amount.");
+    }
+
+    const parts = amount.split(".");
+
+    if (parts[1] && parts[1].length > decimals) {
+
+        throw new Error(
+            "Too many decimal places for this token."
+        );
+    }
+
+    const fraction = (parts[1] || "")
+        .padEnd(decimals,"0");
+
+    return (
+
+        BigInt(parts[0]) *
+        (10n ** BigInt(decimals)) +
+
+        BigInt(fraction || "0")
+
+    ).toString();
+}
+
+function reverseSwap() {
+
+    const from = $("swapFrom");
+
+    const to = $("swapTo");
+
+    const previous = from.value;
+
+    from.value = to.value;
+
+    to.value = previous;
+
+    updateTokenTrigger("swapFrom");
+
+    updateTokenTrigger("swapTo");
+
+    clearQuote();
+}
+
+/* =========================================
+   WALLET CONNECTION
+========================================= */
+
+async function connectWallet() {
+
+    const wallet = await waitForWalletModule();
+
+    setStatus("Checking wallet connection...");
+
+    let current = await readWalletState();
+
+    if (!current.connected) {
+
+        setStatus("Opening secure wallet connection...");
+
+        try {
+
+            if (
+                wallet &&
+                typeof wallet.connect === "function"
+            ) {
+
+                await wallet.connect();
+            }
+
+        } catch(error) {
+
+            console.warn("Module connection attempt:",error);
+        }
+
+        current = await readWalletState();
+
+        if (!current.connected && window.ethereum) {
+
+            try {
+
+                await window.ethereum.request({
+                    method:"eth_requestAccounts"
+                });
+
+                current = await readWalletState();
+
+            } catch(error) {
+
+                throw new Error(
+                    error.message ||
+                    "Wallet connection was cancelled."
+                );
+            }
+        }
+    }
+
+    if (!current.connected || !current.address) {
+
+        throw new Error(
+            "Wallet not detected. Please connect your wallet and try again."
+        );
+    }
+
+    walletAddress = current.address;
+
+    walletChainId = Number(current.chainId);
+
+    displayWallet();
+
+    return walletAddress;
+}
+
+async function restoreWalletConnection() {
+
+    try {
+
+        const current = await readWalletState();
+
+        if (current.connected && current.address) {
+
+            walletAddress = current.address;
+
+            walletChainId = Number(current.chainId);
+
+            displayWallet();
+
+        } else {
+
+            walletAddress = null;
+
+            walletChainId = null;
+
+            $("walletInfo").style.display = "none";
+        }
+
+    } catch(error) {
+
+        console.warn("Wallet restoration:",error.message);
+    }
+
+    updateActionButtons();
+}
+
+function displayWallet() {
+
+    if (!walletAddress) {
+
+        $("walletInfo").style.display = "none";
+
+        updateActionButtons();
+
+        return;
+    }
+
+    $("walletInfo").style.display = "block";
+
+    $("walletAddress").textContent =
+        "Address: " + shorten(walletAddress);
+
+    const chain = getChain(walletChainId);
+
+    $("walletNetwork").textContent =
+        "Network: " +
+        (chain ? chain.name : "Chain " + walletChainId);
+
+    updateActionButtons();
+}
+
+async function ensureNetwork(chainId) {
+
+    const wallet = await waitForWalletModule();
+
+    const target = Number(chainId);
+
+    if (!getChain(target)) {
+
+        throw new Error("Unsupported network.");
+    }
+
+    let current = await readWalletState();
+
+    if (!current.connected) {
+
+        throw new Error("Connect your wallet first.");
+    }
+
+    if (Number(current.chainId) !== target) {
+
+        setStatus("Requesting network switch...");
+
+        try {
+
+            if (
+                wallet &&
+                typeof wallet.switchNetwork === "function"
+            ) {
+
+                await wallet.switchNetwork(target);
+            }
+
+        } catch(error) {
+
+            console.warn("Module network switch:",error);
+        }
+
+        current = await readWalletState();
+
+        if (
+            Number(current.chainId) !== target &&
+            window.ethereum
+        ) {
+
+            try {
+
+                await window.ethereum.request({
+
+                    method:"wallet_switchEthereumChain",
+
+                    params:[
+                        {
+                            chainId:"0x" + target.toString(16)
+                        }
+                    ]
+                });
+
+            } catch(error) {
+
+                if (error.code === 4902) {
+
+                    throw new Error(
+                        "This network is not added to your wallet. Add it first."
+                    );
+                }
+
+                throw new Error(
+                    error.message ||
+                    "Please switch to the requested network in your wallet."
+                );
+            }
+        }
+
+        current = await readWalletState();
+
+        if (Number(current.chainId) !== target) {
+
+            throw new Error(
+                "Network switch not confirmed. Please select the correct network in your wallet."
+            );
+        }
+    }
+
+    walletAddress = current.address;
+
+    walletChainId = Number(current.chainId);
+
+    displayWallet();
+
+    return true;
+}
+
+async function disconnectWallet() {
+
+    try {
+
+        const wallet = await waitForWalletModule();
+
+        if (
+            wallet &&
+            typeof wallet.disconnect === "function"
+        ) {
+
+            await wallet.disconnect();
+        }
+
+        walletAddress = null;
+
+        walletChainId = null;
+
+        clearQuote();
+
+        $("walletInfo").style.display = "none";
+
+        updateActionButtons();
+
+        setStatus("Wallet disconnected from JIBAD.");
+
+    } catch(error) {
+
+        setStatus(error.message,true);
+    }
+}
+
+/* =========================================
+   WALLET EVENTS
+========================================= */
+
+window.addEventListener("jibadWalletChanged",async () => {
+
+    await restoreWalletConnection();
+
+    clearQuote();
+});
+
+window.addEventListener("jibadNetworkChanged",async () => {
+
+    await restoreWalletConnection();
+
+    clearQuote();
+
+    setStatus(
+        "Wallet network changed. Request a new quote."
+    );
+});
+
+window.addEventListener("jibadTransactionStatus",event => {
+
+    if (event.detail) {
+
+        setStatus(
+            typeof event.detail === "string"
+                ? event.detail
+                : JSON.stringify(event.detail)
+        );
+    }
+});
+
+if (window.ethereum) {
+
+    window.ethereum.on?.("accountsChanged",async accounts => {
+
+        if (accounts && accounts.length) {
+
+            walletAddress = accounts[0];
+
+        } else {
+
+            walletAddress = null;
+
+            walletChainId = null;
+        }
+
+        await restoreWalletConnection();
+
+        clearQuote();
+    });
+
+    window.ethereum.on?.("chainChanged",async () => {
+
+        await restoreWalletConnection();
+
+        clearQuote();
+
+        setStatus(
+            "Network changed. Request a fresh quote."
+        );
+    });
+}
+
+function validEmail(email) {
+
+    return !email ||
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/* =========================================
+   SWAP QUOTE
+========================================= */
+
+async function getSwapQuote() {
+
+    const button = $("swapButton");
+
+    try {
+
+        clearQuote();
+
+        jibadDiagnosticData = {
+
+            quote:null,
+
+            executionError:null,
+
+            wallet:null,
+
+            transactionType:"swap"
+        };
+
+        $("quoteDiagnostic").style.display = "none";
+
+        const chainId = Number($("swapNetwork").value);
+
+        const amount = $("swapAmount").value;
+
+        const email = $("swapEmail").value.trim();
+
+        if (!amount || Number(amount) <= 0) {
+
+            throw new Error("Enter a valid swap amount.");
+        }
+
+        if (!validEmail(email)) {
+
+            throw new Error("Enter a valid email address.");
+        }
+
+        button.disabled = true;
+
+        const connectedAddress = await connectWallet();
+
+        await ensureNetwork(chainId);
+
+        const from = getTokenByAddress(
+            chainId,
+            $("swapFrom").value
+        );
+
+        const to = getTokenByAddress(
+            chainId,
+            $("swapTo").value
+        );
+
+        if (!from || !to) {
+
+            throw new Error("Please select valid tokens.");
+        }
+
+        if (
+            from.address.toLowerCase() ===
+            to.address.toLowerCase()
+        ) {
+
+            throw new Error("Choose two different tokens.");
+        }
+
+        const rawAmount = parseUnits(
+            amount,
+            Number(from.decimals)
+        );
+
+        if (BigInt(rawAmount) <= 0n) {
+
+            throw new Error("Swap amount must be greater than zero.");
+        }
+
+        setStatus("Finding the best swap route...");
+
+        const params = new URLSearchParams({
+
+            route:"quote",
+
+            fromChain:String(chainId),
+
+            toChain:String(chainId),
+
+            fromToken:from.address,
+
+            toToken:to.address,
+
+            fromAmount:rawAmount,
+
+            fromAddress:connectedAddress,
+
+            slippage:"0.005"
+        });
+
+        const data = await apiRequest(
+            API + "?" + params.toString()
+        );
+
+        if (
+            !data.quote ||
+            !data.quote.transactionRequest
+        ) {
+
+            throw new Error(
+                "The provider did not return executable transaction data."
+            );
+        }
+
+        if (!data.quote.estimate?.toAmount) {
+
+            throw new Error("The provider returned an incomplete quote.");
+        }
+
+        activeQuote = data.quote;
+
+        activeQuoteType = "swap";
+
+        activeQuoteChain = chainId;
+
+        activeQuoteTime = Date.now();
+
+        captureJibadQuote(data.quote,data,"swap");
+
+        displayQuote(
+            data.quote,
+            "swap",
+            to.symbol,
+            Number(to.decimals)
+        );
+
+        $("swapReceive").value = formatUnits(
+            data.quote.estimate.toAmount,
+            Number(to.decimals)
+        );
+
+        $("executeSwapButton").classList.remove("hidden");
+
+        setStatus(
+            "Live swap quote received. Review it before executing."
+        );
+
+    } catch(error) {
+
+        console.error("JIBAD SWAP QUOTE ERROR:",error);
+
+        setStatus(error.message,true);
+
+    } finally {
+
+        button.disabled = false;
+
+        updateActionButtons();
+    }
+}
+
+/* =========================================
+   BRIDGE QUOTE
+========================================= */
+
+async function getBridgeQuote() {
+
+    const button = $("bridgeButton");
+
+    try {
+
+        clearQuote();
+
+        jibadDiagnosticData = {
+
+            quote:null,
+
+            executionError:null,
+
+            wallet:null,
+
+            transactionType:"bridge"
+        };
+
+        $("quoteDiagnostic").style.display = "none";
+
+        const fromChain = Number(
+            $("bridgeFromNetwork").value
+        );
+
+        const toChain = Number(
+            $("bridgeToNetwork").value
+        );
+
+        const amount = $("bridgeAmount").value;
+
+        const recipient = $("recipientAddress").value.trim();
+
+        const email = $("bridgeEmail").value.trim();
+
+        if (!amount || Number(amount) <= 0) {
+
+            throw new Error("Enter a valid bridge amount.");
+        }
+
+        if (fromChain === toChain) {
+
+            throw new Error("Choose two different blockchains.");
+        }
+
+        if (!/^0x[a-fA-F0-9]{40}$/.test(recipient)) {
+
+            throw new Error("Enter a valid EVM destination address.");
+        }
+
+        if (!validEmail(email)) {
+
+            throw new Error("Enter a valid email address.");
+        }
+
+        button.disabled = true;
+
+        const connectedAddress = await connectWallet();
+
+        await ensureNetwork(fromChain);
+
+        const from = getTokenByAddress(
+            fromChain,
+            $("bridgeFromToken").value
+        );
+
+        const to = getTokenByAddress(
+            toChain,
+            $("bridgeToToken").value
+        );
+
+        if (!from || !to) {
+
+            throw new Error(
+                "Please select valid source and destination tokens."
+            );
+        }
+
+        const rawAmount = parseUnits(
+            amount,
+            Number(from.decimals)
+        );
+
+        if (BigInt(rawAmount) <= 0n) {
+
+            throw new Error("Bridge amount must be greater than zero.");
+        }
+
+        setStatus("Finding available bridge routes...");
+
+        const params = new URLSearchParams({
+
+            route:"quote",
+
+            fromChain:String(fromChain),
+
+            toChain:String(toChain),
+
+            fromToken:from.address,
+
+            toToken:to.address,
+
+            fromAmount:rawAmount,
+
+            fromAddress:connectedAddress,
+
+            toAddress:recipient,
+
+            slippage:"0.005"
+        });
+
+        const data = await apiRequest(
+            API + "?" + params.toString()
+        );
+
+        if (
+            !data.quote ||
+            !data.quote.transactionRequest
+        ) {
+
+            throw new Error(
+                "The provider did not return executable transaction data."
+            );
+        }
+
+        if (!data.quote.estimate?.toAmount) {
+
+            throw new Error("The provider returned an incomplete quote.");
+        }
+
+        activeQuote = data.quote;
+
+        activeQuoteType = "bridge";
+
+        activeQuoteChain = fromChain;
+
+        activeQuoteTime = Date.now();
+
+        captureJibadQuote(data.quote,data,"bridge");
+
+        displayQuote(
+            data.quote,
+            "bridge",
+            to.symbol,
+            Number(to.decimals)
+        );
+
+        $("executeBridgeButton").classList.remove("hidden");
+
+        setStatus(
+            "Live bridge quote received. Review it before executing."
+        );
+
+    } catch(error) {
+
+        console.error("JIBAD BRIDGE QUOTE ERROR:",error);
+
+        setStatus(error.message,true);
+
+    } finally {
+
+        button.disabled = false;
+
+        updateActionButtons();
+    }
+}
+
+/* =========================================
+   DISPLAY QUOTE
+========================================= */
+
+function displayQuote(quote,type,symbol,decimals) {
+
+    if (!quote || !quote.estimate) {
+
+        throw new Error("Invalid quote returned.");
+    }
+
+    const estimate = quote.estimate;
+
+    const output = formatUnits(
+        estimate.toAmount,
+        decimals
+    );
+
+    const minimum = formatUnits(
+        estimate.toAmountMin || estimate.toAmount,
+        decimals
+    );
+
+    $(type + "Quote").style.display = "block";
+
+    $(type + "QuoteOutput").textContent =
+        output + " " + symbol;
+
+    $(type + "Minimum").textContent =
+        minimum + " " + symbol;
+
+    $(type + "Time").textContent =
+        estimate.executionDuration
+            ? Math.ceil(estimate.executionDuration / 60) + " minutes"
+            : "Not available";
+
+    const steps = quote.includedSteps || [];
+
+    const routeNames = steps.map(step =>
+        step.toolDetails?.name ||
+        step.tool ||
+        "Route"
+    );
+
+    $(type + "Route").textContent =
+        routeNames.length
+            ? routeNames.join(" → ")
+            : (quote.tool || "Direct route");
+
+    const gasCosts = estimate.gasCosts || [];
+
+    const gas = gasCosts.map(item =>
+        item.amountUSD
+            ? "$" + Number(item.amountUSD).toFixed(4)
+            : item.token?.symbol || "Gas"
+    );
+
+    $(type + "Gas").textContent =
+        gas.length
+            ? gas.join(", ")
+            : "Not available";
+}
+
+/* =========================================
+   BLOCKCHAIN EXPLORER
+========================================= */
+
+function getExplorerUrl(chainId,txHash) {
+
+    const chain = getChain(chainId);
+
+    const explorer =
+        chain?.metamask?.blockExplorerUrls?.[0];
+
+    if (!explorer) return null;
+
+    return explorer.replace(/\/$/,"") +
+        "/tx/" + encodeURIComponent(txHash);
+}
+
+/* =========================================
+   BRIDGE STATUS
+========================================= */
+
+async function pollBridgeStatus(txHash,fromChain,toChain) {
+
+    setStatus(
+        "Source transaction confirmed. Tracking bridge transfer..."
+    );
+
+    showTransaction(
+        "Source transaction: " + txHash +
+        "\nWaiting for destination-chain confirmation."
+    );
+
+    for (let attempt = 0; attempt < 30; attempt++) {
+
+        try {
+
+            const params = new URLSearchParams({
+
+                route:"status",
+
+                txHash:txHash,
+
+                fromChain:String(fromChain),
+
+                toChain:String(toChain)
+            });
+
+            const data = await apiRequest(
+                API + "?" + params.toString()
+            );
+
+            const result = data.status || data;
+
+            const status = String(
+                result.status || "PENDING"
+            ).toUpperCase();
+
+            if (status === "DONE") {
+
+                const receivingHash =
+                    result.receiving?.txHash || "";
+
+                showTransaction(
+
+                    "Bridge status: COMPLETED\n" +
+
+                    "Source transaction: " + txHash +
+
+                    (
+                        receivingHash
+                            ? "\nDestination transaction: " + receivingHash
+                            : ""
+                    )
+                );
+
+                setStatus(
+                    "Bridge transfer completed successfully."
+                );
+
+                return;
+            }
+
+            if (status === "FAILED") {
+
+                showTransaction(
+
+                    "Bridge status: FAILED\n" +
+
+                    "Source transaction: " + txHash +
+
+                    "\nCheck the provider status for recovery information."
+                );
+
+                setStatus(
+                    "The bridge provider reported a failed transfer. Check its recovery instructions.",
+                    true
+                );
+
+                return;
+            }
+
+            setStatus(
+                "Bridge transfer pending. Checking destination status..."
+            );
+
+        } catch(error) {
+
+            console.warn("Bridge status check:",error.message);
+
+            setStatus(
+                "Source transaction confirmed. Destination status is still being checked..."
+            );
+        }
+
+        await new Promise(resolve => setTimeout(resolve,10000));
+    }
+
+    setStatus(
+        "Source transaction confirmed. Bridge tracking is still pending. Check the transaction again later."
+    );
+
+    showTransaction(
+        "Source transaction: " + txHash +
+        "\nBridge destination status has not yet been confirmed."
+    );
+}
+
+/* =========================================
+   EXECUTE SWAP OR BRIDGE
+========================================= */
+
+async function executeTransaction(type) {
+
+    if (executing) return;
+
+    const button = type === "swap"
+        ? $("executeSwapButton")
+        : $("executeBridgeButton");
+
+    try {
+
+        if (
+            !activeQuote ||
+            activeQuoteType !== type
+        ) {
+
+            throw new Error("Please get a new quote first.");
+        }
+
+        if (
+            Date.now() - activeQuoteTime >
+            QUOTE_LIFETIME
+        ) {
+
+            clearQuote();
+
+            throw new Error(
+                "Your quote has expired. Get a fresh quote before executing."
+            );
+        }
+
+        const wallet = await waitForWalletModule();
+
+        executing = true;
+
+        button.disabled = true;
+
+        hideExecutionButtons();
+
+        const connectedAddress = await connectWallet();
+
+        const sourceChain = Number(activeQuoteChain);
+
+        await ensureNetwork(sourceChain);
+
+        const transactionRequest =
+            activeQuote.transactionRequest;
+
+        if (
+            !transactionRequest ||
+            !transactionRequest.to ||
+            !transactionRequest.data
+        ) {
+
+            throw new Error(
+                "The quote does not contain a valid transaction request."
+            );
+        }
+
+        if (
+            transactionRequest.chainId &&
+            Number(transactionRequest.chainId) !== sourceChain
+        ) {
+
+            throw new Error(
+                "Transaction network does not match the selected source network."
+            );
+        }
+
+        if (
+            activeQuote.action?.fromAddress &&
+            activeQuote.action.fromAddress.toLowerCase() !==
+            connectedAddress.toLowerCase()
+        ) {
+
+            throw new Error(
+                "The quote wallet does not match the connected wallet."
+            );
+        }
+
+        if (
+            activeQuote.action?.fromChainId &&
+            Number(activeQuote.action.fromChainId) !== sourceChain
+        ) {
+
+            throw new Error(
+                "The quote source network does not match."
+            );
+        }
+
+        const confirmed = confirm(
+
+            "You are about to execute a real blockchain transaction.\n\n" +
+
+            "Network: " +
+            (getChain(sourceChain)?.name || sourceChain) +
+
+            "\nType: " + type.toUpperCase() +
+
+            "\n\nCheck the transaction carefully in your wallet.\n\nContinue?"
+        );
+
+        if (!confirmed) {
+
+            throw new Error("Transaction cancelled.");
+        }
+
+        setStatus(
+            "Preparing transaction. Follow the approval requests in your wallet..."
+        );
+
+        showTransaction(
+            "Preparing " + type.toUpperCase() + " transaction..."
+        );
+
+        if (
+            !wallet ||
+            typeof wallet.executeQuote !== "function"
+        ) {
+
+            throw new Error(
+                "The wallet execution module is unavailable. Please check swap-wallet.js."
+            );
+        }
+
+        const result = await wallet.executeQuote(
+            activeQuote,
+            sourceChain
+        );
+
+        const txHash =
+            result?.hash ||
+            result?.transactionHash ||
+            result?.txHash;
+
+        if (!txHash) {
+
+            throw new Error(
+                "Execution returned without a transaction hash. Check your wallet and transaction history."
+            );
+        }
+
+        const explorerUrl = getExplorerUrl(
+            sourceChain,
+            txHash
+        );
+
+        showTransaction(
+
+            type.toUpperCase() +
+
+            " source transaction submitted.\n" +
+
+            "Transaction hash: " + txHash +
+
+            (
+                explorerUrl
+                    ? "\nExplorer: " + explorerUrl
+                    : ""
+            )
+        );
+
+        if (explorerUrl) {
+
+            const link = document.createElement("a");
+
+            link.href = explorerUrl;
+
+            link.target = "_blank";
+
+            link.rel = "noopener noreferrer";
+
+            link.textContent = "View source transaction";
+
+            $("transactionDetails").appendChild(
+                document.createElement("br")
+            );
+
+            $("transactionDetails").appendChild(link);
+        }
+
+        if (type === "swap") {
+
+            setStatus(
+                "Swap transaction submitted. Check the blockchain confirmation."
+            );
+
+        } else {
+
+            const destinationChain = Number(
+
+                activeQuote.action?.toChainId ||
+
+                $("bridgeToNetwork").value
+            );
+
+            await pollBridgeStatus(
+                txHash,
+                sourceChain,
+                destinationChain
+            );
+        }
+
+        activeQuote = null;
+
+        activeQuoteType = null;
+
+    } catch(error) {
+
+        console.error("JIBAD EXECUTION ERROR:",error);
+
+        captureJibadExecutionError(error);
+
+        setStatus(
+            error.message || "Transaction failed.",
+            true
+        );
+
+        if (
+            activeQuote &&
+            Date.now() - activeQuoteTime <= QUOTE_LIFETIME
+        ) {
+
+            if (type === "swap") {
+
+                $("executeSwapButton").classList.remove("hidden");
+
+            } else {
+
+                $("executeBridgeButton").classList.remove("hidden");
+            }
+        }
+
+    } finally {
+
+        executing = false;
+
+        button.disabled = false;
+    }
+}
+
+async function executeSwap() {
+
+    await executeTransaction("swap");
+}
+
+async function executeBridge() {
+
+    await executeTransaction("bridge");
+}
+
+/* =========================================
+   FORM EVENTS
+========================================= */
+
+$("swapNetwork").addEventListener("change",async () => {
+
+    clearQuote();
+
+    await loadTokens(
+        "swapNetwork",
+        "swapFrom",
+        "swapTo"
+    );
+});
+
+$("bridgeFromNetwork").addEventListener("change",async () => {
+
+    clearQuote();
+
+    await loadTokens(
+        "bridgeFromNetwork",
+        "bridgeFromToken"
+    );
+});
+
+$("bridgeToNetwork").addEventListener("change",async () => {
+
+    clearQuote();
+
+    await loadTokens(
+        "bridgeToNetwork",
+        "bridgeToToken"
+    );
+});
+
+[
+    "swapAmount",
+    "swapFrom",
+    "swapTo",
+    "bridgeAmount",
+    "bridgeFromToken",
+    "bridgeToToken",
+    "recipientAddress"
+].forEach(id => {
+
+    $(id).addEventListener("input",clearQuote);
+
+    $(id).addEventListener("change",clearQuote);
+});
+
+/* =========================================
+   INITIALIZE JIBAD
+========================================= */
+
+async function initialiseJIBAD() {
+
+    updateActionButtons();
+
+    [
+        "swapFrom",
+        "swapTo",
+        "bridgeFromToken",
+        "bridgeToToken"
+    ].forEach(createTokenPicker);
+
+    try {
+
+        await waitForWalletModule();
+
+        await restoreWalletConnection();
+
+        await loadChains();
+
+        await restoreWalletConnection();
+
+    } catch(error) {
+
+        console.error(error);
+
+        setStatus(error.message,true);
+    }
+
+    updateActionButtons();
+}
+
+initialiseJIBAD();
+
+</script>
+
+<script type="module" src="/swap-wallet.js"></script>
+
+</body>
+</html>
