@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD Calls</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#F3FAF5;color:#18382A}
@@ -27,7 +30,7 @@ button{cursor:pointer}
 .avatar{width:48px;height:48px;min-width:48px;border-radius:50%;background:#ABE7AE;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
 .contact-info{flex:1;min-width:0}
 .contact-info h3{font-size:15px;margin-bottom:5px}
-.contact-info p{font-size:12px;color:#7B8981}
+.contact-info p{font-size:12px;color:#7B8981;word-break:break-word}
 .actions{display:flex;gap:8px}
 .icon-btn{border:0;background:#E4F3E7;color:#245D3D;border-radius:50%;width:39px;height:39px;font-size:17px}
 .empty{text-align:center;color:#7B8981;padding:25px;background:white;border-radius:12px}
@@ -43,17 +46,17 @@ button{cursor:pointer}
 .control{width:55px;height:55px;border:0;border-radius:50%;background:#ffffff25;color:white;font-size:21px}
 .control.active{background:#ABE7AE;color:#18382A}
 .end{background:#E84141}
+.accept{background:#20A85A}
 .call-control-label{font-size:11px;margin-top:7px}
 .incoming-buttons{display:none;gap:40px;margin-top:35px}
 
-/* VIDEO PREVIEW */
-.video-stage{display:none;position:relative;width:min(100%,360px);height:300px;background:#22352A;border-radius:20px;overflow:hidden;margin:18px auto}
+.video-stage{display:none;position:relative;width:min(100%,400px);height:330px;background:#22352A;border-radius:20px;overflow:hidden;margin:18px auto}
 .video-stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#faceOverlay{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:center;align-items:center;font-size:75px}
-#faceOverlay span{transform:translateY(-10px)}
-.video-label{position:absolute;bottom:10px;left:10px;background:#0009;padding:7px 10px;border-radius:8px;font-size:11px}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;background:#18251D}
+#cameraVideo{position:absolute;right:10px;bottom:10px;width:105px;height:140px;border:2px solid white;border-radius:12px;z-index:2;background:#333}
+#faceOverlay{position:absolute;right:10px;bottom:10px;width:105px;height:140px;pointer-events:none;display:flex;justify-content:center;align-items:center;font-size:35px;z-index:3}
+.video-label{position:absolute;bottom:10px;left:10px;background:#0009;padding:7px 10px;border-radius:8px;font-size:11px;z-index:4}
 
-/* EFFECTS PANEL */
 .effects-panel{display:none;width:min(100%,450px);background:#ffffff12;border:1px solid #ffffff25;border-radius:17px;padding:14px;margin:8px auto;text-align:left}
 .effect-tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:13px}
 .effect-tab{border:1px solid #ffffff44;background:transparent;color:white;padding:9px 12px;border-radius:20px;white-space:nowrap}
@@ -67,7 +70,6 @@ button{cursor:pointer}
 .custom-upload input{width:100%;margin-top:8px}
 #voiceStatus{font-size:11px;color:#C7E0CF;margin-top:10px}
 
-/* DIAL MODAL */
 .modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal-box{background:white;border-radius:16px;padding:22px;width:100%;max-width:400px}
 .modal-box input{width:100%;padding:13px;border:1px solid #DDEBE1;border-radius:9px;margin:12px 0}
@@ -81,6 +83,7 @@ button{cursor:pointer}
 }
 </style>
 </head>
+
 <body>
 
 <header class="header">
@@ -91,12 +94,14 @@ button{cursor:pointer}
 </header>
 
 <main class="container">
+
  <section class="intro">
   <h1>Stay connected.</h1>
   <p>Voice calls, video calls and creative effects. Make every conversation your own.</p>
  </section>
 
  <button class="primary" onclick="openDial()">＋ New Call</button>
+
  <input class="search" id="search" placeholder="Search name or JIBAD ID..." oninput="renderContacts()">
 
  <div class="tabs">
@@ -107,24 +112,29 @@ button{cursor:pointer}
  </div>
 
  <h2 class="section-title">Contacts</h2>
- <div id="contacts"></div>
+ <div id="contacts"><div class="empty">Loading JIBAD contacts...</div></div>
 
  <h2 class="section-title">Recent Calls</h2>
- <div id="history"></div>
- <p class="small-note">Real calls between devices and shared effects require a calling service and backend connection.</p>
+ <div id="history"><div class="empty">Loading call history...</div></div>
+
+ <p class="small-note">JIBAD real-time voice and video calling.</p>
+
 </main>
 
 <!-- CALL SCREEN -->
+
 <div class="call-screen" id="callScreen">
- <div class="call-avatar" id="callAvatar">D</div>
- <h2 id="callName">Daniel</h2>
- <p class="call-status" id="callStatus">Calling...</p>
+
+ <div class="call-avatar" id="callAvatar">J</div>
+ <h2 id="callName">JIBAD User</h2>
+ <p class="call-status" id="callStatus">Connecting...</p>
  <p id="callTimer" style="margin-top:10px"></p>
 
  <div class="video-stage" id="videoStage">
+  <video id="remoteVideo" autoplay playsinline></video>
   <video id="cameraVideo" autoplay muted playsinline></video>
   <div id="faceOverlay"><span></span></div>
-  <div class="video-label">Your camera preview</div>
+  <div class="video-label">Video call</div>
  </div>
 
  <button class="control" id="effectsToggle" onclick="toggleEffects()" style="margin-top:14px;width:auto;padding:0 18px;border-radius:20px;font-size:13px">
@@ -132,6 +142,7 @@ button{cursor:pointer}
  </button>
 
  <div class="effects-panel" id="effectsPanel">
+
   <div class="effect-tabs">
    <button class="effect-tab active" onclick="showEffectTab('background',this)">🌄 Background</button>
    <button class="effect-tab" onclick="showEffectTab('face',this)">😊 Face</button>
@@ -175,27 +186,38 @@ button{cursor:pointer}
     <button class="effect-option" onclick="setVoice('robot',this)"><span>🤖</span>Robot</button>
     <button class="effect-option" onclick="setVoice('telephone',this)"><span>☎️</span>Telephone</button>
    </div>
-   <p id="voiceStatus">Voice effects are applied to the local microphone preview.</p>
+   <p id="voiceStatus">Basic audio filtering preview.</p>
   </div>
+
  </div>
 
  <div class="call-controls" id="activeControls">
+
   <div class="control-wrap">
    <button class="control" id="muteBtn" onclick="toggleMute()">🎙</button>
    <span class="call-control-label">Mute</span>
   </div>
+
+  <div class="control-wrap">
+   <button class="control" id="cameraBtn" onclick="toggleCamera()">📷</button>
+   <span class="call-control-label">Camera</span>
+  </div>
+
   <div class="control-wrap">
    <button class="control" id="speakerBtn" onclick="toggleSpeaker()">🔊</button>
    <span class="call-control-label">Speaker</span>
   </div>
+
   <div class="control-wrap">
    <button class="control" onclick="switchCamera()">🔄</button>
    <span class="call-control-label">Flip camera</span>
   </div>
+
   <div class="control-wrap">
    <button class="control end" onclick="endCall()">📞</button>
    <span class="call-control-label">End</span>
   </div>
+
  </div>
 
  <div class="incoming-buttons" id="incomingControls">
@@ -203,18 +225,24 @@ button{cursor:pointer}
    <button class="control end" onclick="declineCall()">✕</button>
    <span class="call-control-label">Decline</span>
   </div>
+
   <div class="control-wrap">
    <button class="control accept" onclick="acceptCall()">📞</button>
    <span class="call-control-label">Accept</span>
   </div>
  </div>
+
 </div>
+
+<!-- DIAL MODAL -->
 
 <div class="modal" id="dialModal">
  <div class="modal-box">
   <h2>Start a Call</h2>
   <p style="color:#718078;font-size:13px">Enter a contact's JIBAD ID.</p>
+
   <input id="dialId" placeholder="Enter JIBAD ID">
+
   <button class="primary" style="width:100%;margin-bottom:8px" onclick="dialById('voice')">📞 Voice Call</button>
   <button class="secondary" style="width:100%" onclick="dialById('video')">📹 Video Call</button>
   <button onclick="closeDial()" style="width:100%;margin-top:10px;background:transparent;color:#718078">Cancel</button>
@@ -222,343 +250,1428 @@ button{cursor:pointer}
 </div>
 
 <script>
-const contacts=[
- {id:"JBD1001",name:"Daniel",avatar:"D",online:true},
- {id:"JBD1002",name:"Sarah",avatar:"S",online:true},
- {id:"JBD1003",name:"Michael",avatar:"M",online:false},
- {id:"JBD1004",name:"Grace",avatar:"G",online:true},
- {id:"JBD1005",name:"David",avatar:"D",online:false}
-];
+/* =========================================
+   JIBAD SUPABASE CONFIGURATION
+========================================= */
 
-let history=[];
-let currentContact=null;
-let currentType="voice";
-let currentFilter="all";
-let callInterval=null;
-let seconds=0;
-let muted=false;
-let speaker=false;
-let cameraStream=null;
-let facingMode="user";
-let audioContext=null;
-let micSource=null;
-let audioFilter=null;
-let audioDestination=null;
-let currentVoice="normal";
-let currentFace="normal";
-let currentBackground="none";
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+const supabase = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+/* =========================================
+   APPLICATION STATE
+========================================= */
+
+let currentUser = null;
+let myProfile = null;
+let contacts = [];
+let history = [];
+
+let currentContact = null;
+let currentCall = null;
+let currentType = "voice";
+let currentDirection = "outgoing";
+let currentFilter = "all";
+
+let pc = null;
+let localStream = null;
+let remoteStream = null;
+
+let callInterval = null;
+let seconds = 0;
+
+let muted = false;
+let cameraOff = false;
+let speaker = false;
+let facingMode = "user";
+
+let callChannel = null;
+let signalChannel = null;
+let callUpdateChannel = null;
+
+let pendingOffer = null;
+let callEnded = false;
+
+let audioContext = null;
+let micSource = null;
+let audioFilter = null;
+let audioDestination = null;
+
+let currentVoice = "normal";
+let currentFace = "normal";
+let currentBackground = "none";
+
+const rtcConfiguration = {
+ iceServers: [
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun2.l.google.com:19302"}
+ ]
+};
+
+/* =========================================
+   START APPLICATION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", init);
+
+async function init(){
+
+ try{
+
+  const {data:{session},error} = await supabase.auth.getSession();
+
+  if(error) throw error;
+
+  if(!session){
+   alert("Please log in to your JIBAD account first.");
+   window.location.href = "index.html";
+   return;
+  }
+
+  currentUser = session.user;
+
+  const {data:profile,error:profileError} = await supabase
+   .from("profiles")
+   .select("id,jibad_id,full_name,username,avatar_url,account_status")
+   .eq("id",currentUser.id)
+   .single();
+
+  if(profileError) throw profileError;
+
+  myProfile = profile;
+
+  await loadContacts();
+  await loadCallHistory();
+
+  subscribeToIncomingCalls();
+
+ }catch(error){
+
+  console.error(error);
+
+  document.getElementById("contacts").innerHTML =
+   "<div class='empty'>Unable to load JIBAD contacts: "+escapeHTML(error.message)+"</div>";
+
+ }
+
+}
+
+/* =========================================
+   HELPERS
+========================================= */
+
+function escapeHTML(value){
+ return String(value||"").replace(/[&<>"']/g,function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+function profileName(p){
+ return p.full_name || p.username || p.jibad_id || "JIBAD User";
+}
+
+function profileAvatar(p){
+ const name = profileName(p);
+ return name.charAt(0).toUpperCase();
+}
+
+function formatTime(s){
+ return Math.floor(s/60).toString().padStart(2,"0")+":"+
+        (s%60).toString().padStart(2,"0");
+}
+
+function setStatus(text){
+ document.getElementById("callStatus").textContent = text;
+}
+
+function getContact(id){
+ return contacts.find(c=>c.id===id);
+}
+
+/* =========================================
+   LOAD REAL JIBAD CONTACTS
+========================================= */
+
+async function loadContacts(){
+
+ const {data:rows,error} = await supabase
+  .from("conversations")
+  .select("id,user_one,user_two")
+  .or("user_one.eq."+currentUser.id+",user_two.eq."+currentUser.id);
+
+ if(error) throw error;
+
+ contacts = [];
+
+ for(const conversation of (rows||[])){
+
+  const otherId =
+   conversation.user_one===currentUser.id
+   ? conversation.user_two
+   : conversation.user_one;
+
+  const {data:profile,error:profileError} = await supabase
+   .from("profiles")
+   .select("id,jibad_id,full_name,username,avatar_url,account_status")
+   .eq("id",otherId)
+   .maybeSingle();
+
+  if(profile && !profileError){
+
+   contacts.push({
+    id:profile.id,
+    name:profileName(profile),
+    jibad_id:profile.jibad_id,
+    avatar:profileAvatar(profile),
+    online:false,
+    profile:profile
+   });
+
+  }
+
+ }
+
+ renderContacts();
+
+}
+
+/* =========================================
+   CONTACT DISPLAY
+========================================= */
 
 function renderContacts(){
- const box=document.getElementById("contacts");
- const q=document.getElementById("search").value.toLowerCase();
- box.innerHTML="";
- const filtered=contacts.filter(c=>c.name.toLowerCase().includes(q)||c.id.toLowerCase().includes(q));
- if(!filtered.length){box.innerHTML="<div class='empty'>No contacts found.</div>";return}
+
+ const box = document.getElementById("contacts");
+ const q = document.getElementById("search").value.toLowerCase();
+
+ box.innerHTML = "";
+
+ const filtered = contacts.filter(c=>
+  c.name.toLowerCase().includes(q) ||
+  String(c.jibad_id||"").toLowerCase().includes(q)
+ );
+
+ if(!filtered.length){
+  box.innerHTML="<div class='empty'>No contacts found. Start a conversation in JIBAD Chats first.</div>";
+  return;
+ }
+
  filtered.forEach(c=>{
+
   const row=document.createElement("div");
   row.className="contact";
+
   const avatar=document.createElement("div");
   avatar.className="avatar";
   avatar.textContent=c.avatar;
+
   const info=document.createElement("div");
   info.className="contact-info";
+
   const name=document.createElement("h3");
   name.textContent=c.name;
+
   const id=document.createElement("p");
-  id.textContent=c.id+" · "+(c.online?"Online":"Offline");
+  id.textContent=c.jibad_id || "JIBAD member";
+
   info.append(name,id);
+
   const actions=document.createElement("div");
   actions.className="actions";
+
   const voice=document.createElement("button");
   voice.className="icon-btn";
   voice.textContent="📞";
   voice.onclick=()=>startCall(c,"voice");
+
   const video=document.createElement("button");
   video.className="icon-btn";
   video.textContent="📹";
   video.onclick=()=>startCall(c,"video");
+
   actions.append(voice,video);
   row.append(avatar,info,actions);
   box.appendChild(row);
+
  });
+
 }
 
-function setTab(filter,button){
- currentFilter=filter;
- document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
- button.classList.add("active");
- renderHistory();
+/* =========================================
+   FIND USER BY JIBAD ID
+========================================= */
+
+async function dialById(type){
+
+ const jibadId = document.getElementById("dialId").value.trim().toUpperCase();
+
+ if(!jibadId){
+  alert("Enter a JIBAD ID.");
+  return;
+ }
+
+ try{
+
+  const {data:profile,error} = await supabase
+   .from("profiles")
+   .select("id,jibad_id,full_name,username,avatar_url,account_status")
+   .eq("jibad_id",jibadId)
+   .maybeSingle();
+
+  if(error) throw error;
+
+  if(!profile){
+   alert("No JIBAD account found with that ID.");
+   return;
+  }
+
+  if(profile.id===currentUser.id){
+   alert("You cannot call yourself.");
+   return;
+  }
+
+  const contact = {
+   id:profile.id,
+   name:profileName(profile),
+   jibad_id:profile.jibad_id,
+   avatar:profileAvatar(profile),
+   profile:profile
+  };
+
+  if(!contacts.some(c=>c.id===contact.id)){
+   contacts.push(contact);
+   renderContacts();
+  }
+
+  closeDial();
+  await startCall(contact,type);
+
+ }catch(error){
+
+  console.error(error);
+  alert("Unable to find this JIBAD user: "+error.message);
+
+ }
+
 }
 
-function addHistory(c,type,direction,status){
- history.unshift({name:c.name,id:c.id,avatar:c.avatar,type,direction,status,time:new Date().toLocaleString()});
- renderHistory();
+/* =========================================
+   CONVERSATION LOOKUP / CREATION
+========================================= */
+
+async function getConversation(otherUserId){
+
+ const ids = [currentUser.id,otherUserId].sort();
+
+ let {data:conversation,error} = await supabase
+  .from("conversations")
+  .select("id,user_one,user_two")
+  .eq("user_one",ids[0])
+  .eq("user_two",ids[1])
+  .maybeSingle();
+
+ if(error) throw error;
+
+ if(conversation) return conversation;
+
+ const result = await supabase
+  .from("conversations")
+  .insert({
+   user_one:ids[0],
+   user_two:ids[1]
+  })
+  .select("id,user_one,user_two")
+  .single();
+
+ if(result.error) throw result.error;
+
+ return result.data;
+
 }
 
-function renderHistory(){
- const box=document.getElementById("history");
- box.innerHTML="";
- const items=history.filter(h=>{
-  if(currentFilter==="all")return true;
-  if(currentFilter==="missed")return h.status==="missed";
-  return h.direction===currentFilter;
- });
- if(!items.length){box.innerHTML="<div class='empty'>No calls in this section yet.</div>";return}
- items.forEach(h=>{
-  const row=document.createElement("div");
-  row.className="call-row";
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=h.avatar;
-  const info=document.createElement("div");
-  info.className="contact-info";
-  const name=document.createElement("h3");
-  name.textContent=h.name;
-  const detail=document.createElement("p");
-  detail.textContent=(h.direction==="incoming"?"Incoming":"Outgoing")+" "+h.type+" · "+h.time;
-  if(h.status==="missed")detail.style.color="#D74747";
-  info.append(name,detail);
-  const btn=document.createElement("button");
-  btn.className="icon-btn";
-  btn.textContent=h.type==="video"?"📹":"📞";
-  btn.onclick=()=>{const c=contacts.find(x=>x.id===h.id);if(c)startCall(c,h.type)};
-  row.append(avatar,info,btn);
-  box.appendChild(row);
- });
-}
+/* =========================================
+   CALL SCREEN
+========================================= */
 
-function openDial(){document.getElementById("dialModal").style.display="flex"}
-function closeDial(){document.getElementById("dialModal").style.display="none"}
+function showCallScreen(contact,type,direction){
 
-function dialById(type){
- const id=document.getElementById("dialId").value.trim().toUpperCase();
- const c=contacts.find(x=>x.id===id);
- if(!c){alert("This JIBAD ID is not in the demo contact list.");return}
- closeDial();
- startCall(c,type);
-}
-
-async function startCall(contact,type){
- currentContact=contact;
- currentType=type;
- seconds=0;
- muted=false;
- speaker=false;
- currentVoice="normal";
- currentFace="normal";
- currentBackground="none";
+ currentContact = contact;
+ currentType = type;
+ currentDirection = direction;
 
  document.getElementById("callAvatar").textContent=contact.avatar;
  document.getElementById("callName").textContent=contact.name;
- document.getElementById("callStatus").textContent=type==="video"?"Starting video preview...":"Calling...";
- document.getElementById("callTimer").textContent="";
+
  document.getElementById("callScreen").style.display="flex";
- document.getElementById("activeControls").style.display="flex";
- document.getElementById("incomingControls").style.display="none";
- document.getElementById("videoStage").style.display=type==="video"?"block":"none";
+
+ document.getElementById("videoStage").style.display=
+  type==="video"?"block":"none";
+
  document.getElementById("effectsPanel").style.display="none";
 
+ document.getElementById("activeControls").style.display=
+  direction==="incoming"?"none":"flex";
+
+ document.getElementById("incomingControls").style.display=
+  direction==="incoming"?"flex":"none";
+
+ document.getElementById("callTimer").textContent="";
+
+}
+
+function startTimer(){
+
  clearInterval(callInterval);
+ seconds=0;
+
  callInterval=setInterval(()=>{
   seconds++;
   document.getElementById("callTimer").textContent=formatTime(seconds);
  },1000);
 
- if(type==="video"){
-  await openCamera();
- }else{
-  document.getElementById("callStatus").textContent="Voice call demo";
- }
- addHistory(contact,type,"outgoing","completed");
 }
 
-async function openCamera(){
- try{
-  stopCamera();
-  cameraStream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:facingMode},
-   audio:true
+/* =========================================
+   CREATE PEER CONNECTION
+========================================= */
+
+function createPeerConnection(){
+
+ if(pc){
+  pc.close();
+  pc=null;
+ }
+
+ pc=new RTCPeerConnection(rtcConfiguration);
+
+ remoteStream=new MediaStream();
+
+ const remoteVideo=document.getElementById("remoteVideo");
+ remoteVideo.srcObject=remoteStream;
+
+ pc.ontrack=event=>{
+
+  event.streams[0].getTracks().forEach(track=>{
+   if(!remoteStream.getTracks().some(t=>t.id===track.id)){
+    remoteStream.addTrack(track);
+   }
   });
-  document.getElementById("cameraVideo").srcObject=cameraStream;
-  document.getElementById("callStatus").textContent="Camera preview active · Demo call";
-  setupVoiceProcessing();
- }catch(e){
-  document.getElementById("callStatus").textContent="Camera permission unavailable";
-  alert("Please allow camera and microphone access. Use your secure Vercel website.");
- }
+
+  remoteVideo.play().catch(()=>{});
+
+ };
+
+ pc.onicecandidate=async event=>{
+
+  if(event.candidate && currentCall){
+
+   try{
+
+    await supabase.from("call_signals").insert({
+     call_id:currentCall.id,
+     sender_id:currentUser.id,
+     receiver_id:currentContact.id,
+     signal_type:"ice-candidate",
+     payload:event.candidate.toJSON()
+    });
+
+   }catch(error){
+    console.error("ICE candidate error:",error);
+   }
+
+  }
+
+ };
+
+ pc.onconnectionstatechange=()=>{
+
+  if(!pc || callEnded)return;
+
+  const state=pc.connectionState;
+
+  if(state==="connected"){
+   setStatus("Connected");
+   startTimer();
+  }
+
+  if(state==="connecting"){
+   setStatus("Connecting...");
+  }
+
+  if(state==="disconnected"){
+   setStatus("Connection interrupted...");
+  }
+
+  if(state==="failed"){
+   setStatus("Connection failed. A TURN server may be required.");
+  }
+
+ };
+
 }
 
-function stopCamera(){
- if(cameraStream){
-  cameraStream.getTracks().forEach(track=>track.stop());
-  cameraStream=null;
+/* =========================================
+   GET MICROPHONE / CAMERA
+========================================= */
+
+async function getMedia(type){
+
+ stopMedia();
+
+ try{
+
+  localStream=await navigator.mediaDevices.getUserMedia({
+   audio:true,
+   video:type==="video"?{facingMode:facingMode}:false
+  });
+
+  const cameraVideo=document.getElementById("cameraVideo");
+
+  if(type==="video"){
+   cameraVideo.srcObject=localStream;
+   cameraVideo.play().catch(()=>{});
+  }
+
+  localStream.getTracks().forEach(track=>{
+   pc.addTrack(track,localStream);
+  });
+
+  return true;
+
+ }catch(error){
+
+  console.error(error);
+
+  alert("Microphone or camera permission failed. Allow access in your browser settings.");
+
+  return false;
+
  }
- document.getElementById("cameraVideo").srcObject=null;
- stopVoiceProcessing();
+
 }
+
+function stopMedia(){
+
+ if(localStream){
+  localStream.getTracks().forEach(track=>track.stop());
+  localStream=null;
+ }
+
+ const cameraVideo=document.getElementById("cameraVideo");
+ cameraVideo.srcObject=null;
+
+}
+
+/* =========================================
+   REAL OUTGOING CALL
+========================================= */
+
+async function startCall(contact,type){
+
+ if(currentCall && !callEnded){
+  alert("You already have an active call.");
+  return;
+ }
+
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  alert("Your browser does not support calling or secure media access.");
+  return;
+ }
+
+ try{
+
+  callEnded=false;
+  currentType=type;
+  currentContact=contact;
+
+  showCallScreen(contact,type,"outgoing");
+
+  setStatus("Preparing call...");
+
+  createPeerConnection();
+
+  const mediaReady=await getMedia(type);
+
+  if(!mediaReady){
+   closeCallScreen();
+   return;
+  }
+
+  const conversation=await getConversation(contact.id);
+
+  const {data:call,error}=await supabase
+   .from("calls")
+   .insert({
+    conversation_id:conversation.id,
+    caller_id:currentUser.id,
+    receiver_id:contact.id,
+    call_type:type,
+    status:"ringing"
+   })
+   .select()
+   .single();
+
+  if(error) throw error;
+
+  currentCall=call;
+
+  await subscribeToSignals(call.id);
+
+  const offer=await pc.createOffer();
+
+  await pc.setLocalDescription(offer);
+
+  const {error:signalError}=await supabase
+   .from("call_signals")
+   .insert({
+    call_id:call.id,
+    sender_id:currentUser.id,
+    receiver_id:contact.id,
+    signal_type:"offer",
+    payload:offer
+   });
+
+  if(signalError) throw signalError;
+
+  subscribeToCallUpdates(call.id);
+
+  setStatus("Calling "+contact.name+"...");
+
+  addHistory(contact,type,"outgoing","ringing");
+
+ }catch(error){
+
+  console.error("CALL ERROR:",error);
+
+  alert("Unable to start call: "+error.message);
+
+  await endCall(false);
+
+ }
+
+}
+
+/* =========================================
+   LISTEN FOR INCOMING CALLS
+========================================= */
+
+function subscribeToIncomingCalls(){
+
+ if(callChannel){
+  supabase.removeChannel(callChannel);
+ }
+
+ callChannel=supabase
+  .channel("jibad-incoming-"+currentUser.id)
+  .on(
+   "postgres_changes",
+   {
+    event:"INSERT",
+    schema:"public",
+    table:"calls",
+    filter:"receiver_id=eq."+currentUser.id
+   },
+   async payload=>{
+
+    const call=payload.new;
+
+    if(call.status!=="ringing")return;
+
+    if(currentCall && !callEnded)return;
+
+    await receiveIncomingCall(call);
+
+   }
+  )
+  .subscribe(status=>{
+   console.log("Incoming calls listener:",status);
+  });
+
+}
+
+/* =========================================
+   RECEIVE INCOMING CALL
+========================================= */
+
+async function receiveIncomingCall(call){
+
+ try{
+
+  const {data:profile,error}=await supabase
+   .from("profiles")
+   .select("id,jibad_id,full_name,username,avatar_url,account_status")
+   .eq("id",call.caller_id)
+   .single();
+
+  if(error) throw error;
+
+  const contact={
+   id:profile.id,
+   name:profileName(profile),
+   jibad_id:profile.jibad_id,
+   avatar:profileAvatar(profile),
+   profile:profile
+  };
+
+  if(!contacts.some(c=>c.id===contact.id)){
+   contacts.push(contact);
+   renderContacts();
+  }
+
+  currentCall=call;
+  currentContact=contact;
+  currentType=call.call_type;
+  currentDirection="incoming";
+  callEnded=false;
+
+  showCallScreen(contact,call.call_type,"incoming");
+
+  setStatus(
+   call.call_type==="video"
+   ?"Incoming video call..."
+   :"Incoming voice call..."
+  );
+
+  await subscribeToSignals(call.id);
+  subscribeToCallUpdates(call.id);
+
+  /* Auto-close if caller cancels before acceptance. */
+
+  addHistory(contact,call.call_type,"incoming","ringing");
+
+ }catch(error){
+
+  console.error("Incoming call error:",error);
+
+ }
+
+}
+
+/* =========================================
+   SUBSCRIBE TO SIGNALS
+========================================= */
+
+async function subscribeToSignals(callId){
+
+ if(signalChannel){
+  await supabase.removeChannel(signalChannel);
+  signalChannel=null;
+ }
+
+ signalChannel=supabase
+  .channel("jibad-signals-"+callId+"-"+currentUser.id)
+  .on(
+   "postgres_changes",
+   {
+    event:"INSERT",
+    schema:"public",
+    table:"call_signals",
+    filter:"call_id=eq."+callId
+   },
+   async payload=>{
+
+    const signal=payload.new;
+
+    if(signal.receiver_id!==currentUser.id)return;
+
+    await handleSignal(signal);
+
+   }
+  )
+  .subscribe(status=>{
+   console.log("Signal listener:",status);
+  });
+
+}
+
+/* =========================================
+   PROCESS SIGNALS
+========================================= */
+
+async function handleSignal(signal){
+
+ if(!pc || callEnded)return;
+
+ try{
+
+  if(signal.signal_type==="answer"){
+
+   if(pc.signalingState==="have-local-offer"){
+
+    await pc.setRemoteDescription(
+     new RTCSessionDescription(signal.payload)
+    );
+
+   }
+
+  }
+
+  if(signal.signal_type==="ice-candidate"){
+
+   if(signal.payload){
+    await pc.addIceCandidate(
+     new RTCIceCandidate(signal.payload)
+    );
+   }
+
+  }
+
+ }catch(error){
+
+  console.error("Signal processing error:",error);
+
+ }
+
+}
+
+/* =========================================
+   ACCEPT INCOMING CALL
+========================================= */
+
+async function acceptCall(){
+
+ if(!currentCall)return;
+
+ try{
+
+  setStatus("Connecting...");
+
+  document.getElementById("incomingControls").style.display="none";
+  document.getElementById("activeControls").style.display="flex";
+
+  createPeerConnection();
+
+  const mediaReady=await getMedia(currentType);
+
+  if(!mediaReady){
+   await declineCall();
+   return;
+  }
+
+  /* Recover the offer from the database. */
+
+  const {data:offers,error}=await supabase
+   .from("call_signals")
+   .select("*")
+   .eq("call_id",currentCall.id)
+   .eq("signal_type","offer")
+   .order("created_at",{ascending:true})
+   .limit(1);
+
+  if(error)throw error;
+
+  if(!offers || !offers.length){
+   throw new Error("The caller's offer has not arrived yet. Please try again.");
+  }
+
+  const offer=offers[0];
+
+  await pc.setRemoteDescription(
+   new RTCSessionDescription(offer.payload)
+  );
+
+  const answer=await pc.createAnswer();
+
+  await pc.setLocalDescription(answer);
+
+  const {error:answerError}=await supabase
+   .from("call_signals")
+   .insert({
+    call_id:currentCall.id,
+    sender_id:currentUser.id,
+    receiver_id:currentContact.id,
+    signal_type:"answer",
+    payload:answer
+   });
+
+  if(answerError)throw answerError;
+
+  const {error:updateError}=await supabase
+   .from("calls")
+   .update({status:"accepted"})
+   .eq("id",currentCall.id);
+
+  if(updateError)throw updateError;
+
+  setStatus("Connecting...");
+
+  addHistory(currentContact,currentType,"incoming","accepted");
+
+ }catch(error){
+
+  console.error("Accept call error:",error);
+
+  alert("Unable to accept call: "+error.message);
+
+  await endCall();
+
+ }
+
+/* =========================================
+   DECLINE INCOMING CALL
+========================================= */
+
+async function declineCall(){
+
+ if(currentCall){
+
+  await supabase
+   .from("calls")
+   .update({
+    status:"rejected",
+    ended_at:new Date().toISOString()
+   })
+   .eq("id",currentCall.id);
+
+  addHistory(currentContact,currentType,"incoming","missed");
+
+ }
+
+ await endCall(false);
+
+}
+
+/* =========================================
+   LISTEN TO CALL STATUS
+========================================= */
+
+function subscribeToCallUpdates(callId){
+
+ if(callUpdateChannel){
+  supabase.removeChannel(callUpdateChannel);
+ }
+
+ callUpdateChannel=supabase
+  .channel("jibad-call-status-"+callId)
+  .on(
+   "postgres_changes",
+   {
+    event:"UPDATE",
+    schema:"public",
+    table:"calls",
+    filter:"id=eq."+callId
+   },
+   payload=>{
+
+    const status=payload.new.status;
+
+    if(status==="rejected"){
+     setStatus("Call declined");
+     setTimeout(()=>endCall(false),1500);
+    }
+
+    if(status==="ended"){
+     setStatus("Call ended");
+     setTimeout(()=>endCall(false),1000);
+    }
+
+    if(status==="missed"){
+     setStatus("Missed call");
+     setTimeout(()=>endCall(false),1500);
+    }
+
+   }
+  )
+  .subscribe();
+
+}
+
+/* =========================================
+   END CALL
+========================================= */
+
+async function endCall(updateDatabase=true){
+
+ if(callEnded)return;
+
+ callEnded=true;
+
+ clearInterval(callInterval);
+
+ if(updateDatabase && currentCall){
+
+  await supabase
+   .from("calls")
+   .update({
+    status:"ended",
+    ended_at:new Date().toISOString()
+   })
+   .eq("id",currentCall.id);
+
+ }
+
+ if(pc){
+  pc.ontrack=null;
+  pc.onicecandidate=null;
+  pc.close();
+  pc=null;
+ }
+
+ stopMedia();
+
+ if(signalChannel){
+  await supabase.removeChannel(signalChannel);
+  signalChannel=null;
+ }
+
+ if(callUpdateChannel){
+  await supabase.removeChannel(callUpdateChannel);
+  callUpdateChannel=null;
+ }
+
+ currentCall=null;
+ pendingOffer=null;
+
+ closeCallScreen();
+
+}
+
+/* =========================================
+   CLOSE CALL UI
+========================================= */
+
+function closeCallScreen(){
+
+ document.getElementById("callScreen").style.display="none";
+ document.getElementById("remoteVideo").srcObject=null;
+ document.getElementById("cameraVideo").srcObject=null;
+
+ document.getElementById("activeControls").style.display="flex";
+ document.getElementById("incomingControls").style.display="none";
+
+}
+
+/* =========================================
+   MUTE
+========================================= */
+
+function toggleMute(){
+
+ muted=!muted;
+
+ if(localStream){
+  localStream.getAudioTracks().forEach(t=>{
+   t.enabled=!muted;
+  });
+ }
+
+ document.getElementById("muteBtn").classList.toggle("active",muted);
+
+ document.getElementById("muteBtn").textContent=
+  muted?"🔇":"🎙";
+
+}
+
+/* =========================================
+   CAMERA ON / OFF
+========================================= */
+
+function toggleCamera(){
+
+ if(!localStream)return;
+
+ cameraOff=!cameraOff;
+
+ localStream.getVideoTracks().forEach(t=>{
+  t.enabled=!cameraOff;
+ });
+
+ document.getElementById("cameraBtn").classList.toggle("active",cameraOff);
+
+ document.getElementById("cameraBtn").textContent=
+  cameraOff?"🚫":"📷";
+
+}
+
+/* =========================================
+   SPEAKER
+========================================= */
+
+function toggleSpeaker(){
+
+ speaker=!speaker;
+
+ const remoteVideo=document.getElementById("remoteVideo");
+
+ remoteVideo.muted=speaker?false:false;
+
+ document.getElementById("speakerBtn").classList.toggle("active",speaker);
+
+ document.getElementById("speakerBtn").textContent=
+  speaker?"🔊":"🔈";
+
+}
+
+/* =========================================
+   SWITCH CAMERA
+========================================= */
 
 async function switchCamera(){
- if(currentType!=="video")return;
+
+ if(currentType!=="video" || !localStream || !pc)return;
+
  facingMode=facingMode==="user"?"environment":"user";
- await openCamera();
+
+ try{
+
+  const newStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:facingMode},
+   audio:false
+  });
+
+  const newTrack=newStream.getVideoTracks()[0];
+
+  const sender=pc.getSenders().find(s=>
+   s.track && s.track.kind==="video"
+  );
+
+  if(sender){
+   await sender.replaceTrack(newTrack);
+  }
+
+  const oldTrack=localStream.getVideoTracks()[0];
+
+  if(oldTrack){
+   localStream.removeTrack(oldTrack);
+   oldTrack.stop();
+  }
+
+  localStream.addTrack(newTrack);
+
+  document.getElementById("cameraVideo").srcObject=localStream;
+
+ }catch(error){
+
+  console.error(error);
+  alert("Unable to switch camera.");
+
+ }
+
 }
 
+/* =========================================
+   CALL HISTORY FROM DATABASE
+========================================= */
+
+async function loadCallHistory(){
+
+ const {data:rows,error}=await supabase
+  .from("calls")
+  .select("*")
+  .or("caller_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(100);
+
+ if(error){
+  console.error("Call history error:",error);
+  return;
+ }
+
+ history=[];
+
+ for(const call of (rows||[])){
+
+  const otherId=
+   call.caller_id===currentUser.id
+   ?call.receiver_id
+   :call.caller_id;
+
+  const {data:profile}=await supabase
+   .from("profiles")
+   .select("id,jibad_id,full_name,username,avatar_url")
+   .eq("id",otherId)
+   .maybeSingle();
+
+  if(!profile)continue;
+
+  let direction=
+   call.caller_id===currentUser.id
+   ?"outgoing"
+   :"incoming";
+
+  let status=call.status;
+
+  if(direction==="incoming" &&
+     (status==="ringing" || status==="rejected" || status==="missed")){
+   status="missed";
+  }
+
+  history.push({
+   id:call.id,
+   name:profileName(profile),
+   userId:profile.id,
+   jibad_id:profile.jibad_id,
+   avatar:profileAvatar(profile),
+   type:call.call_type,
+   direction:direction,
+   status:status,
+   time:new Date(call.created_at).toLocaleString()
+  });
+
+ }
+
+ renderHistory();
+
+}
+
+/* =========================================
+   RENDER HISTORY
+========================================= */
+
+function setTab(filter,button){
+
+ currentFilter=filter;
+
+ document.querySelectorAll(".tab").forEach(t=>
+  t.classList.remove("active")
+ );
+
+ button.classList.add("active");
+
+ renderHistory();
+
+}
+
+function renderHistory(){
+
+ const box=document.getElementById("history");
+ box.innerHTML="";
+
+ const items=history.filter(h=>{
+
+  if(currentFilter==="all")return true;
+
+  if(currentFilter==="missed")return h.status==="missed";
+
+  return h.direction===currentFilter;
+
+ });
+
+ if(!items.length){
+  box.innerHTML="<div class='empty'>No calls in this section yet.</div>";
+  return;
+ }
+
+ items.forEach(h=>{
+
+  const row=document.createElement("div");
+  row.className="call-row";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=h.avatar;
+
+  const info=document.createElement("div");
+  info.className="contact-info";
+
+  const name=document.createElement("h3");
+  name.textContent=h.name;
+
+  const detail=document.createElement("p");
+
+  detail.textContent=
+   (h.direction==="incoming"?"Incoming":"Outgoing")+
+   " "+h.type+" · "+h.status+" · "+h.time;
+
+  if(h.status==="missed")detail.style.color="#D74747";
+
+  info.append(name,detail);
+
+  const btn=document.createElement("button");
+  btn.className="icon-btn";
+  btn.textContent=h.type==="video"?"📹":"📞";
+
+  btn.onclick=async()=>{
+
+   let contact=getContact(h.userId);
+
+   if(!contact){
+
+    const {data:profile}=await supabase
+     .from("profiles")
+     .select("id,jibad_id,full_name,username,avatar_url")
+     .eq("id",h.userId)
+     .single();
+
+    if(!profile)return;
+
+    contact={
+     id:profile.id,
+     name:profileName(profile),
+     jibad_id:profile.jibad_id,
+     avatar:profileAvatar(profile),
+     profile:profile
+    };
+
+   }
+
+   startCall(contact,h.type);
+
+  };
+
+  row.append(avatar,info,btn);
+  box.appendChild(row);
+
+ });
+
+}
+
+/* =========================================
+   DIAL MODAL
+========================================= */
+
+function openDial(){
+ document.getElementById("dialModal").style.display="flex";
+}
+
+function closeDial(){
+ document.getElementById("dialModal").style.display="none";
+}
+
+/* =========================================
+   EFFECTS PANEL
+========================================= */
+
 function toggleEffects(){
+
  const panel=document.getElementById("effectsPanel");
- panel.style.display=panel.style.display==="block"?"none":"block";
+
+ panel.style.display=
+  panel.style.display==="block"?"none":"block";
+
 }
 
 function showEffectTab(tab,button){
- document.querySelectorAll(".effect-tab").forEach(b=>b.classList.remove("active"));
+
+ document.querySelectorAll(".effect-tab").forEach(b=>
+  b.classList.remove("active")
+ );
+
  button.classList.add("active");
+
  ["background","face","voice"].forEach(name=>{
-  document.getElementById(name+"Options").style.display=name===tab?"block":"none";
+  document.getElementById(name+"Options").style.display=
+   name===tab?"block":"none";
  });
+
 }
 
 function markActive(button){
- button.parentElement.querySelectorAll(".effect-option").forEach(b=>b.classList.remove("active"));
+
+ button.parentElement.querySelectorAll(".effect-option").forEach(b=>
+  b.classList.remove("active")
+ );
+
  button.classList.add("active");
+
 }
 
 function setBackground(type,button){
+
  currentBackground=type;
  markActive(button);
- document.getElementById("customUpload").style.display=type==="custom"?"block":"none";
+
+ document.getElementById("customUpload").style.display=
+  type==="custom"?"block":"none";
+
  const video=document.getElementById("cameraVideo");
+
  video.style.filter="";
+
  if(type==="blur")video.style.filter="blur(2px)";
  if(type==="nature")video.style.filter="saturate(1.4) hue-rotate(15deg)";
  if(type==="office")video.style.filter="contrast(1.15) saturate(.85)";
  if(type==="space")video.style.filter="hue-rotate(220deg) saturate(1.5)";
- if(type==="none")video.style.filter="";
+
 }
 
 function loadCustomBackground(event){
+
  const file=event.target.files[0];
+
  if(!file)return;
+
  const reader=new FileReader();
+
  reader.onload=()=>{
-  document.getElementById("videoStage").style.backgroundImage="url('"+reader.result+"')";
+
+  document.getElementById("videoStage").style.backgroundImage=
+   "url('"+reader.result+"')";
+
   document.getElementById("videoStage").style.backgroundSize="cover";
   document.getElementById("videoStage").style.backgroundPosition="center";
-  document.getElementById("cameraVideo").style.opacity=".85";
+
  };
+
  reader.readAsDataURL(file);
+
 }
 
 function setFace(type,button){
+
  currentFace=type;
  markActive(button);
+
  const video=document.getElementById("cameraVideo");
  const overlay=document.querySelector("#faceOverlay span");
+
  video.style.filter="";
  overlay.textContent="";
+
  if(type==="beauty")video.style.filter="brightness(1.12) contrast(.92) saturate(1.1)";
  if(type==="gray")video.style.filter="grayscale(1)";
  if(type==="sunglasses")overlay.textContent="😎";
  if(type==="mask")overlay.textContent="🎭";
  if(type==="fun")overlay.textContent="🐱";
-}
 
-function setupVoiceProcessing(){
- if(!cameraStream||!cameraStream.getAudioTracks().length)return;
- stopVoiceProcessing();
- try{
-  audioContext=new (window.AudioContext||window.webkitAudioContext)();
-  micSource=audioContext.createMediaStreamSource(cameraStream);
-  audioFilter=audioContext.createBiquadFilter();
-  audioDestination=audioContext.createMediaStreamDestination();
-  audioFilter.type="allpass";
-  micSource.connect(audioFilter);
-  audioFilter.connect(audioDestination);
-  applyVoiceEffect(currentVoice);
- }catch(e){
-  document.getElementById("voiceStatus").textContent="Voice processing is not supported in this browser.";
- }
 }
 
 function setVoice(type,button){
+
  currentVoice=type;
  markActive(button);
- applyVoiceEffect(type);
+
+ document.getElementById("voiceStatus").textContent=
+  "Selected effect: "+type+". Voice effects are visual selections only in this version.";
+
 }
 
-function applyVoiceEffect(type){
- if(!audioFilter||!audioContext)return;
- audioFilter.type="allpass";
- audioFilter.frequency.value=1000;
- audioFilter.Q.value=1;
- if(type==="deep"){
-  audioFilter.type="lowshelf";
-  audioFilter.frequency.value=500;
-  audioFilter.gain.value=12;
- }
- if(type==="bright"){
-  audioFilter.type="highshelf";
-  audioFilter.frequency.value=1500;
-  audioFilter.gain.value=10;
- }
- if(type==="robot"){
-  audioFilter.type="bandpass";
-  audioFilter.frequency.value=900;
-  audioFilter.Q.value=4;
- }
- if(type==="telephone"){
-  audioFilter.type="bandpass";
-  audioFilter.frequency.value=1200;
-  audioFilter.Q.value=1.2;
- }
- document.getElementById("voiceStatus").textContent="Selected effect: "+type+". Basic audio filtering preview.";
-}
+/* =========================================
+   INITIAL PAGE SETUP
+========================================= */
 
-function stopVoiceProcessing(){
- if(audioContext){
-  audioContext.close().catch(()=>{});
-  audioContext=null;
-  micSource=null;
-  audioFilter=null;
-  audioDestination=null;
- }
-}
-
-function toggleMute(){
- muted=!muted;
- if(cameraStream){
-  cameraStream.getAudioTracks().forEach(t=>t.enabled=!muted);
- }
- document.getElementById("muteBtn").classList.toggle("active",muted);
- document.getElementById("muteBtn").textContent=muted?"🔇":"🎙";
-}
-
-function toggleSpeaker(){
- speaker=!speaker;
- document.getElementById("speakerBtn").classList.toggle("active",speaker);
-}
-
-function formatTime(s){
- return Math.floor(s/60).toString().padStart(2,"0")+":"+(s%60).toString().padStart(2,"0");
-}
-
-function endCall(){
- clearInterval(callInterval);
- stopCamera();
- document.getElementById("callScreen").style.display="none";
-}
-
-function acceptCall(){
- document.getElementById("incomingControls").style.display="none";
- document.getElementById("activeControls").style.display="flex";
- document.getElementById("callStatus").textContent="Connected (demo)";
-}
-
-function declineCall(){
- if(currentContact)addHistory(currentContact,currentType,"incoming","missed");
- endCall();
-}
-
-renderContacts();
 renderHistory();
+
+/* =========================================
+   CLEANUP
+========================================= */
+
+window.addEventListener("beforeunload",()=>{
+
+ clearInterval(callInterval);
+
+ if(localStream){
+  localStream.getTracks().forEach(t=>t.stop());
+ }
+
+ if(pc){
+  pc.close();
+ }
+
+});
+
 </script>
+
 </body>
 </html>
