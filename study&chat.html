@@ -115,6 +115,8 @@ gap: 13px;
 }
 
 .card {
+text-decoration: none;
+color: inherit;
 border: 2px solid #dceee2;
 background: rgba(255,255,255,0.4);
 border-radius: 19px;
@@ -213,50 +215,6 @@ font-size: 29px;
 color: #155c3b;
 }
 
-.id-box {
-background: linear-gradient(135deg, #008b4b, #00552e);
-border-radius: 20px;
-padding: 20px;
-color: white;
-margin-bottom: 20px;
-}
-
-.id-box h3 {
-font-size: 18px;
-margin-bottom: 8px;
-}
-
-.id-box p {
-color: #d5f5df;
-font-size: 13px;
-margin-bottom: 15px;
-}
-
-.id-search {
-display: flex;
-gap: 8px;
-}
-
-.id-search input {
-flex: 1;
-min-width: 0;
-height: 48px;
-border: none;
-outline: none;
-border-radius: 10px;
-padding: 0 12px;
-font-size: 14px;
-}
-
-.id-search button {
-border: none;
-border-radius: 10px;
-background: #a4edb2;
-color: #06452d;
-font-weight: bold;
-padding: 0 15px;
-}
-
 .bottom-note {
 text-align: center;
 font-size: 12px;
@@ -350,7 +308,7 @@ padding: 13px;
 <h2>Study & Chat</h2>
 
 <p>
-Connect with people, share ideas, discover books
+Connect with people, share ideas, discover publications
 and grow your knowledge.
 </p>
 
@@ -359,105 +317,54 @@ and grow your knowledge.
 <div class="search-box">
 <span>⌕</span>
 <input type="text" id="searchInput"
-placeholder="Search people, books, communities...">
+placeholder="Search people, publications, communities...">
 </div>
-
-<section class="id-box">
-
-<h3>Message via JIBAD ID</h3>
-
-<p>Connect with anyone using their unique JIBAD ID.</p>
-
-<div class="id-search">
-<input type="text" id="jibadID"
-placeholder="Enter JIBAD ID">
-
-<button onclick="findUser()">Find</button>
-</div>
-
-</section>
 
 <h3 class="section-title">Communication</h3>
 
 <div class="grid">
 
 <a href="chats.html" class="card">
-    <div class="icon-box">💬</div>
-    <div class="card-info">
-        <h3>Chats</h3>
-        <p>Private and group messages</p>
-    </div>
-    <span class="arrow">›</span>
+<div class="icon-box">💬</div>
+<div class="card-info">
+<h3>Chats</h3>
+<p>Private and group messages</p>
+</div>
+<span class="arrow">›</span>
 </a>
 
 <a href="stream.html" class="card">
-    <div class="icon-box">🌍</div>
-    <div class="card-info">
-        <h3>Stream</h3>
-        <p>Posts, pictures and videos</p>
-    </div>
-    <span class="arrow">›</span>
+<div class="icon-box">🌍</div>
+<div class="card-info">
+<h3>Stream</h3>
+<p>Posts, pictures and videos</p>
+</div>
+<span class="arrow">›</span>
 </a>
 
 <a href="communities.html" class="card">
-    <div class="icon-box">👥</div>
-    <div class="card-info">
-        <h3>Communities</h3>
-        <p>Discover and join groups</p>
-    </div>
-    <span class="arrow">›</span>
-</a>
-
-<a href="calls.html" class="card">
-    <div class="icon-box">📞</div>
-    <div class="card-info">
-        <h3>Calls</h3>
-        <p>Voice and video calls</p>
-    </div>
-    <span class="arrow">›</span>
+<div class="icon-box">👥</div>
+<div class="card-info">
+<h3>Communities</h3>
+<p>Discover and join groups</p>
+</div>
+<span class="arrow">›</span>
 </a>
 
 </div>
 
-<h3 class="section-title">Learning & Discovery</h3>
+<h3 class="section-title">Publications</h3>
 
 <div class="grid">
 
-<div class="card">
+<a href="publications.html" class="card">
 <div class="icon-box">📚</div>
 <div class="card-info">
-<h3>Explore Books</h3>
-<p>Novels and educational books</p>
+<h3>JIBAD Publications</h3>
+<p>Explore books, daily inspiration and study notes.</p>
 </div>
 <span class="arrow">›</span>
-</div>
-
-<div class="card">
-<div class="icon-box">🤖</div>
-<div class="card-info">
-<h3>AI Study Assistant</h3>
-<p>Ask questions and learn</p>
-</div>
-<span class="arrow">›</span>
-</div>
-
-<div class="card">
-<div class="icon-box">🎓</div>
-<div class="card-info">
-<h3>Study Rooms</h3>
-<p>Learn together with others</p>
-</div>
-<span class="arrow">›</span>
-</div>
-
-<div class="card">
-<div class="icon-box">📺</div>
-<div class="card-info">
-<h3>Live Classes</h3>
-<p>Teach and attend lessons</p>
-</div>
-<span class="arrow">›</span>
-</div>
+</a>
 
 </div>
 
@@ -517,19 +424,6 @@ card.style.display = text.includes(value) ? "flex" : "none";
 });
 
 });
-
-function findUser() {
-
-const id = document.getElementById("jibadID").value.trim();
-
-if (!id) {
-alert("Please enter a JIBAD ID.");
-return;
-}
-
-alert("Connect the JIBAD user database to search for: " + id);
-
-}
 </script>
 
 </body>
