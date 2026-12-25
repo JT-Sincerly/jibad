@@ -14,11 +14,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea,select{font:inherit}
 
 .header{
-height:115px;background:white;border-bottom:1px solid var(--border);
-display:flex;align-items:center;justify-content:space-between;
-padding:8px 18px;gap:12px;position:sticky;top:0;z-index:50
+height:145px;
+background:white;
+border-bottom:1px solid var(--border);
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:8px 18px;
+gap:12px;
+position:sticky;
+top:0;
+z-index:50
 }
-.logo{width:300px;height:105px;object-fit:contain;flex-shrink:0}
+
+.logo{
+width:390px;
+height:135px;
+object-fit:contain;
+flex-shrink:0
+}
+
 .header-search{flex:1;max-width:400px}
 .header-search input{width:100%;padding:13px 17px;border:0;border-radius:25px;background:#F0F5F1;outline:none}
 .header-actions{display:flex;gap:9px;align-items:center}
@@ -26,14 +41,25 @@ padding:8px 18px;gap:12px;position:sticky;top:0;z-index:50
 .user-mini,.avatar{width:42px;height:42px;border-radius:50%;background:#DDF5E3;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .user-mini img,.avatar img{width:100%;height:100%;object-fit:cover}
 
-.navigation{background:white;border-bottom:1px solid var(--border);display:flex;justify-content:center;gap:5px;position:sticky;top:115px;z-index:40;padding:5px 10px}
+.navigation{
+background:white;
+border-bottom:1px solid var(--border);
+display:flex;
+justify-content:center;
+gap:5px;
+position:sticky;
+top:145px;
+z-index:40;
+padding:5px 10px
+}
+
 .nav-btn{flex:1;max-width:150px;padding:12px 5px;background:white;color:#718078;border-radius:9px;font-size:13px}
 .nav-btn.active{color:var(--g);background:var(--light)}
 .nav-btn span{display:block;font-size:20px;margin-bottom:4px}
 
 .layout{max-width:1250px;margin:18px auto;padding:0 15px;display:grid;grid-template-columns:220px minmax(0,650px) 250px;gap:18px;align-items:start}
 .panel{background:white;border:1px solid var(--border);border-radius:14px}
-.left-panel,.right-panel{padding:15px;position:sticky;top:155px}
+.left-panel,.right-panel{padding:15px;position:sticky;top:185px}
 .section-title{font-size:15px;margin-bottom:14px}
 .side-item{display:flex;align-items:center;gap:12px;padding:12px 9px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:bold}
 .side-item:hover{background:var(--light)}
@@ -134,13 +160,24 @@ padding:8px 18px;gap:12px;position:sticky;top:0;z-index:50
 .layout{grid-template-columns:190px minmax(0,1fr)}
 .right-panel{display:none}
 }
+
 @media(max-width:650px){
-.header{height:90px;padding:5px 8px;gap:5px}
-.logo{width:175px;height:82px}
+.header{
+height:110px;
+padding:5px 8px;
+gap:5px
+}
+
+.logo{
+width:235px;
+height:103px
+}
+
 .header-search input{padding:10px;font-size:11px}
 .header-btn{width:32px;height:32px;font-size:14px}
 .header-actions{gap:5px}
 .user-mini{width:34px;height:34px}
+
 .navigation{display:none}
 .layout{display:block;margin:12px auto;padding:0 9px 80px}
 .left-panel{display:none}
@@ -152,6 +189,11 @@ padding:8px 18px;gap:12px;position:sticky;top:0;z-index:50
 .message-window{min-height:460px}
 .message-body{max-height:340px}
 .person{flex-wrap:wrap}
+}
+
+@media(max-width:390px){
+.logo{width:190px;height:95px}
+.header-search{display:none}
 }
 </style>
 </head>
@@ -471,7 +513,6 @@ return;
 }
 
 await loadCurrentProfile();
-
 updateUserInterface();
 
 const tasks=[
@@ -593,6 +634,8 @@ button.textContent="Publish";
 }
 }
 
+/* IMPROVED FEED LOADER */
+
 async function loadFeed(){
 const box=document.getElementById("feed");
 if(!user)return;
@@ -600,43 +643,99 @@ if(!user)return;
 box.innerHTML='<div class="loader">Loading JIBAD feed...</div>';
 
 try{
-const {data,error}=await db.from("posts")
+
+// Load saved posts first. Posts are not dependent on likes/comments.
+const {data:postData,error:postError}=await db
+.from("posts")
 .select("*")
 .order("created_at",{ascending:false})
 .limit(50);
 
-if(error)throw error;
+if(postError)throw postError;
 
-posts=data||[];
+posts=postData||[];
 
 if(!posts.length){
-box.innerHTML='<div class="panel empty">No posts yet.<br>Be the first to share something on JIBAD!</div>';
+box.innerHTML=`
+<div class="panel empty">
+No posts yet.<br>
+Be the first to share something on JIBAD!
+</div>`;
 return;
 }
 
+// Load author profiles independently.
 const ids=[...new Set(posts.map(p=>p.user_id))];
+let authors={};
+
+try{
+const {data,error}=await db
+.from("profiles")
+.select("id,jibad_id,full_name,username,avatar_url")
+.in("id",ids);
+
+if(error)throw error;
+
+(data||[]).forEach(p=>{
+authors[p.id]=p;
+});
+
+}catch(e){
+console.warn("Author profiles unavailable:",e.message);
+}
+
+// Load likes independently.
+let likes={};
+
+try{
 const postIds=posts.map(p=>p.id);
 
-const [profileResult,likeResult,commentResult]=await Promise.all([
-db.from("profiles").select("id,jibad_id,full_name,username,avatar_url").in("id",ids),
-db.from("post_likes").select("*").in("post_id",postIds),
-db.from("post_comments").select("*").in("post_id",postIds)
-]);
+const {data,error}=await db
+.from("post_likes")
+.select("*")
+.in("post_id",postIds);
 
-if(profileResult.error)throw profileResult.error;
-if(likeResult.error)throw likeResult.error;
-if(commentResult.error)throw commentResult.error;
+if(error)throw error;
 
-const authors={};
-(profileResult.data||[]).forEach(p=>authors[p.id]=p);
+(data||[]).forEach(x=>{
+(likes[x.post_id]??=[]).push(x);
+});
 
-const likes={},comments={};
+}catch(e){
+console.warn("Likes unavailable:",e.message);
+}
 
-(likeResult.data||[]).forEach(x=>(likes[x.post_id]??=[]).push(x));
-(commentResult.data||[]).forEach(x=>(comments[x.post_id]??=[]).push(x));
+// Load comments independently.
+let comments={};
 
+try{
+const postIds=posts.map(p=>p.id);
+
+const {data,error}=await db
+.from("post_comments")
+.select("*")
+.in("post_id",postIds);
+
+if(error)throw error;
+
+(data||[]).forEach(x=>{
+(comments[x.post_id]??=[]).push(x);
+});
+
+}catch(e){
+console.warn("Comments unavailable:",e.message);
+}
+
+// Render the saved posts even if supporting queries fail.
 box.innerHTML=posts.map(post=>{
-const author=authors[post.user_id]||{};
+
+const author=authors[post.user_id]||{
+id:post.user_id,
+full_name:post.user_id===user.id
+?displayName(profile)
+:"JIBAD User"
+};
+
 const pl=likes[post.id]||[];
 const pc=comments[post.id]||[];
 const liked=pl.some(x=>x.user_id===user.id);
@@ -644,23 +743,57 @@ const liked=pl.some(x=>x.user_id===user.id);
 let media="";
 
 if(post.media_url){
-media=post.media_type==="video"
-?`<video class="post-media" controls playsinline src="${esc(post.media_url)}"></video>`
-:`<img class="post-media" src="${esc(post.media_url)}" alt="Post image">`;
+
+if(post.media_type==="video"){
+media=`
+<video
+class="post-media"
+controls
+playsinline
+preload="metadata"
+src="${esc(post.media_url)}">
+</video>`;
+}else{
+media=`
+<img
+class="post-media"
+src="${esc(post.media_url)}"
+alt="JIBAD post image"
+loading="lazy"
+onerror="this.style.display='none';">
+`;
 }
+}
+
+const visibilityIcon=
+post.visibility==="private"?"🔒":
+post.visibility==="friends"?"👥":"🌍";
 
 return `
 <article class="panel post" id="post-${esc(post.id)}">
+
 <div class="post-head">
-<div class="avatar">${avatarHTML(author)}</div>
+
+<div class="avatar">
+${avatarHTML(author)}
+</div>
+
 <div class="post-author">
 <strong>${esc(displayName(author))}</strong>
-<small>${esc(timeAgo(post.created_at))} · ${post.visibility==="private"?"🔒":post.visibility==="friends"?"👥":"🌍"}</small>
+<small>
+${esc(timeAgo(post.created_at))}
+· ${visibilityIcon}
+</small>
 </div>
-${post.user_id===user.id?`<button class="secondary-btn" onclick="deletePost('${post.id}')">Delete</button>`:""}
+
+${post.user_id===user.id
+?`<button class="secondary-btn" onclick="deletePost('${post.id}')">Delete</button>`
+:""}
+
 </div>
 
 ${post.content?`<div class="post-content">${esc(post.content)}</div>`:""}
+
 ${media}
 
 <div class="post-stats">
@@ -669,31 +802,54 @@ ${media}
 </div>
 
 <div class="post-actions">
-<button class="post-action ${liked?"liked":""}" onclick="toggleLike('${post.id}')">${liked?"❤️ Liked":"♡ Like"}</button>
-<button class="post-action" onclick="toggleComments('${post.id}')">💬 Comment</button>
-<button class="post-action" onclick="sharePost('${post.id}')">↗ Share</button>
+
+<button class="post-action ${liked?"liked":""}" onclick="toggleLike('${post.id}')">
+${liked?"❤️ Liked":"♡ Like"}
+</button>
+
+<button class="post-action" onclick="toggleComments('${post.id}')">
+💬 Comment
+</button>
+
+<button class="post-action" onclick="sharePost('${post.id}')">
+↗ Share
+</button>
+
 </div>
 
 <div class="comment-area" id="comments-${post.id}">
+
 <div id="comment-list-${post.id}">
 ${pc.map(c=>`
 <div class="comment-item">
 <strong>${esc(c.user_id===user.id?"You":"JIBAD User")}</strong>
 ${esc(c.content)}
-</div>`).join("")}
+</div>
+`).join("")}
 </div>
 
 <div class="comment-input-row">
 <input id="comment-input-${post.id}" placeholder="Write a comment...">
 <button onclick="sendComment('${post.id}')">Send</button>
 </div>
+
 </div>
-</article>`;
+
+</article>
+`;
 }).join("");
 
 }catch(e){
 console.error("Feed error:",e);
-box.innerHTML=`<div class="panel empty">Could not load the feed.<br>${esc(e.message)}</div>`;
+
+box.innerHTML=`
+<div class="panel empty">
+<strong>Could not load JIBAD feed.</strong>
+<br><br>
+${esc(e.message)}
+<br><br>
+<button class="primary-btn" onclick="loadFeed()">Try again</button>
+</div>`;
 }
 }
 
@@ -1046,7 +1202,6 @@ if(result.error)throw result.error;
 if(sequence!==searchSequence)return;
 
 const unique=new Map();
-
 results.forEach(r=>(r.data||[]).forEach(p=>unique.set(p.id,p)));
 
 const data=[...unique.values()].slice(0,30);
@@ -1414,7 +1569,7 @@ box.innerHTML=myPosts.map(p=>`
 ${p.content?`<div class="post-content">${esc(p.content)}</div>`:""}
 ${p.media_url?
 (p.media_type==="video"
-?`<video class="post-media" controls src="${esc(p.media_url)}"></video>`
+?`<video class="post-media" controls playsinline src="${esc(p.media_url)}"></video>`
 :`<img class="post-media" src="${esc(p.media_url)}" alt="Post image">`)
 :""}
 </div>
