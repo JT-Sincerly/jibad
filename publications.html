@@ -18,11 +18,11 @@ button,input,textarea,select{font-family:inherit}
 button{cursor:pointer}
 header{background:white;border-bottom:1px solid var(--border);padding:9px 6%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
 .brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;color:var(--dark)}
-.brand img{width:72px;height:72px;object-fit:contain}
+.brand img{width:96px;height:96px;object-fit:contain}
 .brand span{color:var(--green)}
 .menu-wrap{position:relative}
-.menu-button{width:43px;height:43px;border:0;border-radius:50%;background:var(--light);color:var(--green);font-size:22px}
-.dropdown{display:none;position:absolute;right:0;top:52px;width:240px;background:white;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
+.menu-button{padding:12px 17px;border:1px solid var(--border);border-radius:10px;background:var(--light);color:var(--dark);font-size:14px;font-weight:700}
+.dropdown{display:none;position:absolute;right:0;top:52px;width:255px;background:white;border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
 .dropdown.show{display:block}
 .dropdown button{width:100%;padding:15px;border:0;background:white;color:var(--dark);text-align:left}
 .dropdown button:hover{background:var(--light)}
@@ -36,7 +36,7 @@ header{background:white;border-bottom:1px solid var(--border);padding:9px 6%;dis
 .btn-white{background:white;color:var(--dark)}
 .btn-light{background:var(--light);color:var(--green)}
 .btn-danger{background:#fff0f0;color:#c0392b}
-.btn:disabled{opacity:.6}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .section{padding:35px 0}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
 .section-heading h2{color:var(--dark);font-size:23px}
@@ -55,10 +55,10 @@ header{background:white;border-bottom:1px solid var(--border);padding:9px 6%;dis
 .publication-card img{width:100%;height:155px;object-fit:cover;border-radius:9px;margin-bottom:12px;background:var(--light)}
 .publication-card h3{font-size:17px;margin-bottom:8px;color:var(--dark)}
 .tag{display:inline-block;padding:5px 9px;background:var(--light);color:var(--green);border-radius:20px;font-size:11px;font-weight:700;margin-bottom:10px}
-.empty{text-align:center;padding:45px 15px;color:var(--muted);background:white;border:1px dashed var(--border);border-radius:13px;grid-column:1/-1}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);background:white;border:1px dashed var(--border);border-radius:13px;grid-column:1/-1}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;padding:20px;overflow-y:auto}
 .modal.show{display:flex;align-items:center;justify-content:center}
-.modal-box{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:white;border-radius:15px;padding:25px}
+.modal-box{width:100%;max-width:600px;max-height:90vh;overflow-y:auto;background:white;border-radius:15px;padding:25px}
 .modal-box h2{color:var(--dark);margin-bottom:18px}
 .close{float:right;border:0;background:none;font-size:25px;color:var(--muted)}
 .form-group{margin-bottom:15px}
@@ -82,12 +82,20 @@ header{background:white;border-bottom:1px solid var(--border);padding:9px 6%;dis
 .reader{max-width:850px}
 .reader-content{line-height:1.9;white-space:pre-wrap;margin-top:20px;overflow-wrap:anywhere}
 .reader iframe{width:100%;height:65vh;border:0;margin-top:15px}
+.comment{padding:13px 0;border-bottom:1px solid var(--border)}
+.comment strong{color:var(--dark)}
+.comment-form{margin-top:15px}
+.notification-item{padding:14px;border-bottom:1px solid var(--border);line-height:1.6}
+.notification-item.unread{background:var(--light)}
+.publisher-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stats-box{background:var(--light);padding:15px;border-radius:10px;margin:12px 0}
 footer{text-align:center;padding:30px;background:var(--dark);color:white;font-size:13px;margin-top:40px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:13px 20px;border-radius:9px;z-index:1000;display:none;max-width:90%;font-size:13px}
 @media(max-width:600px){
 header{padding:8px 4%}
-.brand{font-size:17px;gap:8px}
-.brand img{width:60px;height:60px}
+.brand{font-size:16px;gap:7px}
+.brand img{width:78px;height:78px}
+.menu-button{padding:10px;font-size:12px}
 .hero{padding:48px 18px}
 .container{width:92%}
 .code-value{font-size:23px}
@@ -98,15 +106,17 @@ header{padding:8px 4%}
 
 <header>
 <div class="brand">
-<img src="jibad-logo.png.PNG" alt="JIBAD" onerror="this.style.display='none'">
+<img src="jibad-logo.png.PNG" alt="JIBAD">
 JIBAD <span>Publications</span>
 </div>
 <div class="menu-wrap">
-<button class="menu-button" onclick="toggleMenu()">☻</button>
+<button class="menu-button" onclick="toggleMenu()">☰ Menu</button>
 <div class="dropdown" id="dropdown">
 <button onclick="openModal('signupModal');toggleMenu()">✍️ Sign up as a Publisher</button>
 <button onclick="openModal('loginModal');toggleMenu()">🔐 Log in as a Publisher</button>
 <button onclick="showDashboard();toggleMenu()">📚 Publisher Dashboard</button>
+<button onclick="openNotifications();toggleMenu()">🔔 Notifications</button>
+<button onclick="document.getElementById('publishers').scrollIntoView({behavior:'smooth'});toggleMenu()">👥 Discover Publishers</button>
 </div>
 </div>
 </header>
@@ -165,6 +175,9 @@ JIBAD <span>Publications</span>
 <button class="tab" onclick="switchTab('history',this)">My History</button>
 <button class="tab" onclick="switchTab('profile',this)">My Profile</button>
 <button class="tab" onclick="switchTab('access',this)">Access Code</button>
+<button class="tab" onclick="switchTab('notifications',this)">Notifications</button>
+<button class="tab" onclick="switchTab('appreciation',this)">Appreciation</button>
+<button class="tab" id="adminTabButton" style="display:none" onclick="switchTab('admin',this)">Admin</button>
 </div>
 
 <div class="card tab-content active" id="tab-new">
@@ -219,6 +232,30 @@ JIBAD <span>Publications</span>
 </div>
 <p class="muted">Generating a new code invalidates the previous code for future joins. Existing team members will keep their access.</p>
 </div>
+
+<div class="card tab-content" id="tab-notifications">
+<h3 style="margin-bottom:15px">Publisher Notifications</h3>
+<div id="dashboardNotifications">Loading...</div>
+</div>
+
+<div class="card tab-content" id="tab-appreciation">
+<h3>JIBAD Account Integration</h3>
+<div class="notice">Connect your JIBAD account to receive appreciation from readers. Wallet transfers require the secure JIBAD wallet integration to be activated.</div>
+<div class="stats-box">
+<strong>Account status</strong>
+<p class="muted" id="walletSyncStatus">Not connected</p>
+</div>
+<button class="btn btn-green full" onclick="syncJibadAccount()">🔗 Sync JIBAD Account</button>
+<h3 style="margin:25px 0 10px">Reader Appreciation</h3>
+<p class="muted">Readers can use the appreciation button on your public publisher page. Actual wallet transfers are not activated yet.</p>
+</div>
+
+<div class="card tab-content" id="tab-admin">
+<h3>JIBAD Publications Administration</h3>
+<div class="notice">Platform administrator controls. Only accounts registered in publication_platform_admins can use verification actions.</div>
+<div id="adminPublishers">Loading publishers...</div>
+</div>
+
 </section>
 </main>
 
@@ -267,6 +304,8 @@ JIBAD <span>Publications</span>
 <div class="modal-box">
 <button class="close" onclick="closeModal('publisherModal')">×</button>
 <div id="publisherDetails"></div>
+<div id="publisherFollowArea"></div>
+<div id="publisherAppreciationArea"></div>
 <h3 style="margin:22px 0 14px">Publications</h3>
 <div id="publisherPublications"></div>
 </div>
@@ -279,6 +318,25 @@ JIBAD <span>Publications</span>
 <p class="muted" id="readerMeta"></p>
 <div class="reader-content" id="readerContent"></div>
 <div id="readerFile"></div>
+<div class="publisher-actions">
+<button class="btn btn-light" id="reactionButton" onclick="reactToPublication()">👏 Clap</button>
+<span class="muted" id="reactionCount"></span>
+</div>
+<hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+<h3>Comments</h3>
+<div id="commentList"></div>
+<form id="commentForm" class="comment-form">
+<div class="form-group"><label>Write a comment</label><textarea id="commentText" maxlength="3000" required placeholder="Share your thoughts..."></textarea></div>
+<button class="btn btn-green" type="submit">Post Comment</button>
+</form>
+</div>
+</div>
+
+<div class="modal" id="notificationsModal">
+<div class="modal-box">
+<button class="close" onclick="closeModal('notificationsModal')">×</button>
+<h2>🔔 Notifications</h2>
+<div id="notificationList">Loading...</div>
 </div>
 </div>
 
@@ -295,6 +353,9 @@ let currentPublisher=null;
 let publishers=[];
 let publications=[];
 let currentAccessCode="";
+let currentReaderPublication=null;
+let currentPublicPublisher=null;
+let isPlatformAdmin=false;
 let toastTimer;
 
 function toast(message){
@@ -311,6 +372,14 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 })[c]);
 }
 
+function formatDate(value){
+return new Date(value).toLocaleString("en-NG",{
+day:"2-digit",month:"2-digit",year:"numeric",
+hour:"2-digit",minute:"2-digit",hour12:true,
+timeZone:"Africa/Lagos"
+});
+}
+
 function openModal(id){document.getElementById(id).classList.add("show")}
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function toggleMenu(){document.getElementById("dropdown").classList.toggle("show")}
@@ -320,19 +389,13 @@ const menu=document.querySelector(".menu-wrap");
 if(!menu.contains(e.target))document.getElementById("dropdown").classList.remove("show");
 });
 
-function switchTab(name,button){
-document.querySelectorAll(".dashboard .tab").forEach(t=>t.classList.remove("active"));
-document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
-button.classList.add("active");
-document.getElementById("tab-"+name).classList.add("active");
-if(name==="history")loadHistory();
-if(name==="access")showStoredCode();
-}
-
 async function ensureAnonymousSession(){
 const {data,error}=await supabaseClient.auth.getSession();
 if(error)throw error;
-if(data.session){currentUser=data.session.user;return currentUser}
+if(data.session){
+currentUser=data.session.user;
+return currentUser;
+}
 const result=await supabaseClient.auth.signInAnonymously();
 if(result.error)throw result.error;
 currentUser=result.data.user;
@@ -341,15 +404,15 @@ return currentUser;
 
 async function initialize(){
 try{
-const {data,error}=await supabaseClient.auth.getSession();
-if(error)throw error;
-if(data.session){
-currentUser=data.session.user;
+await ensureAnonymousSession();
 await restorePublisherSession();
-}
+await checkPlatformAdmin();
 await loadPublishers();
 await loadPublications();
-}catch(error){console.error(error);toast("Connection problem. Please refresh.")}
+}catch(error){
+console.error(error);
+toast("Connection problem. Please refresh.");
+}
 }
 
 async function restorePublisherSession(){
@@ -362,6 +425,18 @@ updateDashboard();
 showStoredCode();
 }
 }catch(error){console.error("Publisher session:",error)}
+}
+
+async function checkPlatformAdmin(){
+if(!currentUser)return;
+const {data,error}=await supabaseClient.from("publication_platform_admins")
+.select("user_id").eq("user_id",currentUser.id).maybeSingle();
+if(error){
+console.error("Admin check:",error);
+return;
+}
+isPlatformAdmin=!!data;
+document.getElementById("adminTabButton").style.display=isPlatformAdmin?"inline-block":"none";
 }
 
 document.getElementById("signupForm").addEventListener("submit",async event=>{
@@ -496,6 +571,7 @@ document.getElementById("profileBio").value=currentPublisher.bio||"";
 document.getElementById("profileAvatar").value=currentPublisher.avatar_url||"";
 document.getElementById("dashboard").classList.add("show");
 loadHistory();
+loadDashboardNotifications();
 }
 
 function logout(){
@@ -503,6 +579,17 @@ currentPublisher=null;
 currentAccessCode="";
 document.getElementById("dashboard").classList.remove("show");
 toast("Publisher dashboard closed.");
+}
+
+function switchTab(name,button){
+document.querySelectorAll(".dashboard .tab").forEach(t=>t.classList.remove("active"));
+document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
+button.classList.add("active");
+document.getElementById("tab-"+name).classList.add("active");
+if(name==="history")loadHistory();
+if(name==="access")showStoredCode();
+if(name==="notifications")loadDashboardNotifications();
+if(name==="admin")loadAdminPublishers();
 }
 
 async function loadPublishers(){
@@ -577,6 +664,7 @@ ${cover}
 async function viewPublisher(id){
 const publisher=publishers.find(p=>p.id===id);
 if(!publisher)return;
+currentPublicPublisher=publisher;
 const avatar=publisher.avatar_url?
 `<img src="${escapeHTML(publisher.avatar_url)}" style="width:75px;height:75px;border-radius:50%;object-fit:cover">`:
 `<div class="avatar">${escapeHTML((publisher.display_name||"P").charAt(0))}</div>`;
@@ -587,6 +675,15 @@ ${publisher.is_verified?'<span class="verified">✓ Verified</span>':""}</h2>
 <span class="tag">${escapeHTML(publisher.category||"Publisher")}</span>
 <p class="muted">${escapeHTML(publisher.bio||"")}</p>
 <p class="muted" style="margin-top:10px">👥 ${Number(publisher.follower_count||0)} followers</p>`;
+
+await renderFollowButton(id);
+document.getElementById("publisherAppreciationArea").innerHTML=`
+<div class="card" style="margin-top:15px">
+<h3>👏 Appreciate this Publisher</h3>
+<p class="muted" style="margin:8px 0">Support this publisher through JIBAD. Wallet payment activation is pending.</p>
+<button class="btn btn-green full" onclick="appreciatePublisher('${id}')">👏 Appreciate Publisher</button>
+</div>`;
+
 const {data,error}=await supabaseClient.from("publications").select("*")
 .eq("creator_id",id).eq("status","published").order("created_at",{ascending:false});
 const container=document.getElementById("publisherPublications");
@@ -596,11 +693,54 @@ container.innerHTML='<div class="empty">This publisher has not published anythin
 container.innerHTML=data.map(p=>`
 <div class="history-item">
 <strong>${escapeHTML(p.title)}</strong>
-<p class="muted">${escapeHTML(p.type)}</p>
+<p class="muted">${escapeHTML(p.type)} • ${formatDate(p.created_at)}</p>
 <button class="btn btn-light" onclick="openReader('${p.id}')">Read</button>
 </div>`).join("");
 }
 openModal("publisherModal");
+}
+
+async function renderFollowButton(creatorId){
+const area=document.getElementById("publisherFollowArea");
+if(!currentUser){
+area.innerHTML="";
+return;
+}
+const {data,error}=await supabaseClient.from("publisher_follows")
+.select("id").eq("follower_id",currentUser.id).eq("creator_id",creatorId).maybeSingle();
+if(error){
+console.error(error);
+area.innerHTML='<p class="muted">Follow status unavailable.</p>';
+return;
+}
+area.innerHTML=`<button class="btn ${data?"btn-light":"btn-green"}" onclick="toggleFollow('${creatorId}',${!!data})">${data?"✓ Following":"＋ Follow Publisher"}</button>`;
+}
+
+async function toggleFollow(creatorId,following){
+try{
+await ensureAnonymousSession();
+if(following){
+const {error}=await supabaseClient.from("publisher_follows").delete()
+.eq("follower_id",currentUser.id).eq("creator_id",creatorId);
+if(error)throw error;
+toast("You unfollowed this publisher.");
+}else{
+const {error}=await supabaseClient.from("publisher_follows").insert({
+follower_id:currentUser.id,creator_id:creatorId
+});
+if(error)throw error;
+toast("You are now following this publisher!");
+}
+await renderFollowButton(creatorId);
+await loadPublishers();
+}catch(error){
+console.error(error);
+toast(error.message||"Could not update follow status.");
+}
+}
+
+async function appreciatePublisher(creatorId){
+toast("JIBAD wallet payments are not activated yet. No money has been transferred.");
 }
 
 async function openReader(id){
@@ -610,8 +750,9 @@ const {data,error}=await supabaseClient.from("publications").select("*").eq("id"
 if(error||!data){toast("Publication not found.");return}
 p=data;
 }
+currentReaderPublication=p;
 document.getElementById("readerTitle").textContent=p.title||"Publication";
-document.getElementById("readerMeta").textContent=(p.type||"Publication")+" • "+new Date(p.created_at).toLocaleDateString();
+document.getElementById("readerMeta").textContent=(p.type||"Publication")+" • "+formatDate(p.created_at);
 document.getElementById("readerContent").textContent=p.content||p.description||"No written content available.";
 let fileHTML="";
 if(p.file_url){
@@ -624,6 +765,199 @@ fileHTML=`<a href="${safeURL}" target="_blank" rel="noopener" class="btn btn-gre
 }
 document.getElementById("readerFile").innerHTML=fileHTML;
 openModal("readerModal");
+await loadComments(p.id);
+await loadReactions(p.id);
+}
+
+async function loadComments(publicationId){
+const container=document.getElementById("commentList");
+container.innerHTML="Loading comments...";
+const {data,error}=await supabaseClient.from("publication_comments")
+.select("*").eq("publication_id",publicationId).order("created_at",{ascending:true});
+if(error){
+console.error(error);
+container.innerHTML='<p class="muted">Comments could not be loaded.</p>';
+return;
+}
+if(!data||!data.length){
+container.innerHTML='<p class="muted">No comments yet. Be the first to comment.</p>';
+return;
+}
+container.innerHTML=data.map(c=>`
+<div class="comment">
+<strong>${escapeHTML(c.display_name||"Reader")}</strong>
+<p style="margin-top:5px;line-height:1.6">${escapeHTML(c.content)}</p>
+<p class="muted">${formatDate(c.created_at)}</p>
+</div>`).join("");
+}
+
+document.getElementById("commentForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(!currentReaderPublication)return;
+try{
+await ensureAnonymousSession();
+const content=document.getElementById("commentText").value.trim();
+if(!content)return;
+const {error}=await supabaseClient.from("publication_comments").insert({
+publication_id:currentReaderPublication.id,
+user_id:currentUser.id,
+display_name:"Reader",
+content
+});
+if(error)throw error;
+document.getElementById("commentText").value="";
+await loadComments(currentReaderPublication.id);
+toast("Comment posted!");
+}catch(error){
+console.error(error);
+toast(error.message||"Could not post comment.");
+}
+});
+
+async function loadReactions(publicationId){
+const {data,error}=await supabaseClient.from("publication_reactions")
+.select("id,user_id").eq("publication_id",publicationId);
+if(error){
+console.error(error);
+return;
+}
+const count=(data||[]).length;
+const reacted=(data||[]).some(r=>r.user_id===currentUser?.id);
+document.getElementById("reactionCount").textContent=count+" claps";
+document.getElementById("reactionButton").textContent=reacted?"👏 You clapped":"👏 Clap";
+}
+
+async function reactToPublication(){
+if(!currentReaderPublication)return;
+try{
+await ensureAnonymousSession();
+const publicationId=currentReaderPublication.id;
+const {data,error}=await supabaseClient.from("publication_reactions")
+.select("id").eq("publication_id",publicationId).eq("user_id",currentUser.id).maybeSingle();
+if(error)throw error;
+if(data){
+const result=await supabaseClient.from("publication_reactions").delete()
+.eq("publication_id",publicationId).eq("user_id",currentUser.id);
+if(result.error)throw result.error;
+}else{
+const result=await supabaseClient.from("publication_reactions").insert({
+publication_id:publicationId,user_id:currentUser.id,reaction:"👏"
+});
+if(result.error)throw result.error;
+}
+await loadReactions(publicationId);
+}catch(error){
+console.error(error);
+toast(error.message||"Could not react to publication.");
+}
+}
+
+async function openNotifications(){
+await ensureAnonymousSession();
+await loadNotifications();
+openModal("notificationsModal");
+}
+
+async function loadNotifications(){
+const container=document.getElementById("notificationList");
+container.innerHTML="Loading notifications...";
+const {data,error}=await supabaseClient.from("publication_notifications")
+.select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+if(error){
+console.error(error);
+container.innerHTML='<div class="empty">Could not load notifications.</div>';
+return;
+}
+if(!data||!data.length){
+container.innerHTML='<div class="empty">No notifications yet. Follow publishers to receive updates.</div>';
+return;
+}
+container.innerHTML=data.map(n=>`
+<div class="notification-item ${n.is_read?"":"unread"}">
+<strong>${escapeHTML(n.message)}</strong>
+<p class="muted">${formatDate(n.created_at)}</p>
+${!n.is_read?`<button class="btn btn-light" onclick="markNotificationRead('${n.id}')">Mark as read</button>`:""}
+</div>`).join("");
+}
+
+async function markNotificationRead(id){
+const {error}=await supabaseClient.from("publication_notifications")
+.update({is_read:true}).eq("id",id).eq("user_id",currentUser.id);
+if(error){toast(error.message);return}
+await loadNotifications();
+await loadDashboardNotifications();
+}
+
+async function loadDashboardNotifications(){
+if(!currentUser)return;
+const container=document.getElementById("dashboardNotifications");
+const {data,error}=await supabaseClient.from("publication_notifications")
+.select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+if(error){
+container.innerHTML='<p class="muted">Unable to load notifications.</p>';
+return;
+}
+if(!data||!data.length){
+container.innerHTML='<div class="empty">No notifications yet.</div>';
+return;
+}
+container.innerHTML=data.map(n=>`
+<div class="notification-item ${n.is_read?"":"unread"}">
+<strong>${escapeHTML(n.message)}</strong>
+<p class="muted">${formatDate(n.created_at)}</p>
+${!n.is_read?`<button class="btn btn-light" onclick="markNotificationRead('${n.id}')">Mark as read</button>`:""}
+</div>`).join("");
+}
+
+async function syncJibadAccount(){
+toast("JIBAD wallet API connection has not been configured yet. No wallet has been linked.");
+}
+
+async function loadAdminPublishers(){
+if(!isPlatformAdmin){
+document.getElementById("adminPublishers").innerHTML="Administrator access required.";
+return;
+}
+const {data,error}=await supabaseClient.from("publication_creators")
+.select("*").order("created_at",{ascending:false});
+const container=document.getElementById("adminPublishers");
+if(error){
+console.error(error);
+container.innerHTML="Could not load publishers.";
+return;
+}
+if(!data||!data.length){
+container.innerHTML='<div class="empty">No publishers found.</div>';
+return;
+}
+container.innerHTML=data.map(p=>`
+<div class="history-item">
+<h3>${escapeHTML(p.display_name)}</h3>
+<p class="muted">${escapeHTML(p.category||"Publisher")}</p>
+<p class="muted">Verification: ${escapeHTML(p.verification_status||"unverified")}</p>
+<p class="muted">Verified: ${p.is_verified?"Yes":"No"}</p>
+<div class="publisher-actions">
+<button class="btn btn-green" onclick="verifyPublisher('${p.id}',true)">✓ Approve</button>
+<button class="btn btn-danger" onclick="verifyPublisher('${p.id}',false)">Reject</button>
+</div>
+</div>`).join("");
+}
+
+async function verifyPublisher(creatorId,approved){
+if(!isPlatformAdmin)return toast("Administrator access required.");
+const action=approved?"approve":"reject";
+if(!confirm("Are you sure you want to "+action+" this publisher?"))return;
+const {error}=await supabaseClient.rpc("set_publisher_verification",{
+p_creator_id:creatorId,p_approved:approved
+});
+if(error){
+console.error(error);
+toast(error.message||"Verification update failed.");
+return;
+}
+toast(approved?"Publisher verified!":"Publisher verification rejected.");
+await loadAdminPublishers();
+await loadPublishers();
 }
 
 async function uploadFile(file,folder){
@@ -673,7 +1007,8 @@ if(fileURL)payload.file_url=fileURL;
 if(coverURL)payload.cover_url=coverURL;
 let result;
 if(editId){
-result=await supabaseClient.from("publications").update(payload).eq("id",editId).eq("creator_id",currentPublisher.id);
+result=await supabaseClient.from("publications").update(payload)
+.eq("id",editId).eq("creator_id",currentPublisher.id);
 }else{
 result=await supabaseClient.from("publications").insert(payload);
 }
@@ -710,7 +1045,7 @@ return;
 container.innerHTML=data.map(p=>`
 <div class="history-item">
 <h3>${escapeHTML(p.title)}</h3>
-<p class="muted">${escapeHTML(p.type)} • ${escapeHTML(p.status)} • ${new Date(p.created_at).toLocaleDateString()}</p>
+<p class="muted">${escapeHTML(p.type)} • ${escapeHTML(p.status)} • ${formatDate(p.created_at)}</p>
 <button class="btn btn-light" onclick="editPublication('${p.id}')">Edit</button>
 <button class="btn btn-danger" onclick="deletePublication('${p.id}')">Delete</button>
 </div>`).join("");
