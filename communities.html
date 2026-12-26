@@ -37,7 +37,7 @@ a{color:#35d49a}
 .preview{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0}
 .link-image{width:100%;height:170px;object-fit:cover;border-radius:10px;margin:10px 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.status{font-size:13px;color:#35d49a;margin:8px 0}
+.status{font-size:13px;color:#35d49a;margin:8px 0;line-height:1.6}
 .error{color:#fb7185!important}
 
 .history-overlay{
@@ -94,6 +94,12 @@ a{color:#35d49a}
  color:white;
 }
 
+.attribution{
+ font-size:11px;
+ color:#94a3b8;
+ margin-top:12px;
+}
+
 @media(max-width:500px){
  header{padding:15px}
  .container{padding:15px}
@@ -119,6 +125,7 @@ a{color:#35d49a}
  </p>
 
  <div class="grid">
+
   <div class="card">
    <div class="category">🎁</div>
    <h2>Gifting</h2>
@@ -132,21 +139,28 @@ a{color:#35d49a}
    <p class="subtitle">Create pages for professional services and businesses.</p>
    <button onclick="openCreator('business')">Explore Services</button>
   </div>
+
  </div>
 </section>
 
+
 <section id="creator" class="section hidden">
+
  <button class="secondary" onclick="goHome()">← Back</button>
+
  <h2 id="creatorTitle">Create Link</h2>
 
  <div class="card">
+
   <form id="createForm">
 
    <label>Link name</label>
    <input id="linkName" placeholder="e.g. My Gifting Page" required maxlength="100">
 
    <div id="businessFields" class="hidden">
+
     <label>Service category</label>
+
     <select id="serviceCategory">
      <option value="Carpentry">Carpentry</option>
      <option value="Welding">Welding</option>
@@ -160,6 +174,7 @@ a{color:#35d49a}
 
     <label>Business description</label>
     <textarea id="businessDescription" placeholder="Describe the service"></textarea>
+
    </div>
 
    <label>Page description</label>
@@ -176,39 +191,56 @@ a{color:#35d49a}
    </div>
 
    <br>
+
    <button type="submit" id="createButton">Create My Link</button>
+
   </form>
 
   <div id="message"></div>
+
  </div>
 </section>
 
+
 <section id="dashboard" class="section hidden">
+
  <button class="secondary" onclick="goHome()">← Home</button>
+
  <h2>My Connect Dashboard</h2>
 
  <div class="grid">
+
   <div class="card">
    <p class="subtitle">Established Links</p>
    <div class="stat" id="totalLinks">0</div>
   </div>
+
   <div class="card">
    <p class="subtitle">Total Visits</p>
    <div class="stat" id="totalVisits">0</div>
   </div>
+
  </div>
 
  <h2>Link History</h2>
+
  <div id="linkHistory">
   <p class="subtitle">Loading your links...</p>
  </div>
+
 </section>
 
+
 <section id="visitorPage" class="section hidden">
+
  <div class="card">
+
   <img id="visitorImage" class="preview hidden" alt="Shared image">
+
   <h2 id="visitorTitle">Welcome</h2>
+
   <p id="visitorDescription" class="subtitle"></p>
+
   <p id="visitorCategory" class="badge"></p>
 
   <div class="notice">
@@ -217,23 +249,43 @@ a{color:#35d49a}
   </div>
 
   <h3>Optional location sharing</h3>
+
   <p class="subtitle">
    You can voluntarily share your GPS location with the link creator.
+   If you agree, your coordinates will also be sent to OpenStreetMap
+   to identify a readable address.
   </p>
 
   <button id="gpsButton" onclick="shareGPS()">Share My Location</button>
+
   <div id="gpsMessage" class="status"></div>
+
+  <div class="attribution">
+   Address information provided by
+   <a href="https://www.openstreetmap.org/copyright"
+      target="_blank"
+      rel="noopener noreferrer">OpenStreetMap contributors</a>.
+  </div>
+
  </div>
+
 </section>
 
 </div>
 
+
 <!-- VISIT HISTORY MODAL -->
+
 <div id="historyOverlay" class="history-overlay hidden">
+
  <div class="history-modal">
+
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+
    <h2 style="margin:0">Visit History</h2>
+
    <button class="close-button" onclick="closeHistory()">Close</button>
+
   </div>
 
   <p class="subtitle">
@@ -243,16 +295,21 @@ a{color:#35d49a}
   <div id="historyContent">
    Loading history...
   </div>
+
  </div>
+
 </div>
 
+
 <footer>JIBAD CONNECT · Part of the JIBAD Ecosystem</footer>
+
 
 <script>
 
 /* SUPABASE CONNECTION */
 
 const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 
 const STORAGE_BUCKET = "jibad-media";
@@ -263,7 +320,9 @@ const db = window.supabase.createClient(
 );
 
 let currentUser = null;
+
 let selectedType = "gifting";
+
 let currentLink = null;
 
 
@@ -290,6 +349,7 @@ async function initialize(){
   }
 
   if(!currentUser){
+
    throw new Error("No authenticated user was returned.");
   }
 
@@ -325,7 +385,9 @@ function showMessage(message,isError=false){
 function hideSections(){
 
  ["home","creator","dashboard","visitorPage"].forEach(id=>{
+
   document.getElementById(id).classList.add("hidden");
+
  });
 }
 
@@ -594,6 +656,7 @@ async function showDashboard(){
  (links||[]).forEach(link=>{
 
   totalVisits+=Number(link.visit_count||0);
+
  });
 
  document.getElementById("totalLinks").textContent=(links||[]).length;
@@ -687,11 +750,12 @@ async function showDashboard(){
   item.appendChild(actions);
 
   box.appendChild(item);
+
  });
 }
 
 
-/* VISIT HISTORY WITH MAP LINKS */
+/* VISIT HISTORY */
 
 async function viewHistory(linkId){
 
@@ -751,14 +815,16 @@ async function viewHistory(linkId){
 
   const location=document.createElement("p");
 
-  location.textContent="Location: "+(visit.location_label||"Not shared");
+  location.textContent="Address: "+(visit.location_label||"Not shared");
 
   entry.append(heading,date,device,browser,location);
 
-  if(visit.gps_latitude!==null&&
-     visit.gps_latitude!==undefined&&
-     visit.gps_longitude!==null&&
-     visit.gps_longitude!==undefined){
+  if(
+   visit.gps_latitude!==null&&
+   visit.gps_latitude!==undefined&&
+   visit.gps_longitude!==null&&
+   visit.gps_longitude!==undefined
+  ){
 
    const coordinates=document.createElement("p");
 
@@ -797,6 +863,7 @@ async function viewHistory(linkId){
   }
 
   content.appendChild(entry);
+
  });
 }
 
@@ -888,6 +955,125 @@ async function openVisitor(code){
 }
 
 
+/* OPENSTREETMAP REVERSE GEOCODING */
+
+async function getReadableAddress(latitude,longitude){
+
+ try{
+
+  const url=
+   "https://nominatim.openstreetmap.org/reverse"+
+   "?format=jsonv2"+
+   "&lat="+encodeURIComponent(latitude)+
+   "&lon="+encodeURIComponent(longitude)+
+   "&zoom=18"+
+   "&addressdetails=1";
+
+  const response=await fetch(url,{
+   method:"GET",
+   headers:{
+    "Accept":"application/json"
+   }
+  });
+
+  if(!response.ok){
+
+   throw new Error("Address lookup service unavailable.");
+  }
+
+  const data=await response.json();
+
+  if(!data||!data.address){
+
+   throw new Error("No readable address was returned.");
+  }
+
+  const address=data.address;
+
+  const country=address.country||"";
+
+  const state=address.state||address.region||"";
+
+  const city=
+   address.city||
+   address.town||
+   address.village||
+   address.municipality||
+   address.county||
+   "";
+
+  const area=
+   address.suburb||
+   address.neighbourhood||
+   address.quarter||
+   address.residential||
+   "";
+
+  const street=
+   address.road||
+   address.pedestrian||
+   address.footway||
+   address.street||
+   "";
+
+  const house=address.house_number||"";
+
+  const postcode=address.postcode||"";
+
+  const parts=[];
+
+  if(house&&street){
+
+   parts.push(house+" "+street);
+
+  }else if(street){
+
+   parts.push(street);
+  }
+
+  if(area&&area!==city){
+
+   parts.push(area);
+  }
+
+  if(city){
+
+   parts.push(city);
+  }
+
+  if(state&&state!==city){
+
+   parts.push(state);
+  }
+
+  if(country){
+
+   parts.push(country);
+  }
+
+  if(postcode){
+
+   parts.push("Postcode: "+postcode);
+  }
+
+  let formattedAddress=parts.join(", ");
+
+  if(!formattedAddress){
+
+   formattedAddress=data.display_name||"Address unavailable";
+  }
+
+  return formattedAddress;
+
+ }catch(error){
+
+  console.warn("OpenStreetMap address lookup:",error);
+
+  return null;
+ }
+}
+
+
 /* VOLUNTARY GPS SHARING */
 
 async function shareGPS(){
@@ -929,6 +1115,37 @@ async function shareGPS(){
 
    const longitude=position.coords.longitude;
 
+   const accuracy=position.coords.accuracy;
+
+   msg.textContent="GPS received. Identifying your address...";
+
+   /*
+    * Request a readable address from OpenStreetMap.
+    * If the service is unavailable, coordinates will
+    * still be saved.
+    */
+
+   const readableAddress=await getReadableAddress(
+    latitude,
+    longitude
+   );
+
+   let finalLocationLabel;
+
+   if(readableAddress){
+
+    finalLocationLabel=readableAddress;
+
+   }else{
+
+    finalLocationLabel="Address unavailable. GPS coordinates saved.";
+   }
+
+   /*
+    * Save the voluntary GPS information to Supabase.
+    * Uses the existing database columns.
+    */
+
    const {error}=await db
     .from("connect_visits")
     .insert({
@@ -941,13 +1158,32 @@ async function shareGPS(){
 
      gps_latitude:latitude,
 
-     gps_longitude:longitude
+     gps_longitude:longitude,
+
+     location_label:finalLocationLabel
+
     });
 
    if(error) throw error;
 
-   msg.textContent=
-    "Your location has been shared successfully. Thank you!";
+   let successMessage=
+    "Your location has been shared successfully.";
+
+   if(readableAddress){
+
+    successMessage+=" Address: "+readableAddress;
+
+   }else{
+
+    successMessage+=" Your GPS coordinates were saved, but an address could not be identified.";
+   }
+
+   successMessage+=" GPS accuracy: approximately "+
+    Math.round(accuracy)+" metres.";
+
+   msg.textContent=successMessage;
+
+   button.textContent="Location Shared";
 
   }catch(error){
 
@@ -955,9 +1191,9 @@ async function shareGPS(){
 
    msg.textContent=
     "Unable to save your location. Please try again.";
-  }
 
-  button.disabled=false;
+   button.disabled=false;
+  }
 
  },error=>{
 
@@ -982,7 +1218,7 @@ async function shareGPS(){
 
  },{
   enableHighAccuracy:true,
-  timeout:15000,
+  timeout:20000,
   maximumAge:0
  });
 }
