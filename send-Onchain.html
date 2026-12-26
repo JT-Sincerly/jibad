@@ -5,144 +5,215 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD | Send Crypto</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
 <script src="jibad-wallet.js"></script>
 
 <style>
-*{box-sizing:border-box}
-
-body{
-    margin:0;
-    background:#F3FAF5;
-    color:#18382A;
-    font-family:Arial,sans-serif;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
 }
 
-.container{
-    max-width:480px;
-    margin:auto;
-    padding:22px;
+body {
+    background: #F2F9F4;
+    color: #19452F;
+    padding: 20px 15px 40px;
 }
 
-.header{
-    display:flex;
-    align-items:center;
-    gap:15px;
-    margin-bottom:30px;
+.container {
+    max-width: 550px;
+    margin: auto;
 }
 
-.back{
-    text-decoration:none;
-    color:#18382A;
-    font-size:25px;
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
 }
 
-.logo{
-    font-size:22px;
-    font-weight:900;
-    color:#245D3D;
+header a {
+    color: #087B49;
+    text-decoration: none;
+    font-weight: bold;
 }
 
-h1{
-    font-size:27px;
-    margin-bottom:8px;
+header h2 {
+    font-size: 21px;
 }
 
-.subtitle{
-    color:#718078;
-    font-size:14px;
-    line-height:1.6;
+.card {
+    background: white;
+    border: 1px solid #DCEBE1;
+    border-radius: 22px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 20px rgba(0,70,40,.04);
 }
 
-.card{
-    background:white;
-    padding:20px;
-    border-radius:18px;
-    margin-top:22px;
-    box-shadow:0 5px 20px rgba(0,0,0,.04);
+.card h3 {
+    margin-bottom: 18px;
 }
 
-label{
-    display:block;
-    font-size:13px;
-    font-weight:700;
-    margin:15px 0 8px;
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 17px 0 8px;
 }
 
-input,select,textarea{
-    width:100%;
-    padding:15px;
-    border:1px solid #dce8df;
-    border-radius:12px;
-    background:white;
-    font-size:15px;
-    outline:none;
+input, select {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #D6E5DA;
+    border-radius: 13px;
+    outline: none;
+    background: #F8FCF9;
+    color: #19452F;
+    font-size: 15px;
 }
 
-textarea{
-    resize:vertical;
-    min-height:75px;
+input:focus, select:focus {
+    border-color: #07985A;
 }
 
-button{
-    width:100%;
-    padding:15px;
-    margin-top:14px;
-    border:none;
-    border-radius:12px;
-    background:#245D3D;
-    color:white;
-    font-size:15px;
-    font-weight:700;
-    cursor:pointer;
+.wallet-address {
+    background: #E7F6EC;
+    border-radius: 13px;
+    padding: 15px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
 }
 
-button:disabled{
-    opacity:.5;
-    cursor:not-allowed;
+.balance {
+    font-size: 14px;
+    color: #087B49;
+    margin-top: 12px;
+    font-weight: bold;
 }
 
-.wallet-box{
-    background:#F3FAF5;
-    padding:14px;
-    border-radius:12px;
-    font-size:13px;
-    overflow-wrap:anywhere;
-    line-height:1.6;
+.small {
+    color: #829589;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 10px;
 }
 
-.notice{
-    background:#FFF7ED;
-    color:#9A3412;
-    padding:14px;
-    border-radius:12px;
-    font-size:13px;
-    line-height:1.6;
-    margin-top:20px;
+.primary {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(120deg,#079B59,#00683C);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
 }
 
-.review{
-    display:none;
-    background:#F3FAF5;
-    border-radius:12px;
-    padding:15px;
-    margin-top:18px;
-    font-size:14px;
-    line-height:1.9;
+.primary:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
-.status{
-    font-size:13px;
-    margin-top:12px;
-    line-height:1.5;
+.secondary {
+    background: #E3F4E9;
+    color: #087B49;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
 }
 
-.footer{
-    text-align:center;
-    color:#94a39a;
-    font-size:12px;
-    margin-top:30px;
+.notice {
+    padding: 14px;
+    background: #FFF7E5;
+    color: #805B12;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+.status {
+    display: none;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.status.show {
+    display: block;
+}
+
+.success {
+    background: #E1F6E9;
+    color: #087B49;
+}
+
+.error {
+    background: #FCE8E8;
+    color: #B42318;
+}
+
+.info {
+    background: #E8F1FF;
+    color: #24528A;
+}
+
+.review-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #E8EFEA;
+    font-size: 13px;
+}
+
+.review-row span:last-child {
+    text-align: right;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+#reviewBox {
+    display: none;
+}
+
+#reviewBox.show {
+    display: block;
+}
+
+.warning-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.warning-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+footer {
+    text-align: center;
+    color: #8A9A8F;
+    font-size: 12px;
+    margin-top: 25px;
 }
 </style>
 </head>
@@ -151,206 +222,662 @@ button:disabled{
 
 <div class="container">
 
-    <div class="header">
-        <a href="wallet.html" class="back">←</a>
-        <div class="logo">JIBAD</div>
+<header>
+    <a href="wallet.html">← Wallet</a>
+    <h2>Send Crypto</h2>
+    <span>🔗</span>
+</header>
+
+<section class="card">
+    <h3>Connected JIBAD Wallet</h3>
+
+    <div class="wallet-address" id="walletAddress">
+        Waiting for wallet unlock...
     </div>
 
-    <h1>Send Crypto</h1>
+    <div class="balance" id="balance">
+        Balance: Loading...
+    </div>
 
-    <p class="subtitle">
-        Send cryptocurrency from your JIBAD wallet to another
-        blockchain address.
-    </p>
+    <button class="secondary" onclick="refreshBalance()">
+        ↻ Refresh Balance
+    </button>
 
-    <div class="card">
+    <div class="small">
+        Your private key stays in your browser. JIBAD does not send it to the server.
+    </div>
+</section>
 
-        <label>Your Connected Wallet</label>
+<section class="card">
+    <h3>Transaction Details</h3>
 
-        <div class="wallet-box" id="senderAddress">
-            Unlock your JIBAD wallet first.
-        </div>
+    <label>Blockchain Network</label>
+    <select id="network">
+        <option value="ethereum">Ethereum Mainnet</option>
+        <option value="bsc">BNB Smart Chain</option>
+    </select>
 
-        <label>Select Network</label>
+    <label>Asset</label>
+    <select id="asset">
+        <option value="native">Native Coin</option>
+    </select>
 
-        <select id="network">
-            <option value="ethereum">Ethereum</option>
-            <option value="bsc">BNB Smart Chain</option>
-            <option value="polygon" disabled>Polygon — Coming soon</option>
-            <option value="arbitrum" disabled>Arbitrum — Coming soon</option>
-            <option value="optimism" disabled>Optimism — Coming soon</option>
-            <option value="base" disabled>Base — Coming soon</option>
-            <option value="solana" disabled>Solana — Coming soon</option>
-            <option value="tron" disabled>TRON — Coming soon</option>
-            <option value="avalanche" disabled>Avalanche — Coming soon</option>
-        </select>
+    <label>Recipient Address</label>
+    <input
+        type="text"
+        id="recipient"
+        placeholder="Enter recipient wallet address"
+        autocomplete="off"
+    >
 
-        <label>Select Asset</label>
+    <label>Amount</label>
+    <input
+        type="number"
+        id="amount"
+        placeholder="0.00"
+        min="0"
+        step="any"
+    >
 
-        <select id="asset">
-            <option value="native">Native coin (ETH / BNB)</option>
-        </select>
-
-        <label>Recipient Wallet Address</label>
-
-        <input
-            type="text"
-            id="recipient"
-            placeholder="Enter recipient address"
-            autocomplete="off"
-        >
-
-        <label>Amount</label>
-
-        <input
-            type="number"
-            id="amount"
-            placeholder="0.00"
-            min="0"
-            step="any"
-        >
-
-        <label>Description (Optional)</label>
-
-        <textarea
-            id="description"
-            placeholder="What's this transfer for?"
-        ></textarea>
-
-        <button id="reviewButton" disabled>
-            Review Transaction
-        </button>
-
-        <div class="review" id="review">
-
-            <strong>Transaction Review</strong>
-
-            <div>Network: <span id="reviewNetwork"></span></div>
-            <div>Asset: <span id="reviewAsset"></span></div>
-            <div>Recipient: <span id="reviewRecipient"></span></div>
-            <div>Amount: <span id="reviewAmount"></span></div>
-
-            <button id="confirmButton" disabled>
-                Confirm & Send
-            </button>
-
-            <div class="status">
-                Transaction execution is not yet activated.
-            </div>
-
-        </div>
-
-        <div class="status" id="status"></div>
-
+    <div class="small" id="assetInfo">
+        Enter the amount you want to send.
     </div>
 
     <div class="notice">
-        <strong>Notice:</strong> Review recipient addresses carefully.
-        Blockchain transactions are generally irreversible.
-
-        <br><br>
-
-        JIBAD transaction execution, live balances, network fees
-        and transaction broadcasting are not yet activated.
-        This page cannot send real cryptocurrency yet.
+        Only send assets to an address that supports the selected network.
+        Transactions on public blockchains are generally irreversible.
     </div>
 
-    <div class="footer">
-        JIBAD Financial Ecosystem
+    <button class="primary" id="reviewButton" onclick="reviewTransaction()">
+        Review Transaction
+    </button>
+</section>
+
+<section class="card" id="reviewBox">
+    <h3>Review Transaction</h3>
+
+    <div class="review-row">
+        <span>Network</span>
+        <span id="reviewNetwork">-</span>
     </div>
+
+    <div class="review-row">
+        <span>Asset</span>
+        <span id="reviewAsset">-</span>
+    </div>
+
+    <div class="review-row">
+        <span>Recipient</span>
+        <span id="reviewRecipient">-</span>
+    </div>
+
+    <div class="review-row">
+        <span>Amount</span>
+        <span id="reviewAmount">-</span>
+    </div>
+
+    <div class="review-row">
+        <span>Estimated network fee</span>
+        <span id="reviewFee">Calculating...</span>
+    </div>
+
+    <div class="review-row">
+        <span>Total required</span>
+        <span id="reviewTotal">-</span>
+    </div>
+
+    <label class="warning-check">
+        <input type="checkbox" id="confirmCheck">
+        <span>
+            I have checked the recipient address, network and amount.
+            I understand that blockchain transactions cannot normally be reversed.
+        </span>
+    </label>
+
+    <button class="primary" id="sendButton" onclick="sendTransaction()" disabled>
+        Confirm & Send
+    </button>
+
+    <button class="secondary" style="width:100%" onclick="cancelReview()">
+        Cancel
+    </button>
+</section>
+
+<div class="status" id="status"></div>
+
+<footer>
+    JIBAD · Multi-chain Wallet
+</footer>
 
 </div>
 
 <script>
 "use strict";
 
-let connectedWallet = null;
+/*
+    JIBAD ON-CHAIN SEND
 
-const senderAddress = document.getElementById("senderAddress");
-const network = document.getElementById("network");
-const recipient = document.getElementById("recipient");
-const amount = document.getElementById("amount");
-const asset = document.getElementById("asset");
-const review = document.getElementById("review");
-const reviewButton = document.getElementById("reviewButton");
-const confirmButton = document.getElementById("confirmButton");
-const status = document.getElementById("status");
+    Ethereum Mainnet:
+    Chain ID 1
+    ETH
 
-function connectWallet(wallet) {
-    if (!wallet || !wallet.address) return;
+    BNB Smart Chain:
+    Chain ID 56
+    BNB
 
-    connectedWallet = wallet;
+    This page uses the locally unlocked JIBAD wallet.
+*/
 
-    senderAddress.textContent = wallet.address;
+const NETWORKS = {
+    ethereum: {
+        name: "Ethereum Mainnet",
+        chainId: 1,
+        coin: "ETH",
+        rpc: "https://ethereum-rpc.publicnode.com",
+        explorer: "https://etherscan.io/tx/"
+    },
 
-    reviewButton.disabled = false;
+    bsc: {
+        name: "BNB Smart Chain",
+        chainId: 56,
+        coin: "BNB",
+        rpc: "https://bsc-rpc.publicnode.com",
+        explorer: "https://bscscan.com/tx/"
+    }
+};
 
-    status.textContent = "JIBAD wallet connected successfully.";
+let provider = null;
+let signer = null;
+let walletAddress = null;
+let activeNetwork = null;
+let currentReview = null;
+let sending = false;
+
+const $ = id => document.getElementById(id);
+
+function showStatus(message, type = "info") {
+    const box = $("status");
+
+    box.className = "status show " + type;
+    box.textContent = message;
 }
 
-window.onJibadWalletReady = connectWallet;
-
-document.addEventListener("jibadWalletReady", function(event){
-    connectWallet(event.detail);
-});
-
-if(window.JIBAD_WALLET){
-    connectWallet(window.JIBAD_WALLET);
+function clearStatus() {
+    $("status").className = "status";
+    $("status").textContent = "";
 }
 
-reviewButton.addEventListener("click", function(){
+function getNetworkConfig() {
+    return NETWORKS[$("network").value];
+}
 
-    if(!connectedWallet){
-        status.textContent = "Please unlock your JIBAD wallet.";
+function getProvider() {
+    const config = getNetworkConfig();
+
+    return new ethers.JsonRpcProvider(
+        config.rpc,
+        config.chainId,
+        { staticNetwork: true }
+    );
+}
+
+// WAIT FOR THE EXISTING JIBAD WALLET
+
+async function waitForWallet() {
+    if (window.JIBAD_WALLET &&
+        window.JIBAD_WALLET.isUnlocked()) {
+        await connectWallet();
         return;
     }
 
-    const destination = recipient.value.trim();
-    const quantity = amount.value.trim();
+    window.addEventListener("jibadWalletReady", async () => {
+        await connectWallet();
+    });
 
-    if(!ethers.isAddress(destination)){
-        status.textContent = "Enter a valid EVM wallet address.";
+    if (window.JIBAD_WALLET &&
+        window.JIBAD_WALLET.isUnlocked()) {
+        await connectWallet();
+    }
+}
+
+// CONNECT WALLET
+
+async function connectWallet() {
+    try {
+        if (!window.JIBAD_WALLET ||
+            !window.JIBAD_WALLET.isUnlocked()) {
+            $("walletAddress").textContent =
+                "Please unlock your JIBAD wallet first.";
+            $("balance").textContent = "Balance unavailable";
+            return;
+        }
+
+        const rawSigner = await window.JIBAD_WALLET.getSigner();
+
+        if (!rawSigner || typeof rawSigner.getAddress !== "function") {
+            throw new Error("JIBAD wallet signer is unavailable.");
+        }
+
+        walletAddress = await rawSigner.getAddress();
+
+        provider = getProvider();
+        signer = rawSigner.connect(provider);
+
+        $("walletAddress").textContent = walletAddress;
+
+        await refreshBalance();
+
+    } catch (error) {
+        console.error(error);
+
+        showStatus(
+            error.message || "Unable to connect JIBAD wallet.",
+            "error"
+        );
+    }
+}
+
+// CHANGE NETWORK
+
+async function changeNetwork() {
+    clearStatus();
+
+    signer = null;
+    provider = null;
+
+    if (!window.JIBAD_WALLET ||
+        !window.JIBAD_WALLET.isUnlocked()) {
+        $("balance").textContent = "Unlock wallet first";
         return;
     }
 
-    if(destination.toLowerCase() ===
-       connectedWallet.address.toLowerCase()){
-        status.textContent = "You cannot send to your own address.";
-        return;
+    try {
+        const rawSigner = await window.JIBAD_WALLET.getSigner();
+
+        provider = getProvider();
+        signer = rawSigner.connect(provider);
+
+        await refreshBalance();
+
+        $("reviewBox").classList.remove("show");
+        currentReview = null;
+
+    } catch (error) {
+        showStatus(error.message, "error");
+    }
+}
+
+// REFRESH BALANCE
+
+async function refreshBalance() {
+    try {
+        if (!signer || !walletAddress) {
+            await connectWallet();
+            return;
+        }
+
+        activeNetwork = getNetworkConfig();
+
+        const network = await provider.getNetwork();
+
+        if (Number(network.chainId) !== activeNetwork.chainId) {
+            throw new Error("Connected network does not match selection.");
+        }
+
+        const balance = await provider.getBalance(walletAddress);
+
+        const formatted = ethers.formatEther(balance);
+
+        $("balance").textContent =
+            "Available: " +
+            Number(formatted).toLocaleString(undefined, {
+                maximumFractionDigits: 8
+            }) +
+            " " + activeNetwork.coin;
+
+    } catch (error) {
+        console.error(error);
+
+        $("balance").textContent = "Unable to retrieve balance";
+
+        showStatus(
+            "Balance error: " + error.message,
+            "error"
+        );
+    }
+}
+
+// VALIDATE TRANSACTION
+
+function getTransactionInput() {
+    const config = getNetworkConfig();
+
+    const recipient = $("recipient").value.trim();
+    const amountText = $("amount").value.trim();
+
+    if (!ethers.isAddress(recipient)) {
+        throw new Error("Enter a valid recipient address.");
     }
 
-    if(!quantity || !Number.isFinite(Number(quantity)) ||
-       Number(quantity) <= 0){
-        status.textContent = "Enter a valid amount.";
-        return;
+    if (!amountText || !/^\d+(\.\d+)?$/.test(amountText)) {
+        throw new Error("Enter a valid amount.");
     }
 
-    document.getElementById("reviewNetwork").textContent =
-        network.options[network.selectedIndex].text;
+    const amount = Number(amountText);
 
-    document.getElementById("reviewAsset").textContent =
-        asset.options[asset.selectedIndex].text;
+    if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Amount must be greater than zero.");
+    }
 
-    document.getElementById("reviewRecipient").textContent =
-        destination;
+    if (amountText.split(".")[1]?.length > 18) {
+        throw new Error("Amount has too many decimal places.");
+    }
 
-    document.getElementById("reviewAmount").textContent =
-        quantity;
+    if (walletAddress &&
+        recipient.toLowerCase() === walletAddress.toLowerCase()) {
+        throw new Error("You cannot send to your own wallet address.");
+    }
 
-    review.style.display = "block";
+    return {
+        config,
+        recipient: ethers.getAddress(recipient),
+        amountText,
+        amountWei: ethers.parseEther(amountText)
+    };
+}
 
-    status.textContent = "Please review your transaction details.";
+// REVIEW TRANSACTION AND ESTIMATE GAS
+
+async function reviewTransaction() {
+    clearStatus();
+
+    $("reviewButton").disabled = true;
+
+    try {
+        if (!window.JIBAD_WALLET ||
+            !window.JIBAD_WALLET.isUnlocked()) {
+            throw new Error("Unlock your JIBAD wallet first.");
+        }
+
+        if (!signer) {
+            await connectWallet();
+        }
+
+        if (!signer) {
+            throw new Error("Wallet connection failed.");
+        }
+
+        const input = getTransactionInput();
+
+        activeNetwork = input.config;
+
+        const network = await provider.getNetwork();
+
+        if (Number(network.chainId) !== activeNetwork.chainId) {
+            throw new Error("Wrong blockchain network.");
+        }
+
+        const balance = await provider.getBalance(walletAddress);
+
+        const feeData = await provider.getFeeData();
+
+        const gasLimit = await provider.estimateGas({
+            from: walletAddress,
+            to: input.recipient,
+            value: input.amountWei
+        });
+
+        let estimatedFee;
+
+        if (feeData.maxFeePerGas != null) {
+            estimatedFee = gasLimit * feeData.maxFeePerGas;
+        } else if (feeData.gasPrice != null) {
+            estimatedFee = gasLimit * feeData.gasPrice;
+        } else {
+            throw new Error("Unable to estimate network fee.");
+        }
+
+        const totalRequired = input.amountWei + estimatedFee;
+
+        if (balance < totalRequired) {
+            throw new Error(
+                "Insufficient balance. You need enough " +
+                activeNetwork.coin +
+                " for the amount and network fee."
+            );
+        }
+
+        currentReview = {
+            ...input,
+            gasLimit,
+            estimatedFee,
+            totalRequired
+        };
+
+        $("reviewNetwork").textContent = activeNetwork.name;
+        $("reviewAsset").textContent = activeNetwork.coin;
+        $("reviewRecipient").textContent = input.recipient;
+        $("reviewAmount").textContent =
+            input.amountText + " " + activeNetwork.coin;
+
+        $("reviewFee").textContent =
+            Number(ethers.formatEther(estimatedFee))
+            .toFixed(8) + " " + activeNetwork.coin;
+
+        $("reviewTotal").textContent =
+            Number(ethers.formatEther(totalRequired))
+            .toFixed(8) + " " + activeNetwork.coin;
+
+        $("confirmCheck").checked = false;
+        $("sendButton").disabled = true;
+
+        $("reviewBox").classList.add("show");
+
+        $("reviewBox").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        showStatus(
+            "Transaction reviewed. Check every detail before confirming.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error(error);
+        currentReview = null;
+
+        showStatus(error.message || "Unable to review transaction.", "error");
+
+    } finally {
+        $("reviewButton").disabled = false;
+    }
+}
+
+// CONFIRMATION CHECKBOX
+
+$("confirmCheck").addEventListener("change", function() {
+    $("sendButton").disabled = !this.checked || sending;
 });
 
-confirmButton.addEventListener("click", function(){
+// SEND REAL BLOCKCHAIN TRANSACTION
 
-    status.textContent =
-        "Sending is not activated yet. No transaction has been made.";
+async function sendTransaction() {
+    if (sending) return;
 
-});
+    clearStatus();
 
-network.addEventListener("change", function(){
-    review.style.display = "none";
+    if (!currentReview) {
+        showStatus("Please review the transaction first.", "error");
+        return;
+    }
+
+    if (!$("confirmCheck").checked) {
+        showStatus("Please confirm the transaction details.", "error");
+        return;
+    }
+
+    if (!window.JIBAD_WALLET ||
+        !window.JIBAD_WALLET.isUnlocked()) {
+        showStatus("Your JIBAD wallet is locked.", "error");
+        return;
+    }
+
+    sending = true;
+    $("sendButton").disabled = true;
+    $("sendButton").textContent = "Preparing transaction...";
+
+    try {
+        const config = getNetworkConfig();
+
+        if (config.chainId !== currentReview.config.chainId) {
+            throw new Error("Network changed. Please review again.");
+        }
+
+        const rawSigner = await window.JIBAD_WALLET.getSigner();
+
+        provider = getProvider();
+        signer = rawSigner.connect(provider);
+
+        const actualAddress = await signer.getAddress();
+
+        if (actualAddress.toLowerCase() !== walletAddress.toLowerCase()) {
+            throw new Error("Wallet address changed. Reconnect your wallet.");
+        }
+
+        const network = await provider.getNetwork();
+
+        if (Number(network.chainId) !== config.chainId) {
+            throw new Error("Blockchain network mismatch.");
+        }
+
+        $("sendButton").textContent = "Sending transaction...";
+
+        // Recheck balance and estimate fees immediately before sending.
+
+        const balance = await provider.getBalance(walletAddress);
+
+        const feeData = await provider.getFeeData();
+
+        const freshGasLimit = await provider.estimateGas({
+            from: walletAddress,
+            to: currentReview.recipient,
+            value: currentReview.amountWei
+        });
+
+        let feePerGas;
+
+        if (feeData.maxFeePerGas != null) {
+            feePerGas = feeData.maxFeePerGas;
+        } else if (feeData.gasPrice != null) {
+            feePerGas = feeData.gasPrice;
+        } else {
+            throw new Error("Unable to obtain current network fee.");
+        }
+
+        const freshFee = freshGasLimit * feePerGas;
+
+        const freshTotal = currentReview.amountWei + freshFee;
+
+        if (balance < freshTotal) {
+            throw new Error("Insufficient balance for amount and current gas fee.");
+        }
+
+        const transaction = await signer.sendTransaction({
+            to: currentReview.recipient,
+            value: currentReview.amountWei,
+            gasLimit: freshGasLimit
+        });
+
+        showStatus(
+            "Transaction submitted! Hash: " + transaction.hash +
+            ". Waiting for blockchain confirmation...",
+            "info"
+        );
+
+        $("sendButton").textContent = "Waiting for confirmation...";
+
+        const receipt = await transaction.wait();
+
+        if (!receipt || receipt.status !== 1) {
+            throw new Error("Transaction was not successfully confirmed.");
+        }
+
+        const explorerLink = config.explorer + transaction.hash;
+
+        $("sendButton").textContent = "Transaction confirmed";
+
+        showStatus(
+            "SUCCESS! Your transaction has been confirmed.\n\n" +
+            "Transaction Hash: " + transaction.hash +
+            "\nBlock: " + receipt.blockNumber +
+            "\nNetwork: " + config.name +
+            "\n\nView transaction: " + explorerLink,
+            "success"
+        );
+
+        const link = document.createElement("a");
+
+        link.href = explorerLink;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View on Blockchain Explorer →";
+        link.style.display = "block";
+        link.style.marginTop = "12px";
+        link.style.color = "#087B49";
+        link.style.fontWeight = "bold";
+
+        $("status").appendChild(document.createElement("br"));
+        $("status").appendChild(link);
+
+        $("reviewBox").classList.remove("show");
+
+        $("recipient").value = "";
+        $("amount").value = "";
+
+        currentReview = null;
+
+        await refreshBalance();
+
+    } catch (error) {
+        console.error("SEND ERROR:", error);
+
+        let message = error.shortMessage ||
+                      error.reason ||
+                      error.message ||
+                      "Transaction failed.";
+
+        if (error.code === "INSUFFICIENT_FUNDS") {
+            message = "Insufficient funds for transaction and network fees.";
+        }
+
+        showStatus(message, "error");
+
+    } finally {
+        sending = false;
+        $("sendButton").disabled = !$("confirmCheck").checked;
+        $("sendButton").textContent = "Confirm & Send";
+    }
+}
+
+// CANCEL REVIEW
+
+function cancelReview() {
+    currentReview = null;
+    $("reviewBox").classList.remove("show");
+    $("confirmCheck").checked = false;
+    $("sendButton").disabled = true;
+    clearStatus();
+}
+
+// NETWORK CHANGE
+
+$("network").addEventListener("change", changeNetwork);
+
+// START
+
+window.addEventListener("load", () => {
+    waitForWallet();
 });
 
 </script>
