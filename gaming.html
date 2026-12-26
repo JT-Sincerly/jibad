@@ -3,280 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIBAD | Gaming</title>
+<title>JIBAD Entertainment</title>
 
 <style>
 * {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
 body {
-    margin: 0;
+    min-height: 100vh;
     background: #080d18;
-    color: #f8fafc;
-    font-family: Arial, sans-serif;
-}
-
-button {
-    cursor: pointer;
-    font-family: inherit;
-}
-
-:root {
-    --green: #35d49a;
-    --panel: #111b2b;
-    --border: #243248;
-    --muted: #94a3b8;
-}
-
-header {
-    padding: 20px;
-    border-bottom: 1px solid var(--border);
     display: flex;
+    justify-content: center;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.logo {
-    font-size: 23px;
-    font-weight: 900;
-    color: var(--green);
-}
-
-.logo span {
-    color: white;
-}
-
-.profile {
-    background: #142438;
-    padding: 10px 13px;
-    border-radius: 10px;
-    font-size: 12px;
-    color: var(--green);
-}
-
-.container {
-    max-width: 1050px;
-    margin: auto;
-    padding: 20px;
-}
-
-.hero {
-    padding: 28px 20px;
-    background: linear-gradient(130deg,#102b2a,#111b2b,#10172a);
-    border: 1px solid #23483f;
-    border-radius: 18px;
-    margin-bottom: 25px;
-}
-
-.hero h1 {
-    font-size: 29px;
-    margin: 0 0 10px;
-}
-
-.hero p {
-    color: var(--muted);
-    line-height: 1.6;
-}
-
-.green {
-    color: var(--green);
-}
-
-.section-title {
-    margin: 28px 0 15px;
-    font-size: 19px;
-}
-
-.games {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 15px;
-}
-
-.game-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    font-family: Arial, sans-serif;
     overflow: hidden;
 }
 
-.game-art {
-    height: 135px;
+.scene {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.center {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background: linear-gradient(145deg,#35d49a,#119b70);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 65px;
-    background: linear-gradient(140deg,#172c35,#101827);
-}
-
-.game-info {
-    padding: 15px;
-}
-
-.game-info h3 {
-    margin: 0 0 8px;
-}
-
-.game-info p {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.5;
-    min-height: 36px;
-}
-
-.primary {
-    background: var(--green);
     color: #06140f;
-    border: none;
-    border-radius: 9px;
-    padding: 12px 16px;
-    font-weight: bold;
-    width: 100%;
+    font-size: 23px;
+    font-weight: 900;
+    cursor: pointer;
+    position: absolute;
+    z-index: 10;
+    box-shadow: 0 0 35px #35d49a55;
+    transition: transform .4s, box-shadow .4s;
+    border: 4px solid #ffffff18;
 }
 
-.secondary {
-    background: #1c2b40;
-    color: white;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 11px 14px;
+.center:active {
+    transform: scale(.92);
 }
 
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 18px;
-    border-radius: 15px;
-    margin-bottom: 18px;
+.center.open {
+    transform: rotate(45deg);
+    box-shadow: 0 0 55px #35d49a99;
 }
 
-input {
-    width: 100%;
-    padding: 13px;
-    background: #080f1c;
-    color: white;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    outline: none;
-    margin: 8px 0;
-    font-size: 16px;
-}
-
-input:focus {
-    border-color: var(--green);
-}
-
-.player-row {
+.item {
+    position: absolute;
+    width: 105px;
+    height: 105px;
+    border-radius: 22px;
+    background: #111c2d;
+    border: 1px solid #29394c;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.player-status {
-    font-size: 11px;
-    color: var(--green);
-}
-
-.game-screen {
-    display: none;
-    margin-top: 20px;
-}
-
-.game-screen.active {
-    display: block;
-}
-
-.game-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-canvas {
-    display: block;
-    width: 100%;
-    background: #101827;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    touch-action: none;
-}
-
-.game-controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-}
-
-.game-controls button {
-    flex: 1;
-}
-
-#chessBoard {
-    display: grid;
-    grid-template-columns: repeat(8,1fr);
-    max-width: 440px;
-    margin: 15px auto;
-    border: 3px solid #263b4b;
-}
-
-.square {
-    aspect-ratio: 1;
-    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: clamp(22px,6vw,40px);
-    cursor: pointer;
-    user-select: none;
+    gap: 9px;
+    color: white;
+    text-decoration: none;
+    opacity: 0;
+    transform: translate(0,0) scale(.1);
+    pointer-events: none;
+    transition:
+        transform .65s cubic-bezier(.2,.8,.2,1.2),
+        opacity .4s,
+        border-color .3s,
+        background .3s;
+    z-index: 5;
 }
 
-.light {
-    background: #d8dfd4;
+.item .icon {
+    font-size: 30px;
 }
 
-.dark {
-    background: #547b68;
-}
-
-.selected {
-    outline: 4px solid var(--green);
-    outline-offset: -4px;
-}
-
-footer {
+.item .label {
+    font-size: 11px;
+    font-weight: bold;
     text-align: center;
-    padding: 25px;
-    color: var(--muted);
-    font-size: 12px;
+    padding: 0 4px;
 }
 
-.hidden {
-    display: none !important;
+.item:hover {
+    border-color: #35d49a;
+    background: #172b35;
 }
 
-.notice {
-    color: #fbbf24;
-    font-size: 12px;
-    line-height: 1.5;
+.scene.active .item {
+    opacity: 1;
+    pointer-events: auto;
 }
 
-@media(max-width:650px) {
-    .games {
-        grid-template-columns: 1fr;
+/* Circular arrangement */
+
+.scene.active .item:nth-child(2) {
+    transform: translate(0,-175px) scale(1);
+    transition-delay: .05s;
+}
+
+.scene.active .item:nth-child(3) {
+    transform: translate(166px,-55px) scale(1);
+    transition-delay: .12s;
+}
+
+.scene.active .item:nth-child(4) {
+    transform: translate(103px,145px) scale(1);
+    transition-delay: .19s;
+}
+
+.scene.active .item:nth-child(5) {
+    transform: translate(-103px,145px) scale(1);
+    transition-delay: .26s;
+}
+
+.scene.active .item:nth-child(6) {
+    transform: translate(-166px,-55px) scale(1);
+    transition-delay: .33s;
+}
+
+/* Mobile */
+
+@media(max-width:450px) {
+    .center {
+        width: 90px;
+        height: 90px;
     }
 
-    .game-art {
-        height: 110px;
+    .item {
+        width: 90px;
+        height: 90px;
+        border-radius: 19px;
     }
 
-    .hero h1 {
-        font-size: 24px;
+    .scene.active .item:nth-child(2) {
+        transform: translate(0,-145px) scale(1);
+    }
+
+    .scene.active .item:nth-child(3) {
+        transform: translate(125px,-45px) scale(1);
+    }
+
+    .scene.active .item:nth-child(4) {
+        transform: translate(78px,125px) scale(1);
+    }
+
+    .scene.active .item:nth-child(5) {
+        transform: translate(-78px,125px) scale(1);
+    }
+
+    .scene.active .item:nth-child(6) {
+        transform: translate(-125px,-45px) scale(1);
+    }
+
+    .item .icon {
+        font-size: 26px;
+    }
+
+    .item .label {
+        font-size: 10px;
     }
 }
 </style>
@@ -284,726 +179,54 @@ footer {
 
 <body>
 
-<header>
-    <div class="logo">JIBAD <span>GAMING</span></div>
-    <div class="profile" id="myID">PLAYER: LOADING</div>
-</header>
+<div class="scene" id="scene">
 
-<main class="container">
-
-<section class="hero">
-    <h1>Enter the <span class="green">Gaming World.</span></h1>
-    <p>
-        Play, compete, challenge friends and build your
-        gaming reputation inside the JIBAD ecosystem.
-    </p>
-    <button class="primary" style="width:auto" onclick="showGames()">
-        Explore Games →
-    </button>
-</section>
-
-<h2 class="section-title">🎮 Available Games</h2>
-
-<div class="games" id="games">
-
-    <div class="game-card">
-        <div class="game-art">🏎️</div>
-        <div class="game-info">
-            <h3>JIBAD Racing</h3>
-            <p>Drive, dodge traffic and beat your racing records.</p>
-            <button class="primary" onclick="openGame('racing')">
-                Play Racing
-            </button>
-        </div>
+    <div class="center" id="center">
+        J
     </div>
 
-    <div class="game-card">
-        <div class="game-art">♟️</div>
-        <div class="game-info">
-            <h3>JIBAD Chess</h3>
-            <p>Challenge your friends to a game of strategy.</p>
-            <button class="primary" onclick="openGame('chess')">
-                Play Chess
-            </button>
-        </div>
-    </div>
+    <a href="gaming.html" class="item">
+        <span class="icon">🎮</span>
+        <span class="label">Games</span>
+    </a>
 
-    <div class="game-card">
-        <div class="game-art">🎱</div>
-        <div class="game-info">
-            <h3>JIBAD Snooker</h3>
-            <p>Test your aiming skills and pocket the balls.</p>
-            <button class="primary" onclick="openGame('snooker')">
-                Play Snooker
-            </button>
-        </div>
-    </div>
+    <a href="music.html" class="item">
+        <span class="icon">🎵</span>
+        <span class="label">Music</span>
+    </a>
+
+    <a href="movies.html" class="item">
+        <span class="icon">🎬</span>
+        <span class="label">Movies</span>
+    </a>
+
+    <a href="simulation.html" class="item">
+        <span class="icon">🏎️</span>
+        <span class="label">Simulation</span>
+    </a>
+
+    <a href="comedy.html" class="item">
+        <span class="icon">😂</span>
+        <span class="label">Comedy & Entertainment</span>
+    </a>
 
 </div>
-
-<!-- PLAYER CONNECTION -->
-
-<h2 class="section-title">👥 Connect With Players</h2>
-
-<div class="panel">
-    <h3>Your JIBAD Gaming ID</h3>
-    <p class="green" id="displayID">Loading...</p>
-
-    <button class="secondary" onclick="copyID()">
-        Copy My ID
-    </button>
-
-    <hr style="border-color:#243248;margin:20px 0">
-
-    <h3>Challenge a Player</h3>
-    <p style="color:#94a3b8;font-size:13px">
-        Enter another player's JIBAD ID.
-    </p>
-
-    <input id="opponentID" placeholder="Enter JIBAD Player ID">
-
-    <select id="challengeGame" style="width:100%;padding:13px;background:#080f1c;color:white;border:1px solid #243248;border-radius:9px;margin:8px 0">
-        <option value="Racing">Car Racing</option>
-        <option value="Chess">Chess</option>
-        <option value="Snooker">Snooker</option>
-    </select>
-
-    <button class="primary" onclick="challengePlayer()">
-        Send Challenge
-    </button>
-
-    <p class="notice" id="challengeMessage">
-        Online invitations require a connected multiplayer backend.
-    </p>
-</div>
-
-<div class="panel">
-    <h3>🏆 Gaming Leaderboard</h3>
-    <div class="player-row">
-        <span>🥇 Player One</span>
-        <span class="green">2,450 XP</span>
-    </div>
-    <div class="player-row">
-        <span>🥈 Player Two</span>
-        <span class="green">1,890 XP</span>
-    </div>
-    <div class="player-row">
-        <span>🥉 Player Three</span>
-        <span class="green">1,420 XP</span>
-    </div>
-    <p class="notice">Demo leaderboard. Connect player records to Supabase for real rankings.</p>
-</div>
-
-<!-- RACING GAME -->
-
-<section class="game-screen" id="racing">
-
-    <div class="game-top">
-        <h2>🏎️ JIBAD Racing</h2>
-        <button class="secondary" onclick="closeGames()">✕ Exit</button>
-    </div>
-
-    <div class="panel">
-        <h3>Score: <span id="raceScore" class="green">0</span></h3>
-        <p style="color:#94a3b8;font-size:13px">
-            Avoid other cars. Survive as long as possible.
-        </p>
-    </div>
-
-    <canvas id="raceCanvas" width="400" height="600"></canvas>
-
-    <div class="game-controls">
-        <button class="secondary" id="leftBtn">⬅ LEFT</button>
-        <button class="secondary" id="rightBtn">RIGHT ➡</button>
-    </div>
-
-    <button class="primary" style="margin-top:12px" onclick="startRace()">
-        START / RESTART RACE
-    </button>
-
-</section>
-
-<!-- CHESS GAME -->
-
-<section class="game-screen" id="chess">
-
-    <div class="game-top">
-        <h2>♟️ JIBAD Chess</h2>
-        <button class="secondary" onclick="closeGames()">✕ Exit</button>
-    </div>
-
-    <div class="panel">
-        <h3 id="chessTurn" class="green">White's Turn</h3>
-        <p style="font-size:12px;color:#94a3b8">
-            Select a piece, then select its destination.
-        </p>
-    </div>
-
-    <div id="chessBoard"></div>
-
-    <p id="chessMessage" style="text-align:center;color:#94a3b8">
-        Local two-player chess.
-    </p>
-
-    <button class="primary" onclick="resetChess()">
-        NEW CHESS GAME
-    </button>
-
-</section>
-
-<!-- SNOOKER GAME -->
-
-<section class="game-screen" id="snooker">
-
-    <div class="game-top">
-        <h2>🎱 JIBAD Snooker</h2>
-        <button class="secondary" onclick="closeGames()">✕ Exit</button>
-    </div>
-
-    <div class="panel">
-        <h3>Score: <span id="snookerScore" class="green">0</span></h3>
-        <p style="font-size:12px;color:#94a3b8">
-            Drag backwards from the white ball and release to shoot.
-        </p>
-    </div>
-
-    <canvas id="snookerCanvas" width="600" height="350"></canvas>
-
-    <button class="primary" style="margin-top:12px" onclick="resetSnooker()">
-        RESET TABLE
-    </button>
-
-</section>
-
-</main>
-
-<footer>
-    © 2026 JIBAD Gaming. Part of the JIBAD Ecosystem.
-</footer>
 
 <script>
+const scene = document.getElementById("scene");
+const center = document.getElementById("center");
 
-/* PLAYER ID */
-
-let playerID = "JIBAD-" + Math.random().toString(36).substring(2,8).toUpperCase();
-
-document.getElementById("myID").textContent = playerID;
-document.getElementById("displayID").textContent = playerID;
-
-function copyID() {
-    const text = playerID;
-
-    if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text)
-        .then(() => alert("Player ID copied!"))
-        .catch(() => prompt("Copy your ID:",text));
-    } else {
-        prompt("Copy your ID:",text);
-    }
-}
-
-function challengePlayer() {
-    let id = document.getElementById("opponentID").value.trim();
-    let game = document.getElementById("challengeGame").value;
-
-    if (!id) {
-        alert("Enter a player's JIBAD ID.");
-        return;
-    }
-
-    if (id === playerID) {
-        alert("You cannot challenge yourself.");
-        return;
-    }
-
-    document.getElementById("challengeMessage").textContent =
-        "Challenge prepared for " + id + " in " + game +
-        ". Connect Supabase multiplayer to deliver it to the other player.";
-}
-
-/* NAVIGATION */
-
-function showGames() {
-    document.getElementById("games").scrollIntoView({
-        behavior:"smooth"
-    });
-}
-
-let currentGame = null;
-
-function openGame(game) {
-    closeGames();
-
-    currentGame = game;
-
-    document.getElementById(game).classList.add("active");
-
-    if(game === "racing") drawRace();
-    if(game === "chess") renderChess();
-    if(game === "snooker") drawSnooker();
-
-    document.getElementById(game).scrollIntoView({
-        behavior:"smooth"
-    });
-}
-
-function closeGames() {
-    stopRace();
-    currentGame = null;
-
-    document.querySelectorAll(".game-screen").forEach(section => {
-        section.classList.remove("active");
-    });
-}
-
-/* ==========================
-   RACING GAME
-========================== */
-
-const raceCanvas = document.getElementById("raceCanvas");
-const rctx = raceCanvas.getContext("2d");
-
-let car = {
-    x:175,
-    y:490,
-    width:45,
-    height:75,
-    speed:5
-};
-
-let obstacles = [];
-let raceScore = 0;
-let raceRunning = false;
-let raceFrame = null;
-let roadOffset = 0;
-
-function drawCar(x,y,color) {
-    rctx.fillStyle = color;
-    rctx.fillRect(x,y,45,75);
-
-    rctx.fillStyle = "#111827";
-    rctx.fillRect(x+7,y+10,31,17);
-    rctx.fillRect(x+7,y+47,31,14);
-
-    rctx.fillStyle = "#d1d5db";
-    rctx.fillRect(x+3,y+5,5,12);
-    rctx.fillRect(x+37,y+5,5,12);
-}
-
-function drawRace() {
-    rctx.fillStyle = "#243b32";
-    rctx.fillRect(0,0,400,600);
-
-    rctx.fillStyle = "#303b45";
-    rctx.fillRect(55,0,290,600);
-
-    rctx.fillStyle = "#f8fafc";
-
-    for(let y=-40;y<650;y+=100) {
-        rctx.fillRect(195,y+roadOffset,7,45);
-    }
-
-    rctx.fillStyle = "#facc15";
-    rctx.fillRect(55,0,5,600);
-    rctx.fillRect(340,0,5,600);
-
-    obstacles.forEach(o => drawCar(o.x,o.y,"#ef4444"));
-
-    drawCar(car.x,car.y,"#35d49a");
-}
-
-function startRace() {
-    stopRace();
-
-    car.x = 175;
-    obstacles = [];
-    raceScore = 0;
-    roadOffset = 0;
-    raceRunning = true;
-
-    document.getElementById("raceScore").textContent = 0;
-
-    raceLoop();
-}
-
-function stopRace() {
-    raceRunning = false;
-
-    if(raceFrame) {
-        cancelAnimationFrame(raceFrame);
-        raceFrame = null;
-    }
-}
-
-function raceLoop() {
-    if(!raceRunning || currentGame !== "racing") return;
-
-    roadOffset = (roadOffset + 5) % 100;
-
-    if(Math.random() < 0.025) {
-        obstacles.push({
-            x: 65 + Math.floor(Math.random()*5)*50,
-            y: -80
-        });
-    }
-
-    obstacles.forEach(o => {
-        o.y += 5;
-
-        if(
-            car.x < o.x+45 &&
-            car.x+45 > o.x &&
-            car.y < o.y+75 &&
-            car.y+75 > o.y
-        ) {
-            stopRace();
-            alert("Race Over! Your score: " + raceScore);
-        }
-    });
-
-    obstacles = obstacles.filter(o => o.y < 650);
-
-    if(raceRunning) {
-        raceScore++;
-        document.getElementById("raceScore").textContent = raceScore;
-        drawRace();
-        raceFrame = requestAnimationFrame(raceLoop);
-    }
-}
-
-function moveCar(direction) {
-    car.x += direction*25;
-    car.x = Math.max(60,Math.min(295,car.x));
-
-    if(!raceRunning) drawRace();
-}
-
-document.getElementById("leftBtn").addEventListener("click",() => moveCar(-1));
-document.getElementById("rightBtn").addEventListener("click",() => moveCar(1));
-
-document.addEventListener("keydown",e => {
-    if(currentGame !== "racing") return;
-
-    if(e.key === "ArrowLeft" || e.key === "a") moveCar(-1);
-    if(e.key === "ArrowRight" || e.key === "d") moveCar(1);
+center.addEventListener("click", () => {
+    scene.classList.toggle("active");
+    center.classList.toggle("open");
 });
 
-/* ==========================
-   CHESS GAME
-========================== */
-
-const pieces = {
-    "r":"♜","n":"♞","b":"♝","q":"♛","k":"♚","p":"♟",
-    "R":"♖","N":"♘","B":"♗","Q":"♕","K":"♔","P":"♙"
-};
-
-let chessPosition = [];
-let selectedSquare = null;
-let chessTurn = "white";
-
-function resetChess() {
-    const initial = [
-        "rnbqkbnr",
-        "pppppppp",
-        "........",
-        "........",
-        "........",
-        "........",
-        "PPPPPPPP",
-        "RNBQKBNR"
-    ];
-
-    chessPosition = initial.map(row => row.split(""));
-    chessTurn = "white";
-    selectedSquare = null;
-
-    document.getElementById("chessMessage").textContent =
-        "Local two-player chess.";
-
-    renderChess();
-}
-
-function renderChess() {
-    const board = document.getElementById("chessBoard");
-    board.innerHTML = "";
-
-    chessPosition.forEach((row,r) => {
-        row.forEach((piece,c) => {
-            const square = document.createElement("div");
-
-            square.className = "square " +
-                ((r+c)%2===0 ? "light":"dark");
-
-            if(selectedSquare && selectedSquare.r===r && selectedSquare.c===c) {
-                square.classList.add("selected");
-            }
-
-            square.textContent = pieces[piece] || "";
-
-            square.addEventListener("click",() => selectChess(r,c));
-
-            board.appendChild(square);
-        });
-    });
-
-    document.getElementById("chessTurn").textContent =
-        chessTurn === "white" ? "White's Turn" : "Black's Turn";
-}
-
-function isWhite(piece) {
-    return piece !== "." && piece === piece.toUpperCase();
-}
-
-function selectChess(r,c) {
-    const piece = chessPosition[r][c];
-
-    if(selectedSquare) {
-        const old = selectedSquare;
-        const moving = chessPosition[old.r][old.c];
-
-        if(piece === "." || isWhite(piece) !== isWhite(moving)) {
-            chessPosition[r][c] = moving;
-            chessPosition[old.r][old.c] = ".";
-
-            selectedSquare = null;
-            chessTurn = chessTurn === "white" ? "black":"white";
-
-            if(r === 0 && moving === "P") chessPosition[r][c] = "Q";
-            if(r === 7 && moving === "p") chessPosition[r][c] = "q";
-
-            document.getElementById("chessMessage").textContent =
-                "Piece moved. " + chessTurn + " to play.";
-
-            renderChess();
-            return;
-        }
-    }
-
-    if(piece !== "." &&
-       ((chessTurn === "white" && isWhite(piece)) ||
-       (chessTurn === "black" && !isWhite(piece)))) {
-
-        selectedSquare = {r,c};
-        renderChess();
-    }
-}
-
-resetChess();
-
-/* ==========================
-   SNOOKER GAME
-========================== */
-
-const snookerCanvas = document.getElementById("snookerCanvas");
-const sctx = snookerCanvas.getContext("2d");
-
-let balls = [];
-let snookerScore = 0;
-let aiming = false;
-let aimStart = null;
-let aimCurrent = null;
-
-function resetSnooker() {
-    snookerScore = 0;
-
-    balls = [
-        {x:110,y:175,vx:0,vy:0,color:"#ffffff",cue:true},
-        {x:420,y:175,vx:0,vy:0,color:"#e11d48"},
-        {x:435,y:165,vx:0,vy:0,color:"#eab308"},
-        {x:435,y:185,vx:0,vy:0,color:"#2563eb"},
-        {x:450,y:155,vx:0,vy:0,color:"#f97316"},
-        {x:450,y:195,vx:0,vy:0,color:"#a855f7"},
-        {x:465,y:175,vx:0,vy:0,color:"#16a34a"},
-        {x:480,y:175,vx:0,vy:0,color:"#991b1b"}
-    ];
-
-    document.getElementById("snookerScore").textContent = 0;
-    drawSnooker();
-}
-
-function drawSnooker() {
-    sctx.fillStyle = "#12613e";
-    sctx.fillRect(0,0,600,350);
-
-    sctx.strokeStyle = "#d6b17a";
-    sctx.lineWidth = 14;
-    sctx.strokeRect(7,7,586,336);
-
-    const pockets = [
-        [18,18],[300,18],[582,18],
-        [18,332],[300,332],[582,332]
-    ];
-
-    pockets.forEach(([x,y]) => {
-        sctx.beginPath();
-        sctx.fillStyle = "#050505";
-        sctx.arc(x,y,13,0,Math.PI*2);
-        sctx.fill();
-    });
-
-    balls.forEach(ball => {
-        sctx.beginPath();
-        sctx.fillStyle = ball.color;
-        sctx.arc(ball.x,ball.y,9,0,Math.PI*2);
-        sctx.fill();
-
-        sctx.strokeStyle = "#ffffff55";
-        sctx.lineWidth = 1;
-        sctx.stroke();
-    });
-
-    if(aiming && aimStart && aimCurrent) {
-        sctx.beginPath();
-        sctx.strokeStyle = "#ffffff";
-        sctx.lineWidth = 2;
-        sctx.moveTo(aimStart.x,aimStart.y);
-        sctx.lineTo(aimCurrent.x,aimCurrent.y);
-        sctx.stroke();
-    }
-}
-
-function getSnookerPoint(e) {
-    const rect = snookerCanvas.getBoundingClientRect();
-
-    return {
-        x:(e.clientX-rect.left)*600/rect.width,
-        y:(e.clientY-rect.top)*350/rect.height
-    };
-}
-
-snookerCanvas.addEventListener("pointerdown",e => {
-    const cue = balls.find(b => b.cue);
-
-    if(!cue || cue.pocketed) return;
-
-    const point = getSnookerPoint(e);
-
-    if(Math.hypot(point.x-cue.x,point.y-cue.y)<35) {
-        aiming = true;
-        aimStart = {x:cue.x,y:cue.y};
-        aimCurrent = point;
-        snookerCanvas.setPointerCapture(e.pointerId);
+document.addEventListener("click", (event) => {
+    if (!scene.contains(event.target)) {
+        scene.classList.remove("active");
+        center.classList.remove("open");
     }
 });
-
-snookerCanvas.addEventListener("pointermove",e => {
-    if(!aiming) return;
-
-    aimCurrent = getSnookerPoint(e);
-    drawSnooker();
-});
-
-snookerCanvas.addEventListener("pointerup",e => {
-    if(!aiming) return;
-
-    const cue = balls.find(b => b.cue);
-    const point = getSnookerPoint(e);
-
-    if(cue) {
-        cue.vx = (cue.x-point.x)*0.12;
-        cue.vy = (cue.y-point.y)*0.12;
-
-        const speed = Math.hypot(cue.vx,cue.vy);
-        if(speed > 18) {
-            cue.vx *= 18/speed;
-            cue.vy *= 18/speed;
-        }
-    }
-
-    aiming = false;
-    aimStart = null;
-    aimCurrent = null;
-});
-
-function snookerLoop() {
-    if(currentGame !== "snooker") return;
-
-    balls.forEach(ball => {
-        if(ball.pocketed) return;
-
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-
-        ball.vx *= 0.985;
-        ball.vy *= 0.985;
-
-        if(Math.abs(ball.vx)<0.04) ball.vx=0;
-        if(Math.abs(ball.vy)<0.04) ball.vy=0;
-
-        if(ball.x<25 || ball.x>575) {
-            ball.vx *= -0.85;
-            ball.x = Math.max(25,Math.min(575,ball.x));
-        }
-
-        if(ball.y<25 || ball.y>325) {
-            ball.vy *= -0.85;
-            ball.y = Math.max(25,Math.min(325,ball.y));
-        }
-
-        const pockets = [
-            [18,18],[300,18],[582,18],
-            [18,332],[300,332],[582,332]
-        ];
-
-        for(const [px,py] of pockets) {
-            if(Math.hypot(ball.x-px,ball.y-py)<14) {
-                if(ball.cue) {
-                    ball.x=110;
-                    ball.y=175;
-                    ball.vx=0;
-                    ball.vy=0;
-                } else {
-                    ball.pocketed=true;
-                    snookerScore += 10;
-                    document.getElementById("snookerScore").textContent = snookerScore;
-                }
-            }
-        }
-    });
-
-    for(let i=0;i<balls.length;i++) {
-        for(let j=i+1;j<balls.length;j++) {
-            const a=balls[i], b=balls[j];
-
-            if(a.pocketed || b.pocketed) continue;
-
-            const dx=b.x-a.x;
-            const dy=b.y-a.y;
-            const dist=Math.hypot(dx,dy);
-
-            if(dist>0 && dist<18) {
-                const nx=dx/dist;
-                const ny=dy/dist;
-
-                const relative=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-
-                if(relative>0) {
-                    const impulse=relative*0.9;
-
-                    a.vx-=impulse*nx;
-                    a.vy-=impulse*ny;
-                    b.vx+=impulse*nx;
-                    b.vy+=impulse*ny;
-                }
-
-                const overlap=(18-dist)/2;
-
-                a.x-=nx*overlap;
-                a.y-=ny*overlap;
-                b.x+=nx*overlap;
-                b.y+=ny*overlap;
-            }
-        }
-    }
-
-    drawSnooker();
-
-    requestAnimationFrame(snookerLoop);
-}
-
-resetSnooker();
-snookerLoop();
-
 </script>
 
 </body>
