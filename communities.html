@@ -39,6 +39,61 @@ a{color:#35d49a}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .status{font-size:13px;color:#35d49a;margin:8px 0}
 .error{color:#fb7185!important}
+
+.history-overlay{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.82);
+ z-index:9999;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
+
+.history-modal{
+ background:#111c2e;
+ border:1px solid #26364c;
+ border-radius:17px;
+ width:100%;
+ max-width:650px;
+ max-height:85vh;
+ overflow-y:auto;
+ padding:20px;
+}
+
+.history-entry{
+ background:#080d18;
+ border:1px solid #26364c;
+ border-radius:12px;
+ padding:15px;
+ margin:12px 0;
+}
+
+.history-entry p{
+ color:#cbd5e1;
+ font-size:13px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+
+.map-button{
+ display:inline-block;
+ background:#35d49a;
+ color:#06140f;
+ text-decoration:none;
+ padding:11px 14px;
+ border-radius:8px;
+ font-weight:bold;
+ font-size:13px;
+ margin-top:8px;
+}
+
+.close-button{
+ background:#26364c;
+ color:white;
+}
+
 @media(max-width:500px){
  header{padding:15px}
  .container{padding:15px}
@@ -165,31 +220,59 @@ a{color:#35d49a}
   <p class="subtitle">
    You can voluntarily share your GPS location with the link creator.
   </p>
-  <button onclick="shareGPS()">Share My Location</button>
+
+  <button id="gpsButton" onclick="shareGPS()">Share My Location</button>
   <div id="gpsMessage" class="status"></div>
  </div>
 </section>
 
 </div>
 
+<!-- VISIT HISTORY MODAL -->
+<div id="historyOverlay" class="history-overlay hidden">
+ <div class="history-modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+   <h2 style="margin:0">Visit History</h2>
+   <button class="close-button" onclick="closeHistory()">Close</button>
+  </div>
+
+  <p class="subtitle">
+   View recorded visits and locations voluntarily shared by visitors.
+  </p>
+
+  <div id="historyContent">
+   Loading history...
+  </div>
+ </div>
+</div>
+
 <footer>JIBAD CONNECT · Part of the JIBAD Ecosystem</footer>
 
 <script>
+
 /* SUPABASE CONNECTION */
+
 const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 
-/* STORAGE BUCKET */
 const STORAGE_BUCKET = "jibad-media";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
 let currentUser = null;
 let selectedType = "gifting";
 let currentLink = null;
 
+
+/* AUTHENTICATION */
+
 async function initialize(){
+
  try{
+
   const {data,error} = await db.auth.getSession();
 
   if(error) throw error;
@@ -197,6 +280,7 @@ async function initialize(){
   currentUser = data.session?.user || null;
 
   if(!currentUser){
+
    const {data:authData,error:authError} =
     await db.auth.signInAnonymously();
 
@@ -205,38 +289,57 @@ async function initialize(){
    currentUser = authData.user;
   }
 
-  if(!currentUser) throw new Error("No authenticated user was returned.");
+  if(!currentUser){
+   throw new Error("No authenticated user was returned.");
+  }
 
   console.log("JIBAD Connect authentication successful.");
 
   return true;
 
  }catch(error){
+
   console.error("Authentication error:",error);
+
   showMessage("Authentication failed: "+error.message,true);
+
   return false;
  }
 }
 
+
+/* MESSAGES */
+
 function showMessage(message,isError=false){
+
  const box=document.getElementById("message");
+
  box.textContent=message;
+
  box.classList.toggle("error",isError);
 }
 
+
+/* NAVIGATION */
+
 function hideSections(){
+
  ["home","creator","dashboard","visitorPage"].forEach(id=>{
   document.getElementById(id).classList.add("hidden");
  });
 }
 
 function goHome(){
+
  hideSections();
+
  document.getElementById("home").classList.remove("hidden");
 }
 
 function openCreator(type){
+
  selectedType=type;
+
  hideSections();
 
  document.getElementById("creator").classList.remove("hidden");
@@ -245,42 +348,63 @@ function openCreator(type){
   type==="gifting"?"Create Gifting Link":"Create Business Link";
 
  document.getElementById("businessFields").classList.toggle(
-  "hidden",type!=="business"
+  "hidden",
+  type!=="business"
  );
 
  document.getElementById("message").textContent="";
 }
 
+
+/* IMAGE PREVIEW */
+
 document.getElementById("linkImage").addEventListener("change",function(){
+
  const file=this.files[0];
+
  const preview=document.getElementById("imagePreview");
 
  if(!file){
+
   preview.classList.add("hidden");
+
   return;
  }
 
  if(!file.type.startsWith("image/")){
+
   alert("Please select an image.");
+
   this.value="";
+
   return;
  }
 
  if(file.size>5*1024*1024){
+
   alert("Image must be 5MB or smaller.");
+
   this.value="";
+
   return;
  }
 
  preview.src=URL.createObjectURL(file);
+
  preview.classList.remove("hidden");
 });
 
+
+/* IMAGE UPLOAD */
+
 async function uploadImage(file){
+
  if(!file) return null;
 
  const extension=file.name.split(".").pop().toLowerCase();
+
  const safeExtension=/^[a-z0-9]+$/.test(extension)?extension:"jpg";
+
  const path=currentUser.id+"/"+crypto.randomUUID()+"."+safeExtension;
 
  const {error}=await db.storage
@@ -300,20 +424,30 @@ async function uploadImage(file){
  return data.publicUrl;
 }
 
+
+/* CREATE LINK */
+
 document.getElementById("createForm").addEventListener("submit",async e=>{
+
  e.preventDefault();
 
  const button=document.getElementById("createButton");
+
  button.disabled=true;
 
  try{
+
   if(!currentUser){
+
    const ready=await initialize();
+
    if(!ready) return;
   }
 
   const name=document.getElementById("linkName").value.trim();
+
   const description=document.getElementById("linkDescription").value.trim();
+
   const file=document.getElementById("linkImage").files[0];
 
   showMessage("Preparing your link...");
@@ -321,21 +455,32 @@ document.getElementById("createForm").addEventListener("submit",async e=>{
   let imageUrl=null;
 
   if(file){
+
    showMessage("Uploading image...");
+
    imageUrl=await uploadImage(file);
   }
 
   const payload={
+
    owner_id:currentUser.id,
+
    link_name:name,
+
    link_type:selectedType,
+
    description:description,
+
    service_category:selectedType==="business"
     ?document.getElementById("serviceCategory").value:null,
+
    business_description:selectedType==="business"
     ?document.getElementById("businessDescription").value.trim():null,
+
    image_url:imageUrl,
+
    link_code:crypto.randomUUID().replaceAll("-","").slice(0,12),
+
    is_active:true
   };
 
@@ -355,51 +500,78 @@ document.getElementById("createForm").addEventListener("submit",async e=>{
   currentLink=data;
 
   const message=document.getElementById("message");
+
   message.classList.remove("error");
 
   message.innerHTML="Your link has been created!<br><br>"+
-   "<a href='"+escapeHTML(url)+"' target='_blank'>"+
+   "<a href='"+escapeHTML(url)+"' target='_blank' rel='noopener'>"+
    escapeHTML(url)+"</a><br><br>";
 
   const copyButton=document.createElement("button");
+
   copyButton.textContent="Copy Link";
+
   copyButton.onclick=()=>copyLink(url);
+
   message.appendChild(copyButton);
 
   document.getElementById("createForm").reset();
+
   document.getElementById("imagePreview").classList.add("hidden");
 
  }catch(error){
+
   console.error("Create link error:",error);
+
   showMessage("Unable to create link: "+error.message,true);
+
  }finally{
+
   button.disabled=false;
  }
 });
 
+
+/* COPY LINK */
+
 async function copyLink(url){
+
  try{
+
   await navigator.clipboard.writeText(url);
+
   alert("Link copied!");
+
  }catch(e){
+
   prompt("Copy your link:",url);
  }
 }
 
+
+/* DASHBOARD */
+
 async function showDashboard(){
+
  hideSections();
+
  document.getElementById("dashboard").classList.remove("hidden");
 
  if(!currentUser){
+
   const ready=await initialize();
+
   if(!ready){
+
    document.getElementById("linkHistory").textContent=
     "Authentication failed. Please refresh and try again.";
+
    return;
   }
  }
 
  const box=document.getElementById("linkHistory");
+
  box.textContent="Loading...";
 
  const {data:links,error}=await db
@@ -409,84 +581,128 @@ async function showDashboard(){
   .order("created_at",{ascending:false});
 
  if(error){
+
   console.error(error);
+
   box.textContent="Unable to load links: "+error.message;
+
   return;
  }
 
  let totalVisits=0;
 
  (links||[]).forEach(link=>{
+
   totalVisits+=Number(link.visit_count||0);
  });
 
  document.getElementById("totalLinks").textContent=(links||[]).length;
+
  document.getElementById("totalVisits").textContent=totalVisits;
 
  if(!links||!links.length){
+
   box.innerHTML="<p class='subtitle'>You have not created any links yet.</p>";
+
   return;
  }
 
  box.innerHTML="";
 
  links.forEach(link=>{
+
   const url=location.origin+location.pathname+
    "?link="+encodeURIComponent(link.link_code);
 
   const item=document.createElement("div");
+
   item.className="link-item";
 
   const badge=document.createElement("span");
+
   badge.className="badge";
+
   badge.textContent=link.link_type;
 
   const title=document.createElement("h3");
+
   title.textContent=link.link_name;
 
   const visits=document.createElement("small");
+
   visits.textContent="Visits: "+Number(link.visit_count||0);
 
   const date=document.createElement("p");
+
   date.innerHTML="<small>Created: "+
    escapeHTML(new Date(link.created_at).toLocaleString())+"</small>";
 
   item.append(badge,title);
 
   if(link.image_url){
+
    const img=document.createElement("img");
+
    img.src=link.image_url;
+
    img.className="link-image";
+
    img.alt="Link image";
+
    item.appendChild(img);
   }
 
   item.append(visits,date);
 
   const actions=document.createElement("div");
+
   actions.className="actions";
 
   const open=document.createElement("a");
+
   open.href=url;
+
   open.target="_blank";
+
+  open.rel="noopener";
+
   open.textContent="Open Link";
 
   const copy=document.createElement("button");
+
   copy.className="secondary";
+
   copy.textContent="Copy Link";
+
   copy.onclick=()=>copyLink(url);
 
   const history=document.createElement("button");
+
   history.textContent="Visit History";
+
   history.onclick=()=>viewHistory(link.id);
 
   actions.append(open,copy,history);
+
   item.appendChild(actions);
+
   box.appendChild(item);
  });
 }
 
+
+/* VISIT HISTORY WITH MAP LINKS */
+
 async function viewHistory(linkId){
+
+ const overlay=document.getElementById("historyOverlay");
+
+ const content=document.getElementById("historyContent");
+
+ overlay.classList.remove("hidden");
+
+ content.textContent="Loading visit history...";
+
  const {data,error}=await db
   .from("connect_visits")
   .select("id,created_at,device_type,browser_name,location_label,gps_latitude,gps_longitude")
@@ -494,29 +710,107 @@ async function viewHistory(linkId){
   .order("created_at",{ascending:false});
 
  if(error){
-  alert("Unable to load history: "+error.message);
+
+  content.textContent="Unable to load history: "+error.message;
+
+  console.error(error);
+
   return;
  }
 
- let output="VISIT HISTORY\n\n";
+ if(!data||!data.length){
 
- (data||[]).forEach((visit,index)=>{
-  output+=(index+1)+". "+
-   new Date(visit.created_at).toLocaleString()+
-   "\nDevice: "+(visit.device_type||"Unknown")+
-   "\nBrowser: "+(visit.browser_name||"Unknown")+
-   "\nLocation: "+(visit.location_label||"Not shared")+
-   "\nGPS: "+
-   (visit.gps_latitude!=null
-    ?visit.gps_latitude+", "+visit.gps_longitude
-    :"Not shared")+
-   "\n\n";
+  content.textContent="No visits have been recorded yet.";
+
+  return;
+ }
+
+ content.innerHTML="";
+
+ data.forEach((visit,index)=>{
+
+  const entry=document.createElement("div");
+
+  entry.className="history-entry";
+
+  const heading=document.createElement("h3");
+
+  heading.textContent="Visit "+(index+1);
+
+  const date=document.createElement("p");
+
+  date.textContent="Date: "+new Date(visit.created_at).toLocaleString();
+
+  const device=document.createElement("p");
+
+  device.textContent="Device: "+(visit.device_type||"Unknown");
+
+  const browser=document.createElement("p");
+
+  browser.textContent="Browser: "+(visit.browser_name||"Unknown");
+
+  const location=document.createElement("p");
+
+  location.textContent="Location: "+(visit.location_label||"Not shared");
+
+  entry.append(heading,date,device,browser,location);
+
+  if(visit.gps_latitude!==null&&
+     visit.gps_latitude!==undefined&&
+     visit.gps_longitude!==null&&
+     visit.gps_longitude!==undefined){
+
+   const coordinates=document.createElement("p");
+
+   coordinates.textContent=
+    "GPS Coordinates: "+
+    visit.gps_latitude+", "+visit.gps_longitude;
+
+   const mapButton=document.createElement("a");
+
+   mapButton.className="map-button";
+
+   mapButton.textContent="📍 View Location on Map";
+
+   mapButton.href=
+    "https://www.openstreetmap.org/?mlat="+
+    encodeURIComponent(visit.gps_latitude)+
+    "&mlon="+
+    encodeURIComponent(visit.gps_longitude)+
+    "#map=17/"+
+    encodeURIComponent(visit.gps_latitude)+"/"+
+    encodeURIComponent(visit.gps_longitude);
+
+   mapButton.target="_blank";
+
+   mapButton.rel="noopener noreferrer";
+
+   entry.append(coordinates,mapButton);
+
+  }else{
+
+   const noGps=document.createElement("p");
+
+   noGps.textContent="GPS: Not shared by this visitor.";
+
+   entry.appendChild(noGps);
+  }
+
+  content.appendChild(entry);
  });
-
- alert(output);
 }
 
+
+function closeHistory(){
+
+ document.getElementById("historyOverlay").classList.add("hidden");
+}
+
+
+/* VISITOR PAGE */
+
 async function openVisitor(code){
+
  const {data:link,error}=await db
   .from("connect_links")
   .select("*")
@@ -525,20 +819,27 @@ async function openVisitor(code){
   .maybeSingle();
 
  if(error||!link){
+
   hideSections();
+
   document.getElementById("visitorPage").classList.remove("hidden");
+
   document.getElementById("visitorTitle").textContent="Link unavailable";
+
   document.getElementById("visitorDescription").textContent=
    "This link may have expired or been disabled.";
+
   return;
  }
 
  currentLink=link;
 
  hideSections();
+
  document.getElementById("visitorPage").classList.remove("hidden");
 
  document.getElementById("visitorTitle").textContent=link.link_name;
+
  document.getElementById("visitorDescription").textContent=link.description||"";
 
  document.getElementById("visitorCategory").textContent=
@@ -549,9 +850,13 @@ async function openVisitor(code){
  const visitorImage=document.getElementById("visitorImage");
 
  if(link.image_url){
+
   visitorImage.src=link.image_url;
+
   visitorImage.classList.remove("hidden");
+
  }else{
+
   visitorImage.classList.add("hidden");
  }
 
@@ -568,82 +873,157 @@ async function openVisitor(code){
  const {error:visitError}=await db
   .from("connect_visits")
   .insert({
+
    link_id:link.id,
+
    device_type:device,
+
    browser_name:browser
   });
 
- if(visitError) console.error("Visit recording error:",visitError);
+ if(visitError){
+
+  console.error("Visit recording error:",visitError);
+ }
 }
 
+
+/* VOLUNTARY GPS SHARING */
+
 async function shareGPS(){
+
  if(!currentLink){
+
   alert("No active link.");
+
   return;
  }
 
  const msg=document.getElementById("gpsMessage");
 
+ const button=document.getElementById("gpsButton");
+
  if(!navigator.geolocation){
+
   msg.textContent="GPS is not supported by this browser.";
+
+  return;
+ }
+
+ if(!window.isSecureContext){
+
+  msg.textContent="Location sharing requires a secure HTTPS connection.";
+
   return;
  }
 
  msg.textContent="Waiting for your permission...";
 
+ button.disabled=true;
+
  navigator.geolocation.getCurrentPosition(async position=>{
-  const {latitude,longitude}=position.coords;
 
-  const {error}=await db
-   .from("connect_visits")
-   .insert({
-    link_id:currentLink.id,
-    device_type:"GPS shared voluntarily",
-    browser_name:"Visitor consented",
-    gps_latitude:latitude,
-    gps_longitude:longitude
-   });
+  try{
 
-  if(error){
-   console.error(error);
-   msg.textContent="Unable to save your location.";
-   return;
+   const latitude=position.coords.latitude;
+
+   const longitude=position.coords.longitude;
+
+   const {error}=await db
+    .from("connect_visits")
+    .insert({
+
+     link_id:currentLink.id,
+
+     device_type:"GPS shared voluntarily",
+
+     browser_name:"Visitor consented",
+
+     gps_latitude:latitude,
+
+     gps_longitude:longitude
+    });
+
+   if(error) throw error;
+
+   msg.textContent=
+    "Your location has been shared successfully. Thank you!";
+
+  }catch(error){
+
+   console.error("GPS saving error:",error);
+
+   msg.textContent=
+    "Unable to save your location. Please try again.";
   }
 
-  msg.textContent="Your location has been shared successfully.";
+  button.disabled=false;
 
  },error=>{
-  msg.textContent=error.code===1
-   ?"Location permission was denied."
-   :"Unable to retrieve your location.";
+
+  if(error.code===1){
+
+   msg.textContent="Location permission was denied.";
+
+  }else if(error.code===2){
+
+   msg.textContent="Your location is currently unavailable.";
+
+  }else if(error.code===3){
+
+   msg.textContent="Location request timed out. Please try again.";
+
+  }else{
+
+   msg.textContent="Unable to retrieve your location.";
+  }
+
+  button.disabled=false;
+
  },{
   enableHighAccuracy:true,
-  timeout:15000
+  timeout:15000,
+  maximumAge:0
  });
 }
 
+
+/* HTML SECURITY */
+
 function escapeHTML(value){
+
  return String(value??"").replace(/[&<>"']/g,char=>({
+
   "&":"&amp;",
   "<":"&lt;",
   ">":"&gt;",
   '"':"&quot;",
   "'":"&#39;"
+
  })[char]);
 }
 
+
+/* START */
+
 async function start(){
+
  const ready=await initialize();
 
+ if(!ready) return;
+
  const params=new URLSearchParams(location.search);
+
  const code=params.get("link");
 
  if(code){
+
   await openVisitor(code);
  }
 }
 
 start();
+
 </script>
 
 </body>
