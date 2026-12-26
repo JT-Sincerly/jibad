@@ -743,7 +743,18 @@ Save Profile Changes
 
 <div class="field">
 <label>Upload Music File</label>
-<input type="file" id="songFile" accept="audio/*" required>
+
+<input
+ type="file"
+ id="songFile"
+ accept=".mp3,.m4a,.wav,.aac,.flac,.ogg,.opus,.wma,.aiff,audio/mpeg,audio/mp4,audio/wav,audio/aac,audio/flac,audio/ogg"
+ required
+>
+
+<small>
+Supported formats: MP3, M4A, WAV, AAC, FLAC, OGG, OPUS, WMA and AIFF.
+Maximum file size: 50MB.
+</small>
 </div>
 
 <div class="field">
