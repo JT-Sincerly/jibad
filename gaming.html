@@ -14,7 +14,7 @@
 
 body {
     min-height: 100vh;
-    background: #080d18;
+    background: #ffffff;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -47,7 +47,7 @@ body {
     z-index: 10;
     box-shadow: 0 0 35px #35d49a55;
     transition: transform .4s, box-shadow .4s;
-    border: 4px solid #ffffff18;
+    border: 4px solid #ffffff;
 }
 
 .center:active {
@@ -64,14 +64,14 @@ body {
     width: 105px;
     height: 105px;
     border-radius: 22px;
-    background: #111c2d;
-    border: 1px solid #29394c;
+    background: #ffffff;
+    border: 1px solid #dce5e1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 9px;
-    color: white;
+    color: #111c2d;
     text-decoration: none;
     opacity: 0;
     transform: translate(0,0) scale(.1);
@@ -82,6 +82,7 @@ body {
         border-color .3s,
         background .3s;
     z-index: 5;
+    box-shadow: 0 5px 20px #00000012;
 }
 
 .item .icon {
@@ -97,7 +98,7 @@ body {
 
 .item:hover {
     border-color: #35d49a;
-    background: #172b35;
+    background: #f0fff9;
 }
 
 .scene.active .item {
@@ -185,7 +186,7 @@ body {
         J
     </div>
 
-    <a href="gaming.html" class="item">
+    <a href="games.html" class="item">
         <span class="icon">🎮</span>
         <span class="label">Games</span>
     </a>
@@ -205,7 +206,7 @@ body {
         <span class="label">Simulation</span>
     </a>
 
-    <a href="comedy.html" class="item">
+    <a href="music.html" class="item">
         <span class="icon">😂</span>
         <span class="label">Comedy & Entertainment</span>
     </a>
