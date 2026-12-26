@@ -6,8 +6,6 @@
 <title>JIBAD Wallet</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
-<script src="jibad-wallet.js"></script>
 
 <style>
 * {
@@ -210,7 +208,6 @@ body {
     justify-content: center;
     font-size: 23px;
     flex-shrink: 0;
-    transition: transform .3s ease;
 }
 
 .option:active .option-icon {
@@ -244,8 +241,6 @@ body {
     border-left: none;
 }
 
-/* TRANSACTIONS */
-
 .transactions-card {
     background: #F5FBF7;
     border: 2px solid #D9EADF;
@@ -268,12 +263,6 @@ body {
     border-radius: 12px;
     font-weight: bold;
     margin-bottom: 15px;
-    transition: background .2s ease, transform .2s ease;
-}
-
-.view-all-transactions:active {
-    background: #005C35;
-    transform: scale(.98);
 }
 
 .transaction {
@@ -323,8 +312,6 @@ body {
     font-size: 11px;
     cursor: pointer;
 }
-
-/* RECEIPT MODAL */
 
 .receipt-overlay {
     position: fixed;
@@ -465,8 +452,6 @@ body {
     color: #405A49;
 }
 
-/* SWAP / BRIDGE */
-
 .swap-card {
     background: #F5FBF7;
     border: 2px solid #D9EADF;
@@ -488,18 +473,7 @@ body {
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: transform .2s ease, filter .2s ease;
 }
-
-.swap-button:hover {
-    filter: brightness(1.08);
-}
-
-.swap-button:active {
-    transform: scale(.98);
-}
-
-/* CONVERTER */
 
 .converter {
     background: #F5FBF7;
@@ -720,32 +694,6 @@ body {
     </button>
 </section>
 
-<!-- SHARED JIBAD ON-CHAIN WALLET -->
-
-<section class="transactions-card" id="cryptoWalletCard">
-    <h3>JIBAD On-Chain Wallet</h3>
-
-    <div style="font-size:13px;color:#829589;margin-bottom:12px">
-        Your shared multi-chain wallet
-    </div>
-
-    <div id="cryptoWalletStatus" style="font-weight:bold;margin-bottom:12px">
-        Waiting for wallet unlock...
-    </div>
-
-    <div id="cryptoWalletAddress" style="font-size:12px;overflow-wrap:anywhere;margin-bottom:15px">
-        Wallet address will appear here.
-    </div>
-
-    <button class="refresh-button" style="background:#07884C" onclick="copyCryptoAddress()">
-        Copy Wallet Address
-    </button>
-
-    <button class="refresh-button" style="background:#24583A" onclick="lockCryptoWallet()">
-        Lock Wallet
-    </button>
-</section>
-
 <section class="wallet-card" id="sendCard">
     <div class="hero" onclick="toggleCard('sendCard')">
         <div class="hero-icon">➤</div>
@@ -884,8 +832,6 @@ body {
 </div>
 
 </main>
-
-<!-- RECEIPT WINDOW -->
 
 <div class="receipt-overlay" id="receiptOverlay">
     <div class="receipt" id="receiptContent">
@@ -1182,7 +1128,6 @@ function escapeHTML(value) {
 // VIEW RECEIPT
 
 function viewReceipt(transactionId) {
-
     const transactions = window.jibadTransactions || [];
 
     const transaction = transactions.find(
@@ -1256,7 +1201,6 @@ function closeReceipt() {
 // DOWNLOAD RECEIPT
 
 function downloadReceipt() {
-
     if (!selectedTransaction) {
         alert("No receipt selected.");
         return;
@@ -1268,7 +1212,6 @@ function downloadReceipt() {
 // SHARE RECEIPT
 
 async function shareReceipt() {
-
     if (!selectedTransaction) {
         alert("No receipt selected.");
         return;
@@ -1338,8 +1281,6 @@ let currentExchangeRate = null;
 let currentRateSource = "";
 let currentRateIsManual = false;
 let rateLoading = false;
-
-const supportedCurrencies = ["NGN", "USD", "GBP", "GHS", "CNY"];
 
 // UPDATE CURRENCY LABELS
 
@@ -1521,61 +1462,6 @@ db.auth.onAuthStateChange((event, session) => {
         window.location.href = "auth.html";
     }
 });
-
-// JIBAD SHARED CRYPTO WALLET
-
-let jibadCryptoAddress = "";
-
-function displayCryptoWallet(wallet) {
-    if (!wallet || !wallet.address) return;
-
-    jibadCryptoAddress = wallet.address;
-
-    const status = document.getElementById("cryptoWalletStatus");
-    const address = document.getElementById("cryptoWalletAddress");
-
-    status.textContent = "● Wallet Connected";
-    status.style.color = "#07884C";
-
-    address.textContent = wallet.address;
-}
-
-window.onJibadWalletReady = function(wallet) {
-    displayCryptoWallet(wallet);
-};
-
-document.addEventListener("jibadWalletReady", function(event) {
-    if (event.detail && event.detail.address) {
-        displayCryptoWallet(event.detail);
-    }
-});
-
-if (window.JIBAD_WALLET) {
-    displayCryptoWallet(window.JIBAD_WALLET);
-}
-
-async function copyCryptoAddress() {
-    if (!jibadCryptoAddress) {
-        alert("Please unlock your JIBAD wallet first.");
-        return;
-    }
-
-    try {
-        await navigator.clipboard.writeText(jibadCryptoAddress);
-        alert("Wallet address copied!");
-    } catch (error) {
-        console.error("Copy address error:", error);
-        alert("Unable to copy wallet address. Please copy it manually.");
-    }
-}
-
-function lockCryptoWallet() {
-    if (window.JIBAD_WALLET) {
-        window.JIBAD_WALLET.lock();
-    } else {
-        alert("Your wallet is already locked.");
-    }
-}
 
 // INITIAL LOAD
 
