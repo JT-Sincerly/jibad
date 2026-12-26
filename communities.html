@@ -9,100 +9,41 @@
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#080d18;
- color:#f8fafc;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px;
- border-bottom:1px solid #1e293b;
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
+body{margin:0;background:#080d18;color:#f8fafc;font-family:Arial,sans-serif}
+header{padding:20px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo{font-size:23px;font-weight:bold}
 .logo span{color:#35d49a}
 .container{max-width:1100px;margin:auto;padding:22px}
 .subtitle{color:#94a3b8;line-height:1.6}
-h2{margin-top:30px}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:16px;
-}
-.card{
- background:#111c2e;
- border:1px solid #26364c;
- border-radius:17px;
- padding:20px;
-}
-.category{
- font-size:38px;
- margin-bottom:12px;
-}
-button{
- background:#35d49a;
- color:#06140f;
- border:0;
- padding:13px 17px;
- border-radius:9px;
- font-weight:bold;
- cursor:pointer;
-}
-button.secondary{
- background:#26364c;
- color:white;
-}
-input,select,textarea{
- width:100%;
- padding:13px;
- background:#080d18;
- border:1px solid #334155;
- border-radius:9px;
- color:white;
- margin:8px 0 15px;
-}
+h2{margin-top:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#111c2e;border:1px solid #26364c;border-radius:17px;padding:20px}
+.category{font-size:38px;margin-bottom:12px}
+button{background:#35d49a;color:#06140f;border:0;padding:13px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#26364c;color:white}
+input,select,textarea{width:100%;padding:13px;background:#080d18;border:1px solid #334155;border-radius:9px;color:white;margin:8px 0 15px}
 label{font-size:13px;color:#cbd5e1}
 .section{margin-top:35px}
-.hidden{display:none}
-.link-item{
- background:#111c2e;
- padding:16px;
- border-radius:12px;
- margin-bottom:12px;
- border:1px solid #26364c;
-}
+.hidden{display:none!important}
+.link-item{background:#111c2e;padding:16px;border-radius:12px;margin-bottom:12px;border:1px solid #26364c}
 .link-item small{color:#94a3b8}
-.badge{
- background:#123b30;
- color:#35d49a;
- padding:5px 9px;
- border-radius:20px;
- font-size:11px;
-}
-.stat{
- font-size:28px;
- color:#35d49a;
- font-weight:bold;
-}
-.notice{
- background:#17263a;
- border-left:3px solid #35d49a;
- padding:13px;
- border-radius:8px;
- color:#cbd5e1;
- font-size:13px;
- line-height:1.6;
-}
-#message{margin:12px 0;color:#35d49a}
-footer{
- text-align:center;
- padding:30px;
- color:#64748b;
-}
+.badge{background:#123b30;color:#35d49a;padding:5px 9px;border-radius:20px;font-size:11px}
+.stat{font-size:28px;color:#35d49a;font-weight:bold}
+.notice{background:#17263a;border-left:3px solid #35d49a;padding:13px;border-radius:8px;color:#cbd5e1;font-size:13px;line-height:1.6}
+#message{margin:12px 0;color:#35d49a;overflow-wrap:anywhere}
+footer{text-align:center;padding:30px;color:#64748b}
 a{color:#35d49a}
+.preview{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0}
+.link-image{width:100%;height:170px;object-fit:cover;border-radius:10px;margin:10px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:13px;color:#35d49a;margin:8px 0}
+.error{color:#fb7185!important}
+@media(max-width:500px){
+ header{padding:15px}
+ .container{padding:15px}
+ .logo{font-size:19px}
+}
 </style>
 </head>
 
@@ -145,8 +86,9 @@ a{color:#35d49a}
 
  <div class="card">
   <form id="createForm">
+
    <label>Link name</label>
-   <input id="linkName" placeholder="e.g. My Gifting Page" required>
+   <input id="linkName" placeholder="e.g. My Gifting Page" required maxlength="100">
 
    <div id="businessFields" class="hidden">
     <label>Service category</label>
@@ -168,14 +110,20 @@ a{color:#35d49a}
    <label>Page description</label>
    <textarea id="linkDescription" placeholder="Write a short description"></textarea>
 
+   <label>Attach an image</label>
+   <input type="file" id="linkImage" accept="image/*">
+
+   <img id="imagePreview" class="preview hidden" alt="Image preview">
+
    <div class="notice">
     Visitors will be informed that visit analytics are collected.
     Precise location sharing is optional and requires permission.
    </div>
 
    <br>
-   <button type="submit">Create My Link</button>
+   <button type="submit" id="createButton">Create My Link</button>
   </form>
+
   <div id="message"></div>
  </div>
 </section>
@@ -203,6 +151,7 @@ a{color:#35d49a}
 
 <section id="visitorPage" class="section hidden">
  <div class="card">
+  <img id="visitorImage" class="preview hidden" alt="Shared image">
   <h2 id="visitorTitle">Welcome</h2>
   <p id="visitorDescription" class="subtitle"></p>
   <p id="visitorCategory" class="badge"></p>
@@ -217,7 +166,7 @@ a{color:#35d49a}
    You can voluntarily share your GPS location with the link creator.
   </p>
   <button onclick="shareGPS()">Share My Location</button>
-  <div id="gpsMessage"></div>
+  <div id="gpsMessage" class="status"></div>
  </div>
 </section>
 
@@ -226,8 +175,12 @@ a{color:#35d49a}
 <footer>JIBAD CONNECT · Part of the JIBAD Ecosystem</footer>
 
 <script>
-const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_KEY = "YOUR-SUPABASE-PUBLISHABLE-KEY";
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = "https://neqsgepqbgbmznxwbvlo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
+/* STORAGE BUCKET */
+const STORAGE_BUCKET = "jibad-connect";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -236,27 +189,39 @@ let selectedType = "gifting";
 let currentLink = null;
 
 async function initialize(){
- const {data,error} = await db.auth.getSession();
+ try{
+  const {data,error} = await db.auth.getSession();
 
- if(error){
-  console.error(error);
-  return;
- }
+  if(error) throw error;
 
- currentUser = data.session?.user || null;
+  currentUser = data.session?.user || null;
 
- if(!currentUser){
-  const {data:authData,error:authError} =
-   await db.auth.signInAnonymously();
+  if(!currentUser){
+   const {data:authData,error:authError} =
+    await db.auth.signInAnonymously();
 
-  if(authError){
-   console.error(authError);
-   alert("Please enable anonymous authentication in Supabase.");
-   return;
+   if(authError) throw authError;
+
+   currentUser = authData.user;
   }
 
-  currentUser = authData.user;
+  if(!currentUser) throw new Error("No authenticated user was returned.");
+
+  console.log("JIBAD Connect authentication successful.");
+
+  return true;
+
+ }catch(error){
+  console.error("Authentication error:",error);
+  showMessage("Authentication failed: "+error.message,true);
+  return false;
  }
+}
+
+function showMessage(message,isError=false){
+ const box=document.getElementById("message");
+ box.textContent=message;
+ box.classList.toggle("error",isError);
 }
 
 function hideSections(){
@@ -271,67 +236,145 @@ function goHome(){
 }
 
 function openCreator(type){
- selectedType = type;
+ selectedType=type;
  hideSections();
 
  document.getElementById("creator").classList.remove("hidden");
- document.getElementById("creatorTitle").textContent =
-  type === "gifting" ? "Create Gifting Link" : "Create Business Link";
+
+ document.getElementById("creatorTitle").textContent=
+  type==="gifting"?"Create Gifting Link":"Create Business Link";
 
  document.getElementById("businessFields").classList.toggle(
-  "hidden",type !== "business"
+  "hidden",type!=="business"
  );
+
+ document.getElementById("message").textContent="";
+}
+
+document.getElementById("linkImage").addEventListener("change",function(){
+ const file=this.files[0];
+ const preview=document.getElementById("imagePreview");
+
+ if(!file){
+  preview.classList.add("hidden");
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  this.value="";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  alert("Image must be 5MB or smaller.");
+  this.value="";
+  return;
+ }
+
+ preview.src=URL.createObjectURL(file);
+ preview.classList.remove("hidden");
+});
+
+async function uploadImage(file){
+ if(!file) return null;
+
+ const extension=file.name.split(".").pop().toLowerCase();
+ const safeExtension=/^[a-z0-9]+$/.test(extension)?extension:"jpg";
+ const path=currentUser.id+"/"+crypto.randomUUID()+"."+safeExtension;
+
+ const {error}=await db.storage
+  .from(STORAGE_BUCKET)
+  .upload(path,file,{
+   cacheControl:"3600",
+   upsert:false,
+   contentType:file.type
+  });
+
+ if(error) throw error;
+
+ const {data}=db.storage
+  .from(STORAGE_BUCKET)
+  .getPublicUrl(path);
+
+ return data.publicUrl;
 }
 
 document.getElementById("createForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- if(!currentUser){
-  alert("Authentication is not ready. Refresh and try again.");
-  return;
+ const button=document.getElementById("createButton");
+ button.disabled=true;
+
+ try{
+  if(!currentUser){
+   const ready=await initialize();
+   if(!ready) return;
+  }
+
+  const name=document.getElementById("linkName").value.trim();
+  const description=document.getElementById("linkDescription").value.trim();
+  const file=document.getElementById("linkImage").files[0];
+
+  showMessage("Preparing your link...");
+
+  let imageUrl=null;
+
+  if(file){
+   showMessage("Uploading image...");
+   imageUrl=await uploadImage(file);
+  }
+
+  const payload={
+   owner_id:currentUser.id,
+   link_name:name,
+   link_type:selectedType,
+   description:description,
+   service_category:selectedType==="business"
+    ?document.getElementById("serviceCategory").value:null,
+   business_description:selectedType==="business"
+    ?document.getElementById("businessDescription").value.trim():null,
+   image_url:imageUrl,
+   link_code:crypto.randomUUID().replaceAll("-","").slice(0,12),
+   is_active:true
+  };
+
+  showMessage("Saving your link...");
+
+  const {data,error}=await db
+   .from("connect_links")
+   .insert(payload)
+   .select()
+   .single();
+
+  if(error) throw error;
+
+  const url=location.origin+location.pathname+
+   "?link="+encodeURIComponent(data.link_code);
+
+  currentLink=data;
+
+  const message=document.getElementById("message");
+  message.classList.remove("error");
+
+  message.innerHTML="Your link has been created!<br><br>"+
+   "<a href='"+escapeHTML(url)+"' target='_blank'>"+
+   escapeHTML(url)+"</a><br><br>";
+
+  const copyButton=document.createElement("button");
+  copyButton.textContent="Copy Link";
+  copyButton.onclick=()=>copyLink(url);
+  message.appendChild(copyButton);
+
+  document.getElementById("createForm").reset();
+  document.getElementById("imagePreview").classList.add("hidden");
+
+ }catch(error){
+  console.error("Create link error:",error);
+  showMessage("Unable to create link: "+error.message,true);
+ }finally{
+  button.disabled=false;
  }
-
- const name = document.getElementById("linkName").value.trim();
- const description = document.getElementById("linkDescription").value.trim();
-
- const payload = {
-  owner_id:currentUser.id,
-  link_name:name,
-  link_type:selectedType,
-  description:description,
-  service_category:selectedType === "business"
-   ? document.getElementById("serviceCategory").value : null,
-  business_description:selectedType === "business"
-   ? document.getElementById("businessDescription").value.trim() : null,
-  link_code:crypto.randomUUID().replaceAll("-","").slice(0,12),
-  is_active:true
- };
-
- const message = document.getElementById("message");
- message.textContent = "Creating your link...";
-
- const {data,error} = await db
-  .from("connect_links")
-  .insert(payload)
-  .select()
-  .single();
-
- if(error){
-  console.error(error);
-  message.textContent = "Error: " + error.message;
-  return;
- }
-
- const url = location.origin + location.pathname +
-  "?link=" + encodeURIComponent(data.link_code);
-
- message.innerHTML =
-  "Your link is ready!<br><br>" +
-  "<a href='" + escapeHTML(url) + "' target='_blank'>" +
-  escapeHTML(url) + "</a><br><br>" +
-  "<button onclick='copyLink(" + JSON.stringify(url) + ")'>Copy Link</button>";
-
- currentLink = data;
 });
 
 async function copyLink(url){
@@ -347,78 +390,126 @@ async function showDashboard(){
  hideSections();
  document.getElementById("dashboard").classList.remove("hidden");
 
- if(!currentUser) return;
+ if(!currentUser){
+  const ready=await initialize();
+  if(!ready){
+   document.getElementById("linkHistory").textContent=
+    "Authentication failed. Please refresh and try again.";
+   return;
+  }
+ }
 
- const box = document.getElementById("linkHistory");
- box.innerHTML = "<p class='subtitle'>Loading...</p>";
+ const box=document.getElementById("linkHistory");
+ box.textContent="Loading...";
 
- const {data:links,error} = await db
+ const {data:links,error}=await db
   .from("connect_links")
   .select("*")
   .eq("owner_id",currentUser.id)
   .order("created_at",{ascending:false});
 
  if(error){
-  box.textContent = "Unable to load links: " + error.message;
+  console.error(error);
+  box.textContent="Unable to load links: "+error.message;
   return;
  }
 
- let totalVisits = 0;
- (links || []).forEach(link=>{
-  totalVisits += Number(link.visit_count || 0);
+ let totalVisits=0;
+
+ (links||[]).forEach(link=>{
+  totalVisits+=Number(link.visit_count||0);
  });
 
- document.getElementById("totalLinks").textContent = (links || []).length;
- document.getElementById("totalVisits").textContent = totalVisits;
+ document.getElementById("totalLinks").textContent=(links||[]).length;
+ document.getElementById("totalVisits").textContent=totalVisits;
 
- if(!links || !links.length){
-  box.innerHTML = "<p class='subtitle'>You have not created any links yet.</p>";
+ if(!links||!links.length){
+  box.innerHTML="<p class='subtitle'>You have not created any links yet.</p>";
   return;
  }
 
- box.innerHTML = links.map(link=>{
-  const url = location.origin + location.pathname +
-   "?link=" + encodeURIComponent(link.link_code);
+ box.innerHTML="";
 
-  return `
-   <div class="link-item">
-    <span class="badge">${escapeHTML(link.link_type)}</span>
-    <h3>${escapeHTML(link.link_name)}</h3>
-    <small>Visits: ${Number(link.visit_count || 0)}</small><br><br>
-    <small>Created: ${new Date(link.created_at).toLocaleString()}</small>
-    <p><a href="${escapeHTML(url)}" target="_blank">Open link</a></p>
-    <button class="secondary" onclick='copyLink(${JSON.stringify(url)})'>Copy</button>
-    <button onclick="viewHistory('${escapeHTML(link.id)}')">Visit History</button>
-   </div>
-  `;
- }).join("");
+ links.forEach(link=>{
+  const url=location.origin+location.pathname+
+   "?link="+encodeURIComponent(link.link_code);
+
+  const item=document.createElement("div");
+  item.className="link-item";
+
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=link.link_type;
+
+  const title=document.createElement("h3");
+  title.textContent=link.link_name;
+
+  const visits=document.createElement("small");
+  visits.textContent="Visits: "+Number(link.visit_count||0);
+
+  const date=document.createElement("p");
+  date.innerHTML="<small>Created: "+
+   escapeHTML(new Date(link.created_at).toLocaleString())+"</small>";
+
+  item.append(badge,title);
+
+  if(link.image_url){
+   const img=document.createElement("img");
+   img.src=link.image_url;
+   img.className="link-image";
+   img.alt="Link image";
+   item.appendChild(img);
+  }
+
+  item.append(visits,date);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const open=document.createElement("a");
+  open.href=url;
+  open.target="_blank";
+  open.textContent="Open Link";
+
+  const copy=document.createElement("button");
+  copy.className="secondary";
+  copy.textContent="Copy Link";
+  copy.onclick=()=>copyLink(url);
+
+  const history=document.createElement("button");
+  history.textContent="Visit History";
+  history.onclick=()=>viewHistory(link.id);
+
+  actions.append(open,copy,history);
+  item.appendChild(actions);
+  box.appendChild(item);
+ });
 }
 
 async function viewHistory(linkId){
- const {data,error} = await db
+ const {data,error}=await db
   .from("connect_visits")
   .select("id,created_at,device_type,browser_name,location_label,gps_latitude,gps_longitude")
   .eq("link_id",linkId)
   .order("created_at",{ascending:false});
 
  if(error){
-  alert("Unable to load history: " + error.message);
+  alert("Unable to load history: "+error.message);
   return;
  }
 
- let output = "VISIT HISTORY\n\n";
+ let output="VISIT HISTORY\n\n";
 
- (data || []).forEach((visit,index)=>{
-  output +=
-   (index+1) + ". " +
-   new Date(visit.created_at).toLocaleString() +
-   "\nDevice: " + (visit.device_type || "Unknown") +
-   "\nBrowser: " + (visit.browser_name || "Unknown") +
-   "\nLocation: " + (visit.location_label || "Not shared") +
-   "\nGPS: " +
-   (visit.gps_latitude != null
-    ? visit.gps_latitude + ", " + visit.gps_longitude
-    : "Not shared") +
+ (data||[]).forEach((visit,index)=>{
+  output+=(index+1)+". "+
+   new Date(visit.created_at).toLocaleString()+
+   "\nDevice: "+(visit.device_type||"Unknown")+
+   "\nBrowser: "+(visit.browser_name||"Unknown")+
+   "\nLocation: "+(visit.location_label||"Not shared")+
+   "\nGPS: "+
+   (visit.gps_latitude!=null
+    ?visit.gps_latitude+", "+visit.gps_longitude
+    :"Not shared")+
    "\n\n";
  });
 
@@ -426,49 +517,55 @@ async function viewHistory(linkId){
 }
 
 async function openVisitor(code){
- const {data:link,error} = await db
+ const {data:link,error}=await db
   .from("connect_links")
   .select("*")
   .eq("link_code",code)
   .eq("is_active",true)
   .maybeSingle();
 
- if(error || !link){
-  document.getElementById("visitorTitle").textContent = "Link unavailable";
-  document.getElementById("visitorDescription").textContent =
-   "This link may have expired or been disabled.";
+ if(error||!link){
   hideSections();
   document.getElementById("visitorPage").classList.remove("hidden");
+  document.getElementById("visitorTitle").textContent="Link unavailable";
+  document.getElementById("visitorDescription").textContent=
+   "This link may have expired or been disabled.";
   return;
  }
 
- currentLink = link;
+ currentLink=link;
 
  hideSections();
  document.getElementById("visitorPage").classList.remove("hidden");
 
- document.getElementById("visitorTitle").textContent = link.link_name;
- document.getElementById("visitorDescription").textContent =
-  link.description || "";
+ document.getElementById("visitorTitle").textContent=link.link_name;
+ document.getElementById("visitorDescription").textContent=link.description||"";
 
- document.getElementById("visitorCategory").textContent =
-  link.link_type === "business"
-   ? link.service_category || "Business Services"
-   : "Gifting";
+ document.getElementById("visitorCategory").textContent=
+  link.link_type==="business"
+   ?link.service_category||"Business Services"
+   :"Gifting";
 
- // Record a visit without secretly collecting GPS.
- const ua = navigator.userAgent;
+ const visitorImage=document.getElementById("visitorImage");
 
- const device =
-  /iPhone|Android|iPad/i.test(ua) ? "Mobile" : "Desktop";
+ if(link.image_url){
+  visitorImage.src=link.image_url;
+  visitorImage.classList.remove("hidden");
+ }else{
+  visitorImage.classList.add("hidden");
+ }
 
- const browser =
-  /Edg/i.test(ua) ? "Edge" :
-  /Chrome/i.test(ua) ? "Chrome" :
-  /Safari/i.test(ua) ? "Safari" :
-  /Firefox/i.test(ua) ? "Firefox" : "Other";
+ const ua=navigator.userAgent;
 
- const {error:visitError} = await db
+ const device=/iPhone|Android|iPad/i.test(ua)?"Mobile":"Desktop";
+
+ const browser=
+  /Edg/i.test(ua)?"Edge":
+  /Chrome/i.test(ua)?"Chrome":
+  /Safari/i.test(ua)?"Safari":
+  /Firefox/i.test(ua)?"Firefox":"Other";
+
+ const {error:visitError}=await db
   .from("connect_visits")
   .insert({
    link_id:link.id,
@@ -476,7 +573,7 @@ async function openVisitor(code){
    browser_name:browser
   });
 
- if(visitError) console.error(visitError);
+ if(visitError) console.error("Visit recording error:",visitError);
 }
 
 async function shareGPS(){
@@ -485,40 +582,40 @@ async function shareGPS(){
   return;
  }
 
- const msg = document.getElementById("gpsMessage");
+ const msg=document.getElementById("gpsMessage");
 
  if(!navigator.geolocation){
-  msg.textContent = "GPS is not supported by this browser.";
+  msg.textContent="GPS is not supported by this browser.";
   return;
  }
 
- msg.textContent = "Waiting for your permission...";
+ msg.textContent="Waiting for your permission...";
 
  navigator.geolocation.getCurrentPosition(async position=>{
-  const {latitude,longitude} = position.coords;
+  const {latitude,longitude}=position.coords;
 
-  const {error} = await db
+  const {error}=await db
    .from("connect_visits")
    .insert({
     link_id:currentLink.id,
     device_type:"GPS shared voluntarily",
-    browser_name:navigator.userAgent,
+    browser_name:"Visitor consented",
     gps_latitude:latitude,
     gps_longitude:longitude
    });
 
   if(error){
    console.error(error);
-   msg.textContent = "Unable to save your location.";
+   msg.textContent="Unable to save your location.";
    return;
   }
 
-  msg.textContent = "Your location has been shared successfully.";
+  msg.textContent="Your location has been shared successfully.";
+
  },error=>{
-  msg.textContent =
-   error.code === 1
-    ? "Location permission was denied."
-    : "Unable to retrieve your location.";
+  msg.textContent=error.code===1
+   ?"Location permission was denied."
+   :"Unable to retrieve your location.";
  },{
   enableHighAccuracy:true,
   timeout:15000
@@ -526,7 +623,7 @@ async function shareGPS(){
 }
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
+ return String(value??"").replace(/[&<>"']/g,char=>({
   "&":"&amp;",
   "<":"&lt;",
   ">":"&gt;",
@@ -536,10 +633,10 @@ function escapeHTML(value){
 }
 
 async function start(){
- await initialize();
+ const ready=await initialize();
 
- const params = new URLSearchParams(location.search);
- const code = params.get("link");
+ const params=new URLSearchParams(location.search);
+ const code=params.get("link");
 
  if(code){
   await openVisitor(code);
