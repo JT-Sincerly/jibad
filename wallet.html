@@ -6,6 +6,8 @@
 <title>JIBAD Wallet</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
+<script src="jibad-wallet.js"></script>
 
 <style>
 * {
@@ -718,6 +720,32 @@ body {
     </button>
 </section>
 
+<!-- SHARED JIBAD ON-CHAIN WALLET -->
+
+<section class="transactions-card" id="cryptoWalletCard">
+    <h3>JIBAD On-Chain Wallet</h3>
+
+    <div style="font-size:13px;color:#829589;margin-bottom:12px">
+        Your shared multi-chain wallet
+    </div>
+
+    <div id="cryptoWalletStatus" style="font-weight:bold;margin-bottom:12px">
+        Waiting for wallet unlock...
+    </div>
+
+    <div id="cryptoWalletAddress" style="font-size:12px;overflow-wrap:anywhere;margin-bottom:15px">
+        Wallet address will appear here.
+    </div>
+
+    <button class="refresh-button" style="background:#07884C" onclick="copyCryptoAddress()">
+        Copy Wallet Address
+    </button>
+
+    <button class="refresh-button" style="background:#24583A" onclick="lockCryptoWallet()">
+        Lock Wallet
+    </button>
+</section>
+
 <section class="wallet-card" id="sendCard">
     <div class="hero" onclick="toggleCard('sendCard')">
         <div class="hero-icon">➤</div>
@@ -730,7 +758,7 @@ body {
             Send internally
         </a>
 
-        <a href="send-Onchain.html" class="option">
+        <a href="send-onchain.html" class="option">
             <div class="option-icon">🔗</div>
             Send on-chain
         </a>
@@ -802,7 +830,6 @@ body {
     </div>
 </section>
 
-<!-- UPDATED SWAP / BRIDGE BUTTON -->
 <section class="swap-card">
     <a href="swap.html" class="swap-button">
         ⇄ Swap / Bridge
@@ -1494,6 +1521,61 @@ db.auth.onAuthStateChange((event, session) => {
         window.location.href = "auth.html";
     }
 });
+
+// JIBAD SHARED CRYPTO WALLET
+
+let jibadCryptoAddress = "";
+
+function displayCryptoWallet(wallet) {
+    if (!wallet || !wallet.address) return;
+
+    jibadCryptoAddress = wallet.address;
+
+    const status = document.getElementById("cryptoWalletStatus");
+    const address = document.getElementById("cryptoWalletAddress");
+
+    status.textContent = "● Wallet Connected";
+    status.style.color = "#07884C";
+
+    address.textContent = wallet.address;
+}
+
+window.onJibadWalletReady = function(wallet) {
+    displayCryptoWallet(wallet);
+};
+
+document.addEventListener("jibadWalletReady", function(event) {
+    if (event.detail && event.detail.address) {
+        displayCryptoWallet(event.detail);
+    }
+});
+
+if (window.JIBAD_WALLET) {
+    displayCryptoWallet(window.JIBAD_WALLET);
+}
+
+async function copyCryptoAddress() {
+    if (!jibadCryptoAddress) {
+        alert("Please unlock your JIBAD wallet first.");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(jibadCryptoAddress);
+        alert("Wallet address copied!");
+    } catch (error) {
+        console.error("Copy address error:", error);
+        alert("Unable to copy wallet address. Please copy it manually.");
+    }
+}
+
+function lockCryptoWallet() {
+    if (window.JIBAD_WALLET) {
+        window.JIBAD_WALLET.lock();
+    } else {
+        alert("Your wallet is already locked.");
+    }
+}
 
 // INITIAL LOAD
 
