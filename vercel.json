@@ -1,17 +1,17 @@
 {
-“trailingSlash”: false,
-“rewrites”: [
-{
-“source”: “/api/chains”,
-“destination”: “/api/blockchain?route=chains”
-},
-{
-“source”: “/api/chain-health”,
-“destination”: “/api/blockchain?route=chain-health”
-},
-{
-“source”: “/api/quote”,
-“destination”: “/api/blockchain?route=quote”
-}
-]
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/chains",
+      "destination": "/api/blockchain?route=chains"
+    },
+    {
+      "source": "/api/chain-health",
+      "destination": "/api/blockchain?route=chain-health"
+    },
+    {
+      "source": "/api/quote",
+      "destination": "/api/blockchain?route=quote"
+    }
+  ]
 }
