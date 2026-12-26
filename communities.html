@@ -143,7 +143,6 @@ a{color:#35d49a}
  </div>
 </section>
 
-
 <section id="creator" class="section hidden">
 
  <button class="secondary" onclick="goHome()">← Back</button>
@@ -201,7 +200,6 @@ a{color:#35d49a}
  </div>
 </section>
 
-
 <section id="dashboard" class="section hidden">
 
  <button class="secondary" onclick="goHome()">← Home</button>
@@ -230,7 +228,6 @@ a{color:#35d49a}
 
 </section>
 
-
 <section id="visitorPage" class="section hidden">
 
  <div class="card">
@@ -252,8 +249,8 @@ a{color:#35d49a}
 
   <p class="subtitle">
    You can voluntarily share your GPS location with the link creator.
-   If you agree, your coordinates will also be sent to OpenStreetMap
-   to identify a readable address.
+   If you agree, your coordinates will be sent to BigDataCloud
+   to identify a readable address and saved with your visit.
   </p>
 
   <button id="gpsButton" onclick="shareGPS()">Share My Location</button>
@@ -261,10 +258,8 @@ a{color:#35d49a}
   <div id="gpsMessage" class="status"></div>
 
   <div class="attribution">
-   Address information provided by
-   <a href="https://www.openstreetmap.org/copyright"
-      target="_blank"
-      rel="noopener noreferrer">OpenStreetMap contributors</a>.
+   Address lookup provided by
+   <a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener noreferrer">BigDataCloud</a>.
   </div>
 
  </div>
@@ -272,7 +267,6 @@ a{color:#35d49a}
 </section>
 
 </div>
-
 
 <!-- VISIT HISTORY MODAL -->
 
@@ -300,9 +294,7 @@ a{color:#35d49a}
 
 </div>
 
-
 <footer>JIBAD CONNECT · Part of the JIBAD Ecosystem</footer>
-
 
 <script>
 
@@ -320,9 +312,7 @@ const db = window.supabase.createClient(
 );
 
 let currentUser = null;
-
 let selectedType = "gifting";
-
 let currentLink = null;
 
 
@@ -349,7 +339,6 @@ async function initialize(){
   }
 
   if(!currentUser){
-
    throw new Error("No authenticated user was returned.");
   }
 
@@ -526,11 +515,8 @@ document.getElementById("createForm").addEventListener("submit",async e=>{
   const payload={
 
    owner_id:currentUser.id,
-
    link_name:name,
-
    link_type:selectedType,
-
    description:description,
 
    service_category:selectedType==="business"
@@ -654,9 +640,7 @@ async function showDashboard(){
  let totalVisits=0;
 
  (links||[]).forEach(link=>{
-
   totalVisits+=Number(link.visit_count||0);
-
  });
 
  document.getElementById("totalLinks").textContent=(links||[]).length;
@@ -724,25 +708,19 @@ async function showDashboard(){
   const open=document.createElement("a");
 
   open.href=url;
-
   open.target="_blank";
-
   open.rel="noopener";
-
   open.textContent="Open Link";
 
   const copy=document.createElement("button");
 
   copy.className="secondary";
-
   copy.textContent="Copy Link";
-
   copy.onclick=()=>copyLink(url);
 
   const history=document.createElement("button");
 
   history.textContent="Visit History";
-
   history.onclick=()=>viewHistory(link.id);
 
   actions.append(open,copy,history);
@@ -942,32 +920,27 @@ async function openVisitor(code){
   .insert({
 
    link_id:link.id,
-
    device_type:device,
-
    browser_name:browser
   });
 
  if(visitError){
-
   console.error("Visit recording error:",visitError);
  }
 }
 
 
-/* OPENSTREETMAP REVERSE GEOCODING */
+/* BIGDATACLOUD REVERSE GEOCODING */
 
 async function getReadableAddress(latitude,longitude){
 
  try{
 
   const url=
-   "https://nominatim.openstreetmap.org/reverse"+
-   "?format=jsonv2"+
-   "&lat="+encodeURIComponent(latitude)+
-   "&lon="+encodeURIComponent(longitude)+
-   "&zoom=18"+
-   "&addressdetails=1";
+   "https://api.bigdatacloud.net/data/reverse-geocode-client"+
+   "?latitude="+encodeURIComponent(latitude)+
+   "&longitude="+encodeURIComponent(longitude)+
+   "&localityLanguage=en";
 
   const response=await fetch(url,{
    method:"GET",
@@ -977,97 +950,33 @@ async function getReadableAddress(latitude,longitude){
   });
 
   if(!response.ok){
-
-   throw new Error("Address lookup service unavailable.");
+   throw new Error("Address lookup service returned an error: "+response.status);
   }
 
   const data=await response.json();
 
-  if(!data||!data.address){
-
-   throw new Error("No readable address was returned.");
+  if(!data){
+   throw new Error("No address information returned.");
   }
 
-  const address=data.address;
+  const parts=[
+   data.locality,
+   data.city,
+   data.principalSubdivision,
+   data.countryName
+  ].filter(Boolean);
 
-  const country=address.country||"";
+  const uniqueParts=[...new Set(parts)];
 
-  const state=address.state||address.region||"";
-
-  const city=
-   address.city||
-   address.town||
-   address.village||
-   address.municipality||
-   address.county||
-   "";
-
-  const area=
-   address.suburb||
-   address.neighbourhood||
-   address.quarter||
-   address.residential||
-   "";
-
-  const street=
-   address.road||
-   address.pedestrian||
-   address.footway||
-   address.street||
-   "";
-
-  const house=address.house_number||"";
-
-  const postcode=address.postcode||"";
-
-  const parts=[];
-
-  if(house&&street){
-
-   parts.push(house+" "+street);
-
-  }else if(street){
-
-   parts.push(street);
+  if(uniqueParts.length===0){
+   return null;
   }
 
-  if(area&&area!==city){
-
-   parts.push(area);
-  }
-
-  if(city){
-
-   parts.push(city);
-  }
-
-  if(state&&state!==city){
-
-   parts.push(state);
-  }
-
-  if(country){
-
-   parts.push(country);
-  }
-
-  if(postcode){
-
-   parts.push("Postcode: "+postcode);
-  }
-
-  let formattedAddress=parts.join(", ");
-
-  if(!formattedAddress){
-
-   formattedAddress=data.display_name||"Address unavailable";
-  }
-
-  return formattedAddress;
+  return uniqueParts.join(", ");
 
  }catch(error){
 
-  console.warn("OpenStreetMap address lookup:",error);
+  console.warn("BigDataCloud address lookup failed:",error);
 
   return null;
  }
@@ -1079,9 +988,7 @@ async function getReadableAddress(latitude,longitude){
 async function shareGPS(){
 
  if(!currentLink){
-
   alert("No active link.");
-
   return;
  }
 
@@ -1090,16 +997,12 @@ async function shareGPS(){
  const button=document.getElementById("gpsButton");
 
  if(!navigator.geolocation){
-
   msg.textContent="GPS is not supported by this browser.";
-
   return;
  }
 
  if(!window.isSecureContext){
-
   msg.textContent="Location sharing requires a secure HTTPS connection.";
-
   return;
  }
 
@@ -1120,9 +1023,8 @@ async function shareGPS(){
    msg.textContent="GPS received. Identifying your address...";
 
    /*
-    * Request a readable address from OpenStreetMap.
-    * If the service is unavailable, coordinates will
-    * still be saved.
+    * Get a readable address from BigDataCloud.
+    * GPS coordinates are still saved if address lookup fails.
     */
 
    const readableAddress=await getReadableAddress(
@@ -1130,20 +1032,12 @@ async function shareGPS(){
     longitude
    );
 
-   let finalLocationLabel;
-
-   if(readableAddress){
-
-    finalLocationLabel=readableAddress;
-
-   }else{
-
-    finalLocationLabel="Address unavailable. GPS coordinates saved.";
-   }
+   const finalLocationLabel=
+    readableAddress||
+    "Address unavailable. GPS coordinates saved.";
 
    /*
-    * Save the voluntary GPS information to Supabase.
-    * Uses the existing database columns.
+    * Save voluntary GPS information to Supabase.
     */
 
    const {error}=await db
@@ -1190,7 +1084,7 @@ async function shareGPS(){
    console.error("GPS saving error:",error);
 
    msg.textContent=
-    "Unable to save your location. Please try again.";
+    "Unable to save your location: "+error.message;
 
    button.disabled=false;
   }
@@ -1253,7 +1147,6 @@ async function start(){
  const code=params.get("link");
 
  if(code){
-
   await openVisitor(code);
  }
 }
