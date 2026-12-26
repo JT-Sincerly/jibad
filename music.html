@@ -87,6 +87,11 @@ button.primary{
  font-weight:bold;
 }
 
+button.primary:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+
 button.secondary{
  background:white;
  color:#263442;
@@ -521,8 +526,6 @@ footer{
  <button class="nav-btn" onclick="showSection('profile',this)">My Profile</button>
 </nav>
 
-<!-- DISCOVER -->
-
 <section class="section active" id="discover">
 
  <div class="hero">
@@ -542,20 +545,14 @@ footer{
 
 </section>
 
-<!-- ARTISTS -->
-
 <section class="section" id="artists">
  <h2 class="section-title">Artists on JIBAD Music</h2>
  <div id="artistDirectory"></div>
 </section>
 
-<!-- DASHBOARD -->
-
 <section class="section" id="dashboard">
  <div id="dashboardContent"></div>
 </section>
-
-<!-- MY PROFILE -->
 
 <section class="section" id="profile">
  <div id="myProfileContent"></div>
@@ -564,7 +561,6 @@ footer{
 </main>
 
 <footer>JIBAD Music — Discover. Create. Share.</footer>
-
 
 <!-- CREATE ACCOUNT -->
 
@@ -648,7 +644,6 @@ Create My Artist Account
 </div>
 </div>
 
-
 <!-- EDIT PROFILE -->
 
 <div class="modal" id="editModal">
@@ -725,7 +720,6 @@ Save Profile Changes
 </div>
 </div>
 
-
 <!-- UPLOAD SONG -->
 
 <div class="modal" id="uploadModal">
@@ -771,13 +765,11 @@ This prototype stores music in your browser. Cloud storage is needed for other d
 </div>
 </div>
 
-
 <!-- PUBLIC PROFILE -->
 
 <div class="modal" id="publicModal">
 <div class="modal-content" id="publicContent"></div>
 </div>
-
 
 <script>
 
@@ -790,7 +782,12 @@ let currentArtist=null;
 const $=id=>document.getElementById(id);
 
 function artists(){
- return JSON.parse(localStorage.getItem("jibad_artists_v2")||"[]");
+ try{
+  return JSON.parse(localStorage.getItem("jibad_artists_v2")||"[]");
+ }catch(error){
+  console.error(error);
+  return [];
+ }
 }
 
 function saveArtists(data){
@@ -798,7 +795,11 @@ function saveArtists(data){
 }
 
 function follows(){
- return JSON.parse(localStorage.getItem("jibad_follows_v2")||"{}");
+ try{
+  return JSON.parse(localStorage.getItem("jibad_follows_v2")||"{}");
+ }catch(error){
+  return {};
+ }
 }
 
 function saveFollows(data){
@@ -810,15 +811,20 @@ function getCurrent(){
  return artists().find(a=>a.id===id)||null;
 }
 
-
 /* INDEXED DATABASE */
 
 function openDB(){
  return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){
+   reject(new Error("IndexedDB is not supported by this browser."));
+   return;
+  }
+
   const request=indexedDB.open(DB_NAME,1);
 
   request.onupgradeneeded=e=>{
    const database=e.target.result;
+
    if(!database.objectStoreNames.contains("songs")){
     database.createObjectStore("songs",{keyPath:"id"});
    }
@@ -860,7 +866,6 @@ function deleteSongFromDB(id){
  });
 }
 
-
 /* HELPERS */
 
 function escapeHTML(value){
@@ -875,29 +880,35 @@ function escapeHTML(value){
 
 function fileData(file){
  return new Promise((resolve,reject)=>{
-  if(!file){resolve("");return;}
+  if(!file){
+   resolve("");
+   return;
+  }
+
   const reader=new FileReader();
   reader.onload=()=>resolve(reader.result);
-  reader.onerror=reject;
+  reader.onerror=()=>reject(reader.error);
   reader.readAsDataURL(file);
  });
 }
 
 function validSocial(value){
  if(!value.trim())return "";
+
  try{
   const url=new URL(value);
+
   if(url.protocol==="https:"||url.protocol==="http:"){
    return url.href;
   }
  }catch(e){}
+
  return "";
 }
 
 function closeModal(id){
  $(id).classList.remove("show");
 }
-
 
 /* NAVIGATION */
 
@@ -906,95 +917,141 @@ function showSection(id,button){
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
 
  $(id).classList.add("active");
+
  if(button)button.classList.add("active");
 
  refresh();
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function goTo(id){
  const button=[...document.querySelectorAll(".nav-btn")]
  .find(b=>b.getAttribute("onclick").includes("'"+id+"'"));
+
  showSection(id,button);
 }
 
+/* ACCOUNT CREATION - CORRECTED */
 
-/* ACCOUNT CREATION */
+function generateArtistId(){
+ if(window.crypto && typeof crypto.randomUUID==="function"){
+  return crypto.randomUUID();
+ }
+
+ return "artist_"+Date.now()+"_"+Math.random().toString(36).slice(2,10);
+}
 
 function openCreateAccount(){
+ currentArtist=getCurrent();
+
  if(currentArtist){
   goTo("dashboard");
   return;
  }
+
  $("createModal").classList.add("show");
 }
 
-$("createForm").addEventListener("submit",async e=>{
+$("createForm").addEventListener("submit",async function(e){
+
  e.preventDefault();
 
- const username=$("newUsername").value.trim().toLowerCase();
+ const form=e.target;
+ const button=form.querySelector('button[type="submit"]');
 
- if(!/^[a-z0-9_]{3,20}$/.test(username)){
-  alert("Username must be 3–20 characters, using letters, numbers or underscores.");
-  return;
+ if(button.disabled)return;
+
+ try{
+
+  button.disabled=true;
+  button.textContent="Creating Your Artist Account...";
+
+  const username=$("newUsername").value.trim().toLowerCase();
+  const name=$("newName").value.trim();
+
+  if(!name){
+   alert("Please enter your artist name.");
+   return;
+  }
+
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){
+   alert("Username must be 3–20 characters, using letters, numbers or underscores.");
+   return;
+  }
+
+  const data=artists();
+
+  if(data.some(a=>a.username===username)){
+   alert("That username is already taken. Please choose another.");
+   return;
+  }
+
+  const photoFile=$("newPhoto").files[0];
+  const bannerFile=$("newBanner").files[0];
+
+  if(photoFile&&photoFile.size>3*1024*1024){
+   alert("Profile picture must be under 3MB.");
+   return;
+  }
+
+  if(bannerFile&&bannerFile.size>5*1024*1024){
+   alert("Banner image must be under 5MB.");
+   return;
+  }
+
+  const artist={
+   id:generateArtistId(),
+   name:name,
+   username:username,
+   photo:await fileData(photoFile),
+   banner:await fileData(bannerFile),
+   bio:$("newBio").value.trim(),
+   genre:$("newGenre").value.trim(),
+
+   social:{
+    instagram:validSocial($("newInstagram").value),
+    tiktok:validSocial($("newTikTok").value),
+    facebook:validSocial($("newFacebook").value),
+    x:validSocial($("newX").value),
+    youtube:validSocial($("newYouTube").value),
+    spotify:validSocial($("newSpotify").value)
+   },
+
+   createdAt:new Date().toISOString()
+  };
+
+  data.push(artist);
+
+  saveArtists(data);
+
+  localStorage.setItem("jibad_current_artist_v2",artist.id);
+
+  currentArtist=artist;
+
+  closeModal("createModal");
+  form.reset();
+
+  await refresh();
+
+  goTo("dashboard");
+
+  alert("Congratulations! Your JIBAD Music artist account has been created.");
+
+ }catch(error){
+
+  console.error("Artist account creation error:",error);
+
+  alert("Account creation failed: "+(error.message||"Please check your browser storage and try again."));
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Create My Artist Account";
+
  }
 
- if(artists().some(a=>a.username===username)){
-  alert("That username is already taken.");
-  return;
- }
-
- const photoFile=$("newPhoto").files[0];
- const bannerFile=$("newBanner").files[0];
-
- if(photoFile&&photoFile.size>3*1024*1024){
-  alert("Profile picture must be under 3MB.");
-  return;
- }
-
- if(bannerFile&&bannerFile.size>5*1024*1024){
-  alert("Banner image must be under 5MB.");
-  return;
- }
-
- const social={
-  instagram:validSocial($("newInstagram").value),
-  tiktok:validSocial($("newTikTok").value),
-  facebook:validSocial($("newFacebook").value),
-  x:validSocial($("newX").value),
-  youtube:validSocial($("newYouTube").value),
-  spotify:validSocial($("newSpotify").value)
- };
-
- const artist={
-  id:crypto.randomUUID(),
-  name:$("newName").value.trim(),
-  username,
-  photo:await fileData(photoFile),
-  banner:await fileData(bannerFile),
-  bio:$("newBio").value.trim(),
-  genre:$("newGenre").value.trim(),
-  social,
-  createdAt:new Date().toISOString()
- };
-
- const data=artists();
- data.push(artist);
- saveArtists(data);
-
- localStorage.setItem("jibad_current_artist_v2",artist.id);
-
- currentArtist=artist;
-
- closeModal("createModal");
- e.target.reset();
-
- await refresh();
- goTo("dashboard");
-
- alert("Your JIBAD Music artist profile has been created!");
 });
-
 
 /* EDIT PROFILE */
 
@@ -1020,52 +1077,60 @@ function openEditProfile(){
 $("editForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const photoFile=$("editPhoto").files[0];
- const bannerFile=$("editBanner").files[0];
+ try{
 
- if(photoFile&&photoFile.size>3*1024*1024){
-  alert("Profile picture must be under 3MB.");
-  return;
- }
+  const photoFile=$("editPhoto").files[0];
+  const bannerFile=$("editBanner").files[0];
 
- if(bannerFile&&bannerFile.size>5*1024*1024){
-  alert("Banner image must be under 5MB.");
-  return;
- }
-
- const data=artists();
- const index=data.findIndex(a=>a.id===currentArtist.id);
-
- if(index<0)return;
-
- data[index]={
-  ...data[index],
-  name:$("editName").value.trim(),
-  bio:$("editBio").value.trim(),
-  genre:$("editGenre").value.trim(),
-  photo:photoFile?await fileData(photoFile):currentArtist.photo,
-  banner:bannerFile?await fileData(bannerFile):currentArtist.banner,
-  social:{
-   instagram:validSocial($("editInstagram").value),
-   tiktok:validSocial($("editTikTok").value),
-   facebook:validSocial($("editFacebook").value),
-   x:validSocial($("editX").value),
-   youtube:validSocial($("editYouTube").value),
-   spotify:validSocial($("editSpotify").value)
+  if(photoFile&&photoFile.size>3*1024*1024){
+   alert("Profile picture must be under 3MB.");
+   return;
   }
- };
 
- saveArtists(data);
- currentArtist=data[index];
+  if(bannerFile&&bannerFile.size>5*1024*1024){
+   alert("Banner image must be under 5MB.");
+   return;
+  }
 
- closeModal("editModal");
- e.target.reset();
+  const data=artists();
+  const index=data.findIndex(a=>a.id===currentArtist.id);
 
- await refresh();
+  if(index<0)return;
 
- alert("Your artist profile has been updated!");
+  data[index]={
+   ...data[index],
+   name:$("editName").value.trim(),
+   bio:$("editBio").value.trim(),
+   genre:$("editGenre").value.trim(),
+
+   photo:photoFile?await fileData(photoFile):currentArtist.photo,
+   banner:bannerFile?await fileData(bannerFile):currentArtist.banner,
+
+   social:{
+    instagram:validSocial($("editInstagram").value),
+    tiktok:validSocial($("editTikTok").value),
+    facebook:validSocial($("editFacebook").value),
+    x:validSocial($("editX").value),
+    youtube:validSocial($("editYouTube").value),
+    spotify:validSocial($("editSpotify").value)
+   }
+  };
+
+  saveArtists(data);
+  currentArtist=data[index];
+
+  closeModal("editModal");
+  e.target.reset();
+
+  await refresh();
+
+  alert("Your artist profile has been updated!");
+
+ }catch(error){
+  console.error(error);
+  alert("Could not update your profile. Please try again.");
+ }
 });
-
 
 /* UPLOAD MUSIC */
 
@@ -1074,6 +1139,7 @@ function openUpload(){
   openCreateAccount();
   return;
  }
+
  $("uploadModal").classList.add("show");
 }
 
@@ -1082,49 +1148,55 @@ $("uploadForm").addEventListener("submit",async e=>{
 
  if(!currentArtist)return;
 
- const file=$("songFile").files[0];
- const coverFile=$("songCover").files[0];
-
- if(!file||!file.type.startsWith("audio/")){
-  alert("Choose a valid audio file.");
-  return;
- }
-
- if(file.size>50*1024*1024){
-  alert("Music file must be smaller than 50MB.");
-  return;
- }
-
- if(coverFile&&coverFile.size>4*1024*1024){
-  alert("Song cover must be smaller than 4MB.");
-  return;
- }
-
- const song={
-  id:crypto.randomUUID(),
-  artistId:currentArtist.id,
-  title:$("songTitle").value.trim(),
-  description:$("songDescription").value.trim(),
-  file,
-  cover:await fileData(coverFile),
-  uploadedAt:new Date().toISOString()
- };
-
  try{
+
+  const file=$("songFile").files[0];
+  const coverFile=$("songCover").files[0];
+
+  if(!file||!file.type.startsWith("audio/")){
+   alert("Choose a valid audio file.");
+   return;
+  }
+
+  if(file.size>50*1024*1024){
+   alert("Music file must be smaller than 50MB.");
+   return;
+  }
+
+  if(coverFile&&coverFile.size>4*1024*1024){
+   alert("Song cover must be smaller than 4MB.");
+   return;
+  }
+
+  const song={
+   id:generateArtistId(),
+   artistId:currentArtist.id,
+   title:$("songTitle").value.trim(),
+   description:$("songDescription").value.trim(),
+   file:file,
+   cover:await fileData(coverFile),
+   uploadedAt:new Date().toISOString()
+  };
+
   await saveSong(song);
+
   closeModal("uploadModal");
   e.target.reset();
+
   await refresh();
+
   alert("Your song has been uploaded!");
+
  }catch(error){
+  console.error(error);
   alert("Upload failed. Your browser may be out of storage.");
  }
 });
 
-
 /* FOLLOW SYSTEM */
 
 function followArtist(id){
+
  if(!currentArtist){
   alert("Create an artist account to follow musicians.");
   openCreateAccount();
@@ -1147,14 +1219,17 @@ function followArtist(id){
  }
 
  saveFollows(data);
+
  refresh();
 }
 
 function followerCount(id){
  let count=0;
+
  Object.values(follows()).forEach(list=>{
   if(list.includes(id))count++;
  });
+
  return count;
 }
 
@@ -1163,16 +1238,15 @@ function following(id){
  (follows()[currentArtist.id]||[]).includes(id);
 }
 
-
 /* ARTIST PICTURE */
 
 function avatar(artist,cls="avatar"){
  if(artist.photo){
   return `<div class="${cls}"><img src="${artist.photo}" alt="Artist picture"></div>`;
  }
+
  return `<div class="${cls}">${escapeHTML(artist.name.charAt(0).toUpperCase())}</div>`;
 }
-
 
 /* SOCIAL LINKS */
 
@@ -1190,48 +1264,67 @@ function socialHTML(social){
 
  return Object.entries(names).map(([key,name])=>{
   const url=social[key];
+
   if(!url)return "";
+
   const safe=validSocial(url);
+
   if(!safe)return "";
+
   return `<a href="${escapeHTML(safe)}" target="_blank" rel="noopener noreferrer">${name}</a>`;
  }).join("");
 }
 
-
 /* ARTIST DIRECTORY */
 
 function renderArtists(container){
+
  const data=artists();
 
  if(!data.length){
-  container.innerHTML=`<div class="empty"><h3>No artists yet</h3><p>Be the first to join JIBAD Music.</p></div>`;
+  container.innerHTML=`
+   <div class="empty">
+    <h3>No artists yet</h3>
+    <p>Be the first to join JIBAD Music.</p>
+   </div>`;
   return;
  }
 
  container.innerHTML=data.map(a=>`
   <div class="artist-row">
+
    ${avatar(a)}
+
    <div class="artist-row-info">
     <strong>${escapeHTML(a.name)}</strong>
     <span>@${escapeHTML(a.username)} · ${followerCount(a.id)} followers</span>
    </div>
-   <button class="secondary" onclick="openPublicProfile('${a.id}')">View Profile</button>
+
+   <button class="secondary" onclick="openPublicProfile('${a.id}')">
+    View Profile
+   </button>
+
   </div>
  `).join("");
 }
 
-
 /* MUSIC DISPLAY */
 
 async function renderSongs(list,container,owner=false){
+
  if(!list.length){
-  container.innerHTML=`<div class="empty"><h3>No music uploaded yet</h3><p>Music will appear here when an artist uploads a song.</p></div>`;
+  container.innerHTML=`
+   <div class="empty">
+    <h3>No music uploaded yet</h3>
+    <p>Music will appear here when an artist uploads a song.</p>
+   </div>`;
   return;
  }
 
  container.innerHTML="";
 
  for(const song of list){
+
   const artist=artists().find(a=>a.id===song.artistId);
 
   const row=document.createElement("div");
@@ -1241,12 +1334,16 @@ async function renderSongs(list,container,owner=false){
   art.className="track-art";
 
   if(song.cover){
+
    const img=document.createElement("img");
    img.src=song.cover;
    img.alt="Song artwork";
    art.appendChild(img);
+
   }else{
+
    art.textContent="🎵";
+
   }
 
   const info=document.createElement("div");
@@ -1268,10 +1365,12 @@ async function renderSongs(list,container,owner=false){
   row.append(art,info,audio);
 
   if(owner&&currentArtist&&song.artistId===currentArtist.id){
+
    const remove=document.createElement("button");
    remove.className="danger";
    remove.textContent="Delete";
    remove.onclick=()=>removeSong(song.id);
+
    row.appendChild(remove);
   }
 
@@ -1279,19 +1378,21 @@ async function renderSongs(list,container,owner=false){
  }
 }
 
-
 /* DELETE SONG */
 
 async function removeSong(id){
+
  if(!confirm("Delete this song?"))return;
+
  await deleteSongFromDB(id);
+
  await refresh();
 }
-
 
 /* PUBLIC PROFILE */
 
 async function openPublicProfile(id){
+
  const artist=artists().find(a=>a.id===id);
 
  if(!artist){
@@ -1304,6 +1405,7 @@ async function openPublicProfile(id){
  const isOwner=currentArtist&&currentArtist.id===id;
 
  $("publicContent").innerHTML=`
+
   <button class="modal-close" onclick="closeModal('publicModal')">✕</button>
 
   <div class="profile-banner">
@@ -1311,30 +1413,60 @@ async function openPublicProfile(id){
   </div>
 
   <div class="profile-header">
+
    ${avatar(artist,"profile-picture")}
 
    <div class="profile-info">
+
     <h2>${escapeHTML(artist.name)}</h2>
+
     <p>@${escapeHTML(artist.username)}</p>
+
     <p>${escapeHTML(artist.bio||"No biography available.")}</p>
+
     <p>Genre: ${escapeHTML(artist.genre||"Not specified")}</p>
+
    </div>
 
    <div class="profile-actions">
-    ${!isOwner?`<button class="primary" id="publicFollowButton" onclick="followArtist('${artist.id}');openPublicProfile('${artist.id}')">${following(id)?"Following":"Follow"}</button>`:""}
+
+    ${!isOwner?`
+     <button class="primary" onclick="followArtist('${artist.id}');openPublicProfile('${artist.id}')">
+      ${following(id)?"Following":"Follow"}
+     </button>
+    `:""}
+
    </div>
+
   </div>
 
-  <div class="social-links">${socialHTML(artist.social)}</div>
+  <div class="social-links">
+   ${socialHTML(artist.social)}
+  </div>
 
   <div class="stats">
-   <div class="stat"><strong>${followerCount(id)}</strong><span>Followers</span></div>
-   <div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
-   <div class="stat"><strong>Public</strong><span>Profile</span></div>
+
+   <div class="stat">
+    <strong>${followerCount(id)}</strong>
+    <span>Followers</span>
+   </div>
+
+   <div class="stat">
+    <strong>${songs.length}</strong>
+    <span>Songs</span>
+   </div>
+
+   <div class="stat">
+    <strong>Public</strong>
+    <span>Profile</span>
+   </div>
+
   </div>
 
   <h3 class="section-title">Music by ${escapeHTML(artist.name)}</h3>
+
   <div id="publicSongs"></div>
+
  `;
 
  $("publicModal").classList.add("show");
@@ -1342,26 +1474,37 @@ async function openPublicProfile(id){
  await renderSongs(songs,$("publicSongs"),false);
 }
 
-
 /* DASHBOARD */
 
 async function renderDashboard(){
+
  const box=$("dashboardContent");
 
  if(!currentArtist){
+
   box.innerHTML=`
+
    <div class="empty">
+
     <h3>Your Artist Dashboard</h3>
+
     <p>Create an artist account to manage your music and profile.</p>
+
     <br>
-    <button class="primary" onclick="openCreateAccount()">Create Artist Account</button>
+
+    <button class="primary" onclick="openCreateAccount()">
+     Create Artist Account
+    </button>
+
    </div>`;
+
   return;
  }
 
  const songs=(await allSongs()).filter(s=>s.artistId===currentArtist.id);
 
  box.innerHTML=`
+
   <h2 class="section-title">Artist Dashboard</h2>
 
   <div class="profile-banner">
@@ -1369,137 +1512,224 @@ async function renderDashboard(){
   </div>
 
   <div class="profile-header">
+
    ${avatar(currentArtist,"profile-picture")}
 
    <div class="profile-info">
+
     <h2>${escapeHTML(currentArtist.name)}</h2>
+
     <p>@${escapeHTML(currentArtist.username)}</p>
+
     <p>${escapeHTML(currentArtist.bio||"Your artist profile.")}</p>
+
    </div>
 
    <div class="profile-actions">
-    <button class="primary" onclick="openUpload()">+ Upload Music</button>
-    <button class="secondary" onclick="openEditProfile()">Edit Profile</button>
+
+    <button class="primary" onclick="openUpload()">
+     + Upload Music
+    </button>
+
+    <button class="secondary" onclick="openEditProfile()">
+     Edit Profile
+    </button>
+
    </div>
+
   </div>
 
   <div class="stats">
-   <div class="stat"><strong>${followerCount(currentArtist.id)}</strong><span>Followers</span></div>
-   <div class="stat"><strong>${songs.length}</strong><span>Uploaded Songs</span></div>
-   <div class="stat"><strong>${escapeHTML(currentArtist.genre||"Music")}</strong><span>Genre</span></div>
+
+   <div class="stat">
+    <strong>${followerCount(currentArtist.id)}</strong>
+    <span>Followers</span>
+   </div>
+
+   <div class="stat">
+    <strong>${songs.length}</strong>
+    <span>Uploaded Songs</span>
+   </div>
+
+   <div class="stat">
+    <strong>${escapeHTML(currentArtist.genre||"Music")}</strong>
+    <span>Genre</span>
+   </div>
+
   </div>
 
   <h2 class="section-title">Your Uploaded Music</h2>
+
   <div id="dashboardSongs"></div>
 
   <div class="notice">
    This is your artist management dashboard. Your public profile displays your biography,
    profile picture, banner, social links and uploaded music.
   </div>
+
  `;
 
  await renderSongs(songs,$("dashboardSongs"),true);
 }
 
-
 /* MY PROFILE */
 
 async function renderMyProfile(){
+
  const box=$("myProfileContent");
 
  if(!currentArtist){
+
   box.innerHTML=`
+
    <div class="empty">
+
     <h3>You don't have a profile yet</h3>
+
     <p>Create your artist profile to get started.</p>
+
     <br>
-    <button class="primary" onclick="openCreateAccount()">Create Profile</button>
+
+    <button class="primary" onclick="openCreateAccount()">
+     Create Profile
+    </button>
+
    </div>`;
+
   return;
  }
 
  const songs=(await allSongs()).filter(s=>s.artistId===currentArtist.id);
 
  box.innerHTML=`
+
   <div class="profile-banner">
    ${currentArtist.banner?`<img src="${currentArtist.banner}" alt="">`:""}
   </div>
 
   <div class="profile-header">
+
    ${avatar(currentArtist,"profile-picture")}
 
    <div class="profile-info">
+
     <h2>${escapeHTML(currentArtist.name)}</h2>
+
     <p>@${escapeHTML(currentArtist.username)}</p>
+
     <p>${escapeHTML(currentArtist.bio||"No biography added.")}</p>
+
     <p>Genre: ${escapeHTML(currentArtist.genre||"Not specified")}</p>
+
    </div>
 
    <div class="profile-actions">
-    <button class="secondary" onclick="openEditProfile()">Edit Profile</button>
-    <button class="primary" onclick="openPublicProfile('${currentArtist.id}')">View Public Profile</button>
+
+    <button class="secondary" onclick="openEditProfile()">
+     Edit Profile
+    </button>
+
+    <button class="primary" onclick="openPublicProfile('${currentArtist.id}')">
+     View Public Profile
+    </button>
+
    </div>
+
   </div>
 
-  <div class="social-links">${socialHTML(currentArtist.social)}</div>
+  <div class="social-links">
+   ${socialHTML(currentArtist.social)}
+  </div>
 
   <div class="stats">
-   <div class="stat"><strong>${followerCount(currentArtist.id)}</strong><span>Followers</span></div>
-   <div class="stat"><strong>${songs.length}</strong><span>Music Tracks</span></div>
-   <div class="stat"><strong>Public</strong><span>Visibility</span></div>
+
+   <div class="stat">
+    <strong>${followerCount(currentArtist.id)}</strong>
+    <span>Followers</span>
+   </div>
+
+   <div class="stat">
+    <strong>${songs.length}</strong>
+    <span>Music Tracks</span>
+   </div>
+
+   <div class="stat">
+    <strong>Public</strong>
+    <span>Visibility</span>
+   </div>
+
   </div>
 
   <h2 class="section-title">Your Music</h2>
+
   <div id="myProfileSongs"></div>
+
  `;
 
  await renderSongs(songs,$("myProfileSongs"),true);
 }
 
-
 /* DISCOVER */
 
 async function renderDiscover(){
+
  const songs=await allSongs();
 
  songs.sort((a,b)=>new Date(b.uploadedAt)-new Date(a.uploadedAt));
 
- await renderSongs(songs.slice(0,10),$("discoverMusic"),false);
+ await renderSongs(
+  songs.slice(0,10),
+  $("discoverMusic"),
+  false
+ );
 
  renderArtists($("discoverArtists"));
  renderArtists($("artistDirectory"));
 }
 
-
 /* REFRESH */
 
 async function refresh(){
+
  currentArtist=getCurrent();
 
  if(currentArtist){
+
   $("headerAvatar").innerHTML=currentArtist.photo
    ?`<img src="${currentArtist.photo}" alt="">`
    :escapeHTML(currentArtist.name.charAt(0).toUpperCase());
+
  }else{
+
   $("headerAvatar").textContent="J";
+
  }
+
+ if(!db)return;
 
  await renderDiscover();
  await renderDashboard();
  await renderMyProfile();
 }
 
-
 /* START */
 
 async function start(){
+
  try{
+
   await openDB();
+
   await refresh();
+
  }catch(error){
-  console.error(error);
-  alert("JIBAD Music could not access browser storage.");
+
+  console.error("JIBAD Music startup error:",error);
+
+  alert("JIBAD Music could not access browser storage. Please reload the page and try again.");
+
  }
+
 }
 
 start();
