@@ -217,6 +217,44 @@ New here? <button class="secondary" onclick="setAuthMode('signup')">Create an ac
 </div>
 </div>
 
+<!-- ADMIN INVITATION ACCEPTANCE MODAL -->
+<div class="modal" id="inviteAcceptModal">
+<div class="modal-content">
+<button class="modal-close" onclick="closeModal('inviteAcceptModal')">✕</button>
+<h2>Accept Admin Invitation</h2>
+
+<p style="font-size:13px;color:#7b8794;line-height:1.6;margin-bottom:18px">
+You've been invited to become a JIBAD Music administrator. Enter the separate 8-digit code shared with you.
+</p>
+
+<form id="inviteAcceptForm">
+<div class="field">
+<label>8-Digit Invitation Code</label>
+<input
+type="text"
+id="inviteCode"
+inputmode="numeric"
+maxlength="8"
+minlength="8"
+pattern="[0-9]{8}"
+autocomplete="one-time-code"
+placeholder="00000000"
+oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"
+required
+>
+</div>
+
+<button class="primary" id="acceptInviteButton" type="submit" style="width:100%">
+Verify & Accept Invitation
+</button>
+</form>
+
+<div class="notice">
+No email or password is required. Your administrator session will be created automatically. Invitations expire after seven days and can only be used once.
+</div>
+</div>
+</div>
+
 <div class="modal" id="createModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('createModal')">✕</button>
@@ -458,12 +496,11 @@ $("authPassword").autocomplete=mode==="signup"
 
 
 /* ==========================================
-   INVITATION LINK HANDLING
+   ADMIN INVITATION SYSTEM
 ========================================== */
 
 function getInvitationToken(){
-const params=new URLSearchParams(window.location.search);
-return params.get("admin_invite");
+return new URLSearchParams(window.location.search).get("admin_invite");
 }
 
 
@@ -471,52 +508,139 @@ function clearInvitationToken(){
 const url=new URL(window.location.href);
 url.searchParams.delete("admin_invite");
 
-window.history.replaceState({},document.title,url.pathname+url.search+url.hash);
+window.history.replaceState(
+{},
+document.title,
+url.pathname+url.search+url.hash
+);
 }
 
 
-async function processAdminInvitation(){
-if(inviteProcessing||!currentUser)return;
+function openInvitationModal(){
 
 const token=getInvitationToken();
 
 if(!token)return;
 
-if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)){
+const validUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+if(!validUUID.test(token)){
 clearInvitationToken();
-throw new Error("Invalid administrator invitation link.");
+alert("This administrator invitation link is invalid.");
+return;
+}
+
+$("inviteAcceptModal").classList.add("show");
+}
+
+
+async function acceptAdminInvitation(event){
+
+event.preventDefault();
+
+if(inviteProcessing)return;
+
+const token=getInvitationToken();
+const code=$("inviteCode").value.trim();
+const button=$("acceptInviteButton");
+
+if(!token){
+alert("Invitation link is missing.");
+return;
+}
+
+const validUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+if(!validUUID.test(token)){
+alert("Invalid invitation link.");
+return;
+}
+
+if(!/^\d{8}$/.test(code)){
+alert("Please enter the complete 8-digit invitation code.");
+return;
 }
 
 inviteProcessing=true;
+button.disabled=true;
+button.textContent="Verifying invitation...";
 
 try{
 
+/* Check whether a Supabase session already exists */
+
+const {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+if(sessionError)throw sessionError;
+
+
+/* Create an anonymous account if the visitor is not logged in */
+
+if(!sessionData.session){
+
+const {data:authData,error:authError}=await db.auth.signInAnonymously();
+
+if(error)throw error;
+
+if(!authData.user&&!authData.session){
+throw new Error("Unable to create an administrator session. Please try again.");
+}
+
+}
+
+/* Verify the invitation token and separate code */
+
 const {data,error}=await db.rpc("accept_music_admin_invite",{
-p_token:token
+p_token:token,
+p_code:code
 });
 
 if(error)throw error;
 
 if(data!==true){
-throw new Error("Invitation could not be accepted.");
+throw new Error("The invitation could not be accepted.");
 }
+
+
+/* Remove invitation token from browser address */
 
 clearInvitationToken();
 
-alert("Congratulations! You are now an administrator of JIBAD Music.");
+$("inviteAcceptForm").reset();
+
+closeModal("inviteAcceptModal");
+
+
+/* Reload the user's administrator permissions */
 
 await loadSession();
 
+if(!isAdmin){
+throw new Error("Invitation was accepted, but administrator access could not be confirmed. Please contact the existing administrator.");
+}
+
+alert("Congratulations! You are now a JIBAD Music administrator.");
+
+await refresh();
+
+goTo("admin");
+
 }catch(error){
 
-console.error("Invitation acceptance failed:",error);
-
-alert("Invitation error: "+(error.message||String(error)));
+reportError(error);
 
 }finally{
+
 inviteProcessing=false;
+button.disabled=false;
+button.textContent="Verify & Accept Invitation";
+
 }
+
 }
+
+
+$("inviteAcceptForm").addEventListener("submit",acceptAdminInvitation);
 
 
 /* ==========================================
@@ -1824,7 +1948,7 @@ $("artistSearch").value
 
 
 /* ==========================================
-   ADMIN INVITATION SYSTEM
+   ADMIN INVITATION GENERATION
 ========================================== */
 
 async function inviteAdmin(){
@@ -1834,45 +1958,39 @@ alert("Administrator access required.");
 return;
 }
 
-const email=$("adminInviteEmail").value.trim().toLowerCase();
-
-if(!email){
-alert("Enter the email address of the person you want to invite.");
-return;
-}
-
 const button=$("inviteAdminButton");
 
 button.disabled=true;
-button.textContent="Creating invitation...";
+button.textContent="Generating invitation...";
 
 try{
 
-const {data,error}=await db.rpc("invite_music_admin",{
-p_email:email
-});
+/* Call the new no-argument SQL function */
+
+const {data,error}=await db.rpc("invite_music_admin");
 
 if(error)throw error;
 
-if(!data){
-throw new Error("Supabase did not return an invitation token.");
+/* Supabase JSONB normally returns an object */
+
+const invitation=typeof data==="string"?JSON.parse(data):data;
+
+if(!invitation||!invitation.token||!/^\d{8}$/.test(String(invitation.code||""))){
+throw new Error("Supabase did not return a valid invitation token and 8-digit code.");
 }
+
+/* Put ONLY the token in the link */
 
 const inviteURL=new URL(window.location.href);
 
-inviteURL.searchParams.set("admin_invite",data);
+inviteURL.searchParams.set("admin_invite",invitation.token);
 
-const link=inviteURL.toString();
+$("generatedInviteURL").value=inviteURL.toString();
+$("generatedInviteCode").value=String(invitation.code);
 
 $("generatedInviteLink").style.display="block";
 
-$("generatedInviteURL").value=link;
-
-$("inviteResultEmail").textContent=email;
-
-$("adminInviteEmail").value="";
-
-alert("Invitation created successfully! Copy the invitation link and send it to "+email);
+alert("Invitation generated successfully! Send the link and the 8-digit code separately.");
 
 }catch(error){
 
@@ -1881,7 +1999,7 @@ reportError(error);
 }finally{
 
 button.disabled=false;
-button.textContent="Generate Invitation Link";
+button.textContent="Generate Invitation";
 
 }
 
@@ -1916,6 +2034,40 @@ alert("Invitation link copied!");
 input.select();
 
 alert("Please copy the selected invitation link.");
+
+}
+
+}
+
+
+async function copyInvitationCode(){
+
+const input=$("generatedInviteCode");
+
+if(!input.value)return;
+
+try{
+
+if(navigator.clipboard&&window.isSecureContext){
+
+await navigator.clipboard.writeText(input.value);
+
+}else{
+
+input.select();
+input.setSelectionRange(0,99999);
+
+document.execCommand("copy");
+
+}
+
+alert("Invitation code copied!");
+
+}catch(error){
+
+input.select();
+
+alert("Please copy the selected invitation code.");
 
 }
 
@@ -1980,29 +2132,16 @@ Welcome to the JIBAD Music administration dashboard. All administrators have equ
 <h3>Invite a New Administrator</h3>
 
 <p style="font-size:13px;color:#7b8794;margin-top:8px;line-height:1.6">
-Enter the person's email address. JIBAD Music will generate a unique invitation link. Send the link to that person.
+Generate a secure invitation link and a separate 8-digit code. Send both to the person you want to invite.
 </p>
-
-<div class="field" style="margin-top:15px">
-
-<label>Administrator Email Address</label>
-
-<input
-type="email"
-id="adminInviteEmail"
-placeholder="example@email.com"
-autocomplete="email"
->
-
-</div>
 
 <button
 class="primary"
 id="inviteAdminButton"
 onclick="inviteAdmin()"
-style="width:100%"
+style="width:100%;margin-top:15px"
 >
-Generate Invitation Link
+Generate Invitation
 </button>
 
 <div class="invite-link-box" id="generatedInviteLink">
@@ -2010,28 +2149,47 @@ Generate Invitation Link
 <strong>Invitation generated successfully!</strong>
 
 <p style="font-size:12px;margin:9px 0">
-Send this link to <span id="inviteResultEmail"></span>.
+Send BOTH the invitation link and the separate code to the invited person.
 </p>
 
+<div class="field" style="margin-top:12px">
+<label>Invitation Link</label>
 <input
 type="text"
 id="generatedInviteURL"
 readonly
 onclick="this.select()"
 >
-
 <button
 class="primary"
 onclick="copyInvitationLink()"
-style="width:100%;margin-top:10px"
+style="width:100%"
 >
 Copy Invitation Link
 </button>
+</div>
+
+<div class="field">
+<label>Separate 8-Digit Invitation Code</label>
+<input
+type="text"
+id="generatedInviteCode"
+readonly
+onclick="this.select()"
+>
+<button
+class="primary"
+onclick="copyInvitationCode()"
+style="width:100%"
+>
+Copy Invitation Code
+</button>
+</div>
 
 </div>
 
 <div class="notice">
-The invited person must log in using the same verified email address to accept the invitation. Invitations expire after seven days.
+The invited person opens the link and enters the separate 8-digit code. No email or password is required. Invitations expire after seven days and can only be used once. Anonymous administrator access is tied to the browser and device used to accept the invitation.
 </div>
 
 </div>
@@ -2174,15 +2332,6 @@ throw new Error("Supabase has not initialized. Check your internet connection an
 await loadSession();
 
 
-/* Process an invitation after login */
-
-if(currentUser&&getInvitationToken()){
-
-await processAdminInvitation();
-
-}
-
-
 /* Update header */
 
 $("headerAvatar").innerHTML=currentArtist?.photo
@@ -2297,22 +2446,15 @@ refresh().catch(reportError);
 });
 
 
-/* If someone opens an invitation without logging in,
-   direct them to the login screen. */
+/* Open the invitation code form when an invitation link is visited */
 
 if(getInvitationToken()){
 
-const params=new URLSearchParams(window.location.search);
-
-if(params.has("admin_invite")){
-
 setTimeout(()=>{
 
-openAuth();
+openInvitationModal();
 
 },500);
-
-}
 
 }
 
