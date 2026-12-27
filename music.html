@@ -11,6 +11,7 @@
 body{background:#f6f8fa;color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font-family:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 header{height:68px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:100}
 .logo{font-size:23px;font-weight:900;color:#101c2a}
 .logo span{color:var(--green)}
@@ -19,7 +20,6 @@ header{height:68px;background:white;border-bottom:1px solid var(--border);displa
 .avatar img,.profile-picture img,.profile-banner img,.track-art img{width:100%;height:100%;object-fit:cover}
 .container{max-width:1150px;margin:auto;padding:24px 18px 100px}
 button.primary{background:var(--green);color:#062317;border:0;padding:12px 17px;border-radius:9px;font-weight:bold}
-button.primary:disabled{opacity:.6;cursor:wait}
 button.secondary{background:white;color:#263442;border:1px solid var(--border);padding:11px 15px;border-radius:9px;font-weight:bold}
 button.danger{background:#fff0f0;color:#c43d3d;border:0;padding:10px 13px;border-radius:8px}
 .navigation{display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:25px;padding-bottom:15px}
@@ -60,7 +60,6 @@ button.danger{background:#fff0f0;color:#c43d3d;border:0;padding:10px 13px;border
 .player-hidden-audio{display:none}
 .custom-player{width:100%;min-width:0;display:flex;align-items:center;gap:12px;background:#fff;color:#17232e;border:1px solid #e3e9ed;border-radius:12px;padding:12px;position:relative;box-shadow:0 2px 8px #00000008}
 .player-play{width:42px;height:42px;border:0;border-radius:50%;background:var(--green);color:#062317;font-size:17px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.player-play:active{transform:scale(.94)}
 .player-main{flex:1;min-width:0}
 .player-progress{width:100%;display:flex;align-items:center;gap:9px}
 .player-time{font-size:11px;color:#7b8794;white-space:nowrap}
@@ -104,6 +103,7 @@ footer{text-align:center;padding:25px;color:#9aa5b1;font-size:12px}
 #publicContent .profile-info{min-width:200px}
 #publicContent .social-links{margin-bottom:20px}
 #publicContent .stats{margin-top:25px}
+#appError{display:none;background:#fff0f0;color:#a52b2b;padding:13px;margin:12px;border-radius:9px;font-size:13px;line-height:1.5}
 @media(max-width:650px){
 header{padding:0 15px}.container{padding:18px 13px 80px}
 .hero{padding:25px 20px}.hero h1{font-size:25px}
@@ -130,6 +130,8 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 <div class="avatar" id="headerAvatar">J</div>
 </div>
 </header>
+
+<div id="appError"></div>
 
 <main class="container">
 <nav class="navigation">
@@ -175,7 +177,6 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 
 <footer>JIBAD Music — Discover. Create. Share.</footer>
 
-<!-- AUTHENTICATION -->
 <div class="modal" id="authModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('authModal')">✕</button>
@@ -190,7 +191,6 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 </div>
 </div>
 
-<!-- CREATE ARTIST -->
 <div class="modal" id="createModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('createModal')">✕</button>
@@ -214,7 +214,6 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 </div>
 </div>
 
-<!-- EDIT PROFILE -->
 <div class="modal" id="editModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('editModal')">✕</button>
@@ -237,7 +236,6 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 </div>
 </div>
 
-<!-- UPLOAD MUSIC -->
 <div class="modal" id="uploadModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
@@ -253,394 +251,1238 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 </div>
 </div>
 
-<!-- PUBLIC PROFILE -->
 <div class="modal" id="publicModal"><div class="modal-content" id="publicContent"></div></div>
 
 <script>
+"use strict";
+
 const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const BUCKET="jibad-music";
-let currentUser=null,currentArtist=null,isAdmin=false,isOwner=false,authMode="login";
+
+let db=null;
+let currentUser=null;
+let currentArtist=null;
+let isAdmin=false;
+let isOwner=false;
+let authMode="login";
+let refreshRunning=false;
+
 const $=id=>document.getElementById(id);
 
-function closeModal(id){$(id).classList.remove("show")}
-function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
-function validSocial(v){if(!v||!v.trim())return "";try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:""}catch(e){return ""}}
-function makeId(){return crypto.randomUUID?crypto.randomUUID():"id_"+Date.now()+"_"+Math.random().toString(36).slice(2)}
-function formatTime(n){if(!Number.isFinite(n))return"00:00";return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0")}
-function setPitchMode(audio,mode){const preserve=mode==="natural";if("preservesPitch"in audio)audio.preservesPitch=preserve;if("webkitPreservesPitch"in audio)audio.webkitPreservesPitch=preserve;if("mozPreservesPitch"in audio)audio.mozPreservesPitch=preserve}
+function reportError(error){
+console.error("JIBAD Music error:",error);
+const message=error?.message||String(error||"Unknown error");
+const box=$("appError");
+if(box){
+box.style.display="block";
+box.textContent="JIBAD Music: "+message;
+}
+alert("JIBAD Music: "+message);
+}
+
+function closeModal(id){
+const modal=$(id);
+if(modal)modal.classList.remove("show");
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+}[c]));
+}
+
+function validSocial(value){
+if(!value||!value.trim())return "";
+try{
+const url=new URL(value.trim());
+return ["https:","http:"].includes(url.protocol)?url.href:"";
+}catch(error){return ""}
+}
+
+function makeId(){
+if(window.crypto&&typeof window.crypto.randomUUID==="function"){
+return window.crypto.randomUUID();
+}
+return "id_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+}
+
+function formatTime(value){
+if(!Number.isFinite(value))return "00:00";
+return String(Math.floor(value/60)).padStart(2,"0")+":"+String(Math.floor(value%60)).padStart(2,"0");
+}
+
+function setPitchMode(audio,mode){
+const preserve=mode==="natural";
+if("preservesPitch" in audio)audio.preservesPitch=preserve;
+if("webkitPreservesPitch" in audio)audio.webkitPreservesPitch=preserve;
+if("mozPreservesPitch" in audio)audio.mozPreservesPitch=preserve;
+}
 
 function showSection(id,button){
-document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
-$(id).classList.add("active");if(button)button.classList.add("active");
-refresh();window.scrollTo({top:0,behavior:"smooth"});
+document.querySelectorAll(".section").forEach(section=>section.classList.remove("active"));
+document.querySelectorAll(".nav-btn").forEach(nav=>nav.classList.remove("active"));
+const section=$(id);
+if(!section)return;
+section.classList.add("active");
+if(button)button.classList.add("active");
+window.scrollTo({top:0,behavior:"smooth"});
+refresh().catch(reportError);
 }
-function goTo(id){const b=[...document.querySelectorAll(".nav-btn")].find(x=>(x.getAttribute("onclick")||"").includes("'"+id+"'"));showSection(id,b)}
-function openAuth(){setAuthMode("login");$("authModal").classList.add("show")}
+
+function goTo(id){
+const button=[...document.querySelectorAll(".nav-btn")].find(item=>
+(item.getAttribute("onclick")||"").includes("'"+id+"'")
+);
+showSection(id,button);
+}
+
+function openAuth(){
+setAuthMode("login");
+$("authModal").classList.add("show");
+}
+
 function setAuthMode(mode){
 authMode=mode;
 $("authHeading").textContent=mode==="signup"?"Create Your JIBAD Account":"Login to JIBAD Music";
 $("authSubmit").textContent=mode==="signup"?"Create Account":"Login";
-$("authSwitchText").innerHTML=mode==="signup"?'Already registered? <button class="secondary" onclick="setAuthMode(\'login\')">Login</button>':'New here? <button class="secondary" onclick="setAuthMode(\'signup\')">Create an account</button>';
+$("authSwitchText").innerHTML=mode==="signup"
+?'Already registered? <button type="button" class="secondary" onclick="setAuthMode(\'login\')">Login</button>'
+:'New here? <button type="button" class="secondary" onclick="setAuthMode(\'signup\')">Create an account</button>';
 $("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
-}
-$("authForm").addEventListener("submit",async e=>{
-e.preventDefault();const btn=$("authSubmit");btn.disabled=true;
-try{
-const email=$("authEmail").value.trim(),password=$("authPassword").value;
-let result;
-if(authMode==="signup")result=await supabase.auth.signUp({email,password});
-else result=await supabase.auth.signInWithPassword({email,password});
-if(result.error)throw result.error;
-if(authMode==="signup"&&!result.data.session){
-alert("Account created. Check your email to confirm your address, then log in.");
-}else alert(authMode==="signup"?"Account created successfully!":"Welcome back!");
-closeModal("authModal");$("authForm").reset();await loadSession();
-}catch(err){alert("Authentication failed: "+err.message)}
-finally{btn.disabled=false}
-});
-async function signOut(){
-if(!confirm("Log out of JIBAD Music?"))return;
-await supabase.auth.signOut();currentUser=null;currentArtist=null;isAdmin=false;isOwner=false;await refresh();
 }
 
 async function loadSession(){
-const {data,error}=await supabase.auth.getSession();if(error)throw error;
-currentUser=data.session?.user||null;currentArtist=null;isAdmin=false;isOwner=false;
-if(currentUser){
-const {data:artist,error:artistError}=await supabase.from("music_artists").select("*").eq("user_id",currentUser.id).maybeSingle();
-if(artistError)throw artistError;
-currentArtist=artist;
-const {data:admin,error:adminError}=await supabase.from("music_admins").select("role").eq("id",currentUser.id).maybeSingle();
-if(adminError)throw adminError;
-if(admin){isAdmin=true;isOwner=admin.role==="owner"}
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+
+currentUser=data.session?.user||null;
+currentArtist=null;
+isAdmin=false;
+isOwner=false;
+
+if(!currentUser)return;
+
+const artistResult=await db.from("music_artists")
+.select("*")
+.eq("user_id",currentUser.id)
+.maybeSingle();
+
+if(artistResult.error)throw artistResult.error;
+currentArtist=artistResult.data;
+
+const adminResult=await db.from("music_admins")
+.select("role")
+.eq("id",currentUser.id)
+.maybeSingle();
+
+if(adminResult.error)throw adminResult.error;
+
+if(adminResult.data){
+isAdmin=true;
+isOwner=adminResult.data.role==="owner";
 }
 }
 
 async function uploadFile(file,folder){
 if(!file)return "";
-const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");
-const path=folder+"/"+currentUser.id+"/"+makeId()+"."+ext;
-const {error}=await supabase.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type||undefined});
+
+const extension=(file.name.split(".").pop()||"file")
+.toLowerCase().replace(/[^a-z0-9]/g,"");
+
+const path=folder+"/"+currentUser.id+"/"+makeId()+"."+extension;
+
+const {error}=await db.storage.from(BUCKET).upload(path,file,{
+upsert:false,
+contentType:file.type||undefined
+});
+
 if(error)throw error;
-const {data}=supabase.storage.from(BUCKET).getPublicUrl(path);
+
+const {data}=db.storage.from(BUCKET).getPublicUrl(path);
 return data.publicUrl;
 }
+
 function publicPath(url){
-try{const u=new URL(url);const marker="/storage/v1/object/public/"+BUCKET+"/";const i=u.pathname.indexOf(marker);return i<0?"":decodeURIComponent(u.pathname.slice(i+marker.length))}catch(e){return ""}
+try{
+const parsed=new URL(url);
+const marker="/storage/v1/object/public/"+BUCKET+"/";
+const index=parsed.pathname.indexOf(marker);
+return index<0?"":decodeURIComponent(parsed.pathname.slice(index+marker.length));
+}catch(error){return ""}
 }
+
 async function deleteStoredFile(url){
-const path=publicPath(url);if(!path)return;
-const {error}=await supabase.storage.from(BUCKET).remove([path]);if(error)console.warn(error);
+const path=publicPath(url);
+if(!path)return;
+const {error}=await db.storage.from(BUCKET).remove([path]);
+if(error)console.warn("Storage deletion warning:",error);
 }
+
 async function getArtists(){
-const {data,error}=await supabase.from("music_artists").select("*").order("created_at",{ascending:false});
-if(error)throw error;return data||[];
+const {data,error}=await db.from("music_artists")
+.select("*")
+.order("created_at",{ascending:false});
+if(error)throw error;
+return data||[];
 }
+
 async function getSongs(artistId=null){
-let q=supabase.from("music_songs").select("*").order("uploaded_at",{ascending:false});
-if(artistId)q=q.eq("artist_id",artistId);
-const {data,error}=await q;if(error)throw error;return data||[];
+let query=db.from("music_songs")
+.select("*")
+.order("uploaded_at",{ascending:false});
+
+if(artistId)query=query.eq("artist_id",artistId);
+
+const {data,error}=await query;
+if(error)throw error;
+return data||[];
 }
+
 async function getFollows(){
 if(!currentUser)return [];
-const {data,error}=await supabase.from("music_follows").select("artist_id").eq("follower_id",currentUser.id);
-if(error)throw error;return (data||[]).map(x=>x.artist_id);
+const {data,error}=await db.from("music_follows")
+.select("artist_id")
+.eq("follower_id",currentUser.id);
+if(error)throw error;
+return (data||[]).map(item=>item.artist_id);
 }
+
 async function followerCount(id){
-const {count,error}=await supabase.from("music_follows").select("*",{count:"exact",head:true}).eq("artist_id",id);
-if(error)throw error;return count||0;
+const {count,error}=await db.from("music_follows")
+.select("*",{count:"exact",head:true})
+.eq("artist_id",id);
+if(error)throw error;
+return count||0;
 }
-function avatar(a,cls="avatar"){
-return `<div class="${cls}">${a.photo?`<img src="${escapeHTML(a.photo)}" alt="Artist picture">`:escapeHTML((a.name||"J").charAt(0).toUpperCase())}</div>`;
+
+function avatar(artist,cls="avatar"){
+const picture=artist.photo
+?`<img src="${escapeHTML(artist.photo)}" alt="Artist picture">`
+:escapeHTML((artist.name||"J").charAt(0).toUpperCase());
+
+return `<div class="${cls}">${picture}</div>`;
 }
-function socialHTML(s){
-if(!s)return "";
-const names={instagram:"Instagram",tiktok:"TikTok",facebook:"Facebook",x:"X",youtube:"YouTube",spotify:"Spotify"};
-return Object.entries(names).map(([k,n])=>{const url=validSocial(s[k]||"");return url?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${n}</a>`:""}).join("");
+
+function socialHTML(social){
+if(!social)return "";
+const names={
+instagram:"Instagram",
+tiktok:"TikTok",
+facebook:"Facebook",
+x:"X",
+youtube:"YouTube",
+spotify:"Spotify"
+};
+
+return Object.entries(names).map(([key,name])=>{
+const url=validSocial(social[key]||"");
+return url?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>`:"";
+}).join("");
 }
-function artistCard(a,count=0){
-return `<div class="artist-row">${avatar(a)}<div class="artist-row-info"><strong>${escapeHTML(a.name)}</strong><span>@${escapeHTML(a.username)} · ${count} followers</span></div><button class="secondary" onclick="openPublicProfile('${a.id}')">View Profile</button></div>`;
+
+function artistCard(artist,count=0){
+return `
+<div class="artist-row">
+${avatar(artist)}
+<div class="artist-row-info">
+<strong>${escapeHTML(artist.name)}</strong>
+<span>@${escapeHTML(artist.username)} · ${count} followers</span>
+</div>
+<button class="secondary" onclick="openPublicProfile('${artist.id}')">View Profile</button>
+</div>`;
 }
+
 async function renderArtists(container,query=""){
-const all=await getArtists(),term=query.trim().toLowerCase();
-const filtered=all.filter(a=>(a.name||"").toLowerCase().includes(term)||(a.username||"").toLowerCase().includes(term)||(a.genre||"").toLowerCase().includes(term));
-if(container.id==="artistDirectory")$("artistSearchCount").textContent=`${filtered.length} artist${filtered.length===1?"":"s"} found`;
-if(container.id==="discoverArtists")$("discoverSearchCount").textContent=term?`${filtered.length} artist${filtered.length===1?"":"s"} found`:"";
-if(!filtered.length){container.innerHTML=`<div class="empty"><h3>${term?"No matching artists found":"No artists yet"}</h3><p>${term?"Try another artist name or username.":"Be the first to join JIBAD Music."}</p></div>`;return}
-const counts=await Promise.all(filtered.map(a=>followerCount(a.id)));
-container.innerHTML=filtered.map((a,i)=>artistCard(a,counts[i])).join("");
+if(!container)return;
+
+const all=await getArtists();
+const term=query.trim().toLowerCase();
+
+const filtered=all.filter(artist=>
+(artist.name||"").toLowerCase().includes(term)||
+(artist.username||"").toLowerCase().includes(term)||
+(artist.genre||"").toLowerCase().includes(term)
+);
+
+if(container.id==="artistDirectory"){
+$("artistSearchCount").textContent=`${filtered.length} artist${filtered.length===1?"":"s"} found`;
 }
-function searchArtists(inputId,containerId){renderArtists($(containerId),$(inputId).value).catch(showError)}
-function showError(e){console.error(e);alert("JIBAD Music: "+(e.message||"Something went wrong."))}
+
+if(container.id==="discoverArtists"){
+$("discoverSearchCount").textContent=term?`${filtered.length} artist${filtered.length===1?"":"s"} found`:"";
+}
+
+if(!filtered.length){
+container.innerHTML=`
+<div class="empty">
+<h3>${term?"No matching artists found":"No artists yet"}</h3>
+<p>${term?"Try another artist name or username.":"Be the first to join JIBAD Music."}</p>
+</div>`;
+return;
+}
+
+const counts=await Promise.all(filtered.map(artist=>followerCount(artist.id)));
+container.innerHTML=filtered.map((artist,index)=>artistCard(artist,counts[index])).join("");
+}
+
+function searchArtists(inputId,containerId){
+renderArtists($(containerId),$(inputId).value).catch(reportError);
+}
+
 async function openCreateAccount(){
-if(!currentUser){openAuth();return}
-if(currentArtist){goTo("dashboard");return}
+if(!currentUser){
+openAuth();
+return;
+}
+if(currentArtist){
+goTo("dashboard");
+return;
+}
 $("createModal").classList.add("show");
 }
 
-$("createForm").addEventListener("submit",async e=>{
-e.preventDefault();if(!currentUser){openAuth();return}
-const btn=e.target.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Creating profile...";
+$("authForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const button=$("authSubmit");
+button.disabled=true;
+
 try{
-const username=$("newUsername").value.trim().toLowerCase(),name=$("newName").value.trim();
-if(!/^[a-z0-9_]{3,20}$/.test(username))throw new Error("Username must contain 3–20 letters, numbers or underscores.");
-const photoFile=$("newPhoto").files[0],bannerFile=$("newBanner").files[0];
-if(photoFile&&(!photoFile.type.startsWith("image/")||photoFile.size>3*1024*1024))throw new Error("Profile picture must be an image under 3MB.");
-if(bannerFile&&(!bannerFile.type.startsWith("image/")||bannerFile.size>5*1024*1024))throw new Error("Banner must be an image under 5MB.");
-const photo=await uploadFile(photoFile,"artists"),banner=await uploadFile(bannerFile,"banners");
-const social={instagram:validSocial($("newInstagram").value),tiktok:validSocial($("newTikTok").value),facebook:validSocial($("newFacebook").value),x:validSocial($("newX").value),youtube:validSocial($("newYouTube").value),spotify:validSocial($("newSpotify").value)};
-const {error}=await supabase.from("music_artists").insert({user_id:currentUser.id,name,username,photo,banner,bio:$("newBio").value.trim(),genre:$("newGenre").value.trim(),social});
+const email=$("authEmail").value.trim();
+const password=$("authPassword").value;
+
+let result;
+
+if(authMode==="signup"){
+result=await db.auth.signUp({email,password});
+}else{
+result=await db.auth.signInWithPassword({email,password});
+}
+
+if(result.error)throw result.error;
+
+if(authMode==="signup"&&!result.data.session){
+alert("Account created. Check your email to confirm your address, then log in.");
+}else{
+alert(authMode==="signup"?"Account created successfully!":"Welcome back!");
+}
+
+closeModal("authModal");
+$("authForm").reset();
+await refresh();
+
+}catch(error){
+reportError(error);
+}finally{
+button.disabled=false;
+}
+});
+
+async function signOut(){
+if(!confirm("Log out of JIBAD Music?"))return;
+const {error}=await db.auth.signOut();
 if(error)throw error;
-await loadSession();closeModal("createModal");e.target.reset();await refresh();goTo("dashboard");alert("Your JIBAD Music artist profile has been created!");
-}catch(err){showError(err)}
-finally{btn.disabled=false;btn.textContent="Create My Artist Profile"}
+currentUser=null;
+currentArtist=null;
+isAdmin=false;
+isOwner=false;
+await refresh();
+}
+
+$("createForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+if(!currentUser){
+openAuth();
+return;
+}
+
+const button=event.target.querySelector('button[type="submit"]');
+button.disabled=true;
+button.textContent="Creating profile...";
+
+try{
+const username=$("newUsername").value.trim().toLowerCase();
+const name=$("newName").value.trim();
+
+if(!/^[a-z0-9_]{3,20}$/.test(username)){
+throw new Error("Username must contain 3–20 letters, numbers or underscores.");
+}
+
+const photoFile=$("newPhoto").files[0];
+const bannerFile=$("newBanner").files[0];
+
+if(photoFile&&(!photoFile.type.startsWith("image/")||photoFile.size>3*1024*1024)){
+throw new Error("Profile picture must be an image under 3MB.");
+}
+
+if(bannerFile&&(!bannerFile.type.startsWith("image/")||bannerFile.size>5*1024*1024)){
+throw new Error("Banner must be an image under 5MB.");
+}
+
+const photo=await uploadFile(photoFile,"artists");
+const banner=await uploadFile(bannerFile,"banners");
+
+const social={
+instagram:validSocial($("newInstagram").value),
+tiktok:validSocial($("newTikTok").value),
+facebook:validSocial($("newFacebook").value),
+x:validSocial($("newX").value),
+youtube:validSocial($("newYouTube").value),
+spotify:validSocial($("newSpotify").value)
+};
+
+const {error}=await db.from("music_artists").insert({
+user_id:currentUser.id,
+name,
+username,
+photo,
+banner,
+bio:$("newBio").value.trim(),
+genre:$("newGenre").value.trim(),
+social
+});
+
+if(error)throw error;
+
+await loadSession();
+closeModal("createModal");
+event.target.reset();
+await refresh();
+goTo("dashboard");
+alert("Your JIBAD Music artist profile has been created!");
+
+}catch(error){
+reportError(error);
+}finally{
+button.disabled=false;
+button.textContent="Create My Artist Profile";
+}
 });
 
 function openEditProfile(){
 if(!currentArtist)return;
-$("editName").value=currentArtist.name||"";$("editBio").value=currentArtist.bio||"";$("editGenre").value=currentArtist.genre||"";
-const s=currentArtist.social||{};
-$("editInstagram").value=s.instagram||"";$("editTikTok").value=s.tiktok||"";$("editFacebook").value=s.facebook||"";$("editX").value=s.x||"";$("editYouTube").value=s.youtube||"";$("editSpotify").value=s.spotify||"";
+
+$("editName").value=currentArtist.name||"";
+$("editBio").value=currentArtist.bio||"";
+$("editGenre").value=currentArtist.genre||"";
+
+const social=currentArtist.social||{};
+
+$("editInstagram").value=social.instagram||"";
+$("editTikTok").value=social.tiktok||"";
+$("editFacebook").value=social.facebook||"";
+$("editX").value=social.x||"";
+$("editYouTube").value=social.youtube||"";
+$("editSpotify").value=social.spotify||"";
+
 $("editModal").classList.add("show");
 }
-$("editForm").addEventListener("submit",async e=>{
-e.preventDefault();if(!currentArtist)return;
-const btn=e.target.querySelector('button[type="submit"]');btn.disabled=true;
+
+$("editForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(!currentArtist)return;
+
+const button=event.target.querySelector('button[type="submit"]');
+button.disabled=true;
+
 try{
-const photoFile=$("editPhoto").files[0],bannerFile=$("editBanner").files[0];
-if(photoFile&&(!photoFile.type.startsWith("image/")||photoFile.size>3*1024*1024))throw new Error("Profile picture must be an image under 3MB.");
-if(bannerFile&&(!bannerFile.type.startsWith("image/")||bannerFile.size>5*1024*1024))throw new Error("Banner must be an image under 5MB.");
-const photo=photoFile?await uploadFile(photoFile,"artists"):currentArtist.photo;
-const banner=bannerFile?await uploadFile(bannerFile,"banners"):currentArtist.banner;
-const social={instagram:validSocial($("editInstagram").value),tiktok:validSocial($("editTikTok").value),facebook:validSocial($("editFacebook").value),x:validSocial($("editX").value),youtube:validSocial($("editYouTube").value),spotify:validSocial($("editSpotify").value)};
-const {error}=await supabase.from("music_artists").update({name:$("editName").value.trim(),bio:$("editBio").value.trim(),genre:$("editGenre").value.trim(),photo,banner,social}).eq("id",currentArtist.id);
+const photoFile=$("editPhoto").files[0];
+const bannerFile=$("editBanner").files[0];
+
+if(photoFile&&(!photoFile.type.startsWith("image/")||photoFile.size>3*1024*1024)){
+throw new Error("Profile picture must be an image under 3MB.");
+}
+
+if(bannerFile&&(!bannerFile.type.startsWith("image/")||bannerFile.size>5*1024*1024)){
+throw new Error("Banner must be an image under 5MB.");
+}
+
+const oldPhoto=currentArtist.photo;
+const oldBanner=currentArtist.banner;
+
+const photo=photoFile?await uploadFile(photoFile,"artists"):oldPhoto;
+const banner=bannerFile?await uploadFile(bannerFile,"banners"):oldBanner;
+
+const social={
+instagram:validSocial($("editInstagram").value),
+tiktok:validSocial($("editTikTok").value),
+facebook:validSocial($("editFacebook").value),
+x:validSocial($("editX").value),
+youtube:validSocial($("editYouTube").value),
+spotify:validSocial($("editSpotify").value)
+};
+
+const {error}=await db.from("music_artists")
+.update({
+name:$("editName").value.trim(),
+bio:$("editBio").value.trim(),
+genre:$("editGenre").value.trim(),
+photo,
+banner,
+social
+})
+.eq("id",currentArtist.id);
+
 if(error)throw error;
-if(photoFile)await deleteStoredFile(currentArtist.photo);if(bannerFile)await deleteStoredFile(currentArtist.banner);
-await loadSession();closeModal("editModal");e.target.reset();await refresh();alert("Profile updated successfully!");
-}catch(err){showError(err)}
-finally{btn.disabled=false}
+
+if(photoFile)await deleteStoredFile(oldPhoto);
+if(bannerFile)await deleteStoredFile(oldBanner);
+
+await loadSession();
+closeModal("editModal");
+event.target.reset();
+await refresh();
+alert("Profile updated successfully!");
+
+}catch(error){
+reportError(error);
+}finally{
+button.disabled=false;
+}
 });
 
-function openUpload(){if(!currentUser){openAuth();return}if(!currentArtist){openCreateAccount();return}$("uploadModal").classList.add("show")}
-$("uploadForm").addEventListener("submit",async e=>{
-e.preventDefault();if(!currentArtist)return;
-const btn=e.target.querySelector('button[type="submit"]');if(btn.disabled)return;
-btn.disabled=true;btn.textContent="Uploading...";
+function openUpload(){
+if(!currentUser){
+openAuth();
+return;
+}
+if(!currentArtist){
+openCreateAccount();
+return;
+}
+$("uploadModal").classList.add("show");
+}
+
+$("uploadForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(!currentArtist)return;
+
+const button=event.target.querySelector('button[type="submit"]');
+if(button.disabled)return;
+
+button.disabled=true;
+button.textContent="Uploading...";
+
 try{
-const file=$("songFile").files[0],coverFile=$("songCover").files[0];
+const file=$("songFile").files[0];
+const coverFile=$("songCover").files[0];
+
 if(!file)throw new Error("Please select an audio file.");
+
 const allowed=["mp3","m4a","wav","aac","flac","ogg","opus","wma","aiff"];
-const ext=file.name.split(".").pop().toLowerCase();
-if(!allowed.includes(ext))throw new Error("Unsupported audio format.");
-if(file.size===0||file.size>50*1024*1024)throw new Error("Audio file must be larger than 0 and no more than 50MB.");
-if(coverFile&&(!coverFile.type.startsWith("image/")||coverFile.size>4*1024*1024))throw new Error("Song cover must be an image under 4MB.");
-const audioURL=await uploadFile(file,"songs"),coverURL=await uploadFile(coverFile,"covers");
-const {error}=await supabase.from("music_songs").insert({artist_id:currentArtist.id,title:$("songTitle").value.trim(),description:$("songDescription").value.trim(),file_url:audioURL,cover_url:coverURL,file_name:file.name});
+const extension=file.name.split(".").pop().toLowerCase();
+
+if(!allowed.includes(extension)){
+throw new Error("Unsupported audio format.");
+}
+
+if(file.size===0||file.size>50*1024*1024){
+throw new Error("Audio file must be larger than 0 and no more than 50MB.");
+}
+
+if(coverFile&&(!coverFile.type.startsWith("image/")||coverFile.size>4*1024*1024)){
+throw new Error("Song cover must be an image under 4MB.");
+}
+
+const audioURL=await uploadFile(file,"songs");
+const coverURL=await uploadFile(coverFile,"covers");
+
+const {error}=await db.from("music_songs").insert({
+artist_id:currentArtist.id,
+title:$("songTitle").value.trim(),
+description:$("songDescription").value.trim(),
+file_url:audioURL,
+cover_url:coverURL,
+file_name:file.name
+});
+
 if(error)throw error;
-closeModal("uploadModal");e.target.reset();await refresh();alert("Your song has been published!");
-}catch(err){showError(err)}
-finally{btn.disabled=false;btn.textContent="Publish Music"}
+
+closeModal("uploadModal");
+event.target.reset();
+await refresh();
+alert("Your song has been published!");
+
+}catch(error){
+reportError(error);
+}finally{
+button.disabled=false;
+button.textContent="Publish Music";
+}
 });
 
 async function following(id){
 if(!currentUser)return false;
-const ids=await getFollows();return ids.includes(id);
+const ids=await getFollows();
+return ids.includes(id);
 }
+
 async function followArtist(id){
-if(!currentUser){alert("Login to follow artists.");openAuth();return}
-if(currentArtist&&currentArtist.id===id){alert("You cannot follow yourself.");return}
+if(!currentUser){
+alert("Login to follow artists.");
+openAuth();
+return;
+}
+
+if(currentArtist&&currentArtist.id===id){
+alert("You cannot follow yourself.");
+return;
+}
+
 try{
-const {data,error}=await supabase.from("music_follows").select("id").eq("follower_id",currentUser.id).eq("artist_id",id).maybeSingle();
+const {data,error}=await db.from("music_follows")
+.select("id")
+.eq("follower_id",currentUser.id)
+.eq("artist_id",id)
+.maybeSingle();
+
 if(error)throw error;
-if(data){const r=await supabase.from("music_follows").delete().eq("id",data.id);if(r.error)throw r.error}
-else{const r=await supabase.from("music_follows").insert({follower_id:currentUser.id,artist_id:id});if(r.error)throw r.error}
-await refresh();await openPublicProfile(id);
-}catch(e){showError(e)}
+
+if(data){
+const result=await db.from("music_follows").delete().eq("id",data.id);
+if(result.error)throw result.error;
+}else{
+const result=await db.from("music_follows").insert({
+follower_id:currentUser.id,
+artist_id:id
+});
+if(result.error)throw result.error;
+}
+
+await refresh();
+await openPublicProfile(id);
+
+}catch(error){
+reportError(error);
+}
 }
 
 async function renderSongs(list,container,owner=false){
-if(!list.length){container.innerHTML=`<div class="empty"><h3>No music uploaded yet</h3><p>Music will appear here when an artist uploads a song.</p></div>`;return}
-container.innerHTML="";
-for(const song of list){
-const artist=(await getArtists()).find(a=>a.id===song.artist_id);
-const row=document.createElement("div");row.className="track";
-const art=document.createElement("div");art.className="track-art";
-if(song.cover_url){const img=document.createElement("img");img.src=song.cover_url;img.alt="Song artwork";art.appendChild(img)}else art.textContent="🎵";
-const info=document.createElement("div");info.className="track-info";
-const title=document.createElement("h4");title.textContent=song.title;
-const artistName=document.createElement("p");artistName.textContent=artist?artist.name:"Unknown artist";info.append(title,artistName);
-const audio=document.createElement("audio");audio.src=song.file_url;audio.preload="metadata";audio.className="player-hidden-audio";
-const controls=document.createElement("div");controls.className="music-controls";
-const player=document.createElement("div");player.className="custom-player";
-const play=document.createElement("button");play.className="player-play";play.type="button";play.textContent="▶";
-const main=document.createElement("div");main.className="player-main";
-const progress=document.createElement("div");progress.className="player-progress";
-const current=document.createElement("span");current.className="player-time";current.textContent="00:00";
-const seek=document.createElement("input");seek.type="range";seek.className="player-seek";seek.min="0";seek.max="100";seek.step=".1";seek.value="0";
-const duration=document.createElement("span");duration.className="player-time";duration.textContent="00:00";
-progress.append(current,seek,duration);main.append(progress);
-const wrap=document.createElement("div");wrap.className="player-more-wrap";
-const more=document.createElement("button");more.className="player-more";more.type="button";more.textContent="…";
-const menu=document.createElement("div");menu.className="player-menu";
-const speedTitle=document.createElement("h4");speedTitle.textContent="Playback speed";
-const speed=document.createElement("select");
-[[".5","0.5×"],[".75","0.75×"],["1","Normal (1×)"],["1.25","1.25×"],["1.5","1.5×"],["1.75","1.75×"],["2","2×"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;if(v==="1")o.selected=true;speed.appendChild(o)});
-const pitchTitle=document.createElement("h4");pitchTitle.textContent="Pitch";
-const pitch=document.createElement("select");
-[["natural","Natural pitch"],["follow","Follow speed"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;pitch.appendChild(o)});
-menu.append(speedTitle,speed,pitchTitle,pitch);wrap.append(more,menu);player.append(play,main,wrap);
-const download=document.createElement("a");download.className="download-btn";download.href=song.file_url;download.download=song.file_name||song.title+".mp3";download.target="_blank";download.rel="noopener";download.textContent="⬇ Download";
-controls.append(audio,player,download);row.append(art,info,controls);
-play.onclick=async()=>{if(audio.paused){try{await audio.play()}catch(e){alert("Unable to play this audio file.")}}else audio.pause()};
-audio.onplay=()=>play.textContent="Ⅱ";audio.onpause=()=>play.textContent="▶";audio.onended=()=>{play.textContent="▶";seek.value=0;current.textContent="00:00"};
-audio.onloadedmetadata=()=>duration.textContent=formatTime(audio.duration);
-audio.ontimeupdate=()=>{if(audio.duration){seek.value=audio.currentTime/audio.duration*100;current.textContent=formatTime(audio.currentTime)}};
-seek.oninput=()=>{if(audio.duration)audio.currentTime=Number(seek.value)/100*audio.duration};
-speed.onchange=()=>audio.playbackRate=Number(speed.value);pitch.onchange=()=>setPitchMode(audio,pitch.value);
-more.onclick=e=>{e.stopPropagation();document.querySelectorAll(".player-menu.show").forEach(m=>m.classList.remove("show"));menu.classList.toggle("show")};
-menu.onclick=e=>e.stopPropagation();
-document.addEventListener("click",()=>menu.classList.remove("show"));
-if(owner&&currentUser&&(isAdmin||currentArtist?.id===song.artist_id)){
-const del=document.createElement("button");del.className="danger";del.textContent="Delete";
-del.onclick=()=>removeSong(song);row.appendChild(del);
+if(!container)return;
+
+if(!list.length){
+container.innerHTML=`
+<div class="empty">
+<h3>No music uploaded yet</h3>
+<p>Music will appear here when an artist uploads a song.</p>
+</div>`;
+return;
 }
+
+container.innerHTML="";
+
+const artists=await getArtists();
+const artistMap=new Map(artists.map(artist=>[artist.id,artist]));
+
+for(const song of list){
+const artist=artistMap.get(song.artist_id);
+
+const row=document.createElement("div");
+row.className="track";
+
+const art=document.createElement("div");
+art.className="track-art";
+
+if(song.cover_url){
+const image=document.createElement("img");
+image.src=song.cover_url;
+image.alt="Song artwork";
+art.appendChild(image);
+}else{
+art.textContent="🎵";
+}
+
+const info=document.createElement("div");
+info.className="track-info";
+
+const title=document.createElement("h4");
+title.textContent=song.title;
+
+const artistName=document.createElement("p");
+artistName.textContent=artist?artist.name:"Unknown artist";
+
+info.append(title,artistName);
+
+const audio=document.createElement("audio");
+audio.src=song.file_url;
+audio.preload="metadata";
+audio.className="player-hidden-audio";
+
+const controls=document.createElement("div");
+controls.className="music-controls";
+
+const player=document.createElement("div");
+player.className="custom-player";
+
+const play=document.createElement("button");
+play.className="player-play";
+play.type="button";
+play.textContent="▶";
+
+const main=document.createElement("div");
+main.className="player-main";
+
+const progress=document.createElement("div");
+progress.className="player-progress";
+
+const current=document.createElement("span");
+current.className="player-time";
+current.textContent="00:00";
+
+const seek=document.createElement("input");
+seek.type="range";
+seek.className="player-seek";
+seek.min="0";
+seek.max="100";
+seek.step=".1";
+seek.value="0";
+
+const duration=document.createElement("span");
+duration.className="player-time";
+duration.textContent="00:00";
+
+progress.append(current,seek,duration);
+main.append(progress);
+
+const wrap=document.createElement("div");
+wrap.className="player-more-wrap";
+
+const more=document.createElement("button");
+more.className="player-more";
+more.type="button";
+more.textContent="…";
+
+const menu=document.createElement("div");
+menu.className="player-menu";
+
+const speedTitle=document.createElement("h4");
+speedTitle.textContent="Playback speed";
+
+const speed=document.createElement("select");
+
+[
+[".5","0.5×"],
+[".75","0.75×"],
+["1","Normal (1×)"],
+["1.25","1.25×"],
+["1.5","1.5×"],
+["1.75","1.75×"],
+["2","2×"]
+].forEach(([value,label])=>{
+const option=document.createElement("option");
+option.value=value;
+option.textContent=label;
+if(value==="1")option.selected=true;
+speed.appendChild(option);
+});
+
+const pitchTitle=document.createElement("h4");
+pitchTitle.textContent="Pitch";
+
+const pitch=document.createElement("select");
+
+[
+["natural","Natural pitch"],
+["follow","Follow speed"]
+].forEach(([value,label])=>{
+const option=document.createElement("option");
+option.value=value;
+option.textContent=label;
+pitch.appendChild(option);
+});
+
+menu.append(speedTitle,speed,pitchTitle,pitch);
+wrap.append(more,menu);
+player.append(play,main,wrap);
+
+const download=document.createElement("a");
+download.className="download-btn";
+download.href=song.file_url;
+download.download=song.file_name||song.title+".mp3";
+download.target="_blank";
+download.rel="noopener";
+download.textContent="⬇ Download";
+
+controls.append(audio,player,download);
+row.append(art,info,controls);
+
+play.onclick=async()=>{
+if(audio.paused){
+try{
+await audio.play();
+}catch(error){
+reportError(new Error("Unable to play this audio file. Check the file URL and storage permissions."));
+}
+}else{
+audio.pause();
+}
+};
+
+audio.onplay=()=>play.textContent="Ⅱ";
+audio.onpause=()=>play.textContent="▶";
+
+audio.onended=()=>{
+play.textContent="▶";
+seek.value=0;
+current.textContent="00:00";
+};
+
+audio.onloadedmetadata=()=>{
+duration.textContent=formatTime(audio.duration);
+};
+
+audio.ontimeupdate=()=>{
+if(audio.duration){
+seek.value=audio.currentTime/audio.duration*100;
+current.textContent=formatTime(audio.currentTime);
+}
+};
+
+seek.oninput=()=>{
+if(audio.duration){
+audio.currentTime=Number(seek.value)/100*audio.duration;
+}
+};
+
+speed.onchange=()=>audio.playbackRate=Number(speed.value);
+pitch.onchange=()=>setPitchMode(audio,pitch.value);
+
+more.onclick=event=>{
+event.stopPropagation();
+document.querySelectorAll(".player-menu.show").forEach(item=>item.classList.remove("show"));
+menu.classList.toggle("show");
+};
+
+menu.onclick=event=>event.stopPropagation();
+
+if(owner&&currentUser&&(isAdmin||currentArtist?.id===song.artist_id)){
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Delete";
+del.onclick=()=>removeSong(song);
+row.appendChild(del);
+}
+
 container.appendChild(row);
 }
 }
+
+document.addEventListener("click",()=>{
+document.querySelectorAll(".player-menu.show").forEach(menu=>menu.classList.remove("show"));
+});
+
 async function removeSong(song){
 if(!confirm("Delete this song?"))return;
+
 try{
-const {error}=await supabase.from("music_songs").delete().eq("id",song.id);if(error)throw error;
-await deleteStoredFile(song.file_url);await deleteStoredFile(song.cover_url);
-await refresh();alert("Song deleted.");
-}catch(e){showError(e)}
+const {error}=await db.from("music_songs").delete().eq("id",song.id);
+if(error)throw error;
+
+await deleteStoredFile(song.file_url);
+await deleteStoredFile(song.cover_url);
+
+await refresh();
+alert("Song deleted.");
+
+}catch(error){
+reportError(error);
+}
 }
 
 async function openPublicProfile(id){
 try{
-const all=await getArtists(),artist=all.find(a=>a.id===id);
-if(!artist){alert("Artist not found.");return}
-const songs=await getSongs(id),count=await followerCount(id);
+const artists=await getArtists();
+const artist=artists.find(item=>item.id===id);
+
+if(!artist){
+alert("Artist not found.");
+return;
+}
+
+const songs=await getSongs(id);
+const count=await followerCount(id);
 const isMe=currentArtist?.id===id;
 const followed=await following(id);
+
 $("publicContent").innerHTML=`
 <button class="modal-close" onclick="closeModal('publicModal')">✕</button>
-<div class="profile-banner">${artist.banner?`<img src="${escapeHTML(artist.banner)}" alt="Artist banner">`:""}</div>
-<div class="profile-header">${avatar(artist,"profile-picture")}
-<div class="profile-info"><h2>${escapeHTML(artist.name)}</h2><p>@${escapeHTML(artist.username)}</p>
+
+<div class="profile-banner">
+${artist.banner?`<img src="${escapeHTML(artist.banner)}" alt="Artist banner">`:""}
+</div>
+
+<div class="profile-header">
+${avatar(artist,"profile-picture")}
+<div class="profile-info">
+<h2>${escapeHTML(artist.name)}</h2>
+<p>@${escapeHTML(artist.username)}</p>
 <p style="margin-top:12px">${escapeHTML(artist.bio||"No biography available.")}</p>
-<p style="margin-top:10px"><strong>Genre:</strong> ${escapeHTML(artist.genre||"Not specified")}</p></div>
-<div class="profile-actions">${!isMe?`<button class="primary" onclick="followArtist('${artist.id}')">${followed?"Following":"Follow"}</button>`:""}
-${isMe?`<button class="secondary" onclick="closeModal('publicModal');openEditProfile()">Edit Profile</button>`:""}</div></div>
+<p style="margin-top:10px"><strong>Genre:</strong> ${escapeHTML(artist.genre||"Not specified")}</p>
+</div>
+
+<div class="profile-actions">
+${!isMe?`<button class="primary" onclick="followArtist('${artist.id}')">${followed?"Following":"Follow"}</button>`:""}
+${isMe?`<button class="secondary" onclick="closeModal('publicModal');openEditProfile()">Edit Profile</button>`:""}
+</div>
+</div>
+
 <div class="social-links">${socialHTML(artist.social)}</div>
-<div class="stats"><div class="stat"><strong>${count}</strong><span>Followers</span></div><div class="stat"><strong>${songs.length}</strong><span>Songs</span></div><div class="stat"><strong>Public</strong><span>Profile</span></div></div>
-<h3 class="section-title">Music by ${escapeHTML(artist.name)}</h3><div id="publicSongs"></div>`;
-$("publicModal").classList.add("show");await renderSongs(songs,$("publicSongs"),isMe||isAdmin);
-}catch(e){showError(e)}
+
+<div class="stats">
+<div class="stat"><strong>${count}</strong><span>Followers</span></div>
+<div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
+<div class="stat"><strong>Public</strong><span>Profile</span></div>
+</div>
+
+<h3 class="section-title">Music by ${escapeHTML(artist.name)}</h3>
+<div id="publicSongs"></div>
+`;
+
+$("publicModal").classList.add("show");
+await renderSongs(songs,$("publicSongs"),isMe||isAdmin);
+
+}catch(error){
+reportError(error);
+}
 }
 
 async function renderDashboard(){
 const box=$("dashboardContent");
-if(!currentUser){box.innerHTML=`<div class="empty"><h3>Your Artist Dashboard</h3><p>Login to manage your music and profile.</p><br><button class="primary" onclick="openAuth()">Login</button></div>`;return}
-if(!currentArtist){box.innerHTML=`<div class="empty"><h3>Create your artist profile</h3><p>You are logged in, but you have not created an artist profile.</p><br><button class="primary" onclick="openCreateAccount()">Create Artist Profile</button></div>`;return}
-const songs=await getSongs(currentArtist.id),followers=await followerCount(currentArtist.id);
+
+if(!currentUser){
+box.innerHTML=`
+<div class="empty">
+<h3>Your Artist Dashboard</h3>
+<p>Login to manage your music and profile.</p><br>
+<button class="primary" onclick="openAuth()">Login</button>
+</div>`;
+return;
+}
+
+if(!currentArtist){
+box.innerHTML=`
+<div class="empty">
+<h3>Create your artist profile</h3>
+<p>You are logged in, but you have not created an artist profile.</p><br>
+<button class="primary" onclick="openCreateAccount()">Create Artist Profile</button>
+</div>`;
+return;
+}
+
+const songs=await getSongs(currentArtist.id);
+const followers=await followerCount(currentArtist.id);
+
 box.innerHTML=`
 <h2 class="section-title">Artist Dashboard</h2>
-<div class="profile-banner">${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}</div>
-<div class="profile-header">${avatar(currentArtist,"profile-picture")}
-<div class="profile-info"><h2>${escapeHTML(currentArtist.name)}</h2><p>@${escapeHTML(currentArtist.username)}</p><p>${escapeHTML(currentArtist.bio||"Your artist profile.")}</p></div>
-<div class="profile-actions"><button class="primary" onclick="openUpload()">+ Upload Music</button><button class="secondary" onclick="openEditProfile()">Edit Profile</button></div></div>
-<div class="stats"><div class="stat"><strong>${followers}</strong><span>Followers</span></div><div class="stat"><strong>${songs.length}</strong><span>Uploaded Songs</span></div><div class="stat"><strong>${escapeHTML(currentArtist.genre||"Music")}</strong><span>Genre</span></div></div>
-<h2 class="section-title">Your Uploaded Music</h2><div id="dashboardSongs"></div>`;
+
+<div class="profile-banner">
+${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}
+</div>
+
+<div class="profile-header">
+${avatar(currentArtist,"profile-picture")}
+<div class="profile-info">
+<h2>${escapeHTML(currentArtist.name)}</h2>
+<p>@${escapeHTML(currentArtist.username)}</p>
+<p>${escapeHTML(currentArtist.bio||"Your artist profile.")}</p>
+</div>
+<div class="profile-actions">
+<button class="primary" onclick="openUpload()">+ Upload Music</button>
+<button class="secondary" onclick="openEditProfile()">Edit Profile</button>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat"><strong>${followers}</strong><span>Followers</span></div>
+<div class="stat"><strong>${songs.length}</strong><span>Uploaded Songs</span></div>
+<div class="stat"><strong>${escapeHTML(currentArtist.genre||"Music")}</strong><span>Genre</span></div>
+</div>
+
+<h2 class="section-title">Your Uploaded Music</h2>
+<div id="dashboardSongs"></div>
+`;
+
 await renderSongs(songs,$("dashboardSongs"),true);
 }
+
 async function renderMyProfile(){
 const box=$("myProfileContent");
-if(!currentUser||!currentArtist){box.innerHTML=`<div class="empty"><h3>You don't have a profile yet</h3><p>Login and create your artist profile to get started.</p><br><button class="primary" onclick="openAuth()">Login</button></div>`;return}
-const songs=await getSongs(currentArtist.id),followers=await followerCount(currentArtist.id);
+
+if(!currentUser||!currentArtist){
 box.innerHTML=`
-<div class="profile-banner">${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}</div>
-<div class="profile-header">${avatar(currentArtist,"profile-picture")}
-<div class="profile-info"><h2>${escapeHTML(currentArtist.name)}</h2><p>@${escapeHTML(currentArtist.username)}</p><p>${escapeHTML(currentArtist.bio||"No biography added.")}</p><p>Genre: ${escapeHTML(currentArtist.genre||"Not specified")}</p></div>
-<div class="profile-actions"><button class="secondary" onclick="openEditProfile()">Edit Profile</button><button class="primary" onclick="openPublicProfile('${currentArtist.id}')">View Public Profile</button></div></div>
+<div class="empty">
+<h3>You don't have a profile yet</h3>
+<p>Login and create your artist profile to get started.</p><br>
+<button class="primary" onclick="openAuth()">Login</button>
+</div>`;
+return;
+}
+
+const songs=await getSongs(currentArtist.id);
+const followers=await followerCount(currentArtist.id);
+
+box.innerHTML=`
+<div class="profile-banner">
+${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}
+</div>
+
+<div class="profile-header">
+${avatar(currentArtist,"profile-picture")}
+<div class="profile-info">
+<h2>${escapeHTML(currentArtist.name)}</h2>
+<p>@${escapeHTML(currentArtist.username)}</p>
+<p>${escapeHTML(currentArtist.bio||"No biography added.")}</p>
+<p>Genre: ${escapeHTML(currentArtist.genre||"Not specified")}</p>
+</div>
+
+<div class="profile-actions">
+<button class="secondary" onclick="openEditProfile()">Edit Profile</button>
+<button class="primary" onclick="openPublicProfile('${currentArtist.id}')">View Public Profile</button>
+</div>
+</div>
+
 <div class="social-links">${socialHTML(currentArtist.social)}</div>
-<div class="stats"><div class="stat"><strong>${followers}</strong><span>Followers</span></div><div class="stat"><strong>${songs.length}</strong><span>Music Tracks</span></div><div class="stat"><strong>Public</strong><span>Visibility</span></div></div>
-<h2 class="section-title">Your Music</h2><div id="myProfileSongs"></div>`;
+
+<div class="stats">
+<div class="stat"><strong>${followers}</strong><span>Followers</span></div>
+<div class="stat"><strong>${songs.length}</strong><span>Music Tracks</span></div>
+<div class="stat"><strong>Public</strong><span>Visibility</span></div>
+</div>
+
+<h2 class="section-title">Your Music</h2>
+<div id="myProfileSongs"></div>
+`;
+
 await renderSongs(songs,$("myProfileSongs"),true);
 }
+
 async function renderDiscover(){
-const songs=await getSongs(),artists=await getArtists();
-await renderSongs(songs.slice(0,10),$("discoverMusic"),false);
-await renderArtists($("discoverArtists"),$("discoverArtistSearch").value);
-await renderArtists($("artistDirectory"),$("artistSearch").value);
+const songs=await getSongs();
+
+await renderSongs(
+songs.slice(0,10),
+$("discoverMusic"),
+false
+);
+
+await renderArtists(
+$("discoverArtists"),
+$("discoverArtistSearch").value
+);
+
+await renderArtists(
+$("artistDirectory"),
+$("artistSearch").value
+);
 }
+
 async function renderAdmin(){
 const box=$("adminContent");
-if(!isAdmin){box.innerHTML=`<div class="empty"><h3>Administrator access required</h3></div>`;return}
-const {data:admins,error}=await supabase.from("music_admins").select("id,role");
+
+if(!isAdmin){
+box.innerHTML='<div class="empty"><h3>Administrator access required</h3></div>';
+return;
+}
+
+const {data:admins,error}=await db.from("music_admins").select("id,role");
 if(error)throw error;
-const songs=await getSongs(),artists=await getArtists();
+
+const songs=await getSongs();
+const artists=await getArtists();
+
 box.innerHTML=`
 <h2 class="section-title">JIBAD Music Administration</h2>
-<div class="stats"><div class="stat"><strong>${artists.length}</strong><span>Artists</span></div><div class="stat"><strong>${songs.length}</strong><span>Songs</span></div><div class="stat"><strong>${admins.length}</strong><span>Administrators</span></div></div>
-<h3 class="section-title">Manage Music</h3><div id="adminSongs"></div>
-<h3 class="section-title">Manage Artists</h3><div id="adminArtists"></div>
-${isOwner?`<div class="admin-card"><h3>Manage Administrators</h3><p style="font-size:13px;color:#7b8794;margin-top:8px">The person you add must first create a JIBAD Music account. Ask them for their Supabase Auth User ID.</p><input id="newAdminId" placeholder="Enter user's Auth UUID"><button class="primary" onclick="addAdmin()">Add Administrator</button><div id="adminList"></div></div>`:""}
+
+<div class="stats">
+<div class="stat"><strong>${artists.length}</strong><span>Artists</span></div>
+<div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
+<div class="stat"><strong>${admins.length}</strong><span>Administrators</span></div>
+</div>
+
+<h3 class="section-title">Manage Music</h3>
+<div id="adminSongs"></div>
+
+<h3 class="section-title">Manage Artists</h3>
+<div id="adminArtists"></div>
+
+${isOwner?`
+<div class="admin-card">
+<h3>Manage Administrators</h3>
+<p style="font-size:13px;color:#7b8794;margin-top:8px">
+The person you add must first create a JIBAD Music account. Ask them for their Supabase Auth User ID.
+</p>
+<input id="newAdminId" placeholder="Enter user's Auth UUID">
+<button class="primary" onclick="addAdmin()">Add Administrator</button>
+<div id="adminList"></div>
+</div>`:""}
 `;
+
 await renderSongs(songs,$("adminSongs"),true);
-$("adminArtists").innerHTML=artists.map(a=>`<div class="artist-row">${avatar(a)}<div class="artist-row-info"><strong>${escapeHTML(a.name)}</strong><span>@${escapeHTML(a.username)}</span></div><button class="secondary" onclick="openPublicProfile('${a.id}')">View</button>${isAdmin?`<button class="danger" onclick="deleteArtist('${a.id}')">Delete</button>`:""}</div>`).join("")||'<div class="empty">No artists.</div>';
-if(isOwner)$("adminList").innerHTML=admins.map(a=>`<div style="padding:10px;border-top:1px solid #eee;font-size:12px;overflow-wrap:anywhere">${escapeHTML(a.id)} — ${escapeHTML(a.role)} ${a.role!=="owner"?`<button class="danger" onclick="removeAdmin('${a.id}')">Remove</button>`:""}</div>`).join("");
+
+$("adminArtists").innerHTML=artists.map(artist=>`
+<div class="artist-row">
+${avatar(artist)}
+<div class="artist-row-info">
+<strong>${escapeHTML(artist.name)}</strong>
+<span>@${escapeHTML(artist.username)}</span>
+</div>
+<button class="secondary" onclick="openPublicProfile('${artist.id}')">View</button>
+${isAdmin?`<button class="danger" onclick="deleteArtist('${artist.id}')">Delete</button>`:""}
+</div>
+`).join("")||'<div class="empty">No artists.</div>';
+
+if(isOwner){
+$("adminList").innerHTML=admins.map(admin=>`
+<div style="padding:10px;border-top:1px solid #eee;font-size:12px;overflow-wrap:anywhere">
+${escapeHTML(admin.id)} — ${escapeHTML(admin.role)}
+${admin.role!=="owner"?`<button class="danger" onclick="removeAdmin('${admin.id}')">Remove</button>`:""}
+</div>
+`).join("");
 }
+}
+
 async function addAdmin(){
 if(!isOwner)return;
+
 const id=$("newAdminId").value.trim();
-if(!/^[0-9a-f-]{36}$/i.test(id)){alert("Enter a valid Supabase Auth UUID.");return}
-try{
-const {error}=await supabase.from("music_admins").insert({id,role:"admin"});
-if(error)throw error;alert("Administrator added.");await renderAdmin();
-}catch(e){showError(e)}
+
+if(!/^[0-9a-f-]{36}$/i.test(id)){
+alert("Enter a valid Supabase Auth UUID.");
+return;
 }
+
+try{
+const {error}=await db.from("music_admins").insert({id,role:"admin"});
+if(error)throw error;
+alert("Administrator added.");
+await renderAdmin();
+}catch(error){
+reportError(error);
+}
+}
+
 async function removeAdmin(id){
 if(!isOwner||!confirm("Remove this administrator?"))return;
-try{const {error}=await supabase.from("music_admins").delete().eq("id",id);if(error)throw error;await renderAdmin()}catch(e){showError(e)}
+
+try{
+const {error}=await db.from("music_admins").delete().eq("id",id);
+if(error)throw error;
+await renderAdmin();
+}catch(error){
+reportError(error);
 }
+}
+
 async function deleteArtist(id){
 if(!isAdmin||!confirm("Delete this artist profile? Their songs may also need to be deleted."))return;
+
 try{
 const songs=await getSongs(id);
-for(const song of songs){await supabase.from("music_songs").delete().eq("id",song.id);await deleteStoredFile(song.file_url);await deleteStoredFile(song.cover_url)}
-const {error}=await supabase.from("music_artists").delete().eq("id",id);if(error)throw error;
-await refresh();alert("Artist deleted.");
-}catch(e){showError(e)}
+
+for(const song of songs){
+const result=await db.from("music_songs").delete().eq("id",song.id);
+if(result.error)throw result.error;
+await deleteStoredFile(song.file_url);
+await deleteStoredFile(song.cover_url);
+}
+
+const {error}=await db.from("music_artists").delete().eq("id",id);
+if(error)throw error;
+
+await refresh();
+alert("Artist deleted.");
+
+}catch(error){
+reportError(error);
+}
 }
 
 async function refresh(){
+if(refreshRunning)return;
+refreshRunning=true;
+
 try{
+if(!db)throw new Error("Supabase has not initialized. Check your internet connection and Supabase CDN.");
+
 await loadSession();
-$("headerAvatar").innerHTML=currentArtist?.photo?`<img src="${escapeHTML(currentArtist.photo)}" alt="">`:escapeHTML(currentArtist?.name?.charAt(0).toUpperCase()||currentUser?.email?.charAt(0).toUpperCase()||"J");
+
+$("headerAvatar").innerHTML=currentArtist?.photo
+?`<img src="${escapeHTML(currentArtist.photo)}" alt="">`
+:escapeHTML(currentArtist?.name?.charAt(0).toUpperCase()||currentUser?.email?.charAt(0).toUpperCase()||"J");
+
 $("joinButton").style.display=currentArtist?"none":"inline-block";
+
 $("authButton").textContent=currentUser?"Logout":"Login";
-$("authButton").onclick=currentUser?signOut:openAuth;
+$("authButton").onclick=currentUser
+?()=>signOut().catch(reportError)
+:openAuth;
+
 $("adminNav").style.display=isAdmin?"inline-block":"none";
-await renderDiscover();await renderDashboard();await renderMyProfile();
+
+await renderDiscover();
+await renderDashboard();
+await renderMyProfile();
+
 if(isAdmin)await renderAdmin();
-}catch(e){console.error(e);showError(e)}
+
+$("appError").style.display="none";
+
+}catch(error){
+console.error("Refresh failed:",error);
+const box=$("appError");
+box.style.display="block";
+box.textContent="JIBAD Music could not load: "+(error.message||String(error));
+}finally{
+refreshRunning=false;
+}
 }
 
-document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
-supabase.auth.onAuthStateChange(async(event,session)=>{
+function initializeApp(){
+try{
+if(!window.supabase||typeof window.supabase.createClient!=="function"){
+throw new Error("Supabase library failed to load. Check your internet connection or try again.");
+}
+
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+document.querySelectorAll(".modal").forEach(modal=>{
+modal.addEventListener("click",event=>{
+if(event.target===modal)modal.classList.remove("show");
+});
+});
+
+db.auth.onAuthStateChange((event,session)=>{
 currentUser=session?.user||null;
+
 if(event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
-setTimeout(()=>refresh().catch(showError),0);
+setTimeout(()=>{
+refresh().catch(reportError);
+},0);
 }
 });
-async function start(){
-try{await refresh()}catch(e){console.error(e);alert("JIBAD Music could not connect to Supabase: "+e.message)}
+
+refresh();
+
+}catch(error){
+reportError(error);
 }
-start();
+}
+
+window.addEventListener("error",event=>{
+console.error("JavaScript error:",event.message,event.filename,event.lineno);
+});
+
+window.addEventListener("unhandledrejection",event=>{
+console.error("Unhandled promise rejection:",event.reason);
+});
+
+if(document.readyState==="loading"){
+document.addEventListener("DOMContentLoaded",initializeApp);
+}else{
+initializeApp();
+}
 </script>
 </body>
 </html>
