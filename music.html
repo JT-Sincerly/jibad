@@ -302,6 +302,9 @@ let authMode="login";
 let refreshRunning=false;
 let inviteProcessing=false;
 
+/* PREVENT DUPLICATE FOLLOW REQUESTS */
+const followLocks=new Set();
+
 const $=id=>document.getElementById(id);
 
 function reportError(error){
@@ -977,7 +980,7 @@ button.textContent="Publish Music";
 }
 });
 
-/* FOLLOW SYSTEM */
+/* FOLLOW SYSTEM — DUPLICATE KEY CORRECTION */
 
 async function following(id){
 if(!currentUser)return false;
@@ -997,6 +1000,11 @@ alert("You cannot follow yourself.");
 return;
 }
 
+/* Stop repeated clicks while a follow request is processing */
+if(followLocks.has(id))return;
+
+followLocks.add(id);
+
 try{
 const {data,error}=await db.from("music_follows")
 .select("id")
@@ -1007,13 +1015,31 @@ const {data,error}=await db.from("music_follows")
 if(error)throw error;
 
 if(data){
-const result=await db.from("music_follows").delete().eq("id",data.id);
+/* Existing follow: remove it */
+const result=await db.from("music_follows")
+.delete()
+.eq("id",data.id);
+
 if(result.error)throw result.error;
+
 }else{
-const result=await db.from("music_follows").insert({
+/*
+Insert safely using the unique follower/artist pair.
+If another request already created the relationship,
+ignoreDuplicates prevents the duplicate-key error.
+*/
+const result=await db.from("music_follows")
+.upsert(
+{
 follower_id:currentUser.id,
 artist_id:id
-});
+},
+{
+onConflict:"follower_id,artist_id",
+ignoreDuplicates:true
+}
+);
+
 if(result.error)throw result.error;
 }
 
@@ -1022,6 +1048,8 @@ await openPublicProfile(id);
 
 }catch(error){
 reportError(error);
+}finally{
+followLocks.delete(id);
 }
 }
 
