@@ -217,7 +217,6 @@ New here? <button class="secondary" onclick="setAuthMode('signup')">Create an ac
 </div>
 </div>
 
-<!-- ADMIN INVITATION ACCEPTANCE MODAL -->
 <div class="modal" id="inviteAcceptModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('inviteAcceptModal')">✕</button>
@@ -230,23 +229,10 @@ You've been invited to become a JIBAD Music administrator. Enter the separate 8-
 <form id="inviteAcceptForm">
 <div class="field">
 <label>8-Digit Invitation Code</label>
-<input
-type="text"
-id="inviteCode"
-inputmode="numeric"
-maxlength="8"
-minlength="8"
-pattern="[0-9]{8}"
-autocomplete="one-time-code"
-placeholder="00000000"
-oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"
-required
->
+<input type="text" id="inviteCode" inputmode="numeric" maxlength="8" minlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="00000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)" required>
 </div>
 
-<button class="primary" id="acceptInviteButton" type="submit" style="width:100%">
-Verify & Accept Invitation
-</button>
+<button class="primary" id="acceptInviteButton" type="submit" style="width:100%">Verify & Accept Invitation</button>
 </form>
 
 <div class="notice">
@@ -261,37 +247,12 @@ No email or password is required. Your administrator session will be created aut
 <h2>Create Your Artist Profile</h2>
 
 <form id="createForm">
-
-<div class="field">
-<label>Artist Name</label>
-<input id="newName" required placeholder="Your stage name">
-</div>
-
-<div class="field">
-<label>Username</label>
-<input id="newUsername" required placeholder="e.g. enochmusic">
-<small>3–20 characters. Letters, numbers and underscores.</small>
-</div>
-
-<div class="field">
-<label>Profile Picture</label>
-<input type="file" id="newPhoto" accept="image/*">
-</div>
-
-<div class="field">
-<label>Profile Cover / Banner</label>
-<input type="file" id="newBanner" accept="image/*">
-</div>
-
-<div class="field">
-<label>Your Biography</label>
-<textarea id="newBio" placeholder="Tell people about yourself and your music..."></textarea>
-</div>
-
-<div class="field">
-<label>Music Genre</label>
-<input id="newGenre" placeholder="Afrobeats, Gospel, Hip-hop...">
-</div>
+<div class="field"><label>Artist Name</label><input id="newName" required placeholder="Your stage name"></div>
+<div class="field"><label>Username</label><input id="newUsername" required placeholder="e.g. enochmusic"><small>3–20 characters. Letters, numbers and underscores.</small></div>
+<div class="field"><label>Profile Picture</label><input type="file" id="newPhoto" accept="image/*"></div>
+<div class="field"><label>Profile Cover / Banner</label><input type="file" id="newBanner" accept="image/*"></div>
+<div class="field"><label>Your Biography</label><textarea id="newBio" placeholder="Tell people about yourself and your music..."></textarea></div>
+<div class="field"><label>Music Genre</label><input id="newGenre" placeholder="Afrobeats, Gospel, Hip-hop..."></div>
 
 <h3 style="margin:22px 0 15px">Connect Your Social Media</h3>
 
@@ -354,7 +315,6 @@ No email or password is required. Your administrator session will be created aut
 <div class="modal-content" id="publicContent"></div>
 </div>
 
-
 <script>
 "use strict";
 
@@ -372,223 +332,139 @@ let inviteProcessing=false;
 
 const $=id=>document.getElementById(id);
 
-
 function reportError(error){
 console.error("JIBAD Music error:",error);
-
 const message=error?.message||String(error||"Unknown error");
 const box=$("appError");
-
 if(box){
 box.style.display="block";
 box.textContent="JIBAD Music: "+message;
 }
-
 alert("JIBAD Music: "+message);
 }
-
 
 function closeModal(id){
 const modal=$(id);
 if(modal)modal.classList.remove("show");
 }
 
-
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
 }[c]));
 }
 
-
 function validSocial(value){
 if(!value||!value.trim())return "";
-
 try{
 const url=new URL(value.trim());
 return ["https:","http:"].includes(url.protocol)?url.href:"";
-}catch(error){
-return "";
+}catch(error){return "";}
 }
-}
-
 
 function makeId(){
-if(window.crypto&&typeof window.crypto.randomUUID==="function"){
-return window.crypto.randomUUID();
-}
-
+if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
 return "id_"+Date.now()+"_"+Math.random().toString(36).slice(2);
 }
 
-
 function formatTime(value){
 if(!Number.isFinite(value))return "00:00";
-
 return String(Math.floor(value/60)).padStart(2,"0")+":"+String(Math.floor(value%60)).padStart(2,"0");
 }
 
-
 function setPitchMode(audio,mode){
 const preserve=mode==="natural";
-
 if("preservesPitch" in audio)audio.preservesPitch=preserve;
 if("webkitPreservesPitch" in audio)audio.webkitPreservesPitch=preserve;
 if("mozPreservesPitch" in audio)audio.mozPreservesPitch=preserve;
 }
 
-
 function showSection(id,button){
 document.querySelectorAll(".section").forEach(section=>section.classList.remove("active"));
 document.querySelectorAll(".nav-btn").forEach(nav=>nav.classList.remove("active"));
-
 const section=$(id);
 if(!section)return;
-
 section.classList.add("active");
-
 if(button)button.classList.add("active");
-
 window.scrollTo({top:0,behavior:"smooth"});
-
 refresh().catch(reportError);
 }
-
 
 function goTo(id){
 const button=[...document.querySelectorAll(".nav-btn")].find(item=>
 (item.getAttribute("onclick")||"").includes("'"+id+"'")
 );
-
 showSection(id,button);
 }
-
 
 function openAuth(){
 setAuthMode("login");
 $("authModal").classList.add("show");
 }
 
-
 function setAuthMode(mode){
 authMode=mode;
-
-$("authHeading").textContent=mode==="signup"
-?"Create Your JIBAD Account"
-:"Login to JIBAD Music";
-
-$("authSubmit").textContent=mode==="signup"
-?"Create Account"
-:"Login";
-
+$("authHeading").textContent=mode==="signup"?"Create Your JIBAD Account":"Login to JIBAD Music";
+$("authSubmit").textContent=mode==="signup"?"Create Account":"Login";
 $("authSwitchText").innerHTML=mode==="signup"
 ?'Already registered? <button type="button" class="secondary" onclick="setAuthMode(\'login\')">Login</button>'
 :'New here? <button type="button" class="secondary" onclick="setAuthMode(\'signup\')">Create an account</button>';
-
-$("authPassword").autocomplete=mode==="signup"
-?"new-password"
-:"current-password";
+$("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
 }
 
-
-/* ==========================================
-   ADMIN INVITATION SYSTEM
-========================================== */
+/* ADMIN INVITATION SYSTEM */
 
 function getInvitationToken(){
 return new URLSearchParams(window.location.search).get("admin_invite");
 }
 
-
 function clearInvitationToken(){
 const url=new URL(window.location.href);
 url.searchParams.delete("admin_invite");
-
-window.history.replaceState(
-{},
-document.title,
-url.pathname+url.search+url.hash
-);
+window.history.replaceState({},document.title,url.pathname+url.search+url.hash);
 }
 
-
 function openInvitationModal(){
-
 const token=getInvitationToken();
-
 if(!token)return;
-
 const validUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 if(!validUUID.test(token)){
 clearInvitationToken();
 alert("This administrator invitation link is invalid.");
 return;
 }
-
 $("inviteAcceptModal").classList.add("show");
 }
 
-
 async function acceptAdminInvitation(event){
-
 event.preventDefault();
-
 if(inviteProcessing)return;
 
 const token=getInvitationToken();
 const code=$("inviteCode").value.trim();
 const button=$("acceptInviteButton");
 
-if(!token){
-alert("Invitation link is missing.");
-return;
-}
+if(!token){alert("Invitation link is missing.");return;}
 
 const validUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-if(!validUUID.test(token)){
-alert("Invalid invitation link.");
-return;
-}
-
-if(!/^\d{8}$/.test(code)){
-alert("Please enter the complete 8-digit invitation code.");
-return;
-}
+if(!validUUID.test(token)){alert("Invalid invitation link.");return;}
+if(!/^\d{8}$/.test(code)){alert("Please enter the complete 8-digit invitation code.");return;}
 
 inviteProcessing=true;
 button.disabled=true;
 button.textContent="Verifying invitation...";
 
 try{
-
-/* Check whether a Supabase session already exists */
-
 const {data:sessionData,error:sessionError}=await db.auth.getSession();
-
 if(sessionError)throw sessionError;
 
-
-/* Create an anonymous account if the visitor is not logged in */
-
 if(!sessionData.session){
-
 const {data:authData,error:authError}=await db.auth.signInAnonymously();
-
-if(error)throw error;
-
+if(authError)throw authError;
 if(!authData.user&&!authData.session){
 throw new Error("Unable to create an administrator session. Please try again.");
 }
-
 }
-
-/* Verify the invitation token and separate code */
 
 const {data,error}=await db.rpc("accept_music_admin_invite",{
 p_token:token,
@@ -596,22 +472,11 @@ p_code:code
 });
 
 if(error)throw error;
-
-if(data!==true){
-throw new Error("The invitation could not be accepted.");
-}
-
-
-/* Remove invitation token from browser address */
+if(data!==true)throw new Error("The invitation could not be accepted.");
 
 clearInvitationToken();
-
 $("inviteAcceptForm").reset();
-
 closeModal("inviteAcceptModal");
-
-
-/* Reload the user's administrator permissions */
 
 await loadSession();
 
@@ -620,37 +485,24 @@ throw new Error("Invitation was accepted, but administrator access could not be 
 }
 
 alert("Congratulations! You are now a JIBAD Music administrator.");
-
 await refresh();
-
 goTo("admin");
 
 }catch(error){
-
 reportError(error);
-
 }finally{
-
 inviteProcessing=false;
 button.disabled=false;
 button.textContent="Verify & Accept Invitation";
-
 }
-
 }
-
 
 $("inviteAcceptForm").addEventListener("submit",acceptAdminInvitation);
 
-
-/* ==========================================
-   SESSION
-========================================== */
+/* SESSION */
 
 async function loadSession(){
-
 const {data,error}=await db.auth.getSession();
-
 if(error)throw error;
 
 currentUser=data.session?.user||null;
@@ -665,7 +517,6 @@ const artistResult=await db.from("music_artists")
 .maybeSingle();
 
 if(artistResult.error)throw artistResult.error;
-
 currentArtist=artistResult.data;
 
 const adminResult=await db.from("music_admins")
@@ -674,22 +525,16 @@ const adminResult=await db.from("music_admins")
 .maybeSingle();
 
 if(adminResult.error)throw adminResult.error;
-
 isAdmin=!!adminResult.data;
 }
 
-
-/* ==========================================
-   STORAGE
-========================================== */
+/* STORAGE */
 
 async function uploadFile(file,folder){
-
 if(!file)return "";
 
 const extension=(file.name.split(".").pop()||"file")
-.toLowerCase()
-.replace(/[^a-z0-9]/g,"");
+.toLowerCase().replace(/[^a-z0-9]/g,"");
 
 const path=folder+"/"+currentUser.id+"/"+makeId()+"."+extension;
 
@@ -701,161 +546,99 @@ contentType:file.type||undefined
 if(error)throw error;
 
 const {data}=db.storage.from(BUCKET).getPublicUrl(path);
-
 return data.publicUrl;
 }
 
-
 function publicPath(url){
 try{
-
 const parsed=new URL(url);
-
 const marker="/storage/v1/object/public/"+BUCKET+"/";
-
 const index=parsed.pathname.indexOf(marker);
-
 return index<0?"":decodeURIComponent(parsed.pathname.slice(index+marker.length));
-
-}catch(error){
-return "";
+}catch(error){return "";}
 }
-}
-
 
 async function deleteStoredFile(url){
-
 const path=publicPath(url);
-
 if(!path)return;
-
 const {error}=await db.storage.from(BUCKET).remove([path]);
-
 if(error)console.warn("Storage deletion warning:",error);
 }
 
-
-/* ==========================================
-   DATABASE QUERIES
-========================================== */
+/* DATABASE QUERIES */
 
 async function getArtists(){
-
 const {data,error}=await db.from("music_artists")
 .select("*")
 .order("created_at",{ascending:false});
-
 if(error)throw error;
-
 return data||[];
 }
 
-
 async function getSongs(artistId=null){
-
 let query=db.from("music_songs")
 .select("*")
 .order("uploaded_at",{ascending:false});
-
 if(artistId)query=query.eq("artist_id",artistId);
-
 const {data,error}=await query;
-
 if(error)throw error;
-
 return data||[];
 }
 
-
 async function getFollows(){
-
 if(!currentUser)return [];
-
 const {data,error}=await db.from("music_follows")
 .select("artist_id")
 .eq("follower_id",currentUser.id);
-
 if(error)throw error;
-
 return (data||[]).map(item=>item.artist_id);
 }
 
-
 async function followerCount(id){
-
 const {count,error}=await db.from("music_follows")
 .select("*",{count:"exact",head:true})
 .eq("artist_id",id);
-
 if(error)throw error;
-
 return count||0;
 }
 
-
-/* ==========================================
-   ARTIST DISPLAY
-========================================== */
+/* ARTIST DISPLAY */
 
 function avatar(artist,cls="avatar"){
-
 const picture=artist.photo
 ?`<img src="${escapeHTML(artist.photo)}" alt="Artist picture">`
 :escapeHTML((artist.name||"J").charAt(0).toUpperCase());
-
 return `<div class="${cls}">${picture}</div>`;
 }
 
-
 function socialHTML(social){
-
 if(!social)return "";
-
 const names={
-instagram:"Instagram",
-tiktok:"TikTok",
-facebook:"Facebook",
-x:"X",
-youtube:"YouTube",
-spotify:"Spotify"
+instagram:"Instagram",tiktok:"TikTok",facebook:"Facebook",
+x:"X",youtube:"YouTube",spotify:"Spotify"
 };
-
 return Object.entries(names).map(([key,name])=>{
-
 const url=validSocial(social[key]||"");
-
-return url
-?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>`
-:"";
-
+return url?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>`:"";
 }).join("");
 }
 
-
 function artistCard(artist,count=0){
-
 return `
 <div class="artist-row">
-
 ${avatar(artist)}
-
 <div class="artist-row-info">
 <strong>${escapeHTML(artist.name)}</strong>
 <span>@${escapeHTML(artist.username)} · ${count} followers</span>
 </div>
-
 <button class="secondary" onclick="openPublicProfile('${artist.id}')">View Profile</button>
-
 </div>`;
 }
 
-
 async function renderArtists(container,query=""){
-
 if(!container)return;
 
 const all=await getArtists();
-
 const term=query.trim().toLowerCase();
 
 const filtered=all.filter(artist=>
@@ -876,132 +659,84 @@ $("discoverSearchCount").textContent=term
 }
 
 if(!filtered.length){
-
 container.innerHTML=`
 <div class="empty">
 <h3>${term?"No matching artists found":"No artists yet"}</h3>
 <p>${term?"Try another artist name or username.":"Be the first to join JIBAD Music."}</p>
 </div>`;
-
 return;
 }
 
-const counts=await Promise.all(
-filtered.map(artist=>followerCount(artist.id))
-);
-
-container.innerHTML=filtered.map((artist,index)=>
-artistCard(artist,counts[index])
-).join("");
+const counts=await Promise.all(filtered.map(artist=>followerCount(artist.id)));
+container.innerHTML=filtered.map((artist,index)=>artistCard(artist,counts[index])).join("");
 }
 
-
 function searchArtists(inputId,containerId){
-
 renderArtists($(containerId),$(inputId).value).catch(reportError);
 }
 
-
-/* ==========================================
-   CREATE ACCOUNT
-========================================== */
+/* CREATE ACCOUNT */
 
 async function openCreateAccount(){
-
 if(!currentUser){
 openAuth();
 return;
 }
-
 if(currentArtist){
 goTo("dashboard");
 return;
 }
-
 $("createModal").classList.add("show");
 }
 
-
 $("authForm").addEventListener("submit",async event=>{
-
 event.preventDefault();
-
 const button=$("authSubmit");
-
 button.disabled=true;
 
 try{
-
 const email=$("authEmail").value.trim();
 const password=$("authPassword").value;
-
 let result;
 
 if(authMode==="signup"){
-
 result=await db.auth.signUp({email,password});
-
 }else{
-
 result=await db.auth.signInWithPassword({email,password});
-
 }
 
 if(result.error)throw result.error;
 
 if(authMode==="signup"&&!result.data.session){
-
 alert("Account created. Check your email to confirm your address, then log in.");
-
 }else{
-
-alert(authMode==="signup"
-?"Account created successfully!"
-:"Welcome back!");
-
+alert(authMode==="signup"?"Account created successfully!":"Welcome back!");
 }
 
 closeModal("authModal");
-
 $("authForm").reset();
-
 await refresh();
 
 }catch(error){
-
 reportError(error);
-
 }finally{
-
 button.disabled=false;
-
 }
-
 });
 
-
 async function signOut(){
-
 if(!confirm("Log out of JIBAD Music?"))return;
-
 const {error}=await db.auth.signOut();
-
 if(error)throw error;
-
 currentUser=null;
 currentArtist=null;
 isAdmin=false;
-
 await refresh();
 }
 
-
-/* ==========================================
-   CREATE ARTIST PROFILE
-========================================== */
+/* CREATE ARTIST PROFILE */
 
 $("createForm").addEventListener("submit",async event=>{
-
 event.preventDefault();
 
 if(!currentUser){
@@ -1010,12 +745,10 @@ return;
 }
 
 const button=event.target.querySelector('button[type="submit"]');
-
 button.disabled=true;
 button.textContent="Creating profile...";
 
 try{
-
 const username=$("newUsername").value.trim().toLowerCase();
 const name=$("newName").value.trim();
 
@@ -1060,37 +793,23 @@ social
 if(error)throw error;
 
 await loadSession();
-
 closeModal("createModal");
-
 event.target.reset();
-
 await refresh();
-
 goTo("dashboard");
-
 alert("Your JIBAD Music artist profile has been created!");
 
 }catch(error){
-
 reportError(error);
-
 }finally{
-
 button.disabled=false;
 button.textContent="Create My Artist Profile";
-
 }
-
 });
 
-
-/* ==========================================
-   EDIT PROFILE
-========================================== */
+/* EDIT PROFILE */
 
 function openEditProfile(){
-
 if(!currentArtist)return;
 
 $("editName").value=currentArtist.name||"";
@@ -1098,7 +817,6 @@ $("editBio").value=currentArtist.bio||"";
 $("editGenre").value=currentArtist.genre||"";
 
 const social=currentArtist.social||{};
-
 $("editInstagram").value=social.instagram||"";
 $("editTikTok").value=social.tiktok||"";
 $("editFacebook").value=social.facebook||"";
@@ -1109,19 +827,14 @@ $("editSpotify").value=social.spotify||"";
 $("editModal").classList.add("show");
 }
 
-
 $("editForm").addEventListener("submit",async event=>{
-
 event.preventDefault();
-
 if(!currentArtist)return;
 
 const button=event.target.querySelector('button[type="submit"]');
-
 button.disabled=true;
 
 try{
-
 const photoFile=$("editPhoto").files[0];
 const bannerFile=$("editBanner").files[0];
 
@@ -1153,9 +866,7 @@ const {error}=await db.from("music_artists")
 name:$("editName").value.trim(),
 bio:$("editBio").value.trim(),
 genre:$("editGenre").value.trim(),
-photo,
-banner,
-social
+photo,banner,social
 })
 .eq("id",currentArtist.id);
 
@@ -1165,80 +876,55 @@ if(photoFile)await deleteStoredFile(oldPhoto);
 if(bannerFile)await deleteStoredFile(oldBanner);
 
 await loadSession();
-
 closeModal("editModal");
-
 event.target.reset();
-
 await refresh();
-
 alert("Profile updated successfully!");
 
 }catch(error){
-
 reportError(error);
-
 }finally{
-
 button.disabled=false;
-
 }
-
 });
 
-
-/* ==========================================
-   MUSIC UPLOAD
-========================================== */
+/* MUSIC UPLOAD */
 
 function openUpload(){
-
 if(!currentUser){
 openAuth();
 return;
 }
-
 if(!currentArtist){
 openCreateAccount();
 return;
 }
-
 $("uploadModal").classList.add("show");
 }
 
-
 $("uploadForm").addEventListener("submit",async event=>{
-
 event.preventDefault();
-
 if(!currentArtist)return;
 
 const button=event.target.querySelector('button[type="submit"]');
-
 if(button.disabled)return;
 
 button.disabled=true;
 button.textContent="Uploading...";
 
 try{
-
 const file=$("songFile").files[0];
 const coverFile=$("songCover").files[0];
 
 if(!file)throw new Error("Please select an audio file.");
 
 const allowed=["mp3","m4a","wav","aac","flac","ogg","opus","wma","aiff"];
-
 const extension=file.name.split(".").pop().toLowerCase();
 
-if(!allowed.includes(extension)){
-throw new Error("Unsupported audio format.");
-}
-
+if(!allowed.includes(extension))throw new Error("Unsupported audio format.");
 if(file.size===0||file.size>50*1024*1024){
 throw new Error("Audio file must be larger than 0 and no more than 50MB.");
 }
-
 if(coverFile&&(!coverFile.type.startsWith("image/")||coverFile.size>4*1024*1024)){
 throw new Error("Song cover must be an image under 4MB.");
 }
@@ -1258,43 +944,27 @@ file_name:file.name
 if(error)throw error;
 
 closeModal("uploadModal");
-
 event.target.reset();
-
 await refresh();
-
 alert("Your song has been published!");
 
 }catch(error){
-
 reportError(error);
-
 }finally{
-
 button.disabled=false;
 button.textContent="Publish Music";
-
 }
-
 });
 
-
-/* ==========================================
-   FOLLOW SYSTEM
-========================================== */
+/* FOLLOW SYSTEM */
 
 async function following(id){
-
 if(!currentUser)return false;
-
 const ids=await getFollows();
-
 return ids.includes(id);
 }
 
-
 async function followArtist(id){
-
 if(!currentUser){
 alert("Login to follow artists.");
 openAuth();
@@ -1307,7 +977,6 @@ return;
 }
 
 try{
-
 const {data,error}=await db.from("music_follows")
 .select("id")
 .eq("follower_id",currentUser.id)
@@ -1317,64 +986,43 @@ const {data,error}=await db.from("music_follows")
 if(error)throw error;
 
 if(data){
-
-const result=await db.from("music_follows")
-.delete()
-.eq("id",data.id);
-
+const result=await db.from("music_follows").delete().eq("id",data.id);
 if(result.error)throw result.error;
-
 }else{
-
 const result=await db.from("music_follows").insert({
 follower_id:currentUser.id,
 artist_id:id
 });
-
 if(result.error)throw result.error;
-
 }
 
 await refresh();
-
 await openPublicProfile(id);
 
 }catch(error){
-
 reportError(error);
-
+}
 }
 
-}
-
-
-/* ==========================================
-   MUSIC PLAYER
-========================================== */
+/* MUSIC PLAYER */
 
 async function renderSongs(list,container,owner=false){
-
 if(!container)return;
 
 if(!list.length){
-
 container.innerHTML=`
 <div class="empty">
 <h3>No music uploaded yet</h3>
 <p>Music will appear here when an artist uploads a song.</p>
 </div>`;
-
 return;
 }
 
 container.innerHTML="";
-
 const artists=await getArtists();
-
 const artistMap=new Map(artists.map(artist=>[artist.id,artist]));
 
 for(const song of list){
-
 const artist=artistMap.get(song.artist_id);
 
 const row=document.createElement("div");
@@ -1384,17 +1032,12 @@ const art=document.createElement("div");
 art.className="track-art";
 
 if(song.cover_url){
-
 const image=document.createElement("img");
 image.src=song.cover_url;
 image.alt="Song artwork";
-
 art.appendChild(image);
-
 }else{
-
 art.textContent="🎵";
-
 }
 
 const info=document.createElement("div");
@@ -1447,7 +1090,6 @@ duration.className="player-time";
 duration.textContent="00:00";
 
 progress.append(current,seek,duration);
-
 main.append(progress);
 
 const wrap=document.createElement("div");
@@ -1467,24 +1109,14 @@ speedTitle.textContent="Playback speed";
 const speed=document.createElement("select");
 
 [
-[".5","0.5×"],
-[".75","0.75×"],
-["1","Normal (1×)"],
-["1.25","1.25×"],
-["1.5","1.5×"],
-["1.75","1.75×"],
-["2","2×"]
+[".5","0.5×"],[".75","0.75×"],["1","Normal (1×)"],
+["1.25","1.25×"],["1.5","1.5×"],["1.75","1.75×"],["2","2×"]
 ].forEach(([value,label])=>{
-
 const option=document.createElement("option");
-
 option.value=value;
 option.textContent=label;
-
 if(value==="1")option.selected=true;
-
 speed.appendChild(option);
-
 });
 
 const pitchTitle=document.createElement("h4");
@@ -1496,24 +1128,17 @@ const pitch=document.createElement("select");
 ["natural","Natural pitch"],
 ["follow","Follow speed"]
 ].forEach(([value,label])=>{
-
 const option=document.createElement("option");
-
 option.value=value;
 option.textContent=label;
-
 pitch.appendChild(option);
-
 });
 
 menu.append(speedTitle,speed,pitchTitle,pitch);
-
 wrap.append(more,menu);
-
 player.append(play,main,wrap);
 
 const download=document.createElement("a");
-
 download.className="download-btn";
 download.href=song.file_url;
 download.download=song.file_name||song.title+".mp3";
@@ -1522,151 +1147,88 @@ download.rel="noopener";
 download.textContent="⬇ Download";
 
 controls.append(audio,player,download);
-
 row.append(art,info,controls);
 
 play.onclick=async()=>{
-
 if(audio.paused){
-
 try{
-
 await audio.play();
-
 }catch(error){
-
 reportError(new Error("Unable to play this audio file. Check the file URL and storage permissions."));
-
 }
-
 }else{
-
 audio.pause();
-
 }
-
 };
 
 audio.onplay=()=>play.textContent="Ⅱ";
 audio.onpause=()=>play.textContent="▶";
-
 audio.onended=()=>{
 play.textContent="▶";
 seek.value=0;
 current.textContent="00:00";
 };
-
 audio.onloadedmetadata=()=>{
 duration.textContent=formatTime(audio.duration);
 };
-
 audio.ontimeupdate=()=>{
-
 if(audio.duration){
-
 seek.value=audio.currentTime/audio.duration*100;
-
 current.textContent=formatTime(audio.currentTime);
-
 }
-
 };
-
 seek.oninput=()=>{
-
 if(audio.duration){
-
 audio.currentTime=Number(seek.value)/100*audio.duration;
-
 }
-
 };
-
 speed.onchange=()=>audio.playbackRate=Number(speed.value);
-
 pitch.onchange=()=>setPitchMode(audio,pitch.value);
 
 more.onclick=event=>{
-
 event.stopPropagation();
-
-document.querySelectorAll(".player-menu.show").forEach(item=>
-item.classList.remove("show")
-);
-
+document.querySelectorAll(".player-menu.show").forEach(item=>item.classList.remove("show"));
 menu.classList.toggle("show");
-
 };
 
 menu.onclick=event=>event.stopPropagation();
 
 if(owner&&currentUser&&(isAdmin||currentArtist?.id===song.artist_id)){
-
 const del=document.createElement("button");
-
 del.className="danger";
 del.textContent="Delete";
-
 del.onclick=()=>removeSong(song);
-
 row.appendChild(del);
-
 }
 
 container.appendChild(row);
-
 }
-
 }
-
 
 document.addEventListener("click",()=>{
-
-document.querySelectorAll(".player-menu.show").forEach(menu=>
-menu.classList.remove("show")
-);
-
+document.querySelectorAll(".player-menu.show").forEach(menu=>menu.classList.remove("show"));
 });
 
-
 async function removeSong(song){
-
 if(!confirm("Delete this song?"))return;
 
 try{
-
-const {error}=await db.from("music_songs")
-.delete()
-.eq("id",song.id);
-
+const {error}=await db.from("music_songs").delete().eq("id",song.id);
 if(error)throw error;
-
 await deleteStoredFile(song.file_url);
 await deleteStoredFile(song.cover_url);
-
 await refresh();
-
 alert("Song deleted.");
-
 }catch(error){
-
 reportError(error);
-
+}
 }
 
-}
-
-
-/* ==========================================
-   PUBLIC ARTIST PROFILE
-========================================== */
+/* PUBLIC ARTIST PROFILE */
 
 async function openPublicProfile(id){
-
 try{
-
 const artists=await getArtists();
-
 const artist=artists.find(item=>item.id===id);
 
 if(!artist){
@@ -1675,120 +1237,100 @@ return;
 }
 
 const songs=await getSongs(id);
-
 const count=await followerCount(id);
-
 const isMe=currentArtist?.id===id;
-
 const followed=await following(id);
 
 $("publicContent").innerHTML=`
-
 <button class="modal-close" onclick="closeModal('publicModal')">✕</button>
-
 <div class="profile-banner">
 ${artist.banner?`<img src="${escapeHTML(artist.banner)}" alt="Artist banner">`:""}
 </div>
-
 <div class="profile-header">
-
 ${avatar(artist,"profile-picture")}
-
 <div class="profile-info">
-
 <h2>${escapeHTML(artist.name)}</h2>
-
 <p>@${escapeHTML(artist.username)}</p>
-
 <p style="margin-top:12px">${escapeHTML(artist.bio||"No biography available.")}</p>
-
-<p style="margin-top:10px">
-<strong>Genre:</strong> ${escapeHTML(artist.genre||"Not specified")}
-</p>
-
+<p style="margin-top:10px"><strong>Genre:</strong> ${escapeHTML(artist.genre||"Not specified")}</p>
 </div>
-
 <div class="profile-actions">
-
 ${!isMe?`<button class="primary" onclick="followArtist('${artist.id}')">${followed?"Following":"Follow"}</button>`:""}
-
 ${isMe?`<button class="secondary" onclick="closeModal('publicModal');openEditProfile()">Edit Profile</button>`:""}
-
 </div>
-
 </div>
-
 <div class="social-links">${socialHTML(artist.social)}</div>
-
 <div class="stats">
-
 <div class="stat"><strong>${count}</strong><span>Followers</span></div>
-
 <div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
-
 <div class="stat"><strong>Public</strong><span>Profile</span></div>
-
 </div>
-
 <h3 class="section-title">Music by ${escapeHTML(artist.name)}</h3>
-
 <div id="publicSongs"></div>
-
 `;
 
 $("publicModal").classList.add("show");
-
 await renderSongs(songs,$("publicSongs"),isMe||isAdmin);
 
 }catch(error){
-
 reportError(error);
-
 }
-
 }
-
 
 /* ==========================================
-   ARTIST DASHBOARD
+   UPDATED PUBLIC ARTIST DASHBOARD
+   Visitors no longer need to log in to open it.
 ========================================== */
 
 async function renderDashboard(){
-
 const box=$("dashboardContent");
 
 if(!currentUser){
+const [artists,songs]=await Promise.all([
+getArtists(),
+getSongs()
+]);
 
 box.innerHTML=`
-<div class="empty">
-<h3>Your Artist Dashboard</h3>
-<p>Login to manage your music and profile.</p><br>
-<button class="primary" onclick="openAuth()">Login</button>
-</div>`;
+<h2 class="section-title">JIBAD Music Dashboard</h2>
 
+<p style="color:#7b8794;font-size:13px;line-height:1.7">
+Welcome to JIBAD Music. Discover artists, explore music and listen to the latest releases.
+</p>
+
+<div class="stats">
+<div class="stat"><strong>${artists.length}</strong><span>Artists</span></div>
+<div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
+<div class="stat"><strong>Public</strong><span>Community</span></div>
+</div>
+
+<h2 class="section-title">Latest Music</h2>
+<div id="dashboardPublicSongs"></div>
+
+<h2 class="section-title">Discover Artists</h2>
+<div id="dashboardPublicArtists"></div>
+`;
+
+await renderSongs(songs.slice(0,10),$("dashboardPublicSongs"),false);
+await renderArtists($("dashboardPublicArtists"));
 return;
-
 }
 
 if(!currentArtist){
-
 box.innerHTML=`
 <div class="empty">
-<h3>Create your artist profile</h3>
-<p>You are logged in, but you have not created an artist profile.</p><br>
+<h3>Your account is connected!</h3>
+<p>You can access JIBAD Music, but you haven't created an artist profile yet.</p>
+<br>
 <button class="primary" onclick="openCreateAccount()">Create Artist Profile</button>
 </div>`;
-
 return;
-
 }
 
 const songs=await getSongs(currentArtist.id);
-
 const followers=await followerCount(currentArtist.id);
 
 box.innerHTML=`
-
 <h2 class="section-title">Artist Dashboard</h2>
 
 <div class="profile-banner">
@@ -1796,143 +1338,106 @@ ${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:
 </div>
 
 <div class="profile-header">
-
 ${avatar(currentArtist,"profile-picture")}
-
 <div class="profile-info">
-
 <h2>${escapeHTML(currentArtist.name)}</h2>
-
 <p>@${escapeHTML(currentArtist.username)}</p>
-
 <p>${escapeHTML(currentArtist.bio||"Your artist profile.")}</p>
-
 </div>
-
 <div class="profile-actions">
-
 <button class="primary" onclick="openUpload()">+ Upload Music</button>
-
 <button class="secondary" onclick="openEditProfile()">Edit Profile</button>
-
 </div>
-
 </div>
 
 <div class="stats">
-
 <div class="stat"><strong>${followers}</strong><span>Followers</span></div>
-
 <div class="stat"><strong>${songs.length}</strong><span>Uploaded Songs</span></div>
-
 <div class="stat"><strong>${escapeHTML(currentArtist.genre||"Music")}</strong><span>Genre</span></div>
-
 </div>
 
 <h2 class="section-title">Your Uploaded Music</h2>
-
 <div id="dashboardSongs"></div>
-
 `;
 
 await renderSongs(songs,$("dashboardSongs"),true);
-
 }
 
-
 /* ==========================================
-   MY PROFILE
+   UPDATED MY PROFILE
+   Visitors see the public artist directory.
 ========================================== */
 
 async function renderMyProfile(){
-
 const box=$("myProfileContent");
 
-if(!currentUser||!currentArtist){
+if(!currentUser){
+box.innerHTML=`
+<h2 class="section-title">Artist Profiles</h2>
+<p style="color:#7b8794;font-size:13px;line-height:1.7">
+Explore artists and discover their music on JIBAD Music.
+</p>
+<div id="publicProfileDirectory"></div>
+`;
 
+await renderArtists($("publicProfileDirectory"));
+return;
+}
+
+if(!currentArtist){
 box.innerHTML=`
 <div class="empty">
-<h3>You don't have a profile yet</h3>
-<p>Login and create your artist profile to get started.</p><br>
-<button class="primary" onclick="openAuth()">Login</button>
+<h3>You don't have an artist profile yet</h3>
+<p>Your account is connected. Create an artist profile to establish your identity on JIBAD Music.</p>
+<br>
+<button class="primary" onclick="openCreateAccount()">Create Artist Profile</button>
 </div>`;
-
 return;
-
 }
 
 const songs=await getSongs(currentArtist.id);
-
 const followers=await followerCount(currentArtist.id);
 
 box.innerHTML=`
-
 <div class="profile-banner">
 ${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}
 </div>
 
 <div class="profile-header">
-
 ${avatar(currentArtist,"profile-picture")}
-
 <div class="profile-info">
-
 <h2>${escapeHTML(currentArtist.name)}</h2>
-
 <p>@${escapeHTML(currentArtist.username)}</p>
-
 <p>${escapeHTML(currentArtist.bio||"No biography added.")}</p>
-
 <p>Genre: ${escapeHTML(currentArtist.genre||"Not specified")}</p>
-
 </div>
-
 <div class="profile-actions">
-
 <button class="secondary" onclick="openEditProfile()">Edit Profile</button>
-
 <button class="primary" onclick="openPublicProfile('${currentArtist.id}')">View Public Profile</button>
-
 </div>
-
 </div>
 
 <div class="social-links">${socialHTML(currentArtist.social)}</div>
 
 <div class="stats">
-
 <div class="stat"><strong>${followers}</strong><span>Followers</span></div>
-
 <div class="stat"><strong>${songs.length}</strong><span>Music Tracks</span></div>
-
 <div class="stat"><strong>Public</strong><span>Visibility</span></div>
-
 </div>
 
 <h2 class="section-title">Your Music</h2>
-
 <div id="myProfileSongs"></div>
-
 `;
 
 await renderSongs(songs,$("myProfileSongs"),true);
-
 }
 
-
-/* ==========================================
-   DISCOVER
-========================================== */
+/* DISCOVER */
 
 async function renderDiscover(){
-
 const songs=await getSongs();
 
-await renderSongs(
-songs.slice(0,10),
-$("discoverMusic"),
-false
-);
+await renderSongs(songs.slice(0,10),$("discoverMusic"),false);
 
 await renderArtists(
 $("discoverArtists"),
@@ -1943,35 +1448,23 @@ await renderArtists(
 $("artistDirectory"),
 $("artistSearch").value
 );
-
 }
 
-
-/* ==========================================
-   ADMIN INVITATION GENERATION
-========================================== */
+/* ADMIN INVITATION GENERATION */
 
 async function inviteAdmin(){
-
 if(!isAdmin){
 alert("Administrator access required.");
 return;
 }
 
 const button=$("inviteAdminButton");
-
 button.disabled=true;
 button.textContent="Generating invitation...";
 
 try{
-
-/* Call the new no-argument SQL function */
-
 const {data,error}=await db.rpc("invite_music_admin");
-
 if(error)throw error;
-
-/* Supabase JSONB normally returns an object */
 
 const invitation=typeof data==="string"?JSON.parse(data):data;
 
@@ -1979,128 +1472,78 @@ if(!invitation||!invitation.token||!/^\d{8}$/.test(String(invitation.code||"")))
 throw new Error("Supabase did not return a valid invitation token and 8-digit code.");
 }
 
-/* Put ONLY the token in the link */
-
 const inviteURL=new URL(window.location.href);
-
 inviteURL.searchParams.set("admin_invite",invitation.token);
 
 $("generatedInviteURL").value=inviteURL.toString();
 $("generatedInviteCode").value=String(invitation.code);
-
 $("generatedInviteLink").style.display="block";
 
 alert("Invitation generated successfully! Send the link and the 8-digit code separately.");
 
 }catch(error){
-
 reportError(error);
-
 }finally{
-
 button.disabled=false;
 button.textContent="Generate Invitation";
-
 }
-
 }
-
 
 async function copyInvitationLink(){
-
 const input=$("generatedInviteURL");
-
 if(!input.value)return;
 
 try{
-
 if(navigator.clipboard&&window.isSecureContext){
-
 await navigator.clipboard.writeText(input.value);
-
 }else{
-
 input.select();
 input.setSelectionRange(0,99999);
-
 document.execCommand("copy");
-
 }
-
 alert("Invitation link copied!");
-
 }catch(error){
-
 input.select();
-
 alert("Please copy the selected invitation link.");
-
 }
-
 }
-
 
 async function copyInvitationCode(){
-
 const input=$("generatedInviteCode");
-
 if(!input.value)return;
 
 try{
-
 if(navigator.clipboard&&window.isSecureContext){
-
 await navigator.clipboard.writeText(input.value);
-
 }else{
-
 input.select();
 input.setSelectionRange(0,99999);
-
 document.execCommand("copy");
-
 }
-
 alert("Invitation code copied!");
-
 }catch(error){
-
 input.select();
-
 alert("Please copy the selected invitation code.");
-
+}
 }
 
-}
-
-
-/* ==========================================
-   ADMIN DASHBOARD
-========================================== */
+/* ADMIN DASHBOARD */
 
 async function renderAdmin(){
-
 const box=$("adminContent");
 
 if(!isAdmin){
-
 box.innerHTML='<div class="empty"><h3>Administrator access required</h3></div>';
-
 return;
-
 }
 
-const {data:admins,error}=await db.from("music_admins")
-.select("id,role");
-
+const {data:admins,error}=await db.from("music_admins").select("id,role");
 if(error)throw error;
 
 const songs=await getSongs();
-
 const artists=await getArtists();
 
 box.innerHTML=`
-
 <h2 class="section-title">JIBAD Music Administration</h2>
 
 <p style="font-size:13px;color:#7b8794;line-height:1.6">
@@ -2108,393 +1551,212 @@ Welcome to the JIBAD Music administration dashboard. All administrators have equ
 </p>
 
 <div class="stats">
-
-<div class="stat">
-<strong>${artists.length}</strong>
-<span>Artists</span>
+<div class="stat"><strong>${artists.length}</strong><span>Artists</span></div>
+<div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
+<div class="stat"><strong>${admins.length}</strong><span>Administrators</span></div>
 </div>
-
-<div class="stat">
-<strong>${songs.length}</strong>
-<span>Songs</span>
-</div>
-
-<div class="stat">
-<strong>${admins.length}</strong>
-<span>Administrators</span>
-</div>
-
-</div>
-
 
 <div class="admin-card">
-
 <h3>Invite a New Administrator</h3>
-
 <p style="font-size:13px;color:#7b8794;margin-top:8px;line-height:1.6">
 Generate a secure invitation link and a separate 8-digit code. Send both to the person you want to invite.
 </p>
 
-<button
-class="primary"
-id="inviteAdminButton"
-onclick="inviteAdmin()"
-style="width:100%;margin-top:15px"
->
+<button class="primary" id="inviteAdminButton" onclick="inviteAdmin()" style="width:100%;margin-top:15px">
 Generate Invitation
 </button>
 
 <div class="invite-link-box" id="generatedInviteLink">
-
 <strong>Invitation generated successfully!</strong>
-
-<p style="font-size:12px;margin:9px 0">
-Send BOTH the invitation link and the separate code to the invited person.
-</p>
+<p style="font-size:12px;margin:9px 0">Send BOTH the invitation link and the separate code to the invited person.</p>
 
 <div class="field" style="margin-top:12px">
 <label>Invitation Link</label>
-<input
-type="text"
-id="generatedInviteURL"
-readonly
-onclick="this.select()"
->
-<button
-class="primary"
-onclick="copyInvitationLink()"
-style="width:100%"
->
-Copy Invitation Link
-</button>
+<input type="text" id="generatedInviteURL" readonly onclick="this.select()">
+<button class="primary" onclick="copyInvitationLink()" style="width:100%">Copy Invitation Link</button>
 </div>
 
 <div class="field">
 <label>Separate 8-Digit Invitation Code</label>
-<input
-type="text"
-id="generatedInviteCode"
-readonly
-onclick="this.select()"
->
-<button
-class="primary"
-onclick="copyInvitationCode()"
-style="width:100%"
->
-Copy Invitation Code
-</button>
+<input type="text" id="generatedInviteCode" readonly onclick="this.select()">
+<button class="primary" onclick="copyInvitationCode()" style="width:100%">Copy Invitation Code</button>
 </div>
-
 </div>
 
 <div class="notice">
 The invited person opens the link and enters the separate 8-digit code. No email or password is required. Invitations expire after seven days and can only be used once. Anonymous administrator access is tied to the browser and device used to accept the invitation.
 </div>
-
 </div>
-
 
 <h3 class="section-title">Administrators</h3>
-
 <div class="admin-card">
-
-<p style="font-size:13px;color:#7b8794;margin-bottom:12px">
-All listed administrators have equal permissions.
-</p>
-
+<p style="font-size:13px;color:#7b8794;margin-bottom:12px">All listed administrators have equal permissions.</p>
 <div id="adminList"></div>
-
 </div>
 
-
 <h3 class="section-title">Manage Music</h3>
-
 <div id="adminSongs"></div>
 
-
 <h3 class="section-title">Manage Artists</h3>
-
 <div id="adminArtists"></div>
-
 `;
 
-
 $("adminList").innerHTML=admins.map((admin,index)=>`
-
 <div class="admin-entry">
-
 <strong>Administrator ${index+1}</strong>
-
-<p style="color:#7b8794;margin-top:5px">
-User ID: ${escapeHTML(admin.id)}
-</p>
-
+<p style="color:#7b8794;margin-top:5px">User ID: ${escapeHTML(admin.id)}</p>
 <span style="display:inline-block;margin-top:6px;background:#e8fbf3;color:#087b55;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold">
 ADMINISTRATOR
 </span>
-
 </div>
-
 `).join("")||'<div class="empty">No administrators found.</div>';
-
 
 await renderSongs(songs,$("adminSongs"),true);
 
-
 $("adminArtists").innerHTML=artists.map(artist=>`
-
 <div class="artist-row">
-
 ${avatar(artist)}
-
 <div class="artist-row-info">
-
 <strong>${escapeHTML(artist.name)}</strong>
-
 <span>@${escapeHTML(artist.username)}</span>
-
 </div>
-
 <button class="secondary" onclick="openPublicProfile('${artist.id}')">View</button>
-
 <button class="danger" onclick="deleteArtist('${artist.id}')">Delete</button>
-
 </div>
-
 `).join("")||'<div class="empty">No artists.</div>';
-
 }
 
-
-/* ==========================================
-   DELETE ARTIST
-========================================== */
+/* DELETE ARTIST */
 
 async function deleteArtist(id){
-
 if(!isAdmin)return;
-
 if(!confirm("Delete this artist profile? Their songs may also need to be deleted."))return;
 
 try{
-
 const songs=await getSongs(id);
 
 for(const song of songs){
-
-const result=await db.from("music_songs")
-.delete()
-.eq("id",song.id);
-
+const result=await db.from("music_songs").delete().eq("id",song.id);
 if(result.error)throw result.error;
-
 await deleteStoredFile(song.file_url);
 await deleteStoredFile(song.cover_url);
-
 }
 
-const {error}=await db.from("music_artists")
-.delete()
-.eq("id",id);
-
+const {error}=await db.from("music_artists").delete().eq("id",id);
 if(error)throw error;
 
 await refresh();
-
 alert("Artist deleted.");
 
 }catch(error){
-
 reportError(error);
-
+}
 }
 
-}
-
-
-/* ==========================================
-   REFRESH APPLICATION
-========================================== */
+/* REFRESH APPLICATION */
 
 async function refresh(){
-
 if(refreshRunning)return;
-
 refreshRunning=true;
 
 try{
-
 if(!db){
 throw new Error("Supabase has not initialized. Check your internet connection and Supabase CDN.");
 }
 
 await loadSession();
 
-
-/* Update header */
-
 $("headerAvatar").innerHTML=currentArtist?.photo
-
 ?`<img src="${escapeHTML(currentArtist.photo)}" alt="">`
-
 :escapeHTML(
 currentArtist?.name?.charAt(0).toUpperCase()||
 currentUser?.email?.charAt(0).toUpperCase()||
 "J"
 );
 
+$("joinButton").style.display=currentArtist?"none":"inline-block";
 
-$("joinButton").style.display=currentArtist
-?"none"
-:"inline-block";
-
-
-$("authButton").textContent=currentUser
-?"Logout"
-:"Login";
-
-
+$("authButton").textContent=currentUser?"Logout":"Login";
 $("authButton").onclick=currentUser
 ?()=>signOut().catch(reportError)
 :openAuth;
 
-
-$("adminNav").style.display=isAdmin
-?"inline-block"
-:"none";
-
+$("adminNav").style.display=isAdmin?"inline-block":"none";
 
 await renderDiscover();
-
 await renderDashboard();
-
 await renderMyProfile();
-
 
 if(isAdmin){
 await renderAdmin();
 }
 
-
 $("appError").style.display="none";
 
-
 }catch(error){
-
 console.error("Refresh failed:",error);
-
 const box=$("appError");
-
 box.style.display="block";
-
 box.textContent="JIBAD Music could not load: "+(error.message||String(error));
-
 }finally{
-
 refreshRunning=false;
-
+}
 }
 
-}
-
-
-/* ==========================================
-   INITIALIZATION
-========================================== */
+/* INITIALIZATION */
 
 function initializeApp(){
-
 try{
-
 if(!window.supabase||typeof window.supabase.createClient!=="function"){
-
 throw new Error("Supabase library failed to load. Check your internet connection or try again.");
-
 }
 
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-
 document.querySelectorAll(".modal").forEach(modal=>{
-
 modal.addEventListener("click",event=>{
-
 if(event.target===modal){
 modal.classList.remove("show");
 }
-
 });
-
 });
-
 
 db.auth.onAuthStateChange((event,session)=>{
-
 currentUser=session?.user||null;
 
 if(event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
-
 setTimeout(()=>{
-
 refresh().catch(reportError);
-
 },0);
-
 }
-
 });
-
-
-/* Open the invitation code form when an invitation link is visited */
 
 if(getInvitationToken()){
-
 setTimeout(()=>{
-
 openInvitationModal();
-
 },500);
-
 }
-
 
 refresh().catch(reportError);
 
-
 }catch(error){
-
 reportError(error);
-
 }
-
 }
-
 
 window.addEventListener("error",event=>{
-
 console.error("JavaScript error:",event.message,event.filename,event.lineno);
-
 });
-
 
 window.addEventListener("unhandledrejection",event=>{
-
 console.error("Unhandled promise rejection:",event.reason);
-
 });
 
-
 if(document.readyState==="loading"){
-
 document.addEventListener("DOMContentLoaded",initializeApp);
-
 }else{
-
 initializeApp();
-
 }
-
 </script>
 
 </body>
