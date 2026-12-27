@@ -5,205 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD Movies</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
---green:#35d49a;
---dark:#080d18;
---card:#111b2b;
---muted:#9aa8b8;
---border:#263448;
---white:#f5f8fc
-}
+:root{--green:#35d49a;--dark:#080d18;--card:#111b2b;--muted:#9aa8b8;--border:#263448;--white:#f5f8fc}
 body{font-family:Arial,sans-serif;background:var(--dark);color:var(--white)}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-header{
-position:sticky;top:0;z-index:20;
-background:#080d18ed;backdrop-filter:blur(15px);
-border-bottom:1px solid var(--border);
-padding:15px 5%;display:flex;align-items:center;
-justify-content:space-between;gap:15px;flex-wrap:wrap
-}
-.logo{font-size:23px;font-weight:900;color:var(--green)}
-.logo span{color:white}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-nav button{
-background:transparent;border:0;color:#bdc8d5;
-padding:10px 12px;border-radius:8px
-}
-nav button.active,nav button:hover{
-background:#18352e;color:var(--green)
-}
-.container{max-width:1250px;margin:auto;padding:25px 5%}
-.section{display:none}
-.section.active{display:block}
-.hero{
-background:linear-gradient(110deg,#102e29,#101b30 65%,#182c35);
-border:1px solid #24493e;border-radius:18px;
-padding:35px;margin-bottom:30px
-}
-.hero h1{font-size:clamp(28px,5vw,46px);margin-bottom:12px}
-.hero h1 span{color:var(--green)}
-.hero p{color:#b6c5d0;line-height:1.6;max-width:600px}
-.primary{
-background:var(--green);color:#06130e;border:0;
-padding:12px 18px;border-radius:9px;font-weight:bold
-}
-.secondary{
-background:#1c293a;color:white;border:1px solid var(--border);
-padding:11px 15px;border-radius:9px
-}
-.danger{
-background:#45232b;color:#ff9ca7;border:0;
-padding:10px 13px;border-radius:8px
-}
-.searchbox{
-width:100%;background:var(--card);
-border:1px solid var(--border);
-padding:14px;color:white;border-radius:10px;margin:15px 0
-}
-.categories{display:flex;gap:9px;overflow-x:auto;padding:10px 0 20px}
-.categories button{
-white-space:nowrap;background:#172437;color:#c5d0dd;
-border:1px solid var(--border);padding:9px 14px;border-radius:20px
-}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#080d18ed;backdrop-filter:blur(15px);border-bottom:1px solid var(--border);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;color:var(--green)}.logo span{color:white}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{background:transparent;border:0;color:#bdc8d5;padding:10px 12px;border-radius:8px}
+nav button.active,nav button:hover{background:#18352e;color:var(--green)}
+.container{max-width:1250px;margin:auto;padding:25px 5%}.section{display:none}.section.active{display:block}
+.hero{background:linear-gradient(110deg,#102e29,#101b30 65%,#182c35);border:1px solid #24493e;border-radius:18px;padding:35px;margin-bottom:30px}
+.hero h1{font-size:clamp(28px,5vw,46px);margin-bottom:12px}.hero h1 span{color:var(--green)}.hero p{color:#b6c5d0;line-height:1.6;max-width:600px}
+.primary{background:var(--green);color:#06130e;border:0;padding:12px 18px;border-radius:9px;font-weight:bold}
+.secondary{background:#1c293a;color:white;border:1px solid var(--border);padding:11px 15px;border-radius:9px}
+.danger{background:#45232b;color:#ff9ca7;border:0;padding:10px 13px;border-radius:8px}
+.searchbox{width:100%;background:var(--card);border:1px solid var(--border);padding:14px;color:white;border-radius:10px;margin:15px 0}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:10px 0 20px}.categories button{white-space:nowrap;background:#172437;color:#c5d0dd;border:1px solid var(--border);padding:9px 14px;border-radius:20px}
 .categories button.active{background:var(--green);color:#06130e}
-.section-title{font-size:22px;margin:20px 0 15px}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
-gap:18px
-}
-.movie-card{
-background:var(--card);border:1px solid var(--border);
-border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s
-}
+.section-title{font-size:22px;margin:20px 0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:18px}
+.movie-card{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s}
 .movie-card:hover{transform:translateY(-4px);border-color:var(--green)}
-.poster{
-width:100%;height:245px;object-fit:cover;background:#1a2738
-}
-.movie-info{padding:12px}
-.movie-info h3{font-size:15px;margin-bottom:7px}
-.movie-info p{font-size:12px;color:var(--muted);margin-top:5px}
-.tag{
-display:inline-block;background:#17382f;color:var(--green);
-padding:5px 8px;border-radius:5px;font-size:11px
-}
-.empty{
-padding:35px;text-align:center;color:var(--muted);
-background:var(--card);border:1px dashed var(--border);
-border-radius:12px
-}
-.form-box{
-max-width:650px;margin:auto;background:var(--card);
-border:1px solid var(--border);padding:22px;border-radius:15px
-}
-.form-box h2{margin-bottom:18px}
-.field{margin-bottom:15px}
-.field label{
-display:block;font-size:13px;color:#c1ccd8;margin-bottom:7px
-}
-.field input,.field textarea,.field select{
-width:100%;padding:12px;background:#0a1321;
-border:1px solid var(--border);border-radius:8px;
-color:white;outline:none
-}
-.field textarea{min-height:100px;resize:vertical}
-.field input:focus,.field textarea:focus,.field select:focus{
-border-color:var(--green)
-}
-.field small{
-display:block;color:var(--muted);margin-top:6px;line-height:1.5
-}
-.profile-banner{
-height:180px;background:linear-gradient(120deg,#174a3c,#14243d);
-border-radius:13px;object-fit:cover;width:100%
-}
-.profile-head{
-display:flex;align-items:center;gap:15px;
-margin-top:-45px;padding:0 20px 20px
-}
-.avatar{
-width:95px;height:95px;border-radius:50%;object-fit:cover;
-border:4px solid var(--dark);background:#263448
-}
-.profile-details{padding:10px 20px 20px}
-.profile-details p{color:var(--muted);line-height:1.6;margin-top:8px}
-.stats{display:flex;gap:25px;margin-top:15px;color:var(--muted);font-size:13px}
-.stats strong{color:white}
-.modal{
-display:none;position:fixed;inset:0;background:#000c;
-z-index:50;padding:15px;overflow-y:auto
-}
-.modal.show{display:block}
-.modal-content{
-max-width:950px;margin:20px auto;background:#0d1726;
-border:1px solid var(--border);border-radius:15px;
-overflow:hidden;position:relative
-}
-.close{
-position:sticky;top:10px;float:right;margin:10px;
-z-index:5;background:#263448;color:white;border:0;
-width:38px;height:38px;border-radius:50%;font-size:22px
-}
-.player-wrap{background:#000;padding:10px}
-.player-wrap video{
-width:100%;max-height:65vh;display:block;background:#000
-}
-.movie-description{padding:20px}
-.movie-description p{color:#bac5d1;line-height:1.7;margin:12px 0}
+.poster{width:100%;height:245px;object-fit:cover;background:#1a2738}.movie-info{padding:12px}
+.movie-info h3{font-size:15px;margin-bottom:7px}.movie-info p{font-size:12px;color:var(--muted);margin-top:5px}
+.tag{display:inline-block;background:#17382f;color:var(--green);padding:5px 8px;border-radius:5px;font-size:11px}
+.empty{padding:35px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:12px}
+.form-box{max-width:650px;margin:auto;background:var(--card);border:1px solid var(--border);padding:22px;border-radius:15px}
+.form-box h2{margin-bottom:18px}.field{margin-bottom:15px}.field label{display:block;font-size:13px;color:#c1ccd8;margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;padding:12px;background:#0a1321;border:1px solid var(--border);border-radius:8px;color:white;outline:none}
+.field textarea{min-height:100px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green)}
+.field small{display:block;color:var(--muted);margin-top:6px;line-height:1.5}
+.profile-banner{height:180px;background:linear-gradient(120deg,#174a3c,#14243d);border-radius:13px;object-fit:cover;width:100%}
+.profile-head{display:flex;align-items:center;gap:15px;margin-top:-45px;padding:0 20px 20px}
+.avatar{width:95px;height:95px;border-radius:50%;object-fit:cover;border:4px solid var(--dark);background:#263448}
+.profile-details{padding:10px 20px 20px}.profile-details p{color:var(--muted);line-height:1.6;margin-top:8px}
+.stats{display:flex;gap:25px;margin-top:15px;color:var(--muted);font-size:13px}.stats strong{color:white}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:50;padding:15px;overflow-y:auto}.modal.show{display:block}
+.modal-content{max-width:950px;margin:20px auto;background:#0d1726;border:1px solid var(--border);border-radius:15px;overflow:hidden;position:relative}
+.close{position:sticky;top:10px;float:right;margin:10px;z-index:5;background:#263448;color:white;border:0;width:38px;height:38px;border-radius:50%;font-size:22px}
+.player-wrap{background:#000;padding:10px}.player-wrap video{width:100%;max-height:65vh;display:block;background:#000}
+.movie-description{padding:20px}.movie-description p{color:#bac5d1;line-height:1.7;margin:12px 0}
 .movie-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.dashboard-stat{
-background:var(--card);border:1px solid var(--border);
-padding:18px;border-radius:12px
-}
-.dashboard-stat strong{
-display:block;font-size:26px;color:var(--green);margin-top:8px
-}
-.dashboard-grid{
-display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-gap:12px;margin-bottom:25px
-}
-.profile-card{
-background:var(--card);border:1px solid var(--border);
-padding:15px;border-radius:12px;display:flex;gap:12px;align-items:center
-}
+.dashboard-stat{background:var(--card);border:1px solid var(--border);padding:18px;border-radius:12px}
+.dashboard-stat strong{display:block;font-size:26px;color:var(--green);margin-top:8px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:25px}
+.profile-card{background:var(--card);border:1px solid var(--border);padding:15px;border-radius:12px;display:flex;gap:12px;align-items:center}
 .profile-card img{width:55px;height:55px;border-radius:50%;object-fit:cover}
-.notice{
-padding:13px;background:#172437;border:1px solid var(--border);
-border-radius:9px;color:#c8d4e1;line-height:1.6;margin-bottom:15px
-}
-.progress{
-height:7px;background:#263448;border-radius:8px;
-overflow:hidden;margin-top:12px
-}
-.progress span{display:block;height:100%;width:0;background:var(--green)}
-footer{
-text-align:center;color:var(--muted);padding:30px;
-border-top:1px solid var(--border);margin-top:50px;font-size:13px
-}
+.notice{padding:13px;background:#172437;border:1px solid var(--border);border-radius:9px;color:#c8d4e1;line-height:1.6;margin-bottom:15px}
+.progress{height:7px;background:#263448;border-radius:8px;overflow:hidden;margin-top:12px}.progress span{display:block;height:100%;width:0;background:var(--green)}
+footer{text-align:center;color:var(--muted);padding:30px;border-top:1px solid var(--border);margin-top:50px;font-size:13px}
 .hidden{display:none!important}
-@media(max-width:600px){
-header{padding:13px 4%}
-nav{width:100%;overflow-x:auto}
-nav button{padding:9px;font-size:12px}
-.container{padding:20px 4%}
-.hero{padding:25px 18px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.poster{height:210px}
-.movie-info{padding:9px}
-.profile-head{padding-left:12px}
-}
+@media(max-width:600px){header{padding:13px 4%}nav{width:100%;overflow-x:auto}nav button{padding:9px;font-size:12px}.container{padding:20px 4%}.hero{padding:25px 18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.poster{height:210px}.movie-info{padding:9px}.profile-head{padding-left:12px}}
 </style>
 </head>
-
 <body>
 
 <header>
 <div class="logo">JIBAD <span>MOVIES</span></div>
-
 <nav>
 <button class="active" onclick="showPage('discover',this)">Discover</button>
 <button onclick="showPage('filmmakers',this)">Filmmakers</button>
@@ -217,7 +75,6 @@ nav button{padding:9px;font-size:12px}
 <main class="container">
 
 <section id="discover" class="section active">
-
 <div class="hero">
 <h1>Stories worth <span>watching.</span></h1>
 <p>Discover films, support filmmakers and explore entertainment from around the world on JIBAD Movies.</p>
@@ -225,9 +82,7 @@ nav button{padding:9px;font-size:12px}
 <button class="primary" onclick="showPage('filmmakers')">Explore Filmmakers</button>
 </div>
 
-<input class="searchbox" id="searchInput"
-placeholder="Search movies, filmmakers or genres..."
-oninput="renderMovies()">
+<input class="searchbox" id="searchInput" placeholder="Search movies, filmmakers or genres..." oninput="renderMovies()">
 
 <div class="categories" id="categories">
 <button class="active" onclick="setCategory('All',this)">All Movies</button>
@@ -244,7 +99,6 @@ oninput="renderMovies()">
 
 <h2 class="section-title">Explore Movies</h2>
 <div class="grid" id="movieGrid"></div>
-
 </section>
 
 <section id="filmmakers" class="section">
@@ -260,18 +114,12 @@ oninput="renderMovies()">
 </section>
 
 <section id="upload" class="section">
-
 <div class="form-box">
 <h2>Create / Upload a Movie 🎬</h2>
-
-<p style="color:var(--muted);font-size:13px;margin-bottom:20px">
-Publish a film using your existing JIBAD account. There is no separate Movies registration.
-</p>
-
+<p style="color:var(--muted);font-size:13px;margin-bottom:20px">Publish a film using your existing JIBAD account. There is no separate Movies registration.</p>
 <div id="authNotice" class="notice">Checking your JIBAD account session…</div>
 
 <div id="uploadForm">
-
 <div class="field">
 <label>Movie Title</label>
 <input id="movieTitle" placeholder="Enter movie title">
@@ -317,10 +165,8 @@ Publish a film using your existing JIBAD account. There is no separate Movies re
 </div>
 
 <button class="primary" id="publishButton" style="width:100%" onclick="uploadMovie()">Publish Movie</button>
-
 <div class="progress"><span id="uploadProgress"></span></div>
 <p id="uploadMessage" style="margin-top:12px;font-size:13px"></p>
-
 </div>
 </div>
 </section>
@@ -331,14 +177,11 @@ Publish a film using your existing JIBAD account. There is no separate Movies re
 </section>
 
 <section id="profile" class="section">
-
 <div class="form-box">
 <h2>My Filmmaker Profile</h2>
-
 <div id="profileAuthNotice" class="notice">Checking your JIBAD account session…</div>
 
 <div id="profileForm">
-
 <div class="field">
 <label>Filmmaker / Studio Name</label>
 <input id="artistName" placeholder="Your name or studio name">
@@ -366,7 +209,6 @@ Publish a film using your existing JIBAD account. There is no separate Movies re
 
 <button class="primary" style="width:100%" onclick="saveProfile()">Save Profile</button>
 <p id="profileMessage" style="margin-top:12px;font-size:13px"></p>
-
 </div>
 </div>
 </section>
@@ -394,6 +236,7 @@ Publish a film using your existing JIBAD account. There is no separate Movies re
 </div>
 
 <script>
+/* Use the same Supabase project as the main JIBAD application. */
 const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
 
@@ -413,12 +256,7 @@ posters:"jibad-movie-thumbnails",
 avatars:"jibad-movie-avatars"
 };
 
-let selectedCategory="All";
-let currentUser=null;
-let currentMovie=null;
-let movies=[];
-let artists=[];
-let watchlist=[];
+let selectedCategory="All",currentUser=null,currentMovie=null,movies=[],artists=[],watchlist=[];
 
 const $=id=>document.getElementById(id);
 
@@ -437,6 +275,7 @@ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
 $(page).classList.add("active");
 
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
 if(button)button.classList.add("active");
 
 if(page==="discover")renderMovies();
@@ -451,11 +290,22 @@ window.scrollTo({top:0,behavior:"smooth"});
 
 function closeModal(id){
 $(id).classList.remove("show");
+
 const v=document.querySelector("#movieModalContent video");
+
 if(v){
 v.pause();
 v.removeAttribute("src");
 v.load();
+}
+}
+
+function safeURL(value){
+try{
+const u=new URL(value);
+return ["http:","https:"].includes(u.protocol)?u.href:"#";
+}catch(e){
+return "#";
 }
 }
 
@@ -466,8 +316,11 @@ encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="
 
 async function getSession(){
 const {data,error}=await sb.auth.getSession();
+
 if(error)console.warn(error);
+
 currentUser=data.session?.user||null;
+
 return currentUser;
 }
 
@@ -478,6 +331,7 @@ const msg=currentUser
 
 $("authNotice").textContent=msg;
 $("profileAuthNotice").textContent=msg;
+
 $("uploadForm").classList.toggle("hidden",!currentUser);
 $("profileForm").classList.toggle("hidden",!currentUser);
 }
@@ -495,18 +349,28 @@ if(error)throw error;
 
 if(!data){
 const meta=currentUser.user_metadata||{};
-const display=meta.display_name||meta.full_name||meta.name||
-currentUser.email?.split("@")[0]||"JIBAD Creator";
+
+const display=
+meta.display_name||
+meta.full_name||
+meta.name||
+currentUser.email?.split("@")[0]||
+"JIBAD Creator";
 
 const username=("creator_"+currentUser.id.replace(/-/g,"").slice(0,10)).toLowerCase();
 
-const result=await sb.from("movie_profiles").insert({
+const result=await sb
+.from("movie_profiles")
+.insert({
 user_id:currentUser.id,
 display_name:display,
 username
-}).select().single();
+})
+.select()
+.single();
 
 if(result.error)throw result.error;
+
 data=result.data;
 }
 
@@ -515,12 +379,8 @@ return data;
 
 async function refreshData(){
 const [m,a]=await Promise.all([
-sb.from("movies").select("*")
-.eq("visibility","public")
-.order("created_at",{ascending:false}),
-
-sb.from("movie_profiles").select("*")
-.order("created_at",{ascending:false})
+sb.from("movies").select("*").eq("visibility","public").order("created_at",{ascending:false}),
+sb.from("movie_profiles").select("*").order("created_at",{ascending:false})
 ]);
 
 if(m.error)throw m.error;
@@ -530,7 +390,8 @@ movies=m.data||[];
 artists=a.data||[];
 
 if(currentUser){
-const w=await sb.from("movie_watch_later")
+const w=await sb
+.from("movie_watch_later")
 .select("movie_id")
 .eq("user_id",currentUser.id);
 
@@ -546,8 +407,11 @@ return artists.find(a=>a.user_id===movie.user_id);
 
 function setCategory(category,button){
 selectedCategory=category;
+
 document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+
 if(button)button.classList.add("active");
+
 renderMovies();
 }
 
@@ -575,12 +439,16 @@ const query=($("searchInput")?.value||"").toLowerCase();
 const filtered=movies.filter(m=>{
 const a=creatorFor(m);
 
-const cat=selectedCategory==="All"||
+const cat=
+selectedCategory==="All"||
 (m.category||"").toLowerCase()===selectedCategory.toLowerCase();
 
 const hay=[
-m.title,m.description,m.category,
-a?.display_name,a?.username
+m.title,
+m.description,
+m.category,
+a?.display_name,
+a?.username
 ].join(" ").toLowerCase();
 
 return cat&&hay.includes(query);
@@ -595,9 +463,12 @@ async function uploadFile(file,bucket){
 if(!file)return null;
 
 const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");
+
 const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
 
-const {error}=await sb.storage.from(bucket).upload(path,file,{
+const {error}=await sb.storage
+.from(bucket)
+.upload(path,file,{
 upsert:false,
 contentType:file.type||undefined
 });
@@ -605,6 +476,7 @@ contentType:file.type||undefined
 if(error)throw error;
 
 const {data}=sb.storage.from(bucket).getPublicUrl(path);
+
 return data.publicUrl;
 }
 
@@ -637,6 +509,7 @@ return;
 
 button.disabled=true;
 button.textContent="Uploading…";
+
 $("uploadProgress").style.width="10%";
 
 message.style.color="var(--green)";
@@ -646,6 +519,7 @@ try{
 await ensureProfile();
 
 $("uploadProgress").style.width="20%";
+
 message.textContent="Uploading thumbnail and video. Please keep this page open…";
 
 const thumbnail=await uploadFile(posterFile,BUCKETS.posters);
@@ -670,6 +544,7 @@ views:0
 };
 
 const {error}=await sb.from("movies").insert(row);
+
 if(error)throw error;
 
 $("uploadProgress").style.width="100%";
@@ -688,20 +563,25 @@ renderDashboard();
 
 }catch(e){
 console.error(e);
+
 message.style.color="#ff9ca7";
 message.textContent="Upload failed: "+(e.message||"Check your Supabase tables, storage buckets and policies.");
+
 }finally{
 button.disabled=false;
 button.textContent="Publish Movie";
+
 setTimeout(()=>$("uploadProgress").style.width="0",1500);
 }
 }
 
 async function openMovie(id){
 const movie=movies.find(m=>m.id===id);
+
 if(!movie)return;
 
 const artist=creatorFor(movie);
+
 currentMovie=movie;
 
 const {data:views,error}=await sb.rpc("increment_movie_views",{
@@ -713,7 +593,8 @@ movie.views=views;
 }
 
 const {data:likeData}=currentUser
-?await sb.from("movie_likes").select("user_id")
+?await sb.from("movie_likes")
+.select("user_id")
 .eq("movie_id",id)
 .eq("user_id",currentUser.id)
 .maybeSingle()
@@ -738,14 +619,13 @@ Your browser does not support video playback.
 <p>${escapeHTML(movie.description||"")}</p>
 
 <p>Filmmaker:
-<strong style="color:var(--green)">
-${escapeHTML(artist?.display_name||"Independent Filmmaker")}
-</strong>
+<strong style="color:var(--green)">${escapeHTML(artist?.display_name||"Independent Filmmaker")}</strong>
 </p>
 
 <p>${Number(movie.views||0).toLocaleString()} views</p>
 
 <div class="movie-actions">
+
 <button class="secondary" onclick="toggleLike('${id}')">
 ${liked?"♥ Liked":"♡ Like"}
 </button>
@@ -754,11 +634,17 @@ ${liked?"♥ Liked":"♡ Like"}
 ${saved?"♥ Saved":"＋ Watch Later"}
 </button>
 
+<button class="primary" onclick="downloadMovie('${id}')">
+⬇ Download Movie
+</button>
+
 ${artist?`<button class="secondary" onclick="closeModal('movieModal');openFilmmaker('${artist.user_id}')">View Filmmaker</button>`:""}
+
 </div>
 
 <div style="margin-top:25px">
 <h3>Comments</h3>
+
 <div id="commentsArea" style="margin-top:12px">Loading comments…</div>
 
 ${currentUser?`
@@ -767,11 +653,12 @@ ${currentUser?`
 </div>
 <button class="primary" onclick="postComment('${id}')">Post Comment</button>
 `:'<p style="color:var(--muted);margin-top:12px">Sign in to your JIBAD account to comment.</p>'}
+
 </div>
-</div>
-`;
+</div>`;
 
 $("movieModal").classList.add("show");
+
 loadComments(id);
 }
 
@@ -781,31 +668,79 @@ alert("Sign in to your JIBAD account to like movies.");
 return;
 }
 
-const {data}=await sb.from("movie_likes")
+try{
+const {data:existing,error:checkError}=await sb
+.from("movie_likes")
 .select("movie_id")
 .eq("movie_id",id)
 .eq("user_id",currentUser.id)
 .maybeSingle();
 
-let result;
+if(checkError)throw checkError;
 
-if(data){
-result=await sb.from("movie_likes").delete()
+if(existing){
+const {error}=await sb
+.from("movie_likes")
+.delete()
 .eq("movie_id",id)
 .eq("user_id",currentUser.id);
-}else{
-result=await sb.from("movie_likes").insert({
-movie_id:id,
-user_id:currentUser.id
-});
-}
 
-if(result.error){
-alert(result.error.message);
-return;
+if(error)throw error;
+
+}else{
+
+// Upsert with ignoreDuplicates prevents duplicate-key errors if two taps overlap.
+const {error}=await sb
+.from("movie_likes")
+.upsert(
+{movie_id:id,user_id:currentUser.id},
+{onConflict:"movie_id,user_id",ignoreDuplicates:true}
+);
+
+if(error)throw error;
 }
 
 await openMovie(id);
+
+}catch(error){
+console.error("Like error:",error);
+alert("Could not update Like: "+(error.message||"Please try again."));
+}
+}
+
+async function downloadMovie(id){
+const movie=movies.find(m=>m.id===id);
+
+if(!movie||!movie.video_url){
+alert("Movie download is unavailable.");
+return;
+}
+
+try{
+const url=new URL(movie.video_url);
+
+const filename=(
+movie.original_filename||
+((movie.title||"JIBAD-Movie").replace(/[^a-z0-9._-]+/gi,"-")+".mp4")
+);
+
+url.searchParams.set("download",filename);
+
+const link=document.createElement("a");
+
+link.href=url.toString();
+link.target="_blank";
+link.rel="noopener";
+link.download=filename;
+
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+}catch(error){
+console.error("Download error:",error);
+alert("Could not start the download: "+error.message);
+}
 }
 
 async function toggleWatchlist(id){
@@ -817,20 +752,19 @@ return;
 const exists=watchlist.includes(id);
 
 const result=exists
-?await sb.from("movie_watch_later").delete()
-.eq("movie_id",id).eq("user_id",currentUser.id)
-:await sb.from("movie_watch_later").insert({
-movie_id:id,
-user_id:currentUser.id
-});
+?await sb.from("movie_watch_later").delete().eq("movie_id",id).eq("user_id",currentUser.id)
+:await sb.from("movie_watch_later").insert({movie_id:id,user_id:currentUser.id});
 
 if(result.error){
 alert(result.error.message);
 return;
 }
 
-if(exists)watchlist=watchlist.filter(x=>x!==id);
-else watchlist.push(id);
+if(exists){
+watchlist=watchlist.filter(x=>x!==id);
+}else{
+watchlist.push(id);
+}
 
 renderWatchlist();
 
@@ -839,9 +773,11 @@ if($("movieModal").classList.contains("show"))openMovie(id);
 
 async function loadComments(id){
 const area=$("commentsArea");
+
 if(!area)return;
 
-const {data,error}=await sb.from("movie_comments")
+const {data,error}=await sb
+.from("movie_comments")
 .select("*")
 .eq("movie_id",id)
 .order("created_at",{ascending:false})
@@ -859,7 +795,8 @@ return;
 
 const ids=[...new Set(data.map(x=>x.user_id))];
 
-const {data:profiles}=await sb.from("movie_profiles")
+const {data:profiles}=await sb
+.from("movie_profiles")
 .select("user_id,display_name")
 .in("user_id",ids);
 
@@ -874,6 +811,7 @@ area.innerHTML=data.map(c=>`
 
 async function postComment(id){
 const body=$("commentText").value.trim();
+
 if(!body)return;
 
 const {error}=await sb.from("movie_comments").insert({
@@ -914,6 +852,7 @@ $("filmmakerGrid").innerHTML=artists.length
 
 async function openFilmmaker(userId){
 const artist=artists.find(a=>a.user_id===userId);
+
 if(!artist)return;
 
 const list=movies.filter(m=>m.user_id===userId);
@@ -923,6 +862,7 @@ $("filmmakerModalContent").innerHTML=`
 
 <div class="profile-head">
 <img class="avatar" src="${escapeHTML(publicImage(artist.avatar_url))}">
+
 <div style="padding-top:42px">
 <h2>${escapeHTML(artist.display_name||"Filmmaker")}</h2>
 <p style="color:var(--green);font-size:13px">@${escapeHTML(artist.username||"creator")}</p>
@@ -942,8 +882,7 @@ $("filmmakerModalContent").innerHTML=`
 <div class="grid">
 ${list.length?list.map(movieCard).join(""):'<div class="empty" style="grid-column:1/-1">No public movies uploaded yet.</div>'}
 </div>
-</div>
-`;
+</div>`;
 
 $("filmmakerModal").classList.add("show");
 }
@@ -951,7 +890,8 @@ $("filmmakerModal").classList.add("show");
 async function loadProfile(){
 if(!currentUser)return;
 
-const {data,error}=await sb.from("movie_profiles")
+const {data,error}=await sb
+.from("movie_profiles")
 .select("*")
 .eq("user_id",currentUser.id)
 .maybeSingle();
@@ -975,7 +915,12 @@ return;
 }
 
 const name=$("artistName").value.trim();
-const username=$("artistUsername").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+
+const username=$("artistUsername").value
+.trim()
+.toLowerCase()
+.replace(/[^a-z0-9_]/g,"");
+
 const bio=$("artistBio").value.trim();
 const photo=$("artistPhoto").files[0];
 const banner=$("artistBanner").files[0];
@@ -995,7 +940,8 @@ msg.style.color="var(--green)";
 msg.textContent="Saving profile…";
 
 try{
-const old=await sb.from("movie_profiles")
+const old=await sb
+.from("movie_profiles")
 .select("*")
 .eq("user_id",currentUser.id)
 .maybeSingle();
@@ -1019,7 +965,8 @@ avatar_url,
 banner_url
 };
 
-const {error}=await sb.from("movie_profiles")
+const {error}=await sb
+.from("movie_profiles")
 .upsert(payload,{onConflict:"user_id"});
 
 if(error)throw error;
@@ -1045,7 +992,8 @@ area.innerHTML='<div class="empty">Your JIBAD account session was not found. Sig
 return;
 }
 
-const {data:profile,error}=await sb.from("movie_profiles")
+const {data:profile,error}=await sb
+.from("movie_profiles")
 .select("*")
 .eq("user_id",currentUser.id)
 .maybeSingle();
@@ -1066,6 +1014,7 @@ return;
 }
 
 const own=movies.filter(m=>m.user_id===currentUser.id);
+
 const totalViews=own.reduce((sum,m)=>sum+Number(m.views||0),0);
 
 area.innerHTML=`
@@ -1099,8 +1048,7 @@ ${own.length?own.map(m=>`
 </div>
 </div>
 `).join(""):'<div class="empty" style="grid-column:1/-1">You have not published any movies yet.</div>'}
-</div>
-`;
+</div>`;
 }
 
 async function removeMovie(id){
@@ -1108,7 +1056,8 @@ if(!currentUser||!confirm("Delete this movie permanently?"))return;
 
 const movie=movies.find(m=>m.id===id);
 
-const {error}=await sb.from("movies")
+const {error}=await sb
+.from("movies")
 .delete()
 .eq("id",id)
 .eq("user_id",currentUser.id);
@@ -1167,8 +1116,10 @@ renderFilmmakers();
 renderWatchlist();
 renderDashboard();
 loadProfile();
+
 }catch(e){
 console.error(e);
+
 $("movieGrid").innerHTML=
 '<div class="empty" style="grid-column:1/-1">Could not load JIBAD Movies: '+escapeHTML(e.message)+'</div>';
 }
@@ -1176,6 +1127,7 @@ $("movieGrid").innerHTML=
 
 sb.auth.onAuthStateChange(async(_event,session)=>{
 currentUser=session?.user||null;
+
 updateAuthNotices();
 
 try{
@@ -1184,6 +1136,7 @@ renderMovies();
 renderFilmmakers();
 renderWatchlist();
 renderDashboard();
+
 }catch(e){
 console.error(e);
 }
@@ -1191,6 +1144,5 @@ console.error(e);
 
 init();
 </script>
-
 </body>
 </html>
