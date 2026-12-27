@@ -34,8 +34,8 @@ button.danger{background:#fff0f0;color:#c43d3d;border:0;padding:10px 13px;border
 .section-title{font-size:21px;margin:25px 0 17px}
 .field{margin-bottom:17px}
 .field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
-.field input,.field textarea{width:100%;padding:13px;border:1px solid #dce4e8;border-radius:9px;outline:none;background:white;font-size:14px}
-.field input:focus,.field textarea:focus{border-color:var(--green)}
+.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid #dce4e8;border-radius:9px;outline:none;background:white;font-size:14px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green)}
 .field textarea{min-height:110px;resize:vertical}
 .field small{display:block;color:var(--muted);margin-top:6px;font-size:11px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
@@ -154,17 +154,13 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 <p>Create your music identity, share your songs, connect your social platforms and build an audience on JIBAD Music.</p>
 <button class="primary" onclick="openCreateAccount()">Create Artist Profile</button>
 </div>
-
 <h2 class="section-title">Latest Music</h2>
 <div id="discoverMusic"></div>
-
 <h2 class="section-title">Discover Artists</h2>
-
 <div class="search-box">
 <input type="search" id="discoverArtistSearch" placeholder="Search artists by name or username..." oninput="searchArtists('discoverArtistSearch','discoverArtists')">
 <span class="search-icon">⌕</span>
 </div>
-
 <div class="search-results" id="discoverSearchCount"></div>
 <div id="discoverArtists"></div>
 </section>
@@ -172,12 +168,10 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 <section class="section" id="artists">
 <h2 class="section-title">Find Your Favourite Artists</h2>
 <p style="color:#7b8794;font-size:13px;line-height:1.6">Search JIBAD Music artists using their names or usernames.</p>
-
 <div class="search-box">
 <input type="search" id="artistSearch" placeholder="Search artist name or @username..." oninput="searchArtists('artistSearch','artistDirectory')">
 <span class="search-icon">⌕</span>
 </div>
-
 <div class="search-results" id="artistSearchCount"></div>
 <div id="artistDirectory"></div>
 </section>
@@ -194,25 +188,12 @@ header{padding:0 15px}.container{padding:18px 13px 80px}
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('authModal')">✕</button>
 <h2 id="authHeading">Login to JIBAD Music</h2>
-
 <form id="authForm">
-<div class="field">
-<label>Email Address</label>
-<input type="email" id="authEmail" required autocomplete="email">
-</div>
-
-<div class="field">
-<label>Password</label>
-<input type="password" id="authPassword" required minlength="6" autocomplete="current-password">
-</div>
-
+<div class="field"><label>Email Address</label><input type="email" id="authEmail" required autocomplete="email"></div>
+<div class="field"><label>Password</label><input type="password" id="authPassword" required minlength="6" autocomplete="current-password"></div>
 <button class="primary" style="width:100%" id="authSubmit" type="submit">Login</button>
 </form>
-
-<p style="font-size:13px;margin-top:16px;color:#7b8794" id="authSwitchText">
-New here? <button class="secondary" onclick="setAuthMode('signup')">Create an account</button>
-</p>
-
+<p style="font-size:13px;margin-top:16px;color:#7b8794" id="authSwitchText">New here? <button class="secondary" onclick="setAuthMode('signup')">Create an account</button></p>
 <div class="notice">Your account lets you manage your artist profile and music from different devices.</div>
 </div>
 </div>
@@ -221,23 +202,15 @@ New here? <button class="secondary" onclick="setAuthMode('signup')">Create an ac
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('inviteAcceptModal')">✕</button>
 <h2>Accept Admin Invitation</h2>
-
-<p style="font-size:13px;color:#7b8794;line-height:1.6;margin-bottom:18px">
-You've been invited to become a JIBAD Music administrator. Enter the separate 8-digit code shared with you.
-</p>
-
+<p style="font-size:13px;color:#7b8794;line-height:1.6;margin-bottom:18px">You've been invited to become a JIBAD Music administrator. Enter the separate 8-digit code shared with you.</p>
 <form id="inviteAcceptForm">
 <div class="field">
 <label>8-Digit Invitation Code</label>
 <input type="text" id="inviteCode" inputmode="numeric" maxlength="8" minlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="00000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)" required>
 </div>
-
 <button class="primary" id="acceptInviteButton" type="submit" style="width:100%">Verify & Accept Invitation</button>
 </form>
-
-<div class="notice">
-No email or password is required. Your administrator session will be created automatically. Invitations expire after seven days and can only be used once.
-</div>
+<div class="notice">No email or password is required. Your administrator session will be created automatically. Invitations expire after seven days and can only be used once.</div>
 </div>
 </div>
 
@@ -245,7 +218,6 @@ No email or password is required. Your administrator session will be created aut
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('createModal')">✕</button>
 <h2>Create Your Artist Profile</h2>
-
 <form id="createForm">
 <div class="field"><label>Artist Name</label><input id="newName" required placeholder="Your stage name"></div>
 <div class="field"><label>Username</label><input id="newUsername" required placeholder="e.g. enochmusic"><small>3–20 characters. Letters, numbers and underscores.</small></div>
@@ -253,16 +225,13 @@ No email or password is required. Your administrator session will be created aut
 <div class="field"><label>Profile Cover / Banner</label><input type="file" id="newBanner" accept="image/*"></div>
 <div class="field"><label>Your Biography</label><textarea id="newBio" placeholder="Tell people about yourself and your music..."></textarea></div>
 <div class="field"><label>Music Genre</label><input id="newGenre" placeholder="Afrobeats, Gospel, Hip-hop..."></div>
-
 <h3 style="margin:22px 0 15px">Connect Your Social Media</h3>
-
 <div class="field"><label>Instagram</label><input id="newInstagram" placeholder="https://instagram.com/username"></div>
 <div class="field"><label>TikTok</label><input id="newTikTok" placeholder="https://tiktok.com/@username"></div>
 <div class="field"><label>Facebook</label><input id="newFacebook" placeholder="https://facebook.com/username"></div>
 <div class="field"><label>X / Twitter</label><input id="newX" placeholder="https://x.com/username"></div>
 <div class="field"><label>YouTube</label><input id="newYouTube" placeholder="https://youtube.com/@username"></div>
 <div class="field"><label>Spotify</label><input id="newSpotify" placeholder="https://open.spotify.com/artist/..."></div>
-
 <button class="primary" style="width:100%" type="submit">Create My Artist Profile</button>
 </form>
 </div>
@@ -272,23 +241,19 @@ No email or password is required. Your administrator session will be created aut
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('editModal')">✕</button>
 <h2>Edit Your Artist Profile</h2>
-
 <form id="editForm">
 <div class="field"><label>Artist Name</label><input id="editName" required></div>
 <div class="field"><label>Profile Picture</label><input type="file" id="editPhoto" accept="image/*"></div>
 <div class="field"><label>Profile Banner</label><input type="file" id="editBanner" accept="image/*"></div>
 <div class="field"><label>Biography</label><textarea id="editBio"></textarea></div>
 <div class="field"><label>Music Genre</label><input id="editGenre"></div>
-
 <h3 style="margin:20px 0 15px">Social Media Links</h3>
-
 <div class="field"><label>Instagram</label><input id="editInstagram"></div>
 <div class="field"><label>TikTok</label><input id="editTikTok"></div>
 <div class="field"><label>Facebook</label><input id="editFacebook"></div>
 <div class="field"><label>X / Twitter</label><input id="editX"></div>
 <div class="field"><label>YouTube</label><input id="editYouTube"></div>
 <div class="field"><label>Spotify</label><input id="editSpotify"></div>
-
 <button class="primary" style="width:100%" type="submit">Save Profile Changes</button>
 </form>
 </div>
@@ -297,16 +262,23 @@ No email or password is required. Your administrator session will be created aut
 <div class="modal" id="uploadModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
-<h2>Upload Your Music</h2>
-
+<h2>Upload Music</h2>
 <form id="uploadForm">
+
+<div class="field" id="adminSongArtistField" style="display:none">
+<label>Publish Under Artist</label>
+<select id="adminSongArtist">
+<option value="">Choose an artist</option>
+</select>
+<small>Administrators can publish music on behalf of any artist.</small>
+</div>
+
 <div class="field"><label>Song Title</label><input id="songTitle" required placeholder="Enter song title"></div>
 <div class="field"><label>Song Description</label><textarea id="songDescription" placeholder="Tell listeners about this song..."></textarea></div>
 <div class="field"><label>Select Audio File</label><input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg,.opus,.wma,.aiff" required><small>Supported audio formats. Maximum size: 50MB.</small></div>
 <div class="field"><label>Song Cover Picture</label><input type="file" id="songCover" accept="image/*"><small>Maximum size: 4MB.</small></div>
 <button class="primary" style="width:100%" type="submit">Publish Music</button>
 </form>
-
 <div class="notice">Your music is uploaded to JIBAD's Supabase cloud storage.</div>
 </div>
 </div>
@@ -631,7 +603,7 @@ ${avatar(artist)}
 <strong>${escapeHTML(artist.name)}</strong>
 <span>@${escapeHTML(artist.username)} · ${count} followers</span>
 </div>
-<button class="secondary" onclick="openPublicProfile('${artist.id}')">View Profile</button>
+<button class="secondary" onclick="openPublicProfile('${escapeHTML(artist.id)}')">View Profile</button>
 </div>`;
 }
 
@@ -648,8 +620,7 @@ const filtered=all.filter(artist=>
 );
 
 if(container.id==="artistDirectory"){
-$("artistSearchCount").textContent=
-`${filtered.length} artist${filtered.length===1?"":"s"} found`;
+$("artistSearchCount").textContent=`${filtered.length} artist${filtered.length===1?"":"s"} found`;
 }
 
 if(container.id==="discoverArtists"){
@@ -888,23 +859,73 @@ button.disabled=false;
 }
 });
 
-/* MUSIC UPLOAD */
+/* MUSIC UPLOAD - ARTISTS AND ADMINS */
 
-function openUpload(){
+async function openUpload(){
 if(!currentUser){
 openAuth();
 return;
 }
-if(!currentArtist){
+
+if(!isAdmin&&!currentArtist){
 openCreateAccount();
 return;
 }
+
+if(isAdmin){
+const field=$("adminSongArtistField");
+const select=$("adminSongArtist");
+
+field.style.display="block";
+select.innerHTML='<option value="">Loading artists...</option>';
+
+try{
+const artists=await getArtists();
+
+if(!artists.length){
+select.innerHTML='<option value="">No artist profiles available</option>';
+alert("There are no artist profiles yet. Create an artist profile before uploading music.");
+return;
+}
+
+select.innerHTML='<option value="">Choose an artist</option>'+
+artists.map(artist=>
+`<option value="${escapeHTML(artist.id)}">${escapeHTML(artist.name)} (@${escapeHTML(artist.username)})</option>`
+).join("");
+
+if(currentArtist)select.value=currentArtist.id;
+
+}catch(error){
+reportError(error);
+return;
+}
+
+}else{
+$("adminSongArtistField").style.display="none";
+$("adminSongArtist").innerHTML="";
+}
+
 $("uploadModal").classList.add("show");
 }
 
 $("uploadForm").addEventListener("submit",async event=>{
 event.preventDefault();
-if(!currentArtist)return;
+
+if(!currentUser){
+openAuth();
+return;
+}
+
+const artistId=isAdmin
+?$("adminSongArtist").value
+:currentArtist?.id;
+
+if(!artistId){
+alert(isAdmin
+?"Please choose the artist this song belongs to."
+:"Create an artist profile before uploading music.");
+return;
+}
 
 const button=event.target.querySelector('button[type="submit"]');
 if(button.disabled)return;
@@ -933,7 +954,7 @@ const audioURL=await uploadFile(file,"songs");
 const coverURL=await uploadFile(coverFile,"covers");
 
 const {error}=await db.from("music_songs").insert({
-artist_id:currentArtist.id,
+artist_id:artistId,
 title:$("songTitle").value.trim(),
 description:$("songDescription").value.trim(),
 file_url:audioURL,
@@ -946,7 +967,7 @@ if(error)throw error;
 closeModal("uploadModal");
 event.target.reset();
 await refresh();
-alert("Your song has been published!");
+alert("Music published successfully!");
 
 }catch(error){
 reportError(error);
@@ -1255,8 +1276,8 @@ ${avatar(artist,"profile-picture")}
 <p style="margin-top:10px"><strong>Genre:</strong> ${escapeHTML(artist.genre||"Not specified")}</p>
 </div>
 <div class="profile-actions">
-${!isMe?`<button class="primary" onclick="followArtist('${artist.id}')">${followed?"Following":"Follow"}</button>`:""}
-${isMe?`<button class="secondary" onclick="closeModal('publicModal');openEditProfile()">Edit Profile</button>`:""}
+${!isMe?`<button class="primary" onclick="followArtist('${escapeHTML(artist.id)}')">${followed?"Following":"Follow"}</button>`:""}
+${isMe?'<button class="secondary" onclick="closeModal(\'publicModal\');openEditProfile()">Edit Profile</button>':""}
 </div>
 </div>
 <div class="social-links">${socialHTML(artist.social)}</div>
@@ -1277,36 +1298,26 @@ reportError(error);
 }
 }
 
-/* ==========================================
-   UPDATED PUBLIC ARTIST DASHBOARD
-   Visitors no longer need to log in to open it.
-========================================== */
+/* DASHBOARD */
 
 async function renderDashboard(){
 const box=$("dashboardContent");
 
 if(!currentUser){
-const [artists,songs]=await Promise.all([
-getArtists(),
-getSongs()
-]);
+const [artists,songs]=await Promise.all([getArtists(),getSongs()]);
 
 box.innerHTML=`
 <h2 class="section-title">JIBAD Music Dashboard</h2>
-
 <p style="color:#7b8794;font-size:13px;line-height:1.7">
 Welcome to JIBAD Music. Discover artists, explore music and listen to the latest releases.
 </p>
-
 <div class="stats">
 <div class="stat"><strong>${artists.length}</strong><span>Artists</span></div>
 <div class="stat"><strong>${songs.length}</strong><span>Songs</span></div>
 <div class="stat"><strong>Public</strong><span>Community</span></div>
 </div>
-
 <h2 class="section-title">Latest Music</h2>
 <div id="dashboardPublicSongs"></div>
-
 <h2 class="section-title">Discover Artists</h2>
 <div id="dashboardPublicArtists"></div>
 `;
@@ -1332,11 +1343,9 @@ const followers=await followerCount(currentArtist.id);
 
 box.innerHTML=`
 <h2 class="section-title">Artist Dashboard</h2>
-
 <div class="profile-banner">
 ${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}
 </div>
-
 <div class="profile-header">
 ${avatar(currentArtist,"profile-picture")}
 <div class="profile-info">
@@ -1349,13 +1358,11 @@ ${avatar(currentArtist,"profile-picture")}
 <button class="secondary" onclick="openEditProfile()">Edit Profile</button>
 </div>
 </div>
-
 <div class="stats">
 <div class="stat"><strong>${followers}</strong><span>Followers</span></div>
 <div class="stat"><strong>${songs.length}</strong><span>Uploaded Songs</span></div>
 <div class="stat"><strong>${escapeHTML(currentArtist.genre||"Music")}</strong><span>Genre</span></div>
 </div>
-
 <h2 class="section-title">Your Uploaded Music</h2>
 <div id="dashboardSongs"></div>
 `;
@@ -1363,10 +1370,7 @@ ${avatar(currentArtist,"profile-picture")}
 await renderSongs(songs,$("dashboardSongs"),true);
 }
 
-/* ==========================================
-   UPDATED MY PROFILE
-   Visitors see the public artist directory.
-========================================== */
+/* MY PROFILE */
 
 async function renderMyProfile(){
 const box=$("myProfileContent");
@@ -1379,7 +1383,6 @@ Explore artists and discover their music on JIBAD Music.
 </p>
 <div id="publicProfileDirectory"></div>
 `;
-
 await renderArtists($("publicProfileDirectory"));
 return;
 }
@@ -1402,7 +1405,6 @@ box.innerHTML=`
 <div class="profile-banner">
 ${currentArtist.banner?`<img src="${escapeHTML(currentArtist.banner)}" alt="">`:""}
 </div>
-
 <div class="profile-header">
 ${avatar(currentArtist,"profile-picture")}
 <div class="profile-info">
@@ -1413,18 +1415,15 @@ ${avatar(currentArtist,"profile-picture")}
 </div>
 <div class="profile-actions">
 <button class="secondary" onclick="openEditProfile()">Edit Profile</button>
-<button class="primary" onclick="openPublicProfile('${currentArtist.id}')">View Public Profile</button>
+<button class="primary" onclick="openPublicProfile('${escapeHTML(currentArtist.id)}')">View Public Profile</button>
 </div>
 </div>
-
 <div class="social-links">${socialHTML(currentArtist.social)}</div>
-
 <div class="stats">
 <div class="stat"><strong>${followers}</strong><span>Followers</span></div>
 <div class="stat"><strong>${songs.length}</strong><span>Music Tracks</span></div>
 <div class="stat"><strong>Public</strong><span>Visibility</span></div>
 </div>
-
 <h2 class="section-title">Your Music</h2>
 <div id="myProfileSongs"></div>
 `;
@@ -1436,18 +1435,9 @@ await renderSongs(songs,$("myProfileSongs"),true);
 
 async function renderDiscover(){
 const songs=await getSongs();
-
 await renderSongs(songs.slice(0,10),$("discoverMusic"),false);
-
-await renderArtists(
-$("discoverArtists"),
-$("discoverArtistSearch").value
-);
-
-await renderArtists(
-$("artistDirectory"),
-$("artistSearch").value
-);
+await renderArtists($("discoverArtists"),$("discoverArtistSearch").value);
+await renderArtists($("artistDirectory"),$("artistSearch").value);
 }
 
 /* ADMIN INVITATION GENERATION */
@@ -1545,7 +1535,6 @@ const artists=await getArtists();
 
 box.innerHTML=`
 <h2 class="section-title">JIBAD Music Administration</h2>
-
 <p style="font-size:13px;color:#7b8794;line-height:1.6">
 Welcome to the JIBAD Music administration dashboard. All administrators have equal permissions.
 </p>
@@ -1557,11 +1546,20 @@ Welcome to the JIBAD Music administration dashboard. All administrators have equ
 </div>
 
 <div class="admin-card">
+<h3>Publish Music</h3>
+<p style="font-size:13px;color:#7b8794;margin-top:8px;line-height:1.6">
+Upload a song on behalf of any artist on JIBAD Music. You do not need to create a separate artist profile.
+</p>
+<button class="primary" onclick="openUpload()" style="width:100%;margin-top:15px">
++ Upload Music
+</button>
+</div>
+
+<div class="admin-card">
 <h3>Invite a New Administrator</h3>
 <p style="font-size:13px;color:#7b8794;margin-top:8px;line-height:1.6">
 Generate a secure invitation link and a separate 8-digit code. Send both to the person you want to invite.
 </p>
-
 <button class="primary" id="inviteAdminButton" onclick="inviteAdmin()" style="width:100%;margin-top:15px">
 Generate Invitation
 </button>
@@ -1569,13 +1567,11 @@ Generate Invitation
 <div class="invite-link-box" id="generatedInviteLink">
 <strong>Invitation generated successfully!</strong>
 <p style="font-size:12px;margin:9px 0">Send BOTH the invitation link and the separate code to the invited person.</p>
-
 <div class="field" style="margin-top:12px">
 <label>Invitation Link</label>
 <input type="text" id="generatedInviteURL" readonly onclick="this.select()">
 <button class="primary" onclick="copyInvitationLink()" style="width:100%">Copy Invitation Link</button>
 </div>
-
 <div class="field">
 <label>Separate 8-Digit Invitation Code</label>
 <input type="text" id="generatedInviteCode" readonly onclick="this.select()">
@@ -1620,8 +1616,8 @@ ${avatar(artist)}
 <strong>${escapeHTML(artist.name)}</strong>
 <span>@${escapeHTML(artist.username)}</span>
 </div>
-<button class="secondary" onclick="openPublicProfile('${artist.id}')">View</button>
-<button class="danger" onclick="deleteArtist('${artist.id}')">Delete</button>
+<button class="secondary" onclick="openPublicProfile('${escapeHTML(artist.id)}')">View</button>
+<button class="danger" onclick="deleteArtist('${escapeHTML(artist.id)}')">Delete</button>
 </div>
 `).join("")||'<div class="empty">No artists.</div>';
 }
