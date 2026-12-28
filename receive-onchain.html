@@ -178,15 +178,7 @@ button:disabled{
  margin-top:10px
 }
 
-/* LIVE BALANCE */
-
-.balance-card{
- background:#eaf7ed;
- border:1px solid #bce5c7;
- border-radius:16px;
- padding:20px;
- margin-top:17px
-}
+/* PORTFOLIO PREVIEW */
 
 .balance-label{
  color:#64748b;
@@ -202,16 +194,6 @@ button:disabled{
  margin:12px 0 5px;
  overflow-wrap:anywhere
 }
-
-.balance-network{
- color:#64748b;
- font-size:12px;
- margin-top:5px
-}
-
-.balance-card button{margin-top:15px}
-
-/* PORTFOLIO PREVIEW */
 
 .portfolio-preview{
  background:linear-gradient(135deg,#073d20,#087b39,#35a965);
@@ -248,7 +230,7 @@ button:disabled{
  z-index:2
 }
 
-/* FULL PORTFOLIO BANNER */
+/* FULL PORTFOLIO */
 
 .portfolio-overlay{
  position:fixed;
@@ -456,7 +438,7 @@ button:disabled{
  border:1px solid #cce8d2
 }
 
-/* MAGNETIC COIN ANIMATION */
+/* COIN ANIMATION */
 
 .flying-coin{
  position:fixed;
@@ -476,9 +458,7 @@ button:disabled{
  pointer-events:none
 }
 
-.token-row.coin-landed{
- animation:coinLand .55s ease
-}
+.token-row.coin-landed{animation:coinLand .55s ease}
 
 @keyframes coinLand{
  0%{transform:scale(.85)}
@@ -615,25 +595,10 @@ button:disabled{
   </button>
  </div>
 
- <div class="balance-card">
-  <div class="balance-label">LIVE WALLET BALANCE</div>
-
-  <div class="balance-amount" id="liveBalance">---</div>
-
-  <div class="balance-network" id="balanceNetwork">
-   Waiting for wallet connection...
-  </div>
-
-  <div class="small" id="balanceStatus">
-   Your blockchain balance will appear here.
-  </div>
-
-  <button id="refreshBalance" class="secondary" disabled>
-   ↻ Refresh Balance
-  </button>
- </div>
+ <!-- PORTFOLIO PREVIEW -->
 
  <div class="portfolio-preview">
+
   <div class="balance-label">MY CRYPTO PORTFOLIO</div>
 
   <div class="balance-amount" id="previewTotal">---</div>
@@ -645,9 +610,11 @@ button:disabled{
   <button id="openPortfolio" disabled>
    See More →
   </button>
+
  </div>
 
  <div class="card">
+
   <h3>Receiving Details</h3>
 
   <label>Search Blockchain</label>
@@ -670,12 +637,14 @@ button:disabled{
   <div id="assetNotice" class="hidden"></div>
 
   <div class="qr-wrap">
+
    <img id="qrCode" alt="Wallet QR Code" class="hidden">
 
    <span id="qrPlaceholder"
     style="color:#64748b;font-size:13px;text-align:center">
     Wallet QR code will appear here.
    </span>
+
   </div>
 
   <div class="small" style="text-align:center">
@@ -689,9 +658,11 @@ button:disabled{
   <button id="copyDetails" disabled>
    Copy Receiving Details
   </button>
+
  </div>
 
  <div class="card">
+
   <h3>Receiving Information</h3>
 
   <div class="row">
@@ -718,6 +689,7 @@ button:disabled{
    <span>Wallet type</span>
    <span class="value">Non-custodial</span>
   </div>
+
  </div>
 
 </div>
@@ -731,11 +703,13 @@ button:disabled{
   <div class="portfolio-hero">
 
    <div class="portfolio-top">
+
     <div class="portfolio-title">JIBAD Portfolio</div>
 
     <button class="close-portfolio" id="closePortfolio">
      ×
     </button>
+
    </div>
 
    <div class="portfolio-total-label">
@@ -760,9 +734,11 @@ button:disabled{
    </div>
 
    <div class="token-list" id="portfolioTokenList">
+
     <div class="portfolio-empty">
      Unlock your JIBAD wallet to view your portfolio.
     </div>
+
    </div>
 
    <div class="portfolio-note" id="portfolioMessage">
@@ -1223,7 +1199,6 @@ if(document.readyState==="loading"){
 ================================== */
 
 let currentAddress="";
-let balanceRequestId=0;
 let portfolioRequestId=0;
 
 const $=id=>document.getElementById(id);
@@ -1231,60 +1206,7 @@ const $=id=>document.getElementById(id);
 const networkSelect=$("network");
 const assetSelect=$("asset");
 
-/* LOCAL CURRENCY */
-
-function getLocalCurrency(){
-
- let country="NG";
-
- try{
-  country=new Intl.Locale(navigator.language||"en-NG").region||"NG";
- }catch(error){}
-
- const currencies={
-  NG:"NGN",
-  GH:"GHS",
-  KE:"KES",
-  ZA:"ZAR",
-  UG:"UGX",
-  TZ:"TZS",
-  RW:"RWF",
-  EG:"EGP",
-  US:"USD",
-  GB:"GBP",
-  CA:"CAD",
-  AU:"AUD",
-  IN:"INR",
-  DE:"EUR",
-  FR:"EUR",
-  IT:"EUR",
-  ES:"EUR",
-  NL:"EUR"
- };
-
- return currencies[country]||"USD";
-}
-
-const LOCAL_CURRENCY=getLocalCurrency();
-
-function formatMoney(amount){
-
- if(amount===null||amount===undefined||!Number.isFinite(Number(amount))){
-  return "Price unavailable";
- }
-
- try{
-  return new Intl.NumberFormat(navigator.language||"en-NG",{
-   style:"currency",
-   currency:LOCAL_CURRENCY,
-   maximumFractionDigits:2
-  }).format(Number(amount));
- }catch(error){
-  return LOCAL_CURRENCY+" "+Number(amount).toFixed(2);
- }
-}
-
-/* NETWORK SEARCH */
+/* NETWORK SELECTION */
 
 function populateNetworks(filter=""){
 
@@ -1380,7 +1302,8 @@ function updateReceivingDetails(){
  $("addressType").textContent=network.type;
 
  updateQR();
- loadWalletBalance();
+
+ loadPortfolio();
 }
 
 /* QR CODE */
@@ -1450,7 +1373,8 @@ function walletReady(wallet){
  $("openPortfolio").disabled=false;
 
  updateQR();
- loadWalletBalance();
+
+ loadPortfolio();
 }
 
 /* WAIT FOR WALLET */
@@ -1488,12 +1412,12 @@ function waitForWallet(){
 }
 
 /* ==================================
-   LIVE BLOCKCHAIN BALANCE
+   PORTFOLIO BLOCKCHAIN BALANCE
 ================================== */
 
-async function loadWalletBalance(){
+async function loadPortfolio(){
 
- const requestId=++balanceRequestId;
+ const requestId=++portfolioRequestId;
 
  const network=getNetwork();
 
@@ -1501,27 +1425,44 @@ async function loadWalletBalance(){
 
  if(!currentAddress){
 
-  $("liveBalance").textContent="---";
-  $("balanceNetwork").textContent="Waiting for wallet connection...";
-  $("balanceStatus").textContent="Unlock your JIBAD wallet first.";
-  $("refreshBalance").disabled=true;
+  $("previewTotal").textContent="---";
+  $("previewSubtitle").textContent="Unlock your JIBAD wallet first.";
 
-  updatePortfolioDisplay(null,network);
+  $("portfolioTotal").textContent="---";
+  $("portfolioNetwork").textContent="Waiting for wallet...";
+
+  $("tokenCount").textContent="0 assets";
+
+  $("portfolioTokenList").innerHTML=`
+   <div class="portfolio-empty">
+    Unlock your JIBAD wallet to view your portfolio.
+   </div>`;
+
+  $("portfolioMessage").textContent=
+   "Your native coin balance will appear here after your wallet is unlocked.";
 
   return;
  }
 
  if(network.type!=="EVM"){
 
-  $("liveBalance").textContent="Unavailable";
-  $("balanceNetwork").textContent=network.name;
+  $("previewTotal").textContent="Unavailable";
+  $("previewSubtitle").textContent=
+   "Separate "+network.name+" wallet integration required.";
 
-  $("balanceStatus").textContent=
-   "A separate wallet integration is required for this blockchain.";
+  $("portfolioTotal").textContent="Unavailable";
+  $("portfolioNetwork").textContent=network.name;
 
-  $("refreshBalance").disabled=true;
+  $("tokenCount").textContent="0 assets";
 
-  updatePortfolioDisplay(null,network);
+  $("portfolioTokenList").innerHTML=`
+   <div class="portfolio-empty">
+    A separate wallet integration is required to read balances on
+    ${network.name}.
+   </div>`;
+
+  $("portfolioMessage").textContent=
+   "This network is not currently connected to the JIBAD EVM wallet balance reader.";
 
   return;
  }
@@ -1530,23 +1471,24 @@ async function loadWalletBalance(){
 
  if(!rpc){
 
-  $("liveBalance").textContent="Unavailable";
-  $("balanceNetwork").textContent=network.name;
-  $("balanceStatus").textContent="RPC connection is not configured.";
-  $("refreshBalance").disabled=false;
-
-  updatePortfolioDisplay(null,network);
-
+  showPortfolioError(network,"RPC connection is not configured.");
   return;
  }
 
- $("refreshBalance").disabled=true;
- $("liveBalance").textContent="Loading...";
- $("balanceNetwork").textContent=network.name;
- $("balanceStatus").textContent="Connecting to blockchain...";
-
  $("previewTotal").textContent="Loading...";
- $("previewSubtitle").textContent="Reading live blockchain balance...";
+ $("previewSubtitle").textContent=
+  "Reading live blockchain balance...";
+
+ $("portfolioTotal").textContent="Loading...";
+ $("portfolioNetwork").textContent=
+  "Connecting to "+network.name+"...";
+
+ $("tokenCount").textContent="Loading...";
+
+ $("portfolioTokenList").innerHTML=`
+  <div class="portfolio-empty">
+   Connecting to blockchain and retrieving your balance...
+  </div>`;
 
  try{
 
@@ -1561,7 +1503,7 @@ async function loadWalletBalance(){
    provider.getBalance(currentAddress)
   ]);
 
-  if(requestId!==balanceRequestId)return;
+  if(requestId!==portfolioRequestId)return;
 
   if(BigInt(chainId)!==BigInt(network.chainId)){
    throw new Error("RPC network verification failed.");
@@ -1570,24 +1512,6 @@ async function loadWalletBalance(){
   const formatted=ethers.formatEther(balance);
 
   const amount=Number(formatted);
-
-  const displayAmount=Number.isFinite(amount)
-   ?amount.toLocaleString("en-US",{
-     minimumFractionDigits:2,
-     maximumFractionDigits:8
-    })
-   :formatted;
-
-  $("liveBalance").textContent=
-   displayAmount+" "+network.symbol;
-
-  $("balanceStatus").textContent=
-   "Successfully retrieved from the blockchain.";
-
-  $("balanceNetwork").textContent=
-   network.name+" • Live balance";
-
-  $("refreshBalance").disabled=false;
 
   updatePortfolioDisplay({
    balance:formatted,
@@ -1598,21 +1522,36 @@ async function loadWalletBalance(){
 
  }catch(error){
 
-  console.error("JIBAD balance error:",error);
+  console.error("JIBAD portfolio error:",error);
 
-  if(requestId!==balanceRequestId)return;
+  if(requestId!==portfolioRequestId)return;
 
-  $("liveBalance").textContent="Unavailable";
-
-  $("balanceStatus").textContent=
-   "Unable to retrieve balance. Please try refreshing.";
-
-  $("balanceNetwork").textContent=network.name;
-
-  $("refreshBalance").disabled=false;
-
-  updatePortfolioDisplay(null,network);
+  showPortfolioError(
+   network,
+   "Unable to retrieve balance. Please refresh and try again."
+  );
  }
+}
+
+/* PORTFOLIO ERROR */
+
+function showPortfolioError(network,message){
+
+ $("previewTotal").textContent="Unavailable";
+ $("previewSubtitle").textContent="Balance could not be retrieved.";
+
+ $("portfolioTotal").textContent="Unavailable";
+ $("portfolioNetwork").textContent=network.name;
+
+ $("tokenCount").textContent="0 assets";
+
+ $("portfolioTokenList").innerHTML=`
+  <div class="portfolio-empty">
+   ${message}
+  </div>`;
+
+ $("portfolioMessage").textContent=
+  "The network balance request failed. No balance has been estimated.";
 }
 
 /* ==================================
@@ -1627,40 +1566,28 @@ function updatePortfolioDisplay(asset,network){
 
  if(!asset){
 
-  $("previewTotal").textContent="Unavailable";
-  $("previewSubtitle").textContent="Balance could not be retrieved.";
-
-  $("portfolioTotal").textContent="Unavailable";
-  $("portfolioNetwork").textContent=network.name;
-
-  $("tokenCount").textContent="0 assets";
-
-  list.innerHTML=`
-   <div class="portfolio-empty">
-    Unable to retrieve the balance from this network.
-    Please refresh and try again.
-   </div>`;
-
-  $("portfolioMessage").textContent=
-   "The network balance request failed. No balance has been estimated.";
+  showPortfolioError(
+   network,
+   "Unable to retrieve the balance from this network."
+  );
 
   return;
  }
 
  const amount=Number(asset.balance);
 
+ const displayAmount=amount.toLocaleString("en-US",{
+  maximumFractionDigits:8
+ });
+
  $("previewTotal").textContent=
-  amount.toLocaleString("en-US",{
-   maximumFractionDigits:8
-  })+" "+asset.symbol;
+  displayAmount+" "+asset.symbol;
 
  $("previewSubtitle").textContent=
   network.name+" • Native coin balance";
 
  $("portfolioTotal").textContent=
-  amount.toLocaleString("en-US",{
-   maximumFractionDigits:8
-  })+" "+asset.symbol;
+  displayAmount+" "+asset.symbol;
 
  $("portfolioNetwork").textContent=
   network.name+" • Native coin";
@@ -1695,9 +1622,7 @@ function updatePortfolioDisplay(asset,network){
  const balance=document.createElement("div");
  balance.className="token-amount";
  balance.textContent=
-  amount.toLocaleString("en-US",{
-   maximumFractionDigits:8
-  })+" "+asset.symbol;
+  displayAmount+" "+asset.symbol;
 
  const fiat=document.createElement("div");
  fiat.className="token-fiat";
@@ -1842,15 +1767,11 @@ document.addEventListener("keydown",event=>{
 
 $("portfolioRefresh").onclick=()=>{
 
- loadWalletBalance();
+ loadPortfolio();
 
  setTimeout(animateCoins,500);
 
 };
-
-/* REFRESH BALANCE */
-
-$("refreshBalance").onclick=loadWalletBalance;
 
 /* ==================================
    COPY UTILITY
