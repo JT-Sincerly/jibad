@@ -10,8 +10,8 @@
 
 body{
  margin:0;
- background:#080d18;
- color:#f8fafc;
+ background:#f3faf5;
+ color:#18382a;
  font-family:Arial,sans-serif;
  padding:20px;
 }
@@ -26,36 +26,40 @@ body{
 }
 
 .back{
- color:#35d49a;
+ color:#15803d;
  text-decoration:none;
- font-size:24px
+ font-size:25px;
+ font-weight:bold
 }
 
 .logo{
- color:#35d49a;
- font-size:23px;
+ color:#15803d;
+ font-size:24px;
  font-weight:900
 }
 
-h1{font-size:25px;margin-bottom:7px}
+h1{font-size:26px;margin-bottom:7px;color:#18382a}
+
+h3{color:#18382a}
 
 .subtitle{
- color:#94a3b8;
+ color:#64748b;
  font-size:14px;
  line-height:1.6
 }
 
 .card{
- background:#111a29;
- border:1px solid #263448;
+ background:#fff;
+ border:1px solid #dcebe0;
  border-radius:18px;
  padding:19px;
- margin-top:17px
+ margin-top:17px;
+ box-shadow:0 5px 18px rgba(21,128,61,.045)
 }
 
 label{
  display:block;
- color:#cbd5e1;
+ color:#475569;
  font-size:13px;
  margin:15px 0 8px
 }
@@ -64,14 +68,16 @@ select,input{
  width:100%;
  padding:14px;
  border-radius:11px;
- border:1px solid #334155;
- background:#080f1c;
- color:white;
+ border:1px solid #d7e5da;
+ background:#f8fcf9;
+ color:#18382a;
  font-size:15px;
  outline:none
 }
 
-select:focus,input:focus{border-color:#35d49a}
+select:focus,input:focus{
+ border-color:#15803d
+}
 
 button{
  width:100%;
@@ -79,8 +85,8 @@ button{
  border-radius:12px;
  padding:15px;
  margin-top:15px;
- background:#35d49a;
- color:#062417;
+ background:#15803d;
+ color:white;
  font-size:15px;
  font-weight:800;
  cursor:pointer
@@ -92,32 +98,33 @@ button:disabled{
 }
 
 .secondary{
- background:#1d3040;
- color:#d1fae5
+ background:#e8f5eb;
+ color:#166534;
+ border:1px solid #cce8d2
 }
 
 .status{
  padding:13px;
  border-radius:11px;
- background:#0b1725;
- color:#94a3b8;
+ background:#f1f8f3;
+ color:#64748b;
  font-size:13px;
  line-height:1.6;
  overflow-wrap:anywhere
 }
 
-.success{color:#35d49a}
-.error{color:#fb7185}
-.warning{color:#fbbf24}
+.success{color:#15803d}
+.error{color:#dc2626}
+.warning{color:#b45309}
 
 .address{
  font-size:13px;
- color:#35d49a;
+ color:#15803d;
  line-height:1.7;
  overflow-wrap:anywhere;
  word-break:break-all;
- background:#080f1c;
- border:1px solid #263448;
+ background:#f5fbf6;
+ border:1px solid #cce8d2;
  border-radius:12px;
  padding:15px;
  margin-top:12px
@@ -125,6 +132,7 @@ button:disabled{
 
 .qr-wrap{
  background:white;
+ border:1px solid #e2e8f0;
  border-radius:15px;
  padding:14px;
  width:220px;
@@ -143,7 +151,7 @@ button:disabled{
 
 .small{
  font-size:12px;
- color:#94a3b8;
+ color:#64748b;
  line-height:1.7
 }
 
@@ -152,7 +160,7 @@ button:disabled{
  justify-content:space-between;
  gap:15px;
  padding:11px 0;
- border-bottom:1px solid #263448;
+ border-bottom:1px solid #e5eee7;
  font-size:13px
 }
 
@@ -160,26 +168,20 @@ button:disabled{
 
 .value{
  text-align:right;
- overflow-wrap:anywhere
+ overflow-wrap:anywhere;
+ color:#15803d;
+ font-weight:600
 }
 
 .hidden{display:none!important}
 
 .network-count{
- color:#35d49a;
+ color:#15803d;
  font-size:12px;
  margin-top:10px
 }
 
-.network-type{
- display:inline-block;
- background:#102b25;
- color:#35d49a;
- padding:5px 9px;
- border-radius:7px;
- font-size:11px;
- margin-bottom:10px
-}
+/* WALLET UNLOCK OVERLAY */
 
 #jibadWalletOverlay{
  position:fixed;
@@ -203,6 +205,7 @@ button:disabled{
  background:white;
  padding:25px;
  border-radius:22px;
+ border:1px solid #dcebe0;
  box-shadow:0 12px 40px rgba(0,0,0,.08)
 }
 
@@ -238,6 +241,8 @@ button:disabled{
  color:#18382a;
  background:white
 }
+
+.jw-input:focus{border-color:#15803d}
 
 .jw-button{
  width:100%;
@@ -328,9 +333,7 @@ button:disabled{
    <option value="native">Native coin</option>
   </select>
 
-  <div id="assetNotice" class="status warning" style="margin-top:12px">
-   Select a network to see its receiving information.
-  </div>
+  <div id="assetNotice" class="hidden"></div>
 
   <div class="qr-wrap">
 
@@ -344,7 +347,7 @@ button:disabled{
   </div>
 
   <div class="small" style="text-align:center">
-   Scan the QR code to copy the receiving address.
+   Scan this QR code to access the receiving address.
   </div>
 
   <button id="shareAddress" class="secondary" disabled>
@@ -386,8 +389,6 @@ button:disabled{
    <span class="value">Non-custodial</span>
   </div>
 
-  
-
  </div>
 
 </div>
@@ -403,8 +404,6 @@ button:disabled{
 ================================== */
 
 const networks = [
-
-/* EVM NETWORKS */
 
 {id:"ethereum",name:"Ethereum Mainnet",symbol:"ETH",type:"EVM",chainId:1},
 {id:"bsc",name:"BNB Smart Chain",symbol:"BNB",type:"EVM",chainId:56},
@@ -442,8 +441,6 @@ const networks = [
 {id:"polygon-zkevm",name:"Polygon zkEVM",symbol:"ETH",type:"EVM",chainId:1101},
 {id:"apechain",name:"ApeChain",symbol:"APE",type:"EVM",chainId:33139},
 
-/* NON-EVM NETWORKS */
-
 {id:"bitcoin",name:"Bitcoin",symbol:"BTC",type:"NON-EVM"},
 {id:"solana",name:"Solana",symbol:"SOL",type:"NON-EVM"},
 {id:"tron",name:"TRON",symbol:"TRX",type:"NON-EVM"},
@@ -473,7 +470,6 @@ const networks = [
 
 /* ==================================
    JIBAD WALLET ENGINE
-   PRESERVES EXISTING STORAGE FORMAT
 ================================== */
 
 (function(){
@@ -794,7 +790,7 @@ if(document.readyState==="loading"){
 
 
 /* ==================================
-   MULTI-CHAIN RECEIVE INTERFACE
+   RECEIVE ONCHAIN INTERFACE
 ================================== */
 
 let currentAddress="";
@@ -805,7 +801,7 @@ const networkSelect=$("network");
 const assetSelect=$("asset");
 
 
-/* POPULATE NETWORKS */
+/* NETWORK SEARCH */
 
 function populateNetworks(filter=""){
 
@@ -830,7 +826,6 @@ function populateNetworks(filter=""){
   const option=document.createElement("option");
 
   option.value=n.id;
-
   option.textContent=n.name+" ("+n.symbol+")";
 
   if(n.type==="EVM"){
@@ -859,7 +854,7 @@ function populateNetworks(filter=""){
 }
 
 
-/* ASSET CONFIGURATION */
+/* ASSET SELECTION */
 
 function populateAssets(network){
 
@@ -868,31 +863,21 @@ function populateAssets(network){
  const option=document.createElement("option");
 
  option.value="native";
-
- option.textContent=
-  network.symbol+" — Native Coin";
+ option.textContent=network.symbol+" — Native Coin";
 
  assetSelect.appendChild(option);
-
- /*
-  Token options are intentionally not activated yet.
-  They require verified contract addresses and
-  deposit monitoring before they can be accepted.
- */
 
  const tokenOption=document.createElement("option");
 
  tokenOption.value="token-not-active";
-
  tokenOption.textContent="Other tokens — Not activated";
-
  tokenOption.disabled=true;
 
  assetSelect.appendChild(tokenOption);
 }
 
 
-/* GET SELECTED NETWORK */
+/* SELECTED NETWORK */
 
 function getNetwork(){
 
@@ -900,7 +885,7 @@ function getNetwork(){
 }
 
 
-/* REFRESH RECEIVING DETAILS */
+/* UPDATE DETAILS */
 
 function updateReceivingDetails(){
 
@@ -911,26 +896,11 @@ function updateReceivingDetails(){
  populateAssets(network);
 
  $("networkName").textContent=network.name;
-
  $("nativeSymbol").textContent=network.symbol;
-
  $("assetName").textContent=network.symbol;
-
  $("addressType").textContent=network.type;
 
- if(network.type==="EVM"){
-
-  $("assetNotice").className="status warning";
-
-  $("assetNotice").textContent="";
-$("assetNotice").classList.add("hidden");
- }else{
-
-  $("assetNotice").className="status warning";
-
- $("assetNotice").textContent="";
-$("assetNotice").classList.add("hidden");
- }
+ $("assetNotice").classList.add("hidden");
 
  updateQR();
 }
@@ -942,7 +912,7 @@ function updateQR(){
 
  const network=getNetwork();
 
- if(!currentAddress||!network)return;
+ if(!network)return;
 
  if(network.type!=="EVM"){
 
@@ -960,12 +930,19 @@ function updateQR(){
   return;
  }
 
+ if(!currentAddress){
+
+  $("qrCode").classList.add("hidden");
+  $("qrPlaceholder").classList.remove("hidden");
+
+  return;
+ }
+
  $("qrCode").src=
   "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+
   encodeURIComponent(currentAddress);
 
  $("qrCode").classList.remove("hidden");
-
  $("qrPlaceholder").classList.add("hidden");
 
  $("copyAddress").disabled=false;
@@ -1000,7 +977,6 @@ function waitForWallet(){
  if(window.JIBAD_WALLET&&window.JIBAD_WALLET.isUnlocked()){
 
   walletReady(window.JIBAD_WALLET);
-
   return;
  }
 
@@ -1022,7 +998,7 @@ function waitForWallet(){
    $("walletStatus").className="status error";
 
    $("walletStatus").textContent=
-    "Wallet is not unlocked. Reload and enter your PIN.";
+    "Wallet is not unlocked. Please reload and enter your PIN.";
 
   }
 
@@ -1030,7 +1006,7 @@ function waitForWallet(){
 }
 
 
-/* COPY FUNCTION */
+/* COPY UTILITY */
 
 async function copyText(text,button,original){
 
@@ -1045,15 +1021,20 @@ async function copyText(text,button,original){
   textarea.value=text;
 
   textarea.style.position="fixed";
-  textarea.style.opacity="0";
+  textarea.style.left="-9999px";
 
   document.body.appendChild(textarea);
 
   textarea.select();
 
-  document.execCommand("copy");
+  const copied=document.execCommand("copy");
 
   textarea.remove();
+
+  if(!copied){
+   alert("Unable to copy. Please try again.");
+   return;
+  }
  }
 
  button.textContent="Copied Successfully ✓";
@@ -1064,22 +1045,33 @@ async function copyText(text,button,original){
 }
 
 
-/* COPY ADDRESS */
+/* ==================================
+   COPY WALLET ADDRESS
+   ADDRESS ONLY — NO EXTRA TEXT
+================================== */
 
-$("copyAddress").addEventListener("click",()=>{
+$("copyAddress").onclick=async function(){
+
  if(!currentAddress)return;
 
- copyText(
+ const network=getNetwork();
+
+ if(!network||network.type!=="EVM")return;
+
+ await copyText(
   currentAddress,
-  $("copyAddress"),
+  this,
   "Copy Wallet Address"
- );
-});
+);
+
+};
 
 
-/* COPY RECEIVING DETAILS */
+/* ==================================
+   COPY RECEIVING DETAILS
+================================== */
 
-$("copyDetails").addEventListener("click",()=>{
+$("copyDetails").onclick=async function(){
 
  const network=getNetwork();
 
@@ -1089,21 +1081,22 @@ $("copyDetails").addEventListener("click",()=>{
   "JIBAD RECEIVING DETAILS\n"+
   "Network: "+network.name+"\n"+
   "Asset: "+network.symbol+"\n"+
-  "Address: "+currentAddress+"\n\n"+
-  "Only send supported assets.";
+  "Address: "+currentAddress;
 
- copyText(
+ await copyText(
   details,
-  $("copyDetails"),
+  this,
   "Copy Receiving Details"
- );
+);
 
-});
+};
 
 
-/* SHARE ADDRESS */
+/* ==================================
+   SHARE RECEIVING ADDRESS
+================================== */
 
-$("shareAddress").addEventListener("click",async()=>{
+$("shareAddress").onclick=async function(){
 
  const network=getNetwork();
 
@@ -1126,13 +1119,11 @@ $("shareAddress").addEventListener("click",async()=>{
 
   }else{
 
-   await navigator.clipboard.writeText(details);
-
-   $("shareAddress").textContent="Details Copied ✓";
-
-   setTimeout(()=>{
-    $("shareAddress").textContent="Share Receiving Address";
-   },2500);
+   await copyText(
+    details,
+    this,
+    "Share Receiving Address"
+   );
 
   }
 
@@ -1142,7 +1133,7 @@ $("shareAddress").addEventListener("click",async()=>{
 
  }
 
-});
+};
 
 
 /* EVENT LISTENERS */
