@@ -1077,17 +1077,13 @@ async function copyText(text,button,original){
 /* COPY ADDRESS */
 
 $("copyAddress").addEventListener("click",()=>{
-
- const network=getNetwork();
-
- if(!currentAddress||!network||network.type!=="EVM")return;
+ if(!currentAddress)return;
 
  copyText(
   currentAddress,
   $("copyAddress"),
   "Copy Wallet Address"
  );
-
 });
 
 
