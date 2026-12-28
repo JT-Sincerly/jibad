@@ -39,7 +39,6 @@ body{
 }
 
 h1{font-size:26px;margin-bottom:7px;color:#18382a}
-
 h3{color:#18382a}
 
 .subtitle{
@@ -75,9 +74,7 @@ select,input{
  outline:none
 }
 
-select:focus,input:focus{
- border-color:#15803d
-}
+select:focus,input:focus{border-color:#15803d}
 
 button{
  width:100%;
@@ -180,6 +177,39 @@ button:disabled{
  font-size:12px;
  margin-top:10px
 }
+
+/* LIVE BALANCE */
+
+.balance-card{
+ background:#eaf7ed;
+ border:1px solid #bce5c7;
+ border-radius:16px;
+ padding:20px;
+ margin-top:17px
+}
+
+.balance-label{
+ color:#64748b;
+ font-size:13px;
+ font-weight:700;
+ letter-spacing:.5px
+}
+
+.balance-amount{
+ color:#15803d;
+ font-size:30px;
+ font-weight:900;
+ margin:12px 0 5px;
+ overflow-wrap:anywhere
+}
+
+.balance-network{
+ color:#64748b;
+ font-size:12px;
+ margin-top:5px
+}
+
+.balance-card button{margin-top:15px}
 
 /* WALLET UNLOCK OVERLAY */
 
@@ -305,6 +335,30 @@ button:disabled{
 
   <button id="copyAddress" class="secondary" disabled>
    Copy Wallet Address
+  </button>
+
+ </div>
+
+ <!-- LIVE BALANCE -->
+
+ <div class="balance-card">
+
+  <div class="balance-label">LIVE WALLET BALANCE</div>
+
+  <div class="balance-amount" id="liveBalance">
+   ---
+  </div>
+
+  <div class="balance-network" id="balanceNetwork">
+   Waiting for wallet connection...
+  </div>
+
+  <div class="small" id="balanceStatus">
+   Your blockchain balance will appear here.
+  </div>
+
+  <button id="refreshBalance" class="secondary" disabled>
+   ↻ Refresh Balance
   </button>
 
  </div>
@@ -466,6 +520,51 @@ const networks = [
 {id:"tezos",name:"Tezos",symbol:"XTZ",type:"NON-EVM"},
 {id:"filecoin",name:"Filecoin",symbol:"FIL",type:"NON-EVM"}
 ];
+
+
+/* ==================================
+   JIBAD BLOCKCHAIN RPC CONNECTIONS
+================================== */
+
+const RPC_URLS = {
+
+ ethereum:"https://cloudflare-eth.com",
+ bsc:"https://bsc-dataseed.binance.org",
+ arbitrum:"https://arb1.arbitrum.io/rpc",
+ polygon:"https://polygon-rpc.com",
+ avalanche:"https://api.avax.network/ext/bc/C/rpc",
+ optimism:"https://mainnet.optimism.io",
+ base:"https://mainnet.base.org",
+ zksync:"https://mainnet.era.zksync.io",
+ linea:"https://rpc.linea.build",
+ scroll:"https://rpc.scroll.io",
+ fantom:"https://rpcapi.fantom.network",
+ celo:"https://forno.celo.org",
+ gnosis:"https://rpc.gnosischain.com",
+ cronos:"https://evm.cronos.org",
+ mantle:"https://rpc.mantle.xyz",
+ blast:"https://rpc.blast.io",
+ opbnb:"https://opbnb-mainnet-rpc.bnbchain.org",
+ moonbeam:"https://rpc.api.moonbeam.network",
+ moonriver:"https://rpc.api.moonriver.moonbeam.network",
+ harmony:"https://api.harmony.one",
+ aurora:"https://mainnet.aurora.dev",
+ kava:"https://evm.kava.io",
+ mode:"https://mainnet.mode.network",
+ zora:"https://rpc.zora.energy",
+ taiko:"https://rpc.mainnet.taiko.xyz",
+ berachain:"https://rpc.berachain.com",
+ sonic:"https://rpc.soniclabs.com",
+ world:"https://worldchain-mainnet.g.alchemy.com/public",
+ "sei-evm":"https://evm-rpc.sei-apis.com",
+ ronin:"https://api.roninchain.com/rpc",
+ chiliz:"https://rpc.chiliz.com",
+ immutable:"https://rpc.immutable.com",
+ core:"https://rpc.coredao.org",
+ "polygon-zkevm":"https://zkevm-rpc.com",
+ apechain:"https://rpc.apechain.com"
+
+};
 
 
 /* ==================================
@@ -903,6 +1002,8 @@ function updateReceivingDetails(){
  $("assetNotice").classList.add("hidden");
 
  updateQR();
+
+ loadWalletBalance();
 }
 
 
@@ -934,6 +1035,10 @@ function updateQR(){
 
   $("qrCode").classList.add("hidden");
   $("qrPlaceholder").classList.remove("hidden");
+
+  $("copyAddress").disabled=true;
+  $("copyDetails").disabled=true;
+  $("shareAddress").disabled=true;
 
   return;
  }
@@ -967,6 +1072,8 @@ function walletReady(wallet){
  $("walletAddress").classList.remove("hidden");
 
  updateQR();
+
+ loadWalletBalance();
 }
 
 
@@ -1006,7 +1113,133 @@ function waitForWallet(){
 }
 
 
-/* COPY UTILITY */
+/* ==================================
+   JIBAD LIVE BLOCKCHAIN BALANCE
+================================== */
+
+let balanceRequestId=0;
+
+async function loadWalletBalance(){
+
+ const requestId=++balanceRequestId;
+
+ const network=getNetwork();
+
+ const balanceElement=$("liveBalance");
+ const statusElement=$("balanceStatus");
+ const networkElement=$("balanceNetwork");
+ const refreshButton=$("refreshBalance");
+
+ if(!network)return;
+
+ if(!currentAddress){
+
+  balanceElement.textContent="---";
+  networkElement.textContent="Waiting for wallet connection...";
+  statusElement.textContent="Unlock your JIBAD wallet first.";
+  refreshButton.disabled=true;
+
+  return;
+ }
+
+ if(network.type!=="EVM"){
+
+  balanceElement.textContent="Unavailable";
+  networkElement.textContent=network.name;
+  statusElement.textContent=
+   "A separate wallet integration is required for this blockchain.";
+
+  refreshButton.disabled=true;
+
+  return;
+ }
+
+ const rpc=RPC_URLS[network.id];
+
+ if(!rpc){
+
+  balanceElement.textContent="Unavailable";
+  networkElement.textContent=network.name;
+  statusElement.textContent="RPC connection is not configured.";
+
+  refreshButton.disabled=false;
+
+  return;
+ }
+
+ refreshButton.disabled=true;
+
+ balanceElement.textContent="Loading...";
+ networkElement.textContent=network.name;
+ statusElement.textContent="Connecting to blockchain...";
+
+ try{
+
+  const provider=new ethers.JsonRpcProvider(
+   rpc,
+   network.chainId,
+   {staticNetwork:true}
+  );
+
+  const [chainId,balance]=await Promise.all([
+
+   provider.send("eth_chainId",[]),
+
+   provider.getBalance(currentAddress)
+
+  ]);
+
+  if(requestId!==balanceRequestId)return;
+
+  if(BigInt(chainId)!==BigInt(network.chainId)){
+   throw new Error("RPC network verification failed.");
+  }
+
+  const formatted=ethers.formatEther(balance);
+
+  const amount=Number(formatted);
+
+  balanceElement.textContent=
+   amount.toLocaleString("en-US",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:8
+   })+" "+network.symbol;
+
+  statusElement.textContent=
+   "Successfully retrieved from the blockchain.";
+
+  networkElement.textContent=
+   network.name+" • Live balance";
+
+  refreshButton.disabled=false;
+
+ }catch(error){
+
+  console.error("JIBAD balance error:",error);
+
+  if(requestId!==balanceRequestId)return;
+
+  balanceElement.textContent="Unavailable";
+
+  statusElement.textContent=
+   "Unable to retrieve balance. Please try refreshing.";
+
+  networkElement.textContent=network.name;
+
+  refreshButton.disabled=false;
+
+ }
+}
+
+
+/* REFRESH BALANCE BUTTON */
+
+$("refreshBalance").onclick=loadWalletBalance;
+
+
+/* ==================================
+   COPY UTILITY
+================================== */
 
 async function copyText(text,button,original){
 
@@ -1045,10 +1278,7 @@ async function copyText(text,button,original){
 }
 
 
-/* ==================================
-   COPY WALLET ADDRESS
-   ADDRESS ONLY — NO EXTRA TEXT
-================================== */
+/* COPY WALLET ADDRESS — ADDRESS ONLY */
 
 $("copyAddress").onclick=async function(){
 
@@ -1067,9 +1297,7 @@ $("copyAddress").onclick=async function(){
 };
 
 
-/* ==================================
-   COPY RECEIVING DETAILS
-================================== */
+/* COPY RECEIVING DETAILS */
 
 $("copyDetails").onclick=async function(){
 
@@ -1092,9 +1320,7 @@ $("copyDetails").onclick=async function(){
 };
 
 
-/* ==================================
-   SHARE RECEIVING ADDRESS
-================================== */
+/* SHARE RECEIVING ADDRESS */
 
 $("shareAddress").onclick=async function(){
 
@@ -1147,7 +1373,9 @@ networkSelect.addEventListener("change",updateReceivingDetails);
 assetSelect.addEventListener("change",updateReceivingDetails);
 
 
-/* INITIALISE */
+/* ==================================
+   INITIALISE
+================================== */
 
 populateNetworks();
 
