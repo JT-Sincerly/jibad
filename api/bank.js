@@ -12,8 +12,7 @@ const MONNIFY_API_KEY = process.env.MONNIFY_API_KEY;
 const MONNIFY_SECRET_KEY = process.env.MONNIFY_SECRET_KEY;
 const MONNIFY_CONTRACT_CODE = process.env.MONNIFY_CONTRACT_CODE;
 
-const MONNIFY_BASE = "https://sandbox.monnify.com";
-
+const MONNIFY_BASE = "https://api.monnify.com";
 function send(res, status, data) {
   return res.status(status).json(data);
 }
