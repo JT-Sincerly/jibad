@@ -33,17 +33,14 @@ async function authenticateAdmin(req) {
     };
   }
 
-  const authResponse = await fetch(
-    `${SUPABASE_URL}/auth/v1/user`,
-    {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${accessToken}`
-      }
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${accessToken}`
     }
-  );
+  });
 
-  if (!authResponse.ok) {
+  if (!response.ok) {
     return {
       success: false,
       status: 401,
@@ -51,7 +48,7 @@ async function authenticateAdmin(req) {
     };
   }
 
-  const user = await authResponse.json();
+  const user = await response.json();
 
   if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
     return {
@@ -61,11 +58,12 @@ async function authenticateAdmin(req) {
     };
   }
 
-  return {
-    success: true,
-    user
-  };
+  return { success: true, user };
 }
+
+// ==========================================
+// LOAD FEE SETTINGS
+// ==========================================
 
 async function getFeeSettings() {
   const response = await fetch(
@@ -79,12 +77,17 @@ async function getFeeSettings() {
   );
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`Fee settings database error: ${error}`);
+    throw new Error(
+      `Fee settings database error: ${await response.text()}`
+    );
   }
 
-  return await response.json();
+  return response.json();
 }
+
+// ==========================================
+// UPDATE FEE SETTINGS
+// ==========================================
 
 async function updateFeeSetting(body) {
   const {
@@ -145,27 +148,17 @@ async function updateFeeSetting(body) {
     ? revenue_wallet.trim()
     : "";
 
-  if (wallet) {
-    if (
-      network === "ethereum" ||
-      network === "bsc" ||
-      network === "core" ||
-      network === "polygon" ||
-      network === "arbitrum" ||
-      network === "optimism" ||
-      network === "base" ||
-      network === "avalanche"
-    ) {
-      if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
-        return {
-          status: 400,
-          data: {
-            success: false,
-            message: "Enter a valid EVM revenue wallet address."
-          }
-        };
+  if (
+    wallet &&
+    !/^0x[a-fA-F0-9]{40}$/.test(wallet)
+  ) {
+    return {
+      status: 400,
+      data: {
+        success: false,
+        message: "Enter a valid EVM revenue wallet address."
       }
-    }
+    };
   }
 
   const feeKey = `${fee_type}:${network}`;
@@ -190,8 +183,9 @@ async function updateFeeSetting(body) {
   );
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`Fee update database error: ${error}`);
+    throw new Error(
+      `Fee update database error: ${await response.text()}`
+    );
   }
 
   const rows = await response.json();
@@ -201,7 +195,7 @@ async function updateFeeSetting(body) {
       status: 404,
       data: {
         success: false,
-        message: `Fee setting ${feeKey} was not found. Check that its database row exists.`
+        message: `Fee setting ${feeKey} was not found.`
       }
     };
   }
@@ -216,23 +210,154 @@ async function updateFeeSetting(body) {
   };
 }
 
+// ==========================================
+// AUTOMATIC EXCHANGE RATE UPDATE
+// ==========================================
+
+async function updateAutomaticRates() {
+  const existingResponse = await fetch(
+    `${SUPABASE_URL}/rest/v1/currency_rates?select=base_currency,quote_currency,is_manual`,
+    {
+      headers: {
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`
+      }
+    }
+  );
+
+  if (!existingResponse.ok) {
+    throw new Error(
+      `Could not read existing rates: ${await existingResponse.text()}`
+    );
+  }
+
+  const existingRows = await existingResponse.json();
+
+  const manualPairs = new Set(
+    existingRows
+      .filter(row => row.is_manual === true)
+      .map(row => `${row.base_currency}_${row.quote_currency}`)
+  );
+
+  const response = await fetch(
+    "https://open.er-api.com/v6/latest/USD"
+  );
+
+  if (!response.ok) {
+    throw new Error("Exchange rate provider unavailable.");
+  }
+
+  const data = await response.json();
+
+  if (
+    data.result !== "success" ||
+    data.base_code !== "USD" ||
+    !data.rates
+  ) {
+    throw new Error("Invalid exchange rate response.");
+  }
+
+  const rows = [];
+  let manualPairsPreserved = 0;
+
+  const now = new Date().toISOString();
+
+  for (const base of CURRENCIES) {
+    for (const quote of CURRENCIES) {
+      if (base === quote) continue;
+
+      const pairKey = `${base}_${quote}`;
+
+      if (manualPairs.has(pairKey)) {
+        manualPairsPreserved++;
+        continue;
+      }
+
+      const baseRate = data.rates[base];
+      const quoteRate = data.rates[quote];
+
+      if (
+        !Number.isFinite(baseRate) ||
+        !Number.isFinite(quoteRate) ||
+        baseRate <= 0 ||
+        quoteRate <= 0
+      ) {
+        continue;
+      }
+
+      rows.push({
+        base_currency: base,
+        quote_currency: quote,
+        rate: quoteRate / baseRate,
+        source: "ExchangeRate-API Open Access",
+        is_manual: false,
+        updated_at: now
+      });
+    }
+  }
+
+  if (rows.length === 0 && manualPairsPreserved === 0) {
+    throw new Error("No valid exchange-rate pairs were generated.");
+  }
+
+  if (rows.length > 0) {
+    const saveResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/currency_rates?on_conflict=base_currency,quote_currency`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`,
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(rows)
+      }
+    );
+
+    if (!saveResponse.ok) {
+      throw new Error(
+        `Supabase save error: ${await saveResponse.text()}`
+      );
+    }
+  }
+
+  return {
+    success: true,
+    message: "JIBAD exchange rates updated successfully.",
+    automatic_pairs_updated: rows.length,
+    manual_pairs_preserved: manualPairsPreserved,
+    currencies: CURRENCIES,
+    provider_last_update: data.time_last_update_utc,
+    provider_next_update: data.time_next_update_utc
+  };
+}
+
+// ==========================================
+// MAIN API HANDLER
+// ==========================================
+
 export default async function handler(req, res) {
   try {
     if (req.method !== "POST") {
       return res.status(405).json({
         success: false,
-        message: "POST method required"
+        message: "POST method required."
       });
     }
 
-    if (!SUPABASE_URL || !SUPABASE_KEY || !SERVICE_KEY || !ADMIN_EMAIL) {
+    if (
+      !SUPABASE_URL ||
+      !SUPABASE_KEY ||
+      !SERVICE_KEY ||
+      !ADMIN_EMAIL
+    ) {
       return res.status(500).json({
         success: false,
         message: "Server configuration is incomplete."
       });
     }
 
-    // Verify the administrator's Supabase session.
     const auth = await authenticateAdmin(req);
 
     if (!auth.success) {
@@ -242,13 +367,20 @@ export default async function handler(req, res) {
       });
     }
 
-    const body = req.body || {};
+    const body = typeof req.body === "string"
+      ? JSON.parse(req.body)
+      : req.body || {};
+
     const { action } = body;
 
-    // ==========================================
-    // REVENUE & FEES: LOAD SETTINGS
-    // ==========================================
+    // AUTOMATIC FX UPDATE
+    if (action === "update_automatic") {
+      const result = await updateAutomaticRates();
 
+      return res.status(200).json(result);
+    }
+
+    // LOAD FEE SETTINGS
     if (action === "get_fee_settings") {
       const settings = await getFeeSettings();
 
@@ -259,20 +391,14 @@ export default async function handler(req, res) {
       });
     }
 
-    // ==========================================
-    // REVENUE & FEES: UPDATE SETTINGS
-    // ==========================================
-
+    // UPDATE FEE SETTINGS
     if (action === "update_fee_setting") {
       const result = await updateFeeSetting(body);
 
       return res.status(result.status).json(result.data);
     }
 
-    // ==========================================
-    // EXISTING FX MANAGEMENT
-    // ==========================================
-
+    // MANUAL FX OPERATIONS
     const {
       base_currency,
       quote_currency,
@@ -295,10 +421,7 @@ export default async function handler(req, res) {
       `?base_currency=eq.${encodeURIComponent(base_currency)}` +
       `&quote_currency=eq.${encodeURIComponent(quote_currency)}`;
 
-    // ==========================================
-    // SET MANUAL FX RATE
-    // ==========================================
-
+    // SET MANUAL RATE
     if (action === "set_manual") {
       const numericRate = Number(rate);
 
@@ -326,8 +449,9 @@ export default async function handler(req, res) {
       });
 
       if (!saveResponse.ok) {
-        const error = await saveResponse.text();
-        throw new Error(`Database error: ${error}`);
+        throw new Error(
+          `Database error: ${await saveResponse.text()}`
+        );
       }
 
       const savedRows = await saveResponse.json();
@@ -347,10 +471,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // ==========================================
-    // RESTORE AUTOMATIC FX RATE
-    // ==========================================
-
+    // RESTORE AUTOMATIC RATE
     if (action === "restore_automatic") {
       const restoreResponse = await fetch(pairQuery, {
         method: "PATCH",
@@ -368,8 +489,9 @@ export default async function handler(req, res) {
       });
 
       if (!restoreResponse.ok) {
-        const error = await restoreResponse.text();
-        throw new Error(`Database error: ${error}`);
+        throw new Error(
+          `Database error: ${await restoreResponse.text()}`
+        );
       }
 
       const restoredRows = await restoreResponse.json();
