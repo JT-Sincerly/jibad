@@ -929,17 +929,14 @@ function updateReceivingDetails(){
 
   $("assetNotice").className="status warning";
 
-  $("assetNotice").textContent=
-   "EVM-compatible network selected. Your JIBAD EVM address can be used across compatible networks. Native-coin deposits are displayed, but automatic deposit detection is not activated.";
-
+  $("assetNotice").textContent="";
+$("assetNotice").classList.add("hidden");
  }else{
 
   $("assetNotice").className="status warning";
 
-  $("assetNotice").textContent=
-   network.name+
-   " requires its own wallet address generation and deposit monitoring integration. Your EVM address must NOT be used for this network.";
-
+ $("assetNotice").textContent="";
+$("assetNotice").classList.add("hidden");
  }
 
  updateQR();
