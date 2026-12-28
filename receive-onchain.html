@@ -211,7 +211,282 @@ button:disabled{
 
 .balance-card button{margin-top:15px}
 
-/* WALLET UNLOCK OVERLAY */
+/* PORTFOLIO PREVIEW */
+
+.portfolio-preview{
+ background:linear-gradient(135deg,#073d20,#087b39,#35a965);
+ color:white;
+ border-radius:20px;
+ padding:21px;
+ margin-top:17px;
+ position:relative;
+ overflow:hidden;
+ box-shadow:0 10px 25px rgba(21,128,61,.17)
+}
+
+.portfolio-preview:after{
+ content:"";
+ position:absolute;
+ width:190px;
+ height:190px;
+ right:-80px;
+ top:-100px;
+ border:1px solid rgba(255,255,255,.2);
+ border-radius:50%;
+ box-shadow:0 0 0 25px rgba(255,255,255,.04),
+ 0 0 0 50px rgba(255,255,255,.025)
+}
+
+.portfolio-preview .balance-label{color:#d7f5df}
+.portfolio-preview .balance-amount{color:white;font-size:28px}
+.portfolio-preview .small{color:#d7f5df}
+
+.portfolio-preview button{
+ background:white;
+ color:#126332;
+ position:relative;
+ z-index:2
+}
+
+/* FULL PORTFOLIO BANNER */
+
+.portfolio-overlay{
+ position:fixed;
+ inset:0;
+ z-index:90000;
+ background:rgba(2,20,10,.78);
+ backdrop-filter:blur(8px);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:12px
+}
+
+.portfolio-overlay.open{display:flex}
+
+.portfolio-panel{
+ width:100%;
+ max-width:560px;
+ height:min(92vh,850px);
+ background:#f5fbf6;
+ border-radius:24px;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ animation:panelEnter .35s ease
+}
+
+@keyframes panelEnter{
+ from{opacity:0;transform:translateY(30px) scale(.97)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.portfolio-hero{
+ background:linear-gradient(135deg,#063d20,#087b39,#28a85e);
+ color:white;
+ padding:23px;
+ min-height:190px;
+ position:relative;
+ overflow:hidden;
+ flex-shrink:0
+}
+
+.portfolio-hero:after{
+ content:"";
+ position:absolute;
+ width:220px;
+ height:220px;
+ border:1px solid rgba(255,255,255,.15);
+ border-radius:50%;
+ right:-90px;
+ top:-120px;
+ box-shadow:0 0 0 25px rgba(255,255,255,.04),
+ 0 0 0 50px rgba(255,255,255,.025)
+}
+
+.portfolio-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ position:relative;
+ z-index:2
+}
+
+.portfolio-title{font-size:17px;font-weight:900}
+
+.close-portfolio{
+ width:38px;
+ height:38px;
+ padding:0;
+ margin:0;
+ border-radius:50%;
+ background:rgba(255,255,255,.17);
+ color:white;
+ font-size:24px
+}
+
+.portfolio-total-label{
+ color:#d5f3df;
+ font-size:12px;
+ margin-top:20px;
+ position:relative;
+ z-index:2
+}
+
+.portfolio-total{
+ font-size:34px;
+ font-weight:900;
+ margin-top:7px;
+ overflow-wrap:anywhere;
+ position:relative;
+ z-index:2
+}
+
+.portfolio-network{
+ color:#d5f3df;
+ font-size:12px;
+ margin-top:7px;
+ position:relative;
+ z-index:2
+}
+
+.portfolio-content{
+ padding:18px;
+ overflow-y:auto;
+ flex:1
+}
+
+.portfolio-section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ font-weight:800;
+ font-size:15px;
+ margin-bottom:13px
+}
+
+.portfolio-section-title span{
+ color:#64748b;
+ font-size:11px;
+ font-weight:500
+}
+
+.token-list{
+ display:flex;
+ flex-direction:column;
+ gap:10px
+}
+
+.token-row{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ background:white;
+ border:1px solid #e1eee4;
+ border-radius:15px;
+ padding:13px;
+ position:relative;
+ overflow:hidden
+}
+
+.token-icon{
+ width:42px;
+ height:42px;
+ border-radius:50%;
+ flex-shrink:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#e6f5e9;
+ color:#15803d;
+ font-size:13px;
+ font-weight:900
+}
+
+.token-info{flex:1;min-width:0}
+
+.token-name{
+ color:#18382a;
+ font-size:14px;
+ font-weight:800
+}
+
+.token-symbol{
+ color:#829187;
+ font-size:11px;
+ margin-top:4px
+}
+
+.token-values{text-align:right}
+
+.token-amount{
+ color:#18382a;
+ font-size:13px;
+ font-weight:800;
+ overflow-wrap:anywhere
+}
+
+.token-fiat{
+ color:#15803d;
+ font-size:11px;
+ margin-top:5px
+}
+
+.portfolio-empty{
+ background:white;
+ border:1px dashed #c9dfcf;
+ border-radius:15px;
+ padding:25px 16px;
+ text-align:center;
+ color:#64748b;
+ font-size:13px;
+ line-height:1.7
+}
+
+.portfolio-note{
+ color:#829187;
+ font-size:11px;
+ line-height:1.6;
+ margin-top:15px
+}
+
+.portfolio-refresh{
+ background:#e8f5eb;
+ color:#166534;
+ border:1px solid #cce8d2
+}
+
+/* MAGNETIC COIN ANIMATION */
+
+.flying-coin{
+ position:fixed;
+ z-index:95000;
+ width:35px;
+ height:35px;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(145deg,#d5f5df,#35a965);
+ border:2px solid white;
+ color:#07552b;
+ font-size:10px;
+ font-weight:900;
+ box-shadow:0 5px 18px rgba(0,0,0,.2);
+ pointer-events:none
+}
+
+.token-row.coin-landed{
+ animation:coinLand .55s ease
+}
+
+@keyframes coinLand{
+ 0%{transform:scale(.85)}
+ 45%{transform:scale(1.04);box-shadow:0 0 20px rgba(21,128,61,.2)}
+ 100%{transform:scale(1)}
+}
+
+/* WALLET UNLOCK */
 
 #jibadWalletOverlay{
  position:fixed;
@@ -272,8 +547,6 @@ button:disabled{
  background:white
 }
 
-.jw-input:focus{border-color:#15803d}
-
 .jw-button{
  width:100%;
  padding:15px;
@@ -286,8 +559,6 @@ button:disabled{
  cursor:pointer;
  margin-top:10px
 }
-
-.jw-button:disabled{opacity:.5}
 
 .jw-message{
  font-size:13px;
@@ -304,6 +575,13 @@ button:disabled{
  margin-top:18px;
  cursor:pointer;
  text-decoration:underline
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important
+ }
 }
 </style>
 </head>
@@ -324,7 +602,6 @@ button:disabled{
  </p>
 
  <div class="card">
-
   <h3>Connected JIBAD Wallet</h3>
 
   <div id="walletStatus" class="status">
@@ -336,18 +613,12 @@ button:disabled{
   <button id="copyAddress" class="secondary" disabled>
    Copy Wallet Address
   </button>
-
  </div>
 
- <!-- LIVE BALANCE -->
-
  <div class="balance-card">
-
   <div class="balance-label">LIVE WALLET BALANCE</div>
 
-  <div class="balance-amount" id="liveBalance">
-   ---
-  </div>
+  <div class="balance-amount" id="liveBalance">---</div>
 
   <div class="balance-network" id="balanceNetwork">
    Waiting for wallet connection...
@@ -360,20 +631,29 @@ button:disabled{
   <button id="refreshBalance" class="secondary" disabled>
    ↻ Refresh Balance
   </button>
+ </div>
 
+ <div class="portfolio-preview">
+  <div class="balance-label">MY CRYPTO PORTFOLIO</div>
+
+  <div class="balance-amount" id="previewTotal">---</div>
+
+  <div class="small" id="previewSubtitle">
+   Select a network to view your portfolio.
+  </div>
+
+  <button id="openPortfolio" disabled>
+   See More →
+  </button>
  </div>
 
  <div class="card">
-
   <h3>Receiving Details</h3>
 
   <label>Search Blockchain</label>
 
-  <input
-   id="networkSearch"
-   type="search"
-   placeholder="Search Ethereum, Bitcoin, Solana..."
-  >
+  <input id="networkSearch" type="search"
+   placeholder="Search Ethereum, Bitcoin, Solana...">
 
   <label>Blockchain Network</label>
 
@@ -390,14 +670,12 @@ button:disabled{
   <div id="assetNotice" class="hidden"></div>
 
   <div class="qr-wrap">
-
    <img id="qrCode" alt="Wallet QR Code" class="hidden">
 
    <span id="qrPlaceholder"
     style="color:#64748b;font-size:13px;text-align:center">
     Wallet QR code will appear here.
    </span>
-
   </div>
 
   <div class="small" style="text-align:center">
@@ -411,11 +689,9 @@ button:disabled{
   <button id="copyDetails" disabled>
    Copy Receiving Details
   </button>
-
  </div>
 
  <div class="card">
-
   <h3>Receiving Information</h3>
 
   <div class="row">
@@ -442,6 +718,62 @@ button:disabled{
    <span>Wallet type</span>
    <span class="value">Non-custodial</span>
   </div>
+ </div>
+
+</div>
+
+<!-- FULL PORTFOLIO -->
+
+<div class="portfolio-overlay" id="portfolioModal">
+
+ <div class="portfolio-panel">
+
+  <div class="portfolio-hero">
+
+   <div class="portfolio-top">
+    <div class="portfolio-title">JIBAD Portfolio</div>
+
+    <button class="close-portfolio" id="closePortfolio">
+     ×
+    </button>
+   </div>
+
+   <div class="portfolio-total-label">
+    TOTAL PORTFOLIO VALUE
+   </div>
+
+   <div class="portfolio-total" id="portfolioTotal">
+    ---
+   </div>
+
+   <div class="portfolio-network" id="portfolioNetwork">
+    Waiting for network...
+   </div>
+
+  </div>
+
+  <div class="portfolio-content">
+
+   <div class="portfolio-section-title">
+    <span>Your Assets</span>
+    <span id="tokenCount">0 assets</span>
+   </div>
+
+   <div class="token-list" id="portfolioTokenList">
+    <div class="portfolio-empty">
+     Unlock your JIBAD wallet to view your portfolio.
+    </div>
+   </div>
+
+   <div class="portfolio-note" id="portfolioMessage">
+    Your native coin balance is read directly from the selected blockchain.
+   </div>
+
+   <button class="portfolio-refresh" id="portfolioRefresh">
+    ↻ Refresh Portfolio
+   </button>
+
+  </div>
 
  </div>
 
@@ -454,7 +786,7 @@ button:disabled{
 "use strict";
 
 /* ==================================
-   JIBAD MULTI-CHAIN CONFIGURATION
+   NETWORK CONFIGURATION
 ================================== */
 
 const networks = [
@@ -519,53 +851,52 @@ const networks = [
 {id:"multiversx",name:"MultiversX",symbol:"EGLD",type:"NON-EVM"},
 {id:"tezos",name:"Tezos",symbol:"XTZ",type:"NON-EVM"},
 {id:"filecoin",name:"Filecoin",symbol:"FIL",type:"NON-EVM"}
+
 ];
 
-
 /* ==================================
-   JIBAD BLOCKCHAIN RPC CONNECTIONS
+   RPC CONNECTIONS
 ================================== */
 
 const RPC_URLS = {
 
- ethereum:"https://cloudflare-eth.com",
- bsc:"https://bsc-dataseed.binance.org",
- arbitrum:"https://arb1.arbitrum.io/rpc",
- polygon:"https://polygon-rpc.com",
- avalanche:"https://api.avax.network/ext/bc/C/rpc",
- optimism:"https://mainnet.optimism.io",
- base:"https://mainnet.base.org",
- zksync:"https://mainnet.era.zksync.io",
- linea:"https://rpc.linea.build",
- scroll:"https://rpc.scroll.io",
- fantom:"https://rpcapi.fantom.network",
- celo:"https://forno.celo.org",
- gnosis:"https://rpc.gnosischain.com",
- cronos:"https://evm.cronos.org",
- mantle:"https://rpc.mantle.xyz",
- blast:"https://rpc.blast.io",
- opbnb:"https://opbnb-mainnet-rpc.bnbchain.org",
- moonbeam:"https://rpc.api.moonbeam.network",
- moonriver:"https://rpc.api.moonriver.moonbeam.network",
- harmony:"https://api.harmony.one",
- aurora:"https://mainnet.aurora.dev",
- kava:"https://evm.kava.io",
- mode:"https://mainnet.mode.network",
- zora:"https://rpc.zora.energy",
- taiko:"https://rpc.mainnet.taiko.xyz",
- berachain:"https://rpc.berachain.com",
- sonic:"https://rpc.soniclabs.com",
- world:"https://worldchain-mainnet.g.alchemy.com/public",
- "sei-evm":"https://evm-rpc.sei-apis.com",
- ronin:"https://api.roninchain.com/rpc",
- chiliz:"https://rpc.chiliz.com",
- immutable:"https://rpc.immutable.com",
- core:"https://rpc.coredao.org",
- "polygon-zkevm":"https://zkevm-rpc.com",
- apechain:"https://rpc.apechain.com"
+ethereum:"https://cloudflare-eth.com",
+bsc:"https://bsc-dataseed.binance.org",
+arbitrum:"https://arb1.arbitrum.io/rpc",
+polygon:"https://polygon-rpc.com",
+avalanche:"https://api.avax.network/ext/bc/C/rpc",
+optimism:"https://mainnet.optimism.io",
+base:"https://mainnet.base.org",
+zksync:"https://mainnet.era.zksync.io",
+linea:"https://rpc.linea.build",
+scroll:"https://rpc.scroll.io",
+fantom:"https://rpcapi.fantom.network",
+celo:"https://forno.celo.org",
+gnosis:"https://rpc.gnosischain.com",
+cronos:"https://evm.cronos.org",
+mantle:"https://rpc.mantle.xyz",
+blast:"https://rpc.blast.io",
+opbnb:"https://opbnb-mainnet-rpc.bnbchain.org",
+moonbeam:"https://rpc.api.moonbeam.network",
+moonriver:"https://rpc.api.moonriver.moonbeam.network",
+harmony:"https://api.harmony.one",
+aurora:"https://mainnet.aurora.dev",
+kava:"https://evm.kava.io",
+mode:"https://mainnet.mode.network",
+zora:"https://rpc.zora.energy",
+taiko:"https://rpc.mainnet.taiko.xyz",
+berachain:"https://rpc.berachain.com",
+sonic:"https://rpc.soniclabs.com",
+world:"https://worldchain-mainnet.g.alchemy.com/public",
+"sei-evm":"https://evm-rpc.sei-apis.com",
+ronin:"https://api.roninchain.com/rpc",
+chiliz:"https://rpc.chiliz.com",
+immutable:"https://rpc.immutable.com",
+core:"https://rpc.coredao.org",
+"polygon-zkevm":"https://zkevm-rpc.com",
+apechain:"https://rpc.apechain.com"
 
 };
-
 
 /* ==================================
    JIBAD WALLET ENGINE
@@ -887,18 +1218,71 @@ if(document.readyState==="loading"){
 
 })();
 
-
 /* ==================================
    RECEIVE ONCHAIN INTERFACE
 ================================== */
 
 let currentAddress="";
+let balanceRequestId=0;
+let portfolioRequestId=0;
 
 const $=id=>document.getElementById(id);
 
 const networkSelect=$("network");
 const assetSelect=$("asset");
 
+/* LOCAL CURRENCY */
+
+function getLocalCurrency(){
+
+ let country="NG";
+
+ try{
+  country=new Intl.Locale(navigator.language||"en-NG").region||"NG";
+ }catch(error){}
+
+ const currencies={
+  NG:"NGN",
+  GH:"GHS",
+  KE:"KES",
+  ZA:"ZAR",
+  UG:"UGX",
+  TZ:"TZS",
+  RW:"RWF",
+  EG:"EGP",
+  US:"USD",
+  GB:"GBP",
+  CA:"CAD",
+  AU:"AUD",
+  IN:"INR",
+  DE:"EUR",
+  FR:"EUR",
+  IT:"EUR",
+  ES:"EUR",
+  NL:"EUR"
+ };
+
+ return currencies[country]||"USD";
+}
+
+const LOCAL_CURRENCY=getLocalCurrency();
+
+function formatMoney(amount){
+
+ if(amount===null||amount===undefined||!Number.isFinite(Number(amount))){
+  return "Price unavailable";
+ }
+
+ try{
+  return new Intl.NumberFormat(navigator.language||"en-NG",{
+   style:"currency",
+   currency:LOCAL_CURRENCY,
+   maximumFractionDigits:2
+  }).format(Number(amount));
+ }catch(error){
+  return LOCAL_CURRENCY+" "+Number(amount).toFixed(2);
+ }
+}
 
 /* NETWORK SEARCH */
 
@@ -952,7 +1336,6 @@ function populateNetworks(filter=""){
  updateReceivingDetails();
 }
 
-
 /* ASSET SELECTION */
 
 function populateAssets(network){
@@ -975,14 +1358,11 @@ function populateAssets(network){
  assetSelect.appendChild(tokenOption);
 }
 
-
 /* SELECTED NETWORK */
 
 function getNetwork(){
-
  return networks.find(n=>n.id===networkSelect.value);
 }
-
 
 /* UPDATE DETAILS */
 
@@ -999,13 +1379,9 @@ function updateReceivingDetails(){
  $("assetName").textContent=network.symbol;
  $("addressType").textContent=network.type;
 
- $("assetNotice").classList.add("hidden");
-
  updateQR();
-
  loadWalletBalance();
 }
-
 
 /* QR CODE */
 
@@ -1018,7 +1394,6 @@ function updateQR(){
  if(network.type!=="EVM"){
 
   $("qrCode").classList.add("hidden");
-
   $("qrPlaceholder").classList.remove("hidden");
 
   $("qrPlaceholder").textContent=
@@ -1035,6 +1410,8 @@ function updateQR(){
 
   $("qrCode").classList.add("hidden");
   $("qrPlaceholder").classList.remove("hidden");
+
+  $("qrPlaceholder").textContent="Wallet QR code will appear here.";
 
   $("copyAddress").disabled=true;
   $("copyDetails").disabled=true;
@@ -1055,7 +1432,6 @@ function updateQR(){
  $("shareAddress").disabled=false;
 }
 
-
 /* WALLET READY */
 
 function walletReady(wallet){
@@ -1071,18 +1447,17 @@ function walletReady(wallet){
 
  $("walletAddress").classList.remove("hidden");
 
- updateQR();
+ $("openPortfolio").disabled=false;
 
+ updateQR();
  loadWalletBalance();
 }
-
 
 /* WAIT FOR WALLET */
 
 function waitForWallet(){
 
  if(window.JIBAD_WALLET&&window.JIBAD_WALLET.isUnlocked()){
-
   walletReady(window.JIBAD_WALLET);
   return;
  }
@@ -1112,12 +1487,9 @@ function waitForWallet(){
  },30000);
 }
 
-
 /* ==================================
-   JIBAD LIVE BLOCKCHAIN BALANCE
+   LIVE BLOCKCHAIN BALANCE
 ================================== */
-
-let balanceRequestId=0;
 
 async function loadWalletBalance(){
 
@@ -1125,31 +1497,31 @@ async function loadWalletBalance(){
 
  const network=getNetwork();
 
- const balanceElement=$("liveBalance");
- const statusElement=$("balanceStatus");
- const networkElement=$("balanceNetwork");
- const refreshButton=$("refreshBalance");
-
  if(!network)return;
 
  if(!currentAddress){
 
-  balanceElement.textContent="---";
-  networkElement.textContent="Waiting for wallet connection...";
-  statusElement.textContent="Unlock your JIBAD wallet first.";
-  refreshButton.disabled=true;
+  $("liveBalance").textContent="---";
+  $("balanceNetwork").textContent="Waiting for wallet connection...";
+  $("balanceStatus").textContent="Unlock your JIBAD wallet first.";
+  $("refreshBalance").disabled=true;
+
+  updatePortfolioDisplay(null,network);
 
   return;
  }
 
  if(network.type!=="EVM"){
 
-  balanceElement.textContent="Unavailable";
-  networkElement.textContent=network.name;
-  statusElement.textContent=
+  $("liveBalance").textContent="Unavailable";
+  $("balanceNetwork").textContent=network.name;
+
+  $("balanceStatus").textContent=
    "A separate wallet integration is required for this blockchain.";
 
-  refreshButton.disabled=true;
+  $("refreshBalance").disabled=true;
+
+  updatePortfolioDisplay(null,network);
 
   return;
  }
@@ -1158,20 +1530,23 @@ async function loadWalletBalance(){
 
  if(!rpc){
 
-  balanceElement.textContent="Unavailable";
-  networkElement.textContent=network.name;
-  statusElement.textContent="RPC connection is not configured.";
+  $("liveBalance").textContent="Unavailable";
+  $("balanceNetwork").textContent=network.name;
+  $("balanceStatus").textContent="RPC connection is not configured.";
+  $("refreshBalance").disabled=false;
 
-  refreshButton.disabled=false;
+  updatePortfolioDisplay(null,network);
 
   return;
  }
 
- refreshButton.disabled=true;
+ $("refreshBalance").disabled=true;
+ $("liveBalance").textContent="Loading...";
+ $("balanceNetwork").textContent=network.name;
+ $("balanceStatus").textContent="Connecting to blockchain...";
 
- balanceElement.textContent="Loading...";
- networkElement.textContent=network.name;
- statusElement.textContent="Connecting to blockchain...";
+ $("previewTotal").textContent="Loading...";
+ $("previewSubtitle").textContent="Reading live blockchain balance...";
 
  try{
 
@@ -1182,11 +1557,8 @@ async function loadWalletBalance(){
   );
 
   const [chainId,balance]=await Promise.all([
-
    provider.send("eth_chainId",[]),
-
    provider.getBalance(currentAddress)
-
   ]);
 
   if(requestId!==balanceRequestId)return;
@@ -1199,19 +1571,30 @@ async function loadWalletBalance(){
 
   const amount=Number(formatted);
 
-  balanceElement.textContent=
-   amount.toLocaleString("en-US",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:8
-   })+" "+network.symbol;
+  const displayAmount=Number.isFinite(amount)
+   ?amount.toLocaleString("en-US",{
+     minimumFractionDigits:2,
+     maximumFractionDigits:8
+    })
+   :formatted;
 
-  statusElement.textContent=
+  $("liveBalance").textContent=
+   displayAmount+" "+network.symbol;
+
+  $("balanceStatus").textContent=
    "Successfully retrieved from the blockchain.";
 
-  networkElement.textContent=
+  $("balanceNetwork").textContent=
    network.name+" • Live balance";
 
-  refreshButton.disabled=false;
+  $("refreshBalance").disabled=false;
+
+  updatePortfolioDisplay({
+   balance:formatted,
+   symbol:network.symbol,
+   name:network.name,
+   network:network.id
+  },network);
 
  }catch(error){
 
@@ -1219,23 +1602,255 @@ async function loadWalletBalance(){
 
   if(requestId!==balanceRequestId)return;
 
-  balanceElement.textContent="Unavailable";
+  $("liveBalance").textContent="Unavailable";
 
-  statusElement.textContent=
+  $("balanceStatus").textContent=
    "Unable to retrieve balance. Please try refreshing.";
 
-  networkElement.textContent=network.name;
+  $("balanceNetwork").textContent=network.name;
 
-  refreshButton.disabled=false;
+  $("refreshBalance").disabled=false;
 
+  updatePortfolioDisplay(null,network);
  }
 }
 
+/* ==================================
+   PORTFOLIO DISPLAY
+================================== */
 
-/* REFRESH BALANCE BUTTON */
+function updatePortfolioDisplay(asset,network){
+
+ const list=$("portfolioTokenList");
+
+ list.innerHTML="";
+
+ if(!asset){
+
+  $("previewTotal").textContent="Unavailable";
+  $("previewSubtitle").textContent="Balance could not be retrieved.";
+
+  $("portfolioTotal").textContent="Unavailable";
+  $("portfolioNetwork").textContent=network.name;
+
+  $("tokenCount").textContent="0 assets";
+
+  list.innerHTML=`
+   <div class="portfolio-empty">
+    Unable to retrieve the balance from this network.
+    Please refresh and try again.
+   </div>`;
+
+  $("portfolioMessage").textContent=
+   "The network balance request failed. No balance has been estimated.";
+
+  return;
+ }
+
+ const amount=Number(asset.balance);
+
+ $("previewTotal").textContent=
+  amount.toLocaleString("en-US",{
+   maximumFractionDigits:8
+  })+" "+asset.symbol;
+
+ $("previewSubtitle").textContent=
+  network.name+" • Native coin balance";
+
+ $("portfolioTotal").textContent=
+  amount.toLocaleString("en-US",{
+   maximumFractionDigits:8
+  })+" "+asset.symbol;
+
+ $("portfolioNetwork").textContent=
+  network.name+" • Native coin";
+
+ $("tokenCount").textContent="1 asset";
+
+ const row=document.createElement("div");
+ row.className="token-row";
+ row.id="nativeTokenRow";
+
+ const icon=document.createElement("div");
+ icon.className="token-icon";
+ icon.textContent=asset.symbol.slice(0,3);
+
+ const info=document.createElement("div");
+ info.className="token-info";
+
+ const name=document.createElement("div");
+ name.className="token-name";
+ name.textContent=asset.name;
+
+ const symbol=document.createElement("div");
+ symbol.className="token-symbol";
+ symbol.textContent=asset.symbol+" • Native coin";
+
+ info.appendChild(name);
+ info.appendChild(symbol);
+
+ const values=document.createElement("div");
+ values.className="token-values";
+
+ const balance=document.createElement("div");
+ balance.className="token-amount";
+ balance.textContent=
+  amount.toLocaleString("en-US",{
+   maximumFractionDigits:8
+  })+" "+asset.symbol;
+
+ const fiat=document.createElement("div");
+ fiat.className="token-fiat";
+ fiat.textContent="Market value unavailable";
+
+ values.appendChild(balance);
+ values.appendChild(fiat);
+
+ row.appendChild(icon);
+ row.appendChild(info);
+ row.appendChild(values);
+
+ list.appendChild(row);
+
+ $("portfolioMessage").textContent=
+  "This is your verified native coin balance. Token discovery and local-currency market valuation are not connected yet, so no estimated token holdings or prices are displayed.";
+}
+
+/* ==================================
+   MAGNETIC COIN ANIMATION
+================================== */
+
+function animateCoins(){
+
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  return;
+ }
+
+ const panel=$("portfolioModal");
+
+ if(!panel.classList.contains("open"))return;
+
+ const rows=Array.from(
+  document.querySelectorAll("#portfolioTokenList .token-row")
+ );
+
+ if(!rows.length)return;
+
+ rows.forEach((row,index)=>{
+
+  const target=row.querySelector(".token-icon");
+
+  if(!target)return;
+
+  const rect=target.getBoundingClientRect();
+
+  const coin=document.createElement("div");
+
+  coin.className="flying-coin";
+  coin.textContent=index===0?"J":"●";
+
+  const startX=Math.random()*window.innerWidth;
+  const startY=Math.random()*window.innerHeight;
+
+  coin.style.left=startX+"px";
+  coin.style.top=startY+"px";
+
+  document.body.appendChild(coin);
+
+  const endX=rect.left+rect.width/2-17;
+  const endY=rect.top+rect.height/2-17;
+
+  const controlX=(startX+endX)/2+(Math.random()*180-90);
+  const controlY=(startY+endY)/2-100;
+
+  const animation=coin.animate([
+   {
+    transform:"translate(0,0) scale(.6) rotate(0deg)",
+    opacity:0
+   },
+   {
+    transform:
+     `translate(${controlX-startX}px,${controlY-startY}px) scale(1.2) rotate(180deg)`,
+    opacity:1,
+    offset:.55
+   },
+   {
+    transform:
+     `translate(${endX-startX}px,${endY-startY}px) scale(.75) rotate(360deg)`,
+    opacity:1
+   }
+  ],{
+   duration:950+index*130,
+   easing:"cubic-bezier(.22,.75,.25,1)",
+   fill:"forwards"
+  });
+
+  animation.onfinish=()=>{
+   coin.remove();
+   row.classList.remove("coin-landed");
+   void row.offsetWidth;
+   row.classList.add("coin-landed");
+  };
+
+ });
+
+}
+
+/* ==================================
+   PORTFOLIO OPEN/CLOSE
+================================== */
+
+$("openPortfolio").onclick=()=>{
+
+ if(!currentAddress)return;
+
+ $("portfolioModal").classList.add("open");
+
+ document.body.style.overflow="hidden";
+
+ setTimeout(animateCoins,180);
+};
+
+function closePortfolio(){
+
+ $("portfolioModal").classList.remove("open");
+
+ document.body.style.overflow="";
+
+ document.querySelectorAll(".flying-coin").forEach(coin=>coin.remove());
+}
+
+$("closePortfolio").onclick=closePortfolio;
+
+$("portfolioModal").addEventListener("click",event=>{
+
+ if(event.target===$("portfolioModal")){
+  closePortfolio();
+ }
+
+});
+
+document.addEventListener("keydown",event=>{
+
+ if(event.key==="Escape"){
+  closePortfolio();
+ }
+
+});
+
+/* REFRESH PORTFOLIO */
+
+$("portfolioRefresh").onclick=()=>{
+
+ loadWalletBalance();
+
+ setTimeout(animateCoins,500);
+
+};
+
+/* REFRESH BALANCE */
 
 $("refreshBalance").onclick=loadWalletBalance;
-
 
 /* ==================================
    COPY UTILITY
@@ -1252,7 +1867,6 @@ async function copyText(text,button,original){
   const textarea=document.createElement("textarea");
 
   textarea.value=text;
-
   textarea.style.position="fixed";
   textarea.style.left="-9999px";
 
@@ -1277,8 +1891,7 @@ async function copyText(text,button,original){
  },2500);
 }
 
-
-/* COPY WALLET ADDRESS — ADDRESS ONLY */
+/* COPY ADDRESS ONLY */
 
 $("copyAddress").onclick=async function(){
 
@@ -1292,10 +1905,9 @@ $("copyAddress").onclick=async function(){
   currentAddress,
   this,
   "Copy Wallet Address"
-);
+ );
 
 };
-
 
 /* COPY RECEIVING DETAILS */
 
@@ -1315,10 +1927,9 @@ $("copyDetails").onclick=async function(){
   details,
   this,
   "Copy Receiving Details"
-);
+ );
 
 };
-
 
 /* SHARE RECEIVING ADDRESS */
 
@@ -1361,17 +1972,17 @@ $("shareAddress").onclick=async function(){
 
 };
 
+/* ==================================
+   EVENT LISTENERS
+================================== */
 
-/* EVENT LISTENERS */
-
-$("networkSearch").addEventListener("input",e=>{
- populateNetworks(e.target.value);
+$("networkSearch").addEventListener("input",event=>{
+ populateNetworks(event.target.value);
 });
 
 networkSelect.addEventListener("change",updateReceivingDetails);
 
 assetSelect.addEventListener("change",updateReceivingDetails);
-
 
 /* ==================================
    INITIALISE
