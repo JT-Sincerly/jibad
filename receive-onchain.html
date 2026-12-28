@@ -3,53 +3,273 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIBAD | Receive Crypto</title>
+<title>JIBAD | Receive Onchain</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f8fafc;font-family:Arial,sans-serif;padding:20px}
+
+body{
+ margin:0;
+ background:#080d18;
+ color:#f8fafc;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+
 .container{max-width:500px;margin:auto}
-.header{display:flex;align-items:center;gap:12px;margin-bottom:25px}
-.back{color:#35d49a;text-decoration:none;font-size:24px}
-.logo{color:#35d49a;font-size:23px;font-weight:900}
+
+.header{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin-bottom:25px
+}
+
+.back{
+ color:#35d49a;
+ text-decoration:none;
+ font-size:24px
+}
+
+.logo{
+ color:#35d49a;
+ font-size:23px;
+ font-weight:900
+}
+
 h1{font-size:25px;margin-bottom:7px}
-.subtitle{color:#94a3b8;font-size:14px;line-height:1.5}
-.card{background:#111a29;border:1px solid #263448;border-radius:18px;padding:19px;margin-top:17px}
-label{display:block;color:#cbd5e1;font-size:13px;margin:15px 0 8px}
-select{width:100%;padding:14px;border-radius:11px;border:1px solid #334155;background:#080f1c;color:white;font-size:15px;outline:none}
-select:focus{border-color:#35d49a}
-button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:15px;background:#35d49a;color:#062417;font-size:15px;font-weight:800;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#1d3040;color:#d1fae5}
-.status{padding:13px;border-radius:11px;background:#0b1725;color:#94a3b8;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+
+.subtitle{
+ color:#94a3b8;
+ font-size:14px;
+ line-height:1.6
+}
+
+.card{
+ background:#111a29;
+ border:1px solid #263448;
+ border-radius:18px;
+ padding:19px;
+ margin-top:17px
+}
+
+label{
+ display:block;
+ color:#cbd5e1;
+ font-size:13px;
+ margin:15px 0 8px
+}
+
+select,input{
+ width:100%;
+ padding:14px;
+ border-radius:11px;
+ border:1px solid #334155;
+ background:#080f1c;
+ color:white;
+ font-size:15px;
+ outline:none
+}
+
+select:focus,input:focus{border-color:#35d49a}
+
+button{
+ width:100%;
+ border:0;
+ border-radius:12px;
+ padding:15px;
+ margin-top:15px;
+ background:#35d49a;
+ color:#062417;
+ font-size:15px;
+ font-weight:800;
+ cursor:pointer
+}
+
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed
+}
+
+.secondary{
+ background:#1d3040;
+ color:#d1fae5
+}
+
+.status{
+ padding:13px;
+ border-radius:11px;
+ background:#0b1725;
+ color:#94a3b8;
+ font-size:13px;
+ line-height:1.6;
+ overflow-wrap:anywhere
+}
+
 .success{color:#35d49a}
 .error{color:#fb7185}
-.address{font-size:13px;color:#35d49a;line-height:1.7;overflow-wrap:anywhere;word-break:break-all;background:#080f1c;border:1px solid #263448;border-radius:12px;padding:15px;margin-top:12px}
-.qr-wrap{background:white;border-radius:15px;padding:14px;width:220px;height:220px;margin:20px auto;display:flex;align-items:center;justify-content:center}
-.qr-wrap img{width:100%;height:100%;object-fit:contain}
-.small{font-size:12px;color:#94a3b8;line-height:1.7}
-.row{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #263448;font-size:13px}
+.warning{color:#fbbf24}
+
+.address{
+ font-size:13px;
+ color:#35d49a;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+ word-break:break-all;
+ background:#080f1c;
+ border:1px solid #263448;
+ border-radius:12px;
+ padding:15px;
+ margin-top:12px
+}
+
+.qr-wrap{
+ background:white;
+ border-radius:15px;
+ padding:14px;
+ width:220px;
+ height:220px;
+ margin:20px auto;
+ display:flex;
+ align-items:center;
+ justify-content:center
+}
+
+.qr-wrap img{
+ width:100%;
+ height:100%;
+ object-fit:contain
+}
+
+.small{
+ font-size:12px;
+ color:#94a3b8;
+ line-height:1.7
+}
+
+.row{
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ padding:11px 0;
+ border-bottom:1px solid #263448;
+ font-size:13px
+}
+
 .row:last-child{border-bottom:0}
-.value{text-align:right;overflow-wrap:anywhere}
+
+.value{
+ text-align:right;
+ overflow-wrap:anywhere
+}
+
 .hidden{display:none!important}
 
-#jibadWalletOverlay{
- position:fixed;inset:0;z-index:999999;background:#f3faf5;
- display:flex;align-items:center;justify-content:center;padding:18px;
- overflow-y:auto;font-family:Arial,sans-serif;color:#18382a
+.network-count{
+ color:#35d49a;
+ font-size:12px;
+ margin-top:10px
 }
+
+.network-type{
+ display:inline-block;
+ background:#102b25;
+ color:#35d49a;
+ padding:5px 9px;
+ border-radius:7px;
+ font-size:11px;
+ margin-bottom:10px
+}
+
+#jibadWalletOverlay{
+ position:fixed;
+ inset:0;
+ z-index:999999;
+ background:#f3faf5;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ overflow-y:auto;
+ font-family:Arial,sans-serif;
+ color:#18382a
+}
+
 #jibadWalletOverlay *{box-sizing:border-box}
-.jw-card{width:100%;max-width:440px;background:white;padding:25px;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.08)}
-.jw-logo{color:#15803d;font-size:25px;font-weight:900;margin-bottom:8px}
-.jw-title{color:#18382a;font-size:23px;font-weight:800;margin:12px 0}
-.jw-text{color:#64748b;font-size:14px;line-height:1.6;margin-bottom:18px}
-.jw-input{width:100%;padding:14px;border:1px solid #d7e5da;border-radius:12px;margin:8px 0 14px;font-size:15px;outline:none;color:#18382a;background:white}
-.jw-input:focus{border-color:#15803d}
-.jw-button{width:100%;padding:15px;border:none;border-radius:12px;background:#15803d;color:white;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
-.jw-button:disabled{opacity:.5;cursor:not-allowed}
-.jw-secondary{background:#e8f5eb;color:#166534}
-.jw-message{font-size:13px;margin-top:13px;min-height:18px;line-height:1.5}
-.jw-link{display:block;text-align:center;color:#15803d;font-size:14px;margin-top:18px;cursor:pointer;text-decoration:underline}
+
+.jw-card{
+ width:100%;
+ max-width:440px;
+ background:white;
+ padding:25px;
+ border-radius:22px;
+ box-shadow:0 12px 40px rgba(0,0,0,.08)
+}
+
+.jw-logo{
+ color:#15803d;
+ font-size:25px;
+ font-weight:900;
+ margin-bottom:8px
+}
+
+.jw-title{
+ color:#18382a;
+ font-size:23px;
+ font-weight:800;
+ margin:12px 0
+}
+
+.jw-text{
+ color:#64748b;
+ font-size:14px;
+ line-height:1.6;
+ margin-bottom:18px
+}
+
+.jw-input{
+ width:100%;
+ padding:14px;
+ border:1px solid #d7e5da;
+ border-radius:12px;
+ margin:8px 0 14px;
+ font-size:15px;
+ outline:none;
+ color:#18382a;
+ background:white
+}
+
+.jw-button{
+ width:100%;
+ padding:15px;
+ border:none;
+ border-radius:12px;
+ background:#15803d;
+ color:white;
+ font-size:15px;
+ font-weight:800;
+ cursor:pointer;
+ margin-top:10px
+}
+
+.jw-button:disabled{opacity:.5}
+
+.jw-message{
+ font-size:13px;
+ margin-top:13px;
+ min-height:18px;
+ line-height:1.5
+}
+
+.jw-link{
+ display:block;
+ text-align:center;
+ color:#15803d;
+ font-size:14px;
+ margin-top:18px;
+ cursor:pointer;
+ text-decoration:underline
+}
 </style>
 </head>
 
@@ -62,54 +282,103 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="logo">JIBAD</div>
  </div>
 
- <h1>Receive Crypto</h1>
- <p class="subtitle">Receive cryptocurrency directly into your JIBAD non-custodial wallet.</p>
+ <h1>Receive Onchain</h1>
+
+ <p class="subtitle">
+ Receive cryptocurrency from multiple blockchain networks directly into your JIBAD wallet.
+ </p>
 
  <div class="card">
+
   <h3>Connected JIBAD Wallet</h3>
-  <div id="walletStatus" class="status">Initialising JIBAD wallet...</div>
+
+  <div id="walletStatus" class="status">
+   Initialising JIBAD wallet...
+  </div>
+
   <div id="walletAddress" class="address hidden"></div>
-  <button id="copyAddress" class="secondary" disabled>Copy Wallet Address</button>
+
+  <button id="copyAddress" class="secondary" disabled>
+   Copy Wallet Address
+  </button>
+
  </div>
 
  <div class="card">
+
   <h3>Receiving Details</h3>
 
+  <label>Search Blockchain</label>
+
+  <input
+   id="networkSearch"
+   type="search"
+   placeholder="Search Ethereum, Bitcoin, Solana..."
+  >
+
   <label>Blockchain Network</label>
-  <select id="network">
-   <option value="ethereum">Ethereum Mainnet</option>
-   <option value="bsc">BNB Smart Chain</option>
-  </select>
+
+  <select id="network"></select>
+
+  <div class="network-count" id="networkCount"></div>
 
   <label>Asset</label>
+
   <select id="asset">
-   <option value="native">Native coin (ETH / BNB)</option>
+   <option value="native">Native coin</option>
   </select>
 
+  <div id="assetNotice" class="status warning" style="margin-top:12px">
+   Select a network to see its receiving information.
+  </div>
+
   <div class="qr-wrap">
+
    <img id="qrCode" alt="Wallet QR Code" class="hidden">
-   <span id="qrPlaceholder" style="color:#64748b;font-size:13px;text-align:center">Wallet QR code will appear here.</span>
+
+   <span id="qrPlaceholder"
+    style="color:#64748b;font-size:13px;text-align:center">
+    Wallet QR code will appear here.
+   </span>
+
   </div>
 
   <div class="small" style="text-align:center">
-   Scan this QR code to send funds to your JIBAD wallet.
+   Scan the QR code to copy the receiving address.
   </div>
 
-  <button id="shareAddress" class="secondary" disabled>Share Wallet Address</button>
-  <button id="copyDetails" disabled>Copy Receiving Details</button>
+  <button id="shareAddress" class="secondary" disabled>
+   Share Receiving Address
+  </button>
+
+  <button id="copyDetails" disabled>
+   Copy Receiving Details
+  </button>
+
  </div>
 
  <div class="card">
-  <h3>Important Information</h3>
+
+  <h3>Receiving Information</h3>
 
   <div class="row">
    <span>Network</span>
-   <span class="value" id="networkName">Ethereum Mainnet</span>
+   <span class="value" id="networkName">---</span>
+  </div>
+
+  <div class="row">
+   <span>Native coin</span>
+   <span class="value" id="nativeSymbol">---</span>
   </div>
 
   <div class="row">
    <span>Receiving asset</span>
-   <span class="value" id="assetName">ETH</span>
+   <span class="value" id="assetName">---</span>
+  </div>
+
+  <div class="row">
+   <span>Address type</span>
+   <span class="value" id="addressType">---</span>
   </div>
 
   <div class="row">
@@ -117,13 +386,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <span class="value">Non-custodial</span>
   </div>
 
-  <div class="status" style="margin-top:15px">
-   Only send the selected network's supported asset to this address. Sending funds through an incompatible network or unsupported token may result in permanent loss.
+  <div class="status warning" style="margin-top:15px">
+   Only send assets supported and configured for the selected network.
+   Sending funds through an incompatible network may result in permanent loss.
   </div>
 
-  <div class="status" style="margin-top:12px;color:#fbbf24">
-   Automatic deposit detection and JIBAD wallet balance crediting are not yet activated. A displayed address does not mean a deposit has been credited.
+  <div class="status warning" style="margin-top:12px">
+   Automatic blockchain deposit monitoring, token detection and balance crediting are not yet activated.
   </div>
+
  </div>
 
 </div>
@@ -134,14 +405,89 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script>
 "use strict";
 
-/* JIBAD SHARED WALLET ENGINE
-   Uses the exact storage format from the Send page.
-*/
+/* ==================================
+   JIBAD MULTI-CHAIN CONFIGURATION
+================================== */
+
+const networks = [
+
+/* EVM NETWORKS */
+
+{id:"ethereum",name:"Ethereum Mainnet",symbol:"ETH",type:"EVM",chainId:1},
+{id:"bsc",name:"BNB Smart Chain",symbol:"BNB",type:"EVM",chainId:56},
+{id:"arbitrum",name:"Arbitrum One",symbol:"ETH",type:"EVM",chainId:42161},
+{id:"polygon",name:"Polygon PoS",symbol:"POL",type:"EVM",chainId:137},
+{id:"avalanche",name:"Avalanche C-Chain",symbol:"AVAX",type:"EVM",chainId:43114},
+{id:"optimism",name:"Optimism",symbol:"ETH",type:"EVM",chainId:10},
+{id:"base",name:"Base",symbol:"ETH",type:"EVM",chainId:8453},
+{id:"zksync",name:"zkSync Era",symbol:"ETH",type:"EVM",chainId:324},
+{id:"linea",name:"Linea",symbol:"ETH",type:"EVM",chainId:59144},
+{id:"scroll",name:"Scroll",symbol:"ETH",type:"EVM",chainId:534352},
+{id:"fantom",name:"Fantom Opera",symbol:"FTM",type:"EVM",chainId:250},
+{id:"celo",name:"Celo",symbol:"CELO",type:"EVM",chainId:42220},
+{id:"gnosis",name:"Gnosis Chain",symbol:"xDAI",type:"EVM",chainId:100},
+{id:"cronos",name:"Cronos",symbol:"CRO",type:"EVM",chainId:25},
+{id:"mantle",name:"Mantle",symbol:"MNT",type:"EVM",chainId:5000},
+{id:"blast",name:"Blast",symbol:"ETH",type:"EVM",chainId:81457},
+{id:"opbnb",name:"opBNB",symbol:"BNB",type:"EVM",chainId:204},
+{id:"moonbeam",name:"Moonbeam",symbol:"GLMR",type:"EVM",chainId:1284},
+{id:"moonriver",name:"Moonriver",symbol:"MOVR",type:"EVM",chainId:1285},
+{id:"harmony",name:"Harmony",symbol:"ONE",type:"EVM",chainId:1666600000},
+{id:"aurora",name:"Aurora",symbol:"ETH",type:"EVM",chainId:1313161554},
+{id:"kava",name:"Kava EVM",symbol:"KAVA",type:"EVM",chainId:2222},
+{id:"mode",name:"Mode",symbol:"ETH",type:"EVM",chainId:34443},
+{id:"zora",name:"Zora",symbol:"ETH",type:"EVM",chainId:7777777},
+{id:"taiko",name:"Taiko",symbol:"ETH",type:"EVM",chainId:167000},
+{id:"berachain",name:"Berachain",symbol:"BERA",type:"EVM",chainId:80094},
+{id:"sonic",name:"Sonic",symbol:"S",type:"EVM",chainId:146},
+{id:"world",name:"World Chain",symbol:"ETH",type:"EVM",chainId:480},
+{id:"sei-evm",name:"Sei EVM",symbol:"SEI",type:"EVM",chainId:1329},
+{id:"ronin",name:"Ronin",symbol:"RON",type:"EVM",chainId:2020},
+{id:"chiliz",name:"Chiliz Chain",symbol:"CHZ",type:"EVM",chainId:88888},
+{id:"immutable",name:"Immutable zkEVM",symbol:"IMX",type:"EVM",chainId:13371},
+{id:"core",name:"Core Blockchain",symbol:"CORE",type:"EVM",chainId:1116},
+{id:"polygon-zkevm",name:"Polygon zkEVM",symbol:"ETH",type:"EVM",chainId:1101},
+{id:"apechain",name:"ApeChain",symbol:"APE",type:"EVM",chainId:33139},
+
+/* NON-EVM NETWORKS */
+
+{id:"bitcoin",name:"Bitcoin",symbol:"BTC",type:"NON-EVM"},
+{id:"solana",name:"Solana",symbol:"SOL",type:"NON-EVM"},
+{id:"tron",name:"TRON",symbol:"TRX",type:"NON-EVM"},
+{id:"xrp",name:"XRP Ledger",symbol:"XRP",type:"NON-EVM"},
+{id:"ton",name:"TON",symbol:"TON",type:"NON-EVM"},
+{id:"cardano",name:"Cardano",symbol:"ADA",type:"NON-EVM"},
+{id:"sui",name:"Sui",symbol:"SUI",type:"NON-EVM"},
+{id:"aptos",name:"Aptos",symbol:"APT",type:"NON-EVM"},
+{id:"near",name:"NEAR Protocol",symbol:"NEAR",type:"NON-EVM"},
+{id:"cosmos",name:"Cosmos Hub",symbol:"ATOM",type:"NON-EVM"},
+{id:"polkadot",name:"Polkadot",symbol:"DOT",type:"NON-EVM"},
+{id:"litecoin",name:"Litecoin",symbol:"LTC",type:"NON-EVM"},
+{id:"dogecoin",name:"Dogecoin",symbol:"DOGE",type:"NON-EVM"},
+{id:"bitcoin-cash",name:"Bitcoin Cash",symbol:"BCH",type:"NON-EVM"},
+{id:"stellar",name:"Stellar",symbol:"XLM",type:"NON-EVM"},
+{id:"algorand",name:"Algorand",symbol:"ALGO",type:"NON-EVM"},
+{id:"kaspa",name:"Kaspa",symbol:"KAS",type:"NON-EVM"},
+{id:"hedera",name:"Hedera",symbol:"HBAR",type:"NON-EVM"},
+{id:"internet-computer",name:"Internet Computer",symbol:"ICP",type:"NON-EVM"},
+{id:"injective",name:"Injective",symbol:"INJ",type:"NON-EVM"},
+{id:"osmosis",name:"Osmosis",symbol:"OSMO",type:"NON-EVM"},
+{id:"multiversx",name:"MultiversX",symbol:"EGLD",type:"NON-EVM"},
+{id:"tezos",name:"Tezos",symbol:"XTZ",type:"NON-EVM"},
+{id:"filecoin",name:"Filecoin",symbol:"FIL",type:"NON-EVM"}
+];
+
+
+/* ==================================
+   JIBAD WALLET ENGINE
+   PRESERVES EXISTING STORAGE FORMAT
+================================== */
 
 (function(){
 
 const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
 const SUPABASE_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+
 const STORAGE_PREFIX="jibad_wallet_v1_";
 
 let currentUser=null;
@@ -155,7 +501,9 @@ function storageKey(){
 }
 
 function getStoredWallet(){
+
  const saved=localStorage.getItem(storageKey());
+
  if(!saved)return null;
 
  try{return JSON.parse(saved)}
@@ -163,11 +511,17 @@ function getStoredWallet(){
 }
 
 function fromBase64(value){
+
  const binary=atob(value);
- return Uint8Array.from(binary,char=>char.charCodeAt(0));
+
+ return Uint8Array.from(
+  binary,
+  char=>char.charCodeAt(0)
+ );
 }
 
 async function deriveKey(pin,salt){
+
  const pinKey=await crypto.subtle.importKey(
   "raw",
   encoder.encode(pin),
@@ -177,7 +531,12 @@ async function deriveKey(pin,salt){
  );
 
  return crypto.subtle.deriveKey(
-  {name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},
+  {
+   name:"PBKDF2",
+   salt,
+   iterations:310000,
+   hash:"SHA-256"
+  },
   pinKey,
   {name:"AES-GCM",length:256},
   false,
@@ -186,6 +545,7 @@ async function deriveKey(pin,salt){
 }
 
 async function decryptPrivateKey(record,pin){
+
  const salt=fromBase64(record.salt);
  const iv=fromBase64(record.iv);
  const encrypted=fromBase64(record.encryptedPrivateKey);
@@ -202,7 +562,9 @@ async function decryptPrivateKey(record,pin){
 }
 
 function createOverlay(){
+
  const overlay=document.createElement("div");
+
  overlay.id="jibadWalletOverlay";
 
  overlay.innerHTML=`
@@ -220,13 +582,18 @@ function createOverlay(){
 function showWelcome(content,stored){
 
  if(!stored){
+
   content.innerHTML=`
    <div class="jw-title">JIBAD Wallet Not Found</div>
+
    <div class="jw-text">
-    No existing JIBAD wallet was found for this account on this device.
+    No existing JIBAD wallet was found for this account.
     Create or restore your wallet using the Send page first.
    </div>
-   <button class="jw-button" id="jwGoSend">Open Wallet Setup</button>
+
+   <button class="jw-button" id="jwGoSend">
+    Open Wallet Setup
+   </button>
   `;
 
   document.getElementById("jwGoSend").onclick=()=>{
@@ -238,21 +605,36 @@ function showWelcome(content,stored){
 
  content.innerHTML=`
   <div class="jw-title">Unlock JIBAD Wallet</div>
+
   <div class="jw-text">
-   Enter your existing 8-digit wallet PIN to access the same wallet you use on the Send page.
+   Enter your existing 8-digit wallet PIN.
   </div>
 
   <label>8-digit wallet PIN</label>
-  <input class="jw-input" id="jwPin" type="password"
-   inputmode="numeric" maxlength="8" placeholder="Enter your PIN">
 
-  <button class="jw-button" id="jwUnlock">Unlock Wallet</button>
+  <input
+   class="jw-input"
+   id="jwPin"
+   type="password"
+   inputmode="numeric"
+   maxlength="8"
+   placeholder="Enter your PIN"
+  >
+
+  <button class="jw-button" id="jwUnlock">
+   Unlock Wallet
+  </button>
+
   <div class="jw-message" id="jwMessage"></div>
 
-  <span class="jw-link" id="jwGoSend">Open Send Page</span>
+  <span class="jw-link" id="jwGoSend">
+   Open Send Page
+  </span>
  `;
 
- document.getElementById("jwUnlock").onclick=()=>unlockWallet(content);
+ document.getElementById("jwUnlock").onclick=()=>{
+  unlockWallet(content);
+ };
 
  document.getElementById("jwPin").onkeydown=e=>{
   if(e.key==="Enter")unlockWallet(content);
@@ -275,16 +657,19 @@ async function unlockWallet(content){
  const record=getStoredWallet();
 
  if(!record){
-  setMessage("Wallet record not found on this device.",true);
+  setMessage("Wallet record not found.",true);
   return;
  }
 
  const button=document.getElementById("jwUnlock");
+
  button.disabled=true;
  button.textContent="Unlocking...";
 
  try{
+
   const privateKey=await decryptPrivateKey(record,pin);
+
   const wallet=new ethers.Wallet(privateKey);
 
   if(wallet.address.toLowerCase()!==record.address.toLowerCase()){
@@ -292,21 +677,31 @@ async function unlockWallet(content){
   }
 
   unlockedWallet=wallet;
+
   finishWallet();
 
  }catch(error){
+
   unlockedWallet=null;
+
   button.disabled=false;
   button.textContent="Unlock Wallet";
-  setMessage("Incorrect PIN or wallet data could not be unlocked.",true);
+
+  setMessage(
+   "Incorrect PIN or wallet data could not be unlocked.",
+   true
+  );
  }
 }
 
 function setMessage(message,error=false){
+
  const element=document.getElementById("jwMessage");
 
  if(element){
+
   element.textContent=message;
+
   element.style.color=error?"#dc2626":"#15803d";
  }
 }
@@ -316,12 +711,17 @@ function finishWallet(){
  if(!unlockedWallet)return;
 
  window.JIBAD_WALLET={
+
   address:unlockedWallet.address,
+
   getAddress:()=>unlockedWallet.address,
+
   isUnlocked:()=>!!unlockedWallet,
 
   getSigner:()=>{
-   if(!unlockedWallet)throw new Error("Wallet is locked.");
+   if(!unlockedWallet){
+    throw new Error("Wallet is locked.");
+   }
    return unlockedWallet;
   },
 
@@ -330,14 +730,18 @@ function finishWallet(){
    delete window.JIBAD_WALLET;
    location.reload();
   }
+
  };
 
  const overlay=document.getElementById("jibadWalletOverlay");
+
  if(overlay)overlay.remove();
 
- document.dispatchEvent(new CustomEvent("jibadWalletReady",{
-  detail:{address:unlockedWallet.address}
- }));
+ document.dispatchEvent(
+  new CustomEvent("jibadWalletReady",{
+   detail:{address:unlockedWallet.address}
+  })
+ );
 
  if(typeof window.onJibadWalletReady==="function"){
   window.onJibadWalletReady(window.JIBAD_WALLET);
@@ -350,7 +754,7 @@ async function init(){
 
   if(!window.supabase||!window.ethers){
    document.getElementById("walletStatus").textContent=
-    "Wallet libraries could not load. Check your internet connection.";
+    "Wallet libraries could not load.";
    return;
   }
 
@@ -360,12 +764,12 @@ async function init(){
    return;
   }
 
-  const supabaseClient=window.supabase.createClient(
+  const client=window.supabase.createClient(
    SUPABASE_URL,
    SUPABASE_KEY
   );
 
-  const {data,error}=await supabaseClient.auth.getUser();
+  const {data,error}=await client.auth.getUser();
 
   if(error||!data.user){
    location.href="auth.html";
@@ -379,9 +783,11 @@ async function init(){
   showWelcome(content,getStoredWallet());
 
  }catch(error){
+
   console.error(error);
+
   document.getElementById("walletStatus").textContent=
-   "JIBAD wallet could not initialise. Please reload.";
+   "JIBAD wallet could not initialise.";
  }
 }
 
@@ -393,104 +799,270 @@ if(document.readyState==="loading"){
 
 })();
 
-/* RECEIVE CRYPTO INTERFACE */
 
-const networks={
- ethereum:{
-  name:"Ethereum Mainnet",
-  symbol:"ETH",
-  chainId:1
- },
- bsc:{
-  name:"BNB Smart Chain",
-  symbol:"BNB",
-  chainId:56
- }
-};
+/* ==================================
+   MULTI-CHAIN RECEIVE INTERFACE
+================================== */
 
 let currentAddress="";
 
 const $=id=>document.getElementById(id);
 
-function getNetwork(){
- return networks[$("network").value];
+const networkSelect=$("network");
+const assetSelect=$("asset");
+
+
+/* POPULATE NETWORKS */
+
+function populateNetworks(filter=""){
+
+ const selected=networkSelect.value;
+
+ networkSelect.innerHTML="";
+
+ const filtered=networks.filter(n=>
+  n.name.toLowerCase().includes(filter.toLowerCase())||
+  n.symbol.toLowerCase().includes(filter.toLowerCase())||
+  n.type.toLowerCase().includes(filter.toLowerCase())
+ );
+
+ const evm=document.createElement("optgroup");
+ evm.label="EVM COMPATIBLE NETWORKS";
+
+ const nonEvm=document.createElement("optgroup");
+ nonEvm.label="OTHER BLOCKCHAINS";
+
+ filtered.forEach(n=>{
+
+  const option=document.createElement("option");
+
+  option.value=n.id;
+
+  option.textContent=n.name+" ("+n.symbol+")";
+
+  if(n.type==="EVM"){
+   evm.appendChild(option);
+  }else{
+   nonEvm.appendChild(option);
+  }
+
+ });
+
+ if(evm.children.length)networkSelect.appendChild(evm);
+ if(nonEvm.children.length)networkSelect.appendChild(nonEvm);
+
+ $("networkCount").textContent=
+  filtered.length+" networks available";
+
+ if(filtered.some(n=>n.id===selected)){
+  networkSelect.value=selected;
+ }
+
+ if(!networkSelect.value&&filtered.length){
+  networkSelect.selectedIndex=0;
+ }
+
+ updateReceivingDetails();
 }
+
+
+/* ASSET CONFIGURATION */
+
+function populateAssets(network){
+
+ assetSelect.innerHTML="";
+
+ const option=document.createElement("option");
+
+ option.value="native";
+
+ option.textContent=
+  network.symbol+" — Native Coin";
+
+ assetSelect.appendChild(option);
+
+ /*
+  Token options are intentionally not activated yet.
+  They require verified contract addresses and
+  deposit monitoring before they can be accepted.
+ */
+
+ const tokenOption=document.createElement("option");
+
+ tokenOption.value="token-not-active";
+
+ tokenOption.textContent="Other tokens — Not activated";
+
+ tokenOption.disabled=true;
+
+ assetSelect.appendChild(tokenOption);
+}
+
+
+/* GET SELECTED NETWORK */
+
+function getNetwork(){
+
+ return networks.find(n=>n.id===networkSelect.value);
+}
+
+
+/* REFRESH RECEIVING DETAILS */
 
 function updateReceivingDetails(){
 
  const network=getNetwork();
 
+ if(!network)return;
+
+ populateAssets(network);
+
  $("networkName").textContent=network.name;
+
+ $("nativeSymbol").textContent=network.symbol;
+
  $("assetName").textContent=network.symbol;
 
- if(!currentAddress)return;
+ $("addressType").textContent=network.type;
 
- const qrData=currentAddress;
+ if(network.type==="EVM"){
+
+  $("assetNotice").className="status warning";
+
+  $("assetNotice").textContent=
+   "EVM-compatible network selected. Your JIBAD EVM address can be used across compatible networks. Native-coin deposits are displayed, but automatic deposit detection is not activated.";
+
+ }else{
+
+  $("assetNotice").className="status warning";
+
+  $("assetNotice").textContent=
+   network.name+
+   " requires its own wallet address generation and deposit monitoring integration. Your EVM address must NOT be used for this network.";
+
+ }
+
+ updateQR();
+}
+
+
+/* QR CODE */
+
+function updateQR(){
+
+ const network=getNetwork();
+
+ if(!currentAddress||!network)return;
+
+ if(network.type!=="EVM"){
+
+  $("qrCode").classList.add("hidden");
+
+  $("qrPlaceholder").classList.remove("hidden");
+
+  $("qrPlaceholder").textContent=
+   "Separate "+network.name+" wallet integration required.";
+
+  $("copyAddress").disabled=true;
+  $("copyDetails").disabled=true;
+  $("shareAddress").disabled=true;
+
+  return;
+ }
 
  $("qrCode").src=
   "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+
-  encodeURIComponent(qrData);
+  encodeURIComponent(currentAddress);
 
  $("qrCode").classList.remove("hidden");
+
  $("qrPlaceholder").classList.add("hidden");
+
+ $("copyAddress").disabled=false;
+ $("copyDetails").disabled=false;
+ $("shareAddress").disabled=false;
 }
+
+
+/* WALLET READY */
 
 function walletReady(wallet){
 
  currentAddress=wallet.address;
 
  $("walletStatus").className="status success";
- $("walletStatus").textContent="Your JIBAD wallet is connected successfully.";
+
+ $("walletStatus").textContent=
+  "Your JIBAD wallet is connected successfully.";
 
  $("walletAddress").textContent=currentAddress;
+
  $("walletAddress").classList.remove("hidden");
 
- $("copyAddress").disabled=false;
- $("shareAddress").disabled=false;
- $("copyDetails").disabled=false;
-
- updateReceivingDetails();
+ updateQR();
 }
+
+
+/* WAIT FOR WALLET */
 
 function waitForWallet(){
 
  if(window.JIBAD_WALLET&&window.JIBAD_WALLET.isUnlocked()){
+
   walletReady(window.JIBAD_WALLET);
+
   return;
  }
 
- $("walletStatus").textContent="Waiting for you to unlock your JIBAD wallet...";
+ $("walletStatus").textContent=
+  "Waiting for you to unlock your JIBAD wallet...";
 
  document.addEventListener("jibadWalletReady",()=>{
+
   if(window.JIBAD_WALLET&&window.JIBAD_WALLET.isUnlocked()){
    walletReady(window.JIBAD_WALLET);
   }
+
  });
 
  setTimeout(()=>{
+
   if(!currentAddress){
+
    $("walletStatus").className="status error";
+
    $("walletStatus").textContent=
-    "Wallet is not unlocked. Please reload and enter your wallet PIN.";
+    "Wallet is not unlocked. Reload and enter your PIN.";
+
   }
+
  },30000);
 }
+
+
+/* COPY FUNCTION */
 
 async function copyText(text,button,original){
 
  try{
+
   await navigator.clipboard.writeText(text);
+
  }catch(error){
 
   const textarea=document.createElement("textarea");
+
   textarea.value=text;
+
   textarea.style.position="fixed";
   textarea.style.opacity="0";
 
   document.body.appendChild(textarea);
+
   textarea.select();
 
   document.execCommand("copy");
+
   textarea.remove();
  }
 
@@ -501,39 +1073,55 @@ async function copyText(text,button,original){
  },2500);
 }
 
+
+/* COPY ADDRESS */
+
 $("copyAddress").addEventListener("click",()=>{
- if(!currentAddress)return;
+
+ const network=getNetwork();
+
+ if(!currentAddress||!network||network.type!=="EVM")return;
 
  copyText(
   currentAddress,
   $("copyAddress"),
   "Copy Wallet Address"
  );
+
 });
 
+
+/* COPY RECEIVING DETAILS */
+
 $("copyDetails").addEventListener("click",()=>{
- if(!currentAddress)return;
 
  const network=getNetwork();
 
+ if(!currentAddress||!network||network.type!=="EVM")return;
+
  const details=
-  "JIBAD Receiving Details\n"+
+  "JIBAD RECEIVING DETAILS\n"+
   "Network: "+network.name+"\n"+
   "Asset: "+network.symbol+"\n"+
-  "Address: "+currentAddress;
+  "Address: "+currentAddress+"\n\n"+
+  "Only send supported assets.";
 
  copyText(
   details,
   $("copyDetails"),
   "Copy Receiving Details"
  );
+
 });
+
+
+/* SHARE ADDRESS */
 
 $("shareAddress").addEventListener("click",async()=>{
 
- if(!currentAddress)return;
-
  const network=getNetwork();
+
+ if(!currentAddress||!network||network.type!=="EVM")return;
 
  const details=
   "My JIBAD Crypto Receiving Address\n"+
@@ -544,35 +1132,59 @@ $("shareAddress").addEventListener("click",async()=>{
  try{
 
   if(navigator.share){
+
    await navigator.share({
     title:"JIBAD Receiving Address",
     text:details
    });
+
   }else{
+
    await navigator.clipboard.writeText(details);
+
    $("shareAddress").textContent="Details Copied ✓";
 
    setTimeout(()=>{
-    $("shareAddress").textContent="Share Wallet Address";
+    $("shareAddress").textContent="Share Receiving Address";
    },2500);
+
   }
 
  }catch(error){
+
   console.log("Share cancelled or unavailable.");
+
  }
+
 });
 
-$("network").addEventListener("change",updateReceivingDetails);
 
-$("asset").addEventListener("change",updateReceivingDetails);
+/* EVENT LISTENERS */
 
-if(!window.supabase){
- $("walletStatus").textContent="Supabase library failed to load.";
-}else if(!window.ethers){
- $("walletStatus").textContent="Ethers.js failed to load.";
+$("networkSearch").addEventListener("input",e=>{
+ populateNetworks(e.target.value);
+});
+
+networkSelect.addEventListener("change",updateReceivingDetails);
+
+assetSelect.addEventListener("change",updateReceivingDetails);
+
+
+/* INITIALISE */
+
+populateNetworks();
+
+if(!window.supabase||!window.ethers){
+
+ $("walletStatus").textContent=
+  "Required wallet libraries failed to load.";
+
 }else{
+
  waitForWallet();
+
 }
+
 </script>
 
 </body>
