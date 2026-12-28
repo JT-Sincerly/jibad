@@ -82,20 +82,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    if (
-      !SUPABASE_URL ||
-      !SUPABASE_SERVICE_ROLE_KEY ||
-      !SUPABASE_PUBLISHABLE_KEY ||
-      !MONNIFY_API_KEY ||
-      !MONNIFY_SECRET_KEY ||
-      !MONNIFY_CONTRACT_CODE
-    ) {
-      return send(res, 500, {
-        success: false,
-        message: "Backend environment configuration is incomplete."
-      });
-    }
+    const missingVariables = [];
 
+if (!SUPABASE_URL) missingVariables.push("SUPABASE_URL");
+if (!SUPABASE_SERVICE_ROLE_KEY) missingVariables.push("SUPABASE_SERVICE_ROLE_KEY");
+if (!SUPABASE_PUBLISHABLE_KEY) missingVariables.push("SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY");
+if (!MONNIFY_API_KEY) missingVariables.push("MONNIFY_API_KEY");
+if (!MONNIFY_SECRET_KEY) missingVariables.push("MONNIFY_SECRET_KEY");
+if (!MONNIFY_CONTRACT_CODE) missingVariables.push("MONNIFY_CONTRACT_CODE");
+
+if (missingVariables.length) {
+  return send(res, 500, {
+    success: false,
+    message: "Missing backend configuration.",
+    missing: missingVariables
+  });
+}
     const authorization = req.headers.authorization || "";
 
     if (!authorization.startsWith("Bearer ")) {
