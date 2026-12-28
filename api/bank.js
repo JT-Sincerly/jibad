@@ -1,302 +1,312 @@
 import crypto from "crypto";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_SERVICE_ROLE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-const MONNIFY_KEY = process.env.MONNIFY_API_KEY;
-const MONNIFY_SECRET = process.env.MONNIFY_SECRET_KEY;
-const MONNIFY_CONTRACT = process.env.MONNIFY_CONTRACT_CODE;
+const SUPABASE_PUBLISHABLE_KEY =
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_ANON_KEY;
+
+const MONNIFY_API_KEY = process.env.MONNIFY_API_KEY;
+const MONNIFY_SECRET_KEY = process.env.MONNIFY_SECRET_KEY;
+const MONNIFY_CONTRACT_CODE = process.env.MONNIFY_CONTRACT_CODE;
 
 const MONNIFY_BASE = "https://sandbox.monnify.com";
 
-function response(res, status, data) {
-    return res.status(status).json(data);
+function send(res, status, data) {
+  return res.status(status).json(data);
 }
 
 async function supabaseRequest(path, options = {}) {
-    const result = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "return=representation",
-            ...options.headers
-        }
-    });
-
-    const text = await result.text();
-
-    let data;
-
-    try {
-        data = text ? JSON.parse(text) : null;
-    } catch {
-        data = text;
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      ...options.headers
     }
+  });
 
-    if (!result.ok) {
-        throw new Error(
-            typeof data === "string"
-                ? data
-                : data?.message || "Supabase request failed"
-        );
-    }
+  const text = await response.text();
 
-    return data;
+  let data;
+
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || data?.hint || "Supabase request failed."
+    );
+  }
+
+  return data;
 }
 
 async function getMonnifyToken() {
-    const credentials = Buffer.from(
-        `${MONNIFY_KEY}:${MONNIFY_SECRET}`
-    ).toString("base64");
+  const credentials = Buffer.from(
+    `${MONNIFY_API_KEY}:${MONNIFY_SECRET_KEY}`
+  ).toString("base64");
 
-    const result = await fetch(
-        `${MONNIFY_BASE}/api/v1/auth/login`,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Basic ${credentials}`
-            }
-        }
-    );
-
-    const data = await result.json();
-
-    if (!result.ok || !data.responseBody?.accessToken) {
-        throw new Error("Could not authenticate with Monnify.");
+  const response = await fetch(
+    `${MONNIFY_BASE}/api/v1/auth/login`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${credentials}`,
+        "Content-Type": "application/json"
+      }
     }
+  );
 
-    return data.responseBody.accessToken;
+  const data = await response.json();
+
+  if (!response.ok || !data.requestSuccessful) {
+    throw new Error("Unable to authenticate with Monnify.");
+  }
+
+  return data.responseBody.accessToken;
 }
 
 export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return send(res, 405, {
+      success: false,
+      message: "Method not allowed."
+    });
+  }
 
-    res.setHeader("Content-Type", "application/json");
-    res.setHeader("Cache-Control", "no-store");
-
-    if (req.method !== "POST") {
-        return response(res, 405, {
-            success: false,
-            message: "Method not allowed."
-        });
+  try {
+    if (
+      !SUPABASE_URL ||
+      !SUPABASE_SERVICE_ROLE_KEY ||
+      !SUPABASE_PUBLISHABLE_KEY ||
+      !MONNIFY_API_KEY ||
+      !MONNIFY_SECRET_KEY ||
+      !MONNIFY_CONTRACT_CODE
+    ) {
+      return send(res, 500, {
+        success: false,
+        message: "Backend environment configuration is incomplete."
+      });
     }
+
+    const authorization = req.headers.authorization || "";
+
+    if (!authorization.startsWith("Bearer ")) {
+      return send(res, 401, {
+        success: false,
+        message: "Please log in to your JIBAD account."
+      });
+    }
+
+    const userToken = authorization.substring(7);
+
+    // Authenticate the JIBAD user.
+    const authResponse = await fetch(
+      `${SUPABASE_URL}/auth/v1/user`,
+      {
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${userToken}`
+        }
+      }
+    );
+
+    if (!authResponse.ok) {
+      return send(res, 401, {
+        success: false,
+        message: "Your login session is invalid or expired."
+      });
+    }
+
+    const user = await authResponse.json();
+
+    if (!user?.id) {
+      return send(res, 401, {
+        success: false,
+        message: "Unable to identify your JIBAD account."
+      });
+    }
+
+    // Get the user's JIBAD profile.
+    const profiles = await supabaseRequest(
+      `profiles?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,username,jibad_id`
+    );
+
+    const profile = profiles?.[0];
+
+    if (!profile) {
+      return send(res, 404, {
+        success: false,
+        message: "JIBAD profile not found."
+      });
+    }
+
+    const customerName =
+      profile.full_name ||
+      profile.username ||
+      user.user_metadata?.full_name ||
+      "JIBAD Customer";
+
+    const customerEmail = user.email;
+
+    if (!customerEmail) {
+      return send(res, 400, {
+        success: false,
+        message: "Your account needs a valid email address."
+      });
+    }
+
+    // Return an existing account instead of creating another one.
+    const existingAccounts = await supabaseRequest(
+      `jibad_bank_accounts?user_id=eq.${encodeURIComponent(user.id)}&provider=eq.monnify&select=id,account_number,account_name,bank_name,bank_code,currency,status&limit=1`
+    );
+
+    if (existingAccounts?.length) {
+      const existing = existingAccounts[0];
+
+      if (existing.account_number) {
+        return send(res, 200, {
+          success: true,
+          existing: true,
+          message: "Your JIBAD bank account already exists.",
+          account: existing
+        });
+      }
+    }
+
+    // BVN or NIN is required by Monnify.
+    const body =
+      typeof req.body === "string"
+        ? JSON.parse(req.body)
+        : req.body || {};
+
+    const identificationType = String(
+      body.identificationType || ""
+    ).toUpperCase();
+
+    const identificationNumber = String(
+      body.identificationNumber || ""
+    ).replace(/\s/g, "");
+
+    if (!["BVN", "NIN"].includes(identificationType)) {
+      return send(res, 400, {
+        success: false,
+        message: "Select BVN or NIN."
+      });
+    }
+
+    if (!/^\d{11}$/.test(identificationNumber)) {
+      return send(res, 400, {
+        success: false,
+        message: "BVN or NIN must contain exactly 11 digits."
+      });
+    }
+
+    // Get Monnify authentication token.
+    const accessToken = await getMonnifyToken();
+
+    // Generate a unique reference.
+    const accountReference =
+      "JIBAD_" + crypto.randomUUID().replace(/-/g, "");
+
+    const accountPayload = {
+      accountReference,
+      accountName: `JIBAD ${customerName}`.substring(0, 50),
+      currencyCode: "NGN",
+      contractCode: MONNIFY_CONTRACT_CODE,
+      customerEmail,
+      customerName,
+      getAllAvailableBanks: true,
+      [identificationType.toLowerCase()]: identificationNumber
+    };
+
+    // Create the reserved account.
+    const monnifyResponse = await fetch(
+      `${MONNIFY_BASE}/api/v2/bank-transfer/reserved-accounts`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(accountPayload)
+      }
+    );
+
+    const monnifyData = await monnifyResponse.json();
 
     if (
-        !SUPABASE_URL ||
-        !SUPABASE_KEY ||
-        !MONNIFY_KEY ||
-        !MONNIFY_SECRET ||
-        !MONNIFY_CONTRACT
+      !monnifyResponse.ok ||
+      !monnifyData.requestSuccessful
     ) {
-        return response(res, 500, {
-            success: false,
-            message: "Required environment variables are missing."
-        });
+      console.error(
+        "Monnify account creation failed:",
+        monnifyData.responseMessage
+      );
+
+      return send(res, 400, {
+        success: false,
+        message:
+          monnifyData.responseMessage ||
+          "Monnify could not create your bank account."
+      });
     }
 
-    if (
-        !SUPABASE_URL.startsWith("https://") ||
-        !MONNIFY_BASE.includes("sandbox")
-    ) {
-        return response(res, 500, {
-            success: false,
-            message: "Invalid sandbox configuration."
-        });
+    const result = monnifyData.responseBody;
+    const bankAccount = result?.accounts?.[0];
+
+    if (!bankAccount?.accountNumber) {
+      throw new Error("Monnify returned no bank account.");
     }
 
-    try {
+    // Save the account in JIBAD.
+    const savedAccounts = await supabaseRequest(
+      "jibad_bank_accounts",
+      {
+        method: "POST",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          user_id: user.id,
+          provider: "monnify",
+          account_number: bankAccount.accountNumber,
+          account_name: bankAccount.accountName || customerName,
+          bank_name: bankAccount.bankName,
+          bank_code: bankAccount.bankCode || null,
+          reservation_reference:
+            result.reservationReference || accountReference,
+          currency: "NGN",
+          status: "active"
+        })
+      }
+    );
 
-        // 1. Authenticate the JIBAD user.
+    return send(res, 200, {
+      success: true,
+      message: "Your JIBAD bank account has been created.",
+      account: savedAccounts?.[0] || {
+        account_number: bankAccount.accountNumber,
+        account_name: bankAccount.accountName,
+        bank_name: bankAccount.bankName,
+        currency: "NGN",
+        status: "active"
+      }
+    });
 
-        const authHeader = req.headers.authorization || "";
+  } catch (error) {
+    console.error("JIBAD BANK API ERROR:", error);
 
-        if (!authHeader.startsWith("Bearer ")) {
-            return response(res, 401, {
-                success: false,
-                message: "Please sign in to JIBAD."
-            });
-        }
-
-        const userToken = authHeader.substring(7);
-
-        const authResult = await fetch(
-            `${SUPABASE_URL}/auth/v1/user`,
-            {
-                headers: {
-                    apikey: process.env.SUPABASE_PUBLISHABLE_KEY,
-                    Authorization: `Bearer ${userToken}`
-                }
-            }
-        );
-
-        if (!authResult.ok) {
-            return response(res, 401, {
-                success: false,
-                message: "Your login session is invalid."
-            });
-        }
-
-        const user = await authResult.json();
-
-        // 2. Load the user's JIBAD profile.
-
-        const profiles = await supabaseRequest(
-            `profiles?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,username,jibad_id&limit=1`
-        );
-
-        if (!profiles.length || !profiles[0].full_name) {
-            return response(res, 400, {
-                success: false,
-                message: "Complete your JIBAD profile first."
-            });
-        }
-
-        const profile = profiles[0];
-
-        // 3. Check for an existing virtual account.
-
-        const existing = await supabaseRequest(
-            `jibad_bank_accounts?user_id=eq.${user.id}&provider=eq.monnify&select=*&limit=1`
-        );
-
-        if (existing.length && existing[0].account_number) {
-            return response(res, 200, {
-                success: true,
-                existing: true,
-                account: existing[0]
-            });
-        }
-
-        // 4. Validate customer identification.
-
-        const { identificationType, identificationNumber } =
-            req.body || {};
-
-        if (!["BVN", "NIN"].includes(identificationType)) {
-            return response(res, 400, {
-                success: false,
-                message: "Select BVN or NIN."
-            });
-        }
-
-        const cleanNumber = String(
-            identificationNumber || ""
-        ).replace(/\s/g, "");
-
-        if (!/^\d{11}$/.test(cleanNumber)) {
-            return response(res, 400, {
-                success: false,
-                message: "Enter a valid 11-digit BVN or NIN."
-            });
-        }
-
-        const email = user.email;
-
-        if (!email) {
-            return response(res, 400, {
-                success: false,
-                message: "Your JIBAD account needs a verified email."
-            });
-        }
-
-        // 5. Authenticate with Monnify.
-
-        const token = await getMonnifyToken();
-
-        // 6. Generate a unique account reference.
-
-        const accountReference =
-            "JIBAD_" +
-            crypto.randomUUID().replace(/-/g, "");
-
-        // 7. Create the reserved account.
-
-        const accountPayload = {
-            accountReference,
-            accountName: profile.full_name,
-            customerName: profile.full_name,
-            customerEmail: email,
-            currencyCode: "NGN",
-            contractCode: MONNIFY_CONTRACT,
-            getAllAvailableBanks: true
-        };
-
-        if (identificationType === "BVN") {
-            accountPayload.bvn = cleanNumber;
-        } else {
-            accountPayload.nin = cleanNumber;
-        }
-
-        const monnifyResult = await fetch(
-            `${MONNIFY_BASE}/api/v2/bank-transfer/reserved-accounts`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(accountPayload)
-            }
-        );
-
-        const monnifyData = await monnifyResult.json();
-
-        if (
-            !monnifyResult.ok ||
-            monnifyData.requestSuccessful !== true ||
-            !monnifyData.responseBody?.accounts?.length
-        ) {
-            return response(res, 502, {
-                success: false,
-                message:
-                    monnifyData.responseMessage ||
-                    "Monnify could not create your account."
-            });
-        }
-
-        const reserved = monnifyData.responseBody;
-        const bankAccount = reserved.accounts[0];
-
-        // 8. Save the account in JIBAD.
-
-        const saved = await supabaseRequest(
-            "jibad_bank_accounts",
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    user_id: user.id,
-                    provider: "monnify",
-                    account_number: bankAccount.accountNumber,
-                    account_name: bankAccount.accountName,
-                    bank_name: bankAccount.bankName,
-                    bank_code: bankAccount.bankCode || null,
-                    reservation_reference:
-                        reserved.reservationReference,
-                    currency: "NGN",
-                    status: "active"
-                })
-            }
-        );
-
-        if (!saved || !saved.length) {
-            throw new Error("Could not save the virtual account.");
-        }
-
-        return response(res, 200, {
-            success: true,
-            existing: false,
-            message: "JIBAD virtual account created successfully.",
-            account: saved[0]
-        });
-
-    } catch (error) {
-
-        console.error("JIBAD BANK ERROR:", error.message);
-
-        return response(res, 500, {
-            success: false,
-            message: "Unable to process your bank account request."
-        });
-    }
+    return send(res, 500, {
+      success: false,
+      message: "Unable to create your bank account. Please try again."
+    });
+  }
 }
