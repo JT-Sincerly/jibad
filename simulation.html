@@ -140,6 +140,13 @@ button:disabled{
     overflow-wrap:anywhere;
 }
 
+#loadingInfo{
+    color:#9aabbc;
+    font-size:11px;
+    text-align:center;
+    margin-top:5px;
+}
+
 @media(max-width:600px){
     #controlPanel{
         width:190px;
@@ -179,6 +186,8 @@ button:disabled{
         Load Road Network
     </button>
 
+    <div id="loadingInfo"></div>
+
 </div>
 
 <div id="bottomBar">
@@ -214,6 +223,8 @@ const exploreBtn = document.getElementById("exploreBtn");
 const buildingsBtn = document.getElementById("buildingsBtn");
 
 const roadsBtn = document.getElementById("roadsBtn");
+
+const loadingInfo = document.getElementById("loadingInfo");
 
 
 /* =================================
@@ -260,6 +271,10 @@ let roadsLoaded=false;
 let loadingBuildings=false;
 
 let loadingRoads=false;
+
+let terrainLoaded=false;
+
+let roadPrimitive=null;
 
 
 /* =================================
@@ -324,7 +339,9 @@ async function initializeMap(){
 
         statusText.textContent="Map error";
 
-        showMessage("Could not initialize the map. Check your internet connection.");
+        showMessage(
+            "Could not initialize the map. Check your internet connection."
+        );
 
     }
 
@@ -374,8 +391,6 @@ exploreBtn.addEventListener("click",flyToCity);
 /* =================================
    LOAD 3D TERRAIN
 ================================= */
-
-let terrainLoaded=false;
 
 async function loadTerrain(){
 
@@ -431,7 +446,9 @@ async function loadBuildings(){
 
         statusText.textContent="3D buildings ready";
 
-        showMessage("3D buildings and terrain loaded successfully.");
+        showMessage(
+            "3D buildings and terrain loaded successfully."
+        );
 
     }catch(error){
 
@@ -441,7 +458,9 @@ async function loadBuildings(){
 
         statusText.textContent="Building error";
 
-        showMessage("Building loading failed. Check your Cesium ion token and permissions.");
+        showMessage(
+            "Building loading failed. Check your Cesium ion token and permissions."
+        );
 
     }finally{
 
@@ -457,7 +476,207 @@ buildingsBtn.addEventListener("click",loadBuildings);
 
 
 /* =================================
-   OPENSTREETMAP ROAD NETWORK
+   ROAD STYLE
+================================= */
+
+function getRoadStyle(roadType){
+
+    let width=3;
+
+    let color="#555b62";
+
+    if(["motorway","trunk"].includes(roadType)){
+
+        width=9;
+
+        color="#343a42";
+
+    }
+
+    else if(roadType==="primary"){
+
+        width=7;
+
+        color="#414850";
+
+    }
+
+    else if(roadType==="secondary"){
+
+        width=6;
+
+        color="#4a5058";
+
+    }
+
+    else if(roadType==="tertiary"){
+
+        width=5;
+
+        color="#50565e";
+
+    }
+
+    else if(roadType==="residential"){
+
+        width=3;
+
+        color="#555b62";
+
+    }
+
+    else if(roadType==="service"){
+
+        width=2;
+
+        color="#626870";
+
+    }
+
+    else if(roadType==="living_street"){
+
+        width=3;
+
+        color="#626870";
+
+    }
+
+    return {
+
+        width:width,
+
+        color:Cesium.Color.fromCssColorString(color)
+
+    };
+
+}
+
+
+/* =================================
+   EXTRACT GEOJSON ROAD LINES
+================================= */
+
+function extractRoadLines(geojson){
+
+    const lines=[];
+
+    function processGeometry(geometry,properties){
+
+        if(!geometry)return;
+
+        const roadType=properties?.highway || "residential";
+
+        if(geometry.type==="LineString"){
+
+            lines.push({
+
+                coordinates:geometry.coordinates,
+
+                roadType:roadType
+
+            });
+
+        }
+
+        else if(geometry.type==="MultiLineString"){
+
+            for(const coordinates of geometry.coordinates){
+
+                lines.push({
+
+                    coordinates:coordinates,
+
+                    roadType:roadType
+
+                });
+
+            }
+
+        }
+
+        else if(geometry.type==="GeometryCollection"){
+
+            for(const item of geometry.geometries){
+
+                processGeometry(item,properties);
+
+            }
+
+        }
+
+    }
+
+
+    if(geojson.type==="FeatureCollection"){
+
+        for(const feature of geojson.features){
+
+            if(feature.geometry){
+
+                processGeometry(
+                    feature.geometry,
+                    feature.properties || {}
+                );
+
+            }
+
+        }
+
+    }
+
+    else if(geojson.type==="Feature"){
+
+        processGeometry(
+            geojson.geometry,
+            geojson.properties || {}
+        );
+
+    }
+
+    else{
+
+        processGeometry(geojson,{});
+
+    }
+
+    return lines;
+
+}
+
+
+/* =================================
+   VALIDATE ROAD COORDINATES
+================================= */
+
+function validCoordinates(coordinates){
+
+    if(!Array.isArray(coordinates))return false;
+
+    if(coordinates.length<2)return false;
+
+    return coordinates.every(point=>
+
+        Array.isArray(point) &&
+
+        Number.isFinite(point[0]) &&
+
+        Number.isFinite(point[1]) &&
+
+        point[0]>=-180 &&
+
+        point[0]<=180 &&
+
+        point[1]>=-90 &&
+
+        point[1]<=90
+
+    );
+
+}
+
+
+/* =================================
+   LOAD LOCAL GEOJSON ROAD NETWORK
 ================================= */
 
 async function loadRoads(){
@@ -466,7 +685,9 @@ async function loadRoads(){
 
     if(roadsLoaded){
 
-        showMessage("San Francisco road network is already loaded.");
+        showMessage(
+            "San Francisco road network is already loaded."
+        );
 
         return;
 
@@ -478,152 +699,135 @@ async function loadRoads(){
 
     roadsBtn.textContent="Loading Roads...";
 
-    statusText.textContent="Downloading road data...";
+    statusText.textContent="Loading local road data...";
+
+    loadingInfo.textContent="Downloading road network...";
 
     try{
 
         /*
-          Downtown San Francisco bounding box.
+          LOAD THE GEOJSON FILE
+          FROM THE GITHUB MAIN FOLDER.
 
-          South, West, North, East
+          This replaces Overpass completely.
         */
-
-        const south=37.765;
-
-        const west=-122.435;
-
-        const north=37.785;
-
-        const east=-122.405;
-
-
-        /*
-          Request real road geometry
-          from OpenStreetMap.
-        */
-
-        const query=`
-            [out:json][timeout:40];
-
-            way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)$"]
-            (${south},${west},${north},${east});
-
-            out geom;
-        `;
-
 
         const response=await fetch(
-            "https://overpass.private.coffee/api/interpreter",
+            "./san-francisco-roads.geojson",
             {
-                method:"POST",
-
-                headers:{
-                    "Content-Type":"application/x-www-form-urlencoded"
-                },
-
-                body:"data="+encodeURIComponent(query),
-
-                signal:AbortSignal.timeout(60000)
+                cache:"no-store"
             }
         );
 
 
         if(!response.ok){
 
-            throw new Error("Road data server returned "+response.status);
+            throw new Error(
+                "GeoJSON file returned HTTP "+response.status+
+                ". Check the filename and GitHub upload location."
+            );
 
         }
 
 
-        const data=await response.json();
+        statusText.textContent="Reading road data...";
 
-        const ways=data.elements.filter(element=>
-            element.type==="way" &&
-            element.geometry &&
-            element.geometry.length>=2
-        );
+        const geojson=await response.json();
 
 
-        if(!ways.length){
+        if(!geojson || !geojson.type){
 
-            throw new Error("No road geometry was returned.");
+            throw new Error(
+                "The downloaded file is not valid GeoJSON."
+            );
 
         }
 
 
-        statusText.textContent="Building road network...";
+        /*
+          EXTRACT ROAD GEOMETRIES
+        */
 
+        const roadLines=extractRoadLines(geojson);
+
+
+        if(!roadLines.length){
+
+            throw new Error(
+                "No road geometries were found in the GeoJSON file."
+            );
+
+        }
+
+
+        statusText.textContent="Preparing road network...";
+
+        loadingInfo.textContent=
+        roadLines.length+" road lines found. Preparing...";
+
+
+        /*
+          CREATE CESIUM GEOMETRY INSTANCES
+        */
 
         const roadInstances=[];
 
         let roadCount=0;
 
+        let skippedCount=0;
 
-        for(const way of ways){
 
-            const coordinates=[];
+        for(let i=0;i<roadLines.length;i++){
 
-            for(const point of way.geometry){
+            const road=roadLines[i];
 
-                coordinates.push(
-                    point.lon,
-                    point.lat
+            const coordinates=road.coordinates;
+
+
+            if(!validCoordinates(coordinates)){
+
+                skippedCount++;
+
+                continue;
+
+            }
+
+
+            const style=getRoadStyle(road.roadType);
+
+
+            const positions=[];
+
+
+            for(const point of coordinates){
+
+                positions.push(
+                    point[0],
+                    point[1]
                 );
 
             }
 
 
-            const roadType=way.tags?.highway || "residential";
+            const cartesianPositions=
+            Cesium.Cartesian3.fromDegreesArray(positions);
 
 
-            let width=3;
+            if(cartesianPositions.length<2){
 
-            let color=Cesium.Color.fromCssColorString("#555b62");
+                skippedCount++;
 
-
-            if(roadType==="motorway" || roadType==="trunk"){
-
-                width=9;
-
-                color=Cesium.Color.fromCssColorString("#343a42");
+                continue;
 
             }
-
-            else if(roadType==="primary"){
-
-                width=7;
-
-                color=Cesium.Color.fromCssColorString("#414850");
-
-            }
-
-            else if(roadType==="secondary"){
-
-                width=6;
-
-                color=Cesium.Color.fromCssColorString("#4a5058");
-
-            }
-
-            else if(roadType==="tertiary"){
-
-                width=5;
-
-                color=Cesium.Color.fromCssColorString("#50565e");
-
-            }
-
-
-            const positions=
-            Cesium.Cartesian3.fromDegreesArray(coordinates);
 
 
             const geometry=
             new Cesium.GroundPolylineGeometry({
 
-                positions:positions,
+                positions:cartesianPositions,
 
-                width:width,
+                width:style.width,
 
                 granularity:50
 
@@ -640,7 +844,7 @@ async function loadRoads(){
 
                         color:
                         Cesium.ColorGeometryInstanceAttribute.fromColor(
-                            color
+                            style.color
                         )
 
                     }
@@ -649,66 +853,165 @@ async function loadRoads(){
 
             );
 
+
             roadCount++;
+
+
+            if(i%500===0){
+
+                loadingInfo.textContent=
+                "Preparing roads: "+i+" / "+roadLines.length;
+
+                await new Promise(resolve=>
+                    setTimeout(resolve,0)
+                );
+
+            }
+
+        }
+
+
+        if(!roadInstances.length){
+
+            throw new Error(
+                "No valid road coordinates could be processed."
+            );
 
         }
 
 
         /*
-          Render all road lines
-          as ground-clamped geometry.
+          CHECK GROUND POLYLINE SUPPORT
         */
 
-        if(!Cesium.GroundPolylinePrimitive.isSupported(viewer.scene)){
+        if(
+            !Cesium.GroundPolylinePrimitive.isSupported(
+                viewer.scene
+            )
+        ){
 
-            throw new Error("Ground road rendering is not supported by this browser.");
+            throw new Error(
+                "Ground road rendering is not supported by this browser."
+            );
 
         }
 
 
+        statusText.textContent="Rendering road network...";
+
+        loadingInfo.textContent=
+        "Rendering "+roadCount+" road segments...";
+
+
+        /*
+          ADD ALL ROADS TO ONE PRIMITIVE
+        */
+
+        roadPrimitive=
+        new Cesium.GroundPolylinePrimitive({
+
+            geometryInstances:roadInstances,
+
+            appearance:
+            new Cesium.PolylineColorAppearance(),
+
+            asynchronous:true,
+
+            allowPicking:false
+
+        });
+
+
         viewer.scene.groundPrimitives.add(
-
-            new Cesium.GroundPolylinePrimitive({
-
-                geometryInstances:roadInstances,
-
-                appearance:new Cesium.PolylineColorAppearance(),
-
-                asynchronous:true,
-
-                allowPicking:false
-
-            })
-
+            roadPrimitive
         );
+
+
+        /*
+          WAIT FOR CESIUM TO FINISH
+        */
+
+        await new Promise(resolve=>{
+
+            const check=()=>{
+
+                if(
+                    !roadPrimitive ||
+                    roadPrimitive.ready
+                ){
+
+                    resolve();
+
+                    return;
+
+                }
+
+                if(viewer.isDestroyed()){
+
+                    resolve();
+
+                    return;
+
+                }
+
+                requestAnimationFrame(check);
+
+            };
+
+            check();
+
+        });
 
 
         roadsLoaded=true;
 
         roadsBtn.textContent="Roads Loaded";
 
-        statusText.textContent="Road network loaded";
+        statusText.textContent="Road network ready";
+
+        loadingInfo.textContent="";
+
 
         document.getElementById("bottomBar").textContent=
         "SAN FRANCISCO · "+roadCount+" ROAD SEGMENTS LOADED";
 
 
         showMessage(
-            roadCount+" road segments have been added using OpenStreetMap geometry. These are visual road overlays, not yet physical driving surfaces."
+
+            roadCount+
+            " road segments successfully loaded from your local GeoJSON file."+
+
+            (skippedCount>0?
+            " "+skippedCount+" invalid segments were skipped.":"")+
+
+            " These are visual road overlays, not yet physical driving surfaces."
+
         );
 
 
     }catch(error){
 
-        console.error("Road loading error:",error);
+        console.error(
+            "Local road loading error:",
+            error
+        );
+
 
         roadsBtn.textContent="Retry Loading Roads";
 
         statusText.textContent="Road loading failed";
 
+        loadingInfo.textContent="";
+
+
         showMessage(
-            "Could not load the road network. Check your internet connection or try again later. Details: "+error.message
+
+            "Could not load the local road network. "+
+
+            error.message
+
         );
+
 
     }finally{
 
@@ -725,7 +1028,7 @@ roadsBtn.addEventListener("click",loadRoads);
 
 
 /* =================================
-   START
+   START SIMULATION
 ================================= */
 
 initializeMap();
