@@ -221,7 +221,28 @@ const viewer = new Cesium.Viewer("cesiumContainer",{
  terrainProvider:new Cesium.EllipsoidTerrainProvider(),
 
 });
+// JIBAD - REAL 3D TERRAIN AND BUILDINGS
 
+async function load3DWorld() {
+    try {
+        // Load real-world terrain
+        viewer.terrainProvider =
+            await Cesium.createWorldTerrainAsync();
+
+        // Load 3D buildings
+        const buildings =
+            await Cesium.createOsmBuildingsAsync();
+
+        viewer.scene.primitives.add(buildings);
+
+        console.log("JIBAD 3D world loaded successfully!");
+
+    } catch (error) {
+        console.error("3D world loading failed:", error);
+    }
+}
+
+load3DWorld();
 viewer.scene.globe.enableLighting = true;
 
 viewer.scene.screenSpaceCameraController.minimumZoomDistance = 40;
