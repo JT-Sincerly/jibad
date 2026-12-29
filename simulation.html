@@ -2,147 +2,165 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD Simulation</title>
 
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script>
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 
-<script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script>
-
 <style>
-*{
- box-sizing:border-box;
- margin:0;
- padding:0;
+* {
+    box-sizing: border-box;
 }
 
-body{
- background:#080d18;
- color:white;
- font-family:Arial,sans-serif;
- overflow:hidden;
+html, body, #cesiumContainer {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #080d18;
 }
 
-#cesiumContainer{
- position:absolute;
- inset:0;
+#topBar {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(8,13,24,.92);
+    padding: 12px 16px;
+    border: 1px solid rgba(53,212,154,.3);
+    border-radius: 12px;
 }
 
-.header{
- position:absolute;
- top:0;
- left:0;
- right:0;
- z-index:10;
- padding:18px;
- display:flex;
- justify-content:space-between;
- background:linear-gradient(#080d18dd,transparent);
+.logo {
+    color: #35d49a;
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 2px;
 }
 
-.logo{
- font-size:23px;
- font-weight:bold;
- color:#35d49a;
+.logo span {
+    color: white;
 }
 
-.status{
- color:#35d49a;
- font-size:11px;
+#status {
+    color: #35d49a;
+    font-size: 11px;
+    text-align: right;
 }
 
-.panel{
- position:absolute;
- top:75px;
- left:12px;
- z-index:10;
- background:#080d18ed;
- border:1px solid #35d49a55;
- border-radius:14px;
- padding:14px;
- width:175px;
+#controlPanel {
+    position: absolute;
+    z-index: 10;
+    top: 85px;
+    left: 15px;
+    width: 230px;
+    background: rgba(8,13,24,.94);
+    padding: 15px;
+    border: 1px solid rgba(53,212,154,.3);
+    border-radius: 12px;
+    color: white;
 }
 
-.panel h3{
- font-size:14px;
- margin-bottom:12px;
+#controlPanel h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: #35d49a;
 }
 
-select{
- width:100%;
- padding:12px;
- background:#172438;
- color:white;
- border:1px solid #35d49a66;
- border-radius:8px;
- font-size:13px;
+select, button {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 9px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
 }
 
-button{
- cursor:pointer;
+select {
+    background: #172231;
+    color: white;
+    border: 1px solid #314052;
 }
 
-.action{
- width:100%;
- padding:12px;
- margin-top:9px;
- border:0;
- border-radius:8px;
- background:#35d49a;
- color:#06130e;
- font-weight:bold;
+button {
+    background: #35d49a;
+    color: #07150f;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-.bottom{
- position:absolute;
- bottom:18px;
- left:12px;
- right:12px;
- z-index:10;
- background:#080d18ed;
- border:1px solid #35d49a44;
- border-radius:14px;
- padding:14px;
- text-align:center;
+button:disabled {
+    opacity: .5;
+    cursor: wait;
 }
 
-.bottom p{
- font-size:12px;
- color:#b8c7d6;
- margin-bottom:10px;
+.secondary {
+    background: #1c2a38;
+    color: #35d49a;
+    border: 1px solid #35d49a;
 }
 
-#message{
- position:absolute;
- z-index:20;
- top:50%;
- left:50%;
- transform:translate(-50%,-50%);
- background:#080d18f2;
- border:1px solid #35d49a;
- padding:18px;
- border-radius:12px;
- width:85%;
- max-width:340px;
- text-align:center;
- font-size:13px;
- display:none;
+#bottomBar {
+    position: absolute;
+    z-index: 10;
+    bottom: 15px;
+    left: 15px;
+    right: 15px;
+    padding: 11px;
+    background: rgba(8,13,24,.9);
+    border-radius: 9px;
+    color: white;
+    font-size: 11px;
+    text-align: center;
 }
 
-#message button{
- margin-top:12px;
- padding:10px;
- width:100%;
- background:#35d49a;
- border:0;
- border-radius:7px;
+#messageBox {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 85%;
+    max-width: 380px;
+    padding: 20px;
+    background: #101b29;
+    border: 1px solid #35d49a;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
-@media(max-width:400px){
- .panel{
-  width:155px;
- }
+#messageBox h3 {
+    color: #35d49a;
+}
+
+#messageText {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media(max-width:600px) {
+    #controlPanel {
+        width: 190px;
+        top: 80px;
+        left: 10px;
+        padding: 11px;
+    }
+
+    #topBar {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+    }
 }
 </style>
 </head>
@@ -151,286 +169,367 @@ button{
 
 <div id="cesiumContainer"></div>
 
-<header class="header">
- <div class="logo">JIBAD</div>
- <div class="status">● REAL WORLD SIMULATION</div>
-</header>
-
-<div class="panel">
-
- <h3>🇳🇬 Nigeria Explorer</h3>
-
- <select id="city">
-
-  <option value="6.5244,3.3792,1800">Lagos</option>
-
-  <option value="7.3775,3.9470,1800">Ibadan</option>
-
-  <option value="6.9927,3.5912,1800">Abeokuta</option>
-
-  <option value="9.0765,7.3986,2200">Abuja</option>
-
-  <option value="4.8156,7.0498,1800">Port Harcourt</option>
-
-  <option value="11.9964,8.5167,2200">Kano</option>
-
-  <option value="10.5222,7.4383,1800">Kaduna</option>
-
- </select>
-
- <button class="action" id="explore">
- Explore City
- </button>
-
- <button class="action" id="buildings">
- Load 3D Buildings
- </button>
-
+<div id="topBar">
+    <div class="logo">JIBAD <span>SIMULATION</span></div>
+    <div id="status">Connecting to map...</div>
 </div>
 
-<div class="bottom">
+<div id="controlPanel">
+    <h3>Explore Nigeria</h3>
 
- <p id="locationText">Lagos, Nigeria</p>
+    <select id="citySelect">
+        <option value="lagos">Lagos</option>
+        <option value="ibadan">Ibadan</option>
+        <option value="abeokuta">Abeokuta</option>
+        <option value="abuja">Abuja</option>
+        <option value="portharcourt">Port Harcourt</option>
+        <option value="kano">Kano</option>
+        <option value="kaduna">Kaduna</option>
+    </select>
 
- <p id="mapStatus">Loading geographical map...</p>
+    <button id="exploreBtn">Explore City</button>
 
+    <button id="buildingsBtn" class="secondary">
+        Load 3D World
+    </button>
 </div>
 
-<div id="message"></div>
+<div id="bottomBar">
+    JIBAD SIMULATION · Explore the real world
+</div>
+
+<div id="messageBox">
+    <h3>JIBAD Simulation</h3>
+    <p id="messageText"></p>
+    <button onclick="closeMessage()">OK</button>
+</div>
 
 <script>
+/* =====================================
+   CESIUM CONFIGURATION
+===================================== */
 
-// YOUR CESIUM TOKEN
-Cesium.Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
+Cesium.Ion.defaultAccessToken =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
 
-// CREATE MAP
 
-const viewer = new Cesium.Viewer("cesiumContainer",{
+/* =====================================
+   ELEMENTS
+===================================== */
 
- animation:false,
- timeline:false,
- baseLayerPicker:false,
- geocoder:false,
- homeButton:false,
- sceneModePicker:false,
- navigationHelpButton:false,
- fullscreenButton:false,
- infoBox:false,
- selectionIndicator:false,
+const statusText = document.getElementById("status");
+const citySelect = document.getElementById("citySelect");
+const exploreBtn = document.getElementById("exploreBtn");
+const buildingsBtn = document.getElementById("buildingsBtn");
 
- terrainProvider:new Cesium.EllipsoidTerrainProvider(),
 
-});
-// JIBAD - REAL 3D TERRAIN AND BUILDINGS
+/* =====================================
+   CITY LOCATIONS
+===================================== */
 
-async function load3DWorld() {
+const cities = {
+    lagos: {
+        name: "Lagos",
+        longitude: 3.3792,
+        latitude: 6.5244,
+        height: 12000
+    },
+
+    ibadan: {
+        name: "Ibadan",
+        longitude: 3.9470,
+        latitude: 7.3775,
+        height: 12000
+    },
+
+    abeokuta: {
+        name: "Abeokuta",
+        longitude: 3.3480,
+        latitude: 7.1475,
+        height: 12000
+    },
+
+    abuja: {
+        name: "Abuja",
+        longitude: 7.4951,
+        latitude: 9.0579,
+        height: 12000
+    },
+
+    portharcourt: {
+        name: "Port Harcourt",
+        longitude: 7.0134,
+        latitude: 4.8156,
+        height: 12000
+    },
+
+    kano: {
+        name: "Kano",
+        longitude: 8.5167,
+        latitude: 12.0022,
+        height: 12000
+    },
+
+    kaduna: {
+        name: "Kaduna",
+        longitude: 7.4383,
+        latitude: 10.5105,
+        height: 12000
+    }
+};
+
+
+/* =====================================
+   MESSAGE BOX
+===================================== */
+
+function showMessage(message) {
+    document.getElementById("messageText").textContent = message;
+    document.getElementById("messageBox").style.display = "block";
+}
+
+function closeMessage() {
+    document.getElementById("messageBox").style.display = "none";
+}
+
+
+/* =====================================
+   INITIALIZE CESIUM
+===================================== */
+
+let viewer;
+let terrainLoaded = false;
+let buildingsLoaded = false;
+let loadingWorld = false;
+
+async function initializeMap() {
+
     try {
-        // Load real-world terrain
-        viewer.terrainProvider =
-            await Cesium.createWorldTerrainAsync();
 
-        // Load 3D buildings
-        const buildings =
-            await Cesium.createOsmBuildingsAsync();
+        viewer = new Cesium.Viewer("cesiumContainer", {
 
-        viewer.scene.primitives.add(buildings);
+            animation: false,
+            timeline: false,
+            baseLayerPicker: false,
+            geocoder: false,
+            homeButton: false,
+            sceneModePicker: false,
+            navigationHelpButton: false,
+            fullscreenButton: false,
+            infoBox: false,
+            selectionIndicator: false,
 
-        console.log("JIBAD 3D world loaded successfully!");
+            terrainProvider: new Cesium.EllipsoidTerrainProvider()
+
+        });
+
+        /* Enable manual camera controls */
+
+        const controls = viewer.scene.screenSpaceCameraController;
+
+        controls.enableRotate = true;
+        controls.enableZoom = true;
+        controls.enableTilt = true;
+        controls.enableLook = true;
+        controls.enableTranslate = true;
+
+        controls.minimumZoomDistance = 40;
+        controls.maximumZoomDistance = 50000000;
+
+        viewer.scene.globe.enableLighting = true;
+
+        /* Esri World Street Map */
+
+        const imageryProvider =
+            new Cesium.UrlTemplateImageryProvider({
+
+                url:
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+
+                maximumLevel: 19
+
+            });
+
+        viewer.imageryLayers.removeAll();
+
+        viewer.imageryLayers.addImageryProvider(
+            imageryProvider
+        );
+
+        /* Start at Lagos */
+
+        const lagos = cities.lagos;
+
+        viewer.camera.flyTo({
+
+            destination: Cesium.Cartesian3.fromDegrees(
+                lagos.longitude,
+                lagos.latitude,
+                lagos.height
+            ),
+
+            orientation: {
+                heading: Cesium.Math.toRadians(0),
+                pitch: Cesium.Math.toRadians(-45),
+                roll: 0
+            },
+
+            duration: 2
+
+        });
+
+        statusText.textContent = "Esri map connected";
+
+        document.getElementById("bottomBar").textContent =
+            "LAGOS, NIGERIA · Map ready · Drag to move · Scroll to zoom";
 
     } catch (error) {
-        console.error("3D world loading failed:", error);
+
+        console.error(error);
+
+        statusText.textContent = "Map connection failed";
+
+        showMessage(
+            "The map could not be initialized. Check your internet connection and reload the page."
+        );
+
     }
+
 }
 
-load3DWorld();
-viewer.scene.globe.enableLighting = true;
 
-viewer.scene.screenSpaceCameraController.minimumZoomDistance = 40;
+/* =====================================
+   EXPLORE CITY
+===================================== */
 
-// LOAD OPENSTREETMAP
+exploreBtn.addEventListener("click", function() {
 
-async function initializeMap(){
+    if (!viewer) return;
 
- try{
+    const selectedCity = citySelect.value;
+    const city = cities[selectedCity];
 
-  // JIBAD REAL WORLD MAP - ESRI
+    if (!city) return;
 
-const esriMap = new Cesium.UrlTemplateImageryProvider({
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    credit: "Esri, HERE, Garmin, USGS, EPA, NPS"
+    statusText.textContent = "Loading " + city.name + "...";
+
+    viewer.camera.flyTo({
+
+        destination: Cesium.Cartesian3.fromDegrees(
+            city.longitude,
+            city.latitude,
+            city.height
+        ),
+
+        orientation: {
+            heading: Cesium.Math.toRadians(0),
+            pitch: Cesium.Math.toRadians(-45),
+            roll: 0
+        },
+
+        duration: 2
+
+    });
+
+    document.getElementById("bottomBar").textContent =
+        city.name.toUpperCase() + ", NIGERIA";
+
+    statusText.textContent = city.name + " selected";
+
 });
 
-viewer.imageryLayers.removeAll();
-viewer.imageryLayers.addImageryProvider(esriMap);
-viewer.camera.flyTo({
 
-   destination:Cesium.Cartesian3.fromDegrees(
-    3.3792,
-    6.5244,
-    1800
-   ),
+/* =====================================
+   LOAD 3D TERRAIN AND BUILDINGS
+===================================== */
 
-   orientation:{
+async function load3DWorld() {
 
-    heading:0,
+    if (!viewer || loadingWorld) return;
 
-    pitch:Cesium.Math.toRadians(-35),
+    if (terrainLoaded && buildingsLoaded) {
 
-    roll:0
+        showMessage("The 3D world is already loaded.");
 
-   },
+        return;
 
-   duration:2
+    }
 
-  });
+    loadingWorld = true;
+    buildingsBtn.disabled = true;
+    buildingsBtn.textContent = "Loading 3D World...";
 
-// JIBAD SIMULATION - AUTOMATIC CAMERA ROTATION
+    try {
 
-const lagosCenter = Cesium.Cartesian3.fromDegrees(
-    3.3792,
-    6.5244,
-    0
-);
+        statusText.textContent = "Loading 3D terrain...";
 
-let heading = 0;
+        if (!terrainLoaded) {
 
-const pitch = Cesium.Math.toRadians(-35);
-const range = 12000;
+            const terrain =
+                await Cesium.createWorldTerrainAsync();
 
-viewer.camera.lookAt(
-    lagosCenter,
-    new Cesium.HeadingPitchRange(
-        heading,
-        pitch,
-        range
-    )
-);
+            viewer.terrainProvider = terrain;
 
+            terrainLoaded = true;
 
-  
-  document.getElementById("mapStatus").innerText =
-  "OpenStreetMap connected";
+        }
 
- }catch(error){
+        statusText.textContent = "Loading 3D buildings...";
 
-  showMessage("Map loading failed: "+error.message);
+        if (!buildingsLoaded) {
 
-  console.error(error);
+            const buildings =
+                await Cesium.createOsmBuildingsAsync();
 
- }
+            viewer.scene.primitives.add(buildings);
+
+            buildingsLoaded = true;
+
+        }
+
+        statusText.textContent = "3D world loaded";
+
+        document.getElementById("bottomBar").textContent =
+            "3D TERRAIN AND BUILDINGS ENABLED · Coverage varies by location";
+
+        showMessage(
+            "The 3D terrain and building layer have loaded. Explore the city and zoom in to inspect available buildings."
+        );
+
+        buildingsBtn.textContent = "3D World Loaded";
+
+    } catch (error) {
+
+        console.error("3D loading error:", error);
+
+        statusText.textContent = "3D loading failed";
+
+        buildingsBtn.textContent = "Retry 3D World";
+
+        showMessage(
+            "Could not load the 3D world. Check your Cesium ion token, its permissions and URL restrictions, then try again."
+        );
+
+    } finally {
+
+        loadingWorld = false;
+        buildingsBtn.disabled = false;
+
+    }
 
 }
 
-// CITY NAVIGATION
 
-document.getElementById("explore").onclick=()=>{
+/* =====================================
+   BUTTON EVENT
+===================================== */
 
- const values =
- document.getElementById("city").value.split(",");
+buildingsBtn.addEventListener("click", load3DWorld);
 
- const lat=Number(values[0]);
 
- const lon=Number(values[1]);
-
- const height=Number(values[2]);
-
- const cityName =
- document.getElementById("city").selectedOptions[0].text;
-
- document.getElementById("locationText").innerText =
- cityName+", Nigeria";
-
- viewer.camera.flyTo({
-
-  destination:Cesium.Cartesian3.fromDegrees(
-   lon,
-   lat,
-   height
-  ),
-
-  orientation:{
-
-   heading:0,
-
-   pitch:Cesium.Math.toRadians(-35),
-
-   roll:0
-
-  },
-
-  duration:2
-
- });
-
-};
-
-// LOAD 3D BUILDINGS
-
-let buildingsLoaded=false;
-
-document.getElementById("buildings").onclick=async()=>{
-
- if(buildingsLoaded){
-
-  return;
-
- }
-
- showMessage("Loading available 3D buildings...");
-
- try{
-
-  const tileset =
-  await Cesium.createOsmBuildingsAsync();
-
-  viewer.scene.primitives.add(tileset);
-
-  buildingsLoaded=true;
-
-  document.getElementById("mapStatus").innerText =
-  "3D buildings loaded";
-
-  closeMessage();
-
- }catch(error){
-
-  showMessage(
-   "Buildings could not load. Check your Cesium token and permissions."
-  );
-
-  console.error(error);
-
- }
-
-};
-
-function showMessage(text){
-
- const box=document.getElementById("message");
-
- box.style.display="block";
-
- box.innerHTML="";
-
- const p=document.createElement("p");
-
- p.textContent=text;
-
- const button=document.createElement("button");
-
- button.textContent="Close";
-
- button.onclick=closeMessage;
-
- box.append(p,button);
-
-}
-
-function closeMessage(){
-
- document.getElementById("message").style.display="none";
-
-}
+/* =====================================
+   START
+===================================== */
 
 initializeMap();
 
