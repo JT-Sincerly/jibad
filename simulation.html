@@ -232,17 +232,15 @@ async function initializeMap(){
 
  try{
 
-  const osm = new Cesium.OpenStreetMapImageryProvider({
+  const osmLayer = new Cesium.UrlTemplateImageryProvider({
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    credit: "© OpenStreetMap contributors"
+});
 
-   url:"https://tile.openstreetmap.org/",
+viewer.imageryLayers.removeAll();
+viewer.imageryLayers.addImageryProvider(osmLayer);
 
-   credit:"© OpenStreetMap contributors"
-
-  });
-
-  viewer.imageryLayers.addImageryProvider(osm);
-
-  viewer.camera.flyTo({
+viewer.camera.flyTo({
 
    destination:Cesium.Cartesian3.fromDegrees(
     3.3792,
