@@ -51,7 +51,7 @@ body{
     top:12px;
     left:12px;
     right:12px;
-    z-index:10;
+    z-index:25;
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -83,7 +83,7 @@ body{
     position:absolute;
     top:75px;
     right:12px;
-    z-index:15;
+    z-index:25;
     background:rgba(8,13,24,.9);
     border:1px solid #35d49a;
     color:#35d49a;
@@ -93,25 +93,39 @@ body{
     pointer-events:none;
 }
 
+/* FULL SCREEN LOOK AREA */
+
+#lookArea{
+    position:absolute;
+    inset:0;
+    z-index:5;
+    pointer-events:auto;
+    touch-action:none;
+}
+
+/* CONTROLS */
+
 #walkControls{
     position:absolute;
     z-index:20;
     left:0;
     right:0;
-    bottom:55px;
-    height:165px;
+    bottom:65px;
+    height:155px;
     pointer-events:none;
 }
+
+/* JOYSTICK */
 
 #joystickArea{
     position:absolute;
     left:20px;
-    bottom:8px;
-    width:130px;
-    height:130px;
+    bottom:5px;
+    width:125px;
+    height:125px;
     border-radius:50%;
-    background:rgba(8,13,24,.55);
-    border:2px solid rgba(53,212,154,.7);
+    background:rgba(8,13,24,.65);
+    border:2px solid rgba(53,212,154,.8);
     pointer-events:auto;
     touch-action:none;
 }
@@ -120,8 +134,8 @@ body{
     position:absolute;
     width:50px;
     height:50px;
-    left:38px;
-    top:38px;
+    left:35px;
+    top:35px;
     border-radius:50%;
     background:#35d49a;
     border:3px solid white;
@@ -129,30 +143,92 @@ body{
     pointer-events:none;
 }
 
-#lookArea{
+/* DRIVING-STYLE CONTROLS */
+
+#drivingControls{
     position:absolute;
-    right:0;
-    top:0;
-    width:55%;
-    height:100%;
+    right:15px;
+    bottom:5px;
+    display:flex;
+    align-items:flex-end;
+    gap:10px;
     pointer-events:auto;
-    touch-action:none;
 }
+
+.steeringGroup{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.controlButton{
+    border:2px solid rgba(53,212,154,.8);
+    background:rgba(8,13,24,.88);
+    color:white;
+    border-radius:13px;
+    font-weight:bold;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    touch-action:none;
+    user-select:none;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+
+.controlButton:active,
+.controlButton.active{
+    background:#35d49a;
+    color:#07140e;
+    transform:scale(.96);
+}
+
+.steerButton{
+    width:55px;
+    height:58px;
+    font-size:25px;
+}
+
+.pedalGroup{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+.pedalButton{
+    width:75px;
+    height:55px;
+    font-size:10px;
+    letter-spacing:.5px;
+}
+
+#accelerateButton{
+    background:rgba(20,100,65,.9);
+    border-color:#35d49a;
+}
+
+#brakeButton{
+    background:rgba(100,30,30,.9);
+    border-color:#ff6868;
+}
+
+/* LOOK HINT */
 
 #lookHint{
     position:absolute;
     right:15px;
-    bottom:225px;
-    z-index:20;
+    bottom:245px;
+    z-index:25;
     color:white;
     font-size:10px;
     opacity:.7;
     pointer-events:none;
 }
 
+/* BOTTOM BAR */
+
 #bottomBar{
     position:absolute;
-    z-index:10;
+    z-index:25;
     bottom:10px;
     left:10px;
     right:10px;
@@ -167,10 +243,12 @@ body{
     pointer-events:none;
 }
 
+/* LOADING */
+
 #loadingScreen{
     position:absolute;
     inset:0;
-    z-index:30;
+    z-index:40;
     background:#080d18;
     display:flex;
     align-items:center;
@@ -221,17 +299,37 @@ body{
     }
 
     #walkControls{
-        bottom:55px;
+        bottom:65px;
     }
 
     #joystickArea{
-        width:120px;
-        height:120px;
+        width:115px;
+        height:115px;
     }
 
     #joystick{
-        left:33px;
-        top:33px;
+        left:30px;
+        top:30px;
+    }
+
+    .steerButton{
+        width:47px;
+        height:55px;
+    }
+
+    .pedalButton{
+        width:67px;
+        height:52px;
+        font-size:9px;
+    }
+
+    #drivingControls{
+        right:10px;
+        gap:7px;
+    }
+
+    #lookHint{
+        bottom:235px;
     }
 
 }
@@ -241,6 +339,8 @@ body{
 <body>
 
 <div id="cesiumContainer"></div>
+
+<div id="lookArea"></div>
 
 <div id="topBar">
     <div class="logo">
@@ -262,12 +362,50 @@ body{
         <div id="joystick"></div>
     </div>
 
-    <div id="lookArea"></div>
+    <div id="drivingControls">
+
+        <div class="steeringGroup">
+
+            <button
+                class="controlButton steerButton"
+                id="leftButton"
+                type="button">
+                ◀
+            </button>
+
+            <button
+                class="controlButton steerButton"
+                id="rightButton"
+                type="button">
+                ▶
+            </button>
+
+        </div>
+
+        <div class="pedalGroup">
+
+            <button
+                class="controlButton pedalButton"
+                id="accelerateButton"
+                type="button">
+                ACCEL
+            </button>
+
+            <button
+                class="controlButton pedalButton"
+                id="brakeButton"
+                type="button">
+                BRAKE
+            </button>
+
+        </div>
+
+    </div>
 
 </div>
 
 <div id="lookHint">
-    DRAG RIGHT SIDE TO LOOK AROUND
+    SWIPE SCREEN TO LOOK AROUND
 </div>
 
 <div id="bottomBar">
@@ -291,9 +429,6 @@ body{
 /* =====================================
    CESIUM CONFIGURATION
 ===================================== */
-
-// IMPORTANT: Replace this with your NEW Cesium token.
-// Do not reuse the token previously shared.
 
 Cesium.Ion.defaultAccessToken =
 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
@@ -330,14 +465,15 @@ Cesium.Rectangle.fromDegrees(
 
 const WALK_HEIGHT = 1.7;
 
-// Fast movement speed in metres per second.
 const WALK_SPEED = 30;
 
-// Look sensitivity.
 const LOOK_SENSITIVITY = 0.005;
 
-// Maximum vertical camera angle.
 const MAX_PITCH = 1.35;
+
+const STEERING_SPEED = 1.8;
+
+const BRAKE_DECELERATION = 60;
 
 
 /* =====================================
@@ -354,6 +490,8 @@ let heading = 0;
 
 let pitch = 0;
 
+let movementHeading = 0;
+
 let walkLongitude = city.longitude;
 
 let walkLatitude = city.latitude;
@@ -361,6 +499,16 @@ let walkLatitude = city.latitude;
 let joystickX = 0;
 
 let joystickY = 0;
+
+let throttle = false;
+
+let braking = false;
+
+let steerLeft = false;
+
+let steerRight = false;
+
+let currentSpeed = 0;
 
 let lastFrame = 0;
 
@@ -375,6 +523,8 @@ let previousLookX = 0;
 let previousLookY = 0;
 
 let terrainProvider = null;
+
+const keys = {};
 
 
 /* =====================================
@@ -399,6 +549,18 @@ document.getElementById("joystick");
 const lookArea =
 document.getElementById("lookArea");
 
+const leftButton =
+document.getElementById("leftButton");
+
+const rightButton =
+document.getElementById("rightButton");
+
+const accelerateButton =
+document.getElementById("accelerateButton");
+
+const brakeButton =
+document.getElementById("brakeButton");
+
 
 /* =====================================
    LOADING SCREEN
@@ -419,7 +581,9 @@ async function initializeMap(){
 
     try{
 
-        updateLoading("Starting San Francisco environment...");
+        updateLoading(
+            "Starting San Francisco environment..."
+        );
 
         viewer = new Cesium.Viewer(
             "cesiumContainer",
@@ -447,9 +611,7 @@ async function initializeMap(){
         );
 
 
-        /* =====================================
-           BLACK WORLD OUTSIDE SAN FRANCISCO
-        ===================================== */
+        /* BLACK BACKGROUND */
 
         viewer.scene.globe.baseColor =
         Cesium.Color.BLACK;
@@ -472,9 +634,7 @@ async function initializeMap(){
         viewer.scene.moon.show = false;
 
 
-        /* =====================================
-           SAN FRANCISCO STREET IMAGERY ONLY
-        ===================================== */
+        /* SAN FRANCISCO IMAGERY */
 
         const imagery =
         new Cesium.UrlTemplateImageryProvider({
@@ -490,15 +650,10 @@ async function initializeMap(){
 
         viewer.imageryLayers.removeAll();
 
-        const imageryLayer =
         viewer.imageryLayers.addImageryProvider(imagery);
 
-        imageryLayer.alpha = 1;
 
-
-        /* =====================================
-           CAMERA SETTINGS
-        ===================================== */
+        /* DISABLE NORMAL CAMERA CONTROLS */
 
         const controls =
         viewer.scene.screenSpaceCameraController;
@@ -518,9 +673,7 @@ async function initializeMap(){
         controls.maximumZoomDistance = 1000;
 
 
-        /* =====================================
-           INITIAL FIRST-PERSON POSITION
-        ===================================== */
+        /* INITIAL POSITION */
 
         walkLongitude = city.longitude;
 
@@ -530,6 +683,8 @@ async function initializeMap(){
 
         pitch = 0;
 
+        movementHeading = heading;
+
         updateWalkingCamera();
 
 
@@ -537,9 +692,7 @@ async function initializeMap(){
         "San Francisco Starting";
 
 
-        /* =====================================
-           AUTOMATIC TERRAIN LOADING
-        ===================================== */
+        /* LOAD TERRAIN */
 
         updateLoading(
             "Loading San Francisco terrain..."
@@ -560,18 +713,15 @@ async function initializeMap(){
 
         }catch(error){
 
-            console.warn("Terrain loading:",error);
-
-            updateLoading(
-                "Preparing city environment..."
+            console.warn(
+                "Terrain loading error:",
+                error
             );
 
         }
 
 
-        /* =====================================
-           AUTOMATIC BUILDING LOADING
-        ===================================== */
+        /* LOAD BUILDINGS */
 
         updateLoading(
             "Loading San Francisco 3D buildings..."
@@ -594,17 +744,15 @@ async function initializeMap(){
 
         }catch(error){
 
-            console.error("Building loading error:",error);
-
-            statusText.textContent =
-            "Building loading failed";
+            console.error(
+                "Building loading error:",
+                error
+            );
 
         }
 
 
-        /* =====================================
-           START FIRST PERSON AUTOMATICALLY
-        ===================================== */
+        /* START SIMULATION */
 
         walking = true;
 
@@ -617,7 +765,6 @@ async function initializeMap(){
         "San Francisco Ready" :
         "Walking Mode";
 
-
         lastFrame = performance.now();
 
         movementFrame =
@@ -629,10 +776,11 @@ async function initializeMap(){
         console.error(error);
 
         updateLoading(
-            "Unable to start the simulation. Check your internet connection and Cesium token."
+            "Unable to start simulation. Check your internet connection and Cesium token."
         );
 
-        statusText.textContent = "Simulation Error";
+        statusText.textContent =
+        "Simulation Error";
 
     }
 
@@ -640,7 +788,7 @@ async function initializeMap(){
 
 
 /* =====================================
-   GET GROUND HEIGHT
+   GROUND HEIGHT
 ===================================== */
 
 function getGroundHeight(longitude,latitude){
@@ -662,7 +810,7 @@ function getGroundHeight(longitude,latitude){
 
 
 /* =====================================
-   UPDATE FIRST PERSON CAMERA
+   UPDATE CAMERA
 ===================================== */
 
 function updateWalkingCamera(){
@@ -700,92 +848,208 @@ function updateWalkingCamera(){
 
 
 /* =====================================
-   CHECK SAN FRANCISCO BOUNDARY
+   CITY BOUNDARY
 ===================================== */
 
 function isInsideCity(longitude,latitude){
 
     return (
+
         longitude >= cityLimits.west &&
+
         longitude <= cityLimits.east &&
+
         latitude >= cityLimits.south &&
+
         latitude <= cityLimits.north
+
     );
 
 }
 
 
 /* =====================================
-   MOVEMENT LOOP
+   APPLY MOVEMENT
+===================================== */
+
+function movePlayer(forwardAmount,sidewaysAmount,dt){
+
+    if(!forwardAmount && !sidewaysAmount)return;
+
+    const forwardSpeed =
+    forwardAmount * WALK_SPEED * dt;
+
+    const sideSpeed =
+    sidewaysAmount * WALK_SPEED * dt;
+
+    const north =
+    Math.cos(movementHeading)*forwardSpeed -
+    Math.sin(movementHeading)*sideSpeed;
+
+    const east =
+    Math.sin(movementHeading)*forwardSpeed +
+    Math.cos(movementHeading)*sideSpeed;
+
+    const nextLatitude =
+    walkLatitude + north/111320;
+
+    const metersPerDegreeLon =
+    111320 *
+    Math.cos(
+        Cesium.Math.toRadians(walkLatitude)
+    );
+
+    const nextLongitude =
+    walkLongitude + east/metersPerDegreeLon;
+
+    if(
+        isInsideCity(
+            nextLongitude,
+            nextLatitude
+        )
+    ){
+
+        walkLatitude = nextLatitude;
+
+        walkLongitude = nextLongitude;
+
+    }
+
+}
+
+
+/* =====================================
+   MAIN MOVEMENT LOOP
 ===================================== */
 
 function walkLoop(time){
 
     if(!walking)return;
 
-    const deltaTime =
+    const dt =
     Math.min((time-lastFrame)/1000,0.05);
 
     lastFrame = time;
 
 
-    const forward = -joystickY;
+    /* STEERING */
 
-    const sideways = joystickX;
+    if(steerLeft){
 
-
-    if(forward !== 0 || sideways !== 0){
-
-        const forwardSpeed =
-        forward * WALK_SPEED * deltaTime;
-
-        const sideSpeed =
-        sideways * WALK_SPEED * deltaTime;
-
-
-        const moveNorth =
-        Math.cos(heading)*forwardSpeed -
-        Math.sin(heading)*sideSpeed;
-
-        const moveEast =
-        Math.sin(heading)*forwardSpeed +
-        Math.cos(heading)*sideSpeed;
-
-
-        const metersPerDegreeLat = 111320;
-
-        const metersPerDegreeLon =
-        111320 *
-        Math.cos(
-            Cesium.Math.toRadians(walkLatitude)
-        );
-
-
-        const nextLatitude =
-        walkLatitude +
-        moveNorth/metersPerDegreeLat;
-
-        const nextLongitude =
-        walkLongitude +
-        moveEast/metersPerDegreeLon;
-
-
-        if(
-            isInsideCity(
-                nextLongitude,
-                nextLatitude
-            )
-        ){
-
-            walkLongitude = nextLongitude;
-
-            walkLatitude = nextLatitude;
-
-            updateWalkingCamera();
-
-        }
+        movementHeading +=
+        STEERING_SPEED * dt;
 
     }
+
+    if(steerRight){
+
+        movementHeading -=
+        STEERING_SPEED * dt;
+
+    }
+
+
+    /* KEYBOARD STEERING */
+
+    if(keys["a"] || keys["arrowleft"]){
+
+        movementHeading +=
+        STEERING_SPEED * dt;
+
+    }
+
+    if(keys["d"] || keys["arrowright"]){
+
+        movementHeading -=
+        STEERING_SPEED * dt;
+
+    }
+
+
+    /* KEYBOARD ACCELERATION */
+
+    const keyboardForward =
+    keys["w"] || keys["arrowup"];
+
+    const keyboardBackward =
+    keys["s"] || keys["arrowdown"];
+
+
+    /* ACCELERATION */
+
+    if(throttle || keyboardForward){
+
+        currentSpeed +=
+        WALK_SPEED * 2.5 * dt;
+
+    }
+
+
+    /* BRAKING */
+
+    if(braking){
+
+        currentSpeed -=
+        BRAKE_DECELERATION * dt;
+
+    }
+
+
+    if(keyboardBackward){
+
+        currentSpeed -=
+        BRAKE_DECELERATION * dt;
+
+    }
+
+
+    currentSpeed = Math.max(
+        0,
+        Math.min(WALK_SPEED,currentSpeed)
+    );
+
+
+    /* JOYSTICK MOVEMENT */
+
+    const joystickForward = -joystickY;
+
+    const joystickSideways = joystickX;
+
+
+    /* BUTTON MOVEMENT */
+
+    const buttonForward =
+    currentSpeed / WALK_SPEED;
+
+
+    /* COMBINE INPUTS */
+
+    let forwardAmount =
+    Math.max(
+        joystickForward,
+        buttonForward
+    );
+
+    let sidewaysAmount =
+    joystickSideways;
+
+
+    /* MOVE PLAYER */
+
+    if(forwardAmount || sidewaysAmount){
+
+        movePlayer(
+            forwardAmount,
+            sidewaysAmount,
+            dt
+        );
+
+    }
+
+
+    /* UPDATE CAMERA POSITION */
+
+    updateWalkingCamera();
 
 
     movementFrame =
@@ -815,8 +1079,7 @@ function moveJoystick(event){
 
     const maxDistance = 38;
 
-    const distance =
-    Math.hypot(dx,dy);
+    const distance = Math.hypot(dx,dy);
 
     if(distance > maxDistance){
 
@@ -841,6 +1104,8 @@ joystickArea.addEventListener(
     event=>{
 
         if(!walking)return;
+
+        event.preventDefault();
 
         joystickPointer = event.pointerId;
 
@@ -894,7 +1159,7 @@ joystickArea.addEventListener(
 
 
 /* =====================================
-   RIGHT SIDE LOOK CONTROL
+   FULL SCREEN CAMERA LOOK
 ===================================== */
 
 lookArea.addEventListener(
@@ -902,6 +1167,12 @@ lookArea.addEventListener(
     event=>{
 
         if(!walking)return;
+
+        if(
+            event.target.closest(
+                "#joystickArea,#drivingControls"
+            )
+        )return;
 
         lookPointer = event.pointerId;
 
@@ -925,32 +1196,35 @@ lookArea.addEventListener(
 
         if(event.pointerId !== lookPointer)return;
 
-
         const dx =
         event.clientX - previousLookX;
 
         const dy =
         event.clientY - previousLookY;
 
-
         previousLookX = event.clientX;
 
         previousLookY = event.clientY;
 
 
-        // Horizontal steering: turn left and right.
-        heading -= dx * LOOK_SENSITIVITY;
+        /* CAMERA ROTATION ONLY */
+
+        heading -=
+        dx * LOOK_SENSITIVITY;
 
 
-        // Vertical steering: look up and down.
-        pitch -= dy * LOOK_SENSITIVITY;
+        /* VERTICAL CAMERA LOOK */
 
+        pitch -=
+        dy * LOOK_SENSITIVITY;
 
         pitch = Math.max(
             -MAX_PITCH,
             Math.min(MAX_PITCH,pitch)
         );
 
+
+        /* DO NOT CHANGE PLAYER POSITION */
 
         updateWalkingCamera();
 
@@ -981,10 +1255,133 @@ lookArea.addEventListener(
 
 
 /* =====================================
-   KEYBOARD CONTROLS
+   BUTTON HOLD CONTROLS
 ===================================== */
 
-const keys = {};
+function setupHoldButton(button,onPress,onRelease){
+
+    button.addEventListener(
+        "pointerdown",
+        event=>{
+
+            event.preventDefault();
+
+            button.setPointerCapture(
+                event.pointerId
+            );
+
+            button.classList.add("active");
+
+            onPress();
+
+        }
+    );
+
+    function release(){
+
+        button.classList.remove("active");
+
+        onRelease();
+
+    }
+
+    button.addEventListener(
+        "pointerup",
+        release
+    );
+
+    button.addEventListener(
+        "pointercancel",
+        release
+    );
+
+    button.addEventListener(
+        "lostpointercapture",
+        release
+    );
+
+}
+
+
+/* ACCELERATION */
+
+setupHoldButton(
+    accelerateButton,
+
+    ()=>{
+
+        throttle = true;
+
+    },
+
+    ()=>{
+
+        throttle = false;
+
+    }
+);
+
+
+/* BRAKE */
+
+setupHoldButton(
+    brakeButton,
+
+    ()=>{
+
+        braking = true;
+
+    },
+
+    ()=>{
+
+        braking = false;
+
+    }
+);
+
+
+/* STEERING LEFT */
+
+setupHoldButton(
+    leftButton,
+
+    ()=>{
+
+        steerLeft = true;
+
+    },
+
+    ()=>{
+
+        steerLeft = false;
+
+    }
+);
+
+
+/* STEERING RIGHT */
+
+setupHoldButton(
+    rightButton,
+
+    ()=>{
+
+        steerRight = true;
+
+    },
+
+    ()=>{
+
+        steerRight = false;
+
+    }
+);
+
+
+/* =====================================
+   KEYBOARD CONTROLS
+===================================== */
 
 document.addEventListener(
     "keydown",
@@ -992,7 +1389,8 @@ document.addEventListener(
 
         if(!walking)return;
 
-        const key = event.key.toLowerCase();
+        const key =
+        event.key.toLowerCase();
 
         if([
             "w",
@@ -1026,96 +1424,10 @@ document.addEventListener(
 
 
 /* =====================================
-   KEYBOARD MOVEMENT
-===================================== */
-
-function updateKeyboardMovement(){
-
-    if(!walking)return;
-
-    const forward =
-    (keys["w"] || keys["arrowup"] ? 1:0) -
-    (keys["s"] || keys["arrowdown"] ? 1:0);
-
-    const sideways =
-    (keys["d"] ? 1:0) -
-    (keys["a"] ? 1:0);
-
-
-    if(forward || sideways){
-
-        const dt = 0.016;
-
-        const north =
-        (
-            Math.cos(heading)*forward -
-            Math.sin(heading)*sideways
-        ) * WALK_SPEED * dt;
-
-
-        const east =
-        (
-            Math.sin(heading)*forward +
-            Math.cos(heading)*sideways
-        ) * WALK_SPEED * dt;
-
-
-        const nextLatitude =
-        walkLatitude + north/111320;
-
-
-        const nextLongitude =
-        walkLongitude +
-        east/(
-            111320 *
-            Math.cos(
-                Cesium.Math.toRadians(walkLatitude)
-            )
-        );
-
-
-        if(
-            isInsideCity(
-                nextLongitude,
-                nextLatitude
-            )
-        ){
-
-            walkLatitude = nextLatitude;
-
-            walkLongitude = nextLongitude;
-
-            updateWalkingCamera();
-
-        }
-
-    }
-
-}
-
-
-/* =====================================
-   KEYBOARD LOOP
-===================================== */
-
-function keyboardLoop(){
-
-    if(!walking)return;
-
-    updateKeyboardMovement();
-
-    requestAnimationFrame(keyboardLoop);
-
-}
-
-
-/* =====================================
    START SIMULATION
 ===================================== */
 
 initializeMap();
-
-requestAnimationFrame(keyboardLoop);
 
 
 /* =====================================
@@ -1132,12 +1444,30 @@ document.addEventListener(
 
             joystickY = 0;
 
-            joystick.style.transform =
-            "translate(0px,0px)";
+            currentSpeed = 0;
+
+            throttle = false;
+
+            braking = false;
+
+            steerLeft = false;
+
+            steerRight = false;
 
             joystickPointer = null;
 
             lookPointer = null;
+
+            joystick.style.transform =
+            "translate(0px,0px)";
+
+            leftButton.classList.remove("active");
+
+            rightButton.classList.remove("active");
+
+            accelerateButton.classList.remove("active");
+
+            brakeButton.classList.remove("active");
 
         }
 
