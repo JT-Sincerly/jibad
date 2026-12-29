@@ -262,6 +262,41 @@ viewer.camera.flyTo({
 
   });
 
+// JIBAD SIMULATION - AUTOMATIC CAMERA ROTATION
+
+const lagosCenter = Cesium.Cartesian3.fromDegrees(
+    3.3792,
+    6.5244,
+    0
+);
+
+let heading = 0;
+
+const pitch = Cesium.Math.toRadians(-35);
+const range = 12000;
+
+viewer.camera.lookAt(
+    lagosCenter,
+    new Cesium.HeadingPitchRange(
+        heading,
+        pitch,
+        range
+    )
+);
+
+viewer.clock.onTick.addEventListener(function(clock) {
+    heading += 0.0008;
+
+    viewer.camera.lookAt(
+        lagosCenter,
+        new Cesium.HeadingPitchRange(
+            heading,
+            pitch,
+            range
+        )
+    );
+});
+  
   document.getElementById("mapStatus").innerText =
   "OpenStreetMap connected";
 
