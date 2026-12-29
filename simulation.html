@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>JIBAD Simulation | San Francisco</title>
 
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script>
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 
 <style>
-*{box-sizing:border-box}
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
 
 html,body,#cesiumContainer{
     width:100%;
@@ -18,7 +21,29 @@ html,body,#cesiumContainer{
     padding:0;
     overflow:hidden;
     font-family:Arial,sans-serif;
-    background:#080d18;
+    background:#000;
+}
+
+body{
+    touch-action:none;
+    user-select:none;
+}
+
+#cesiumContainer{
+    position:absolute;
+    inset:0;
+    background:#000;
+}
+
+.cesium-viewer,
+.cesium-widget,
+.cesium-widget canvas{
+    width:100%;
+    height:100%;
+}
+
+.cesium-viewer-bottom{
+    display:none;
 }
 
 #topBar{
@@ -30,182 +55,78 @@ html,body,#cesiumContainer{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    background:rgba(8,13,24,.96);
-    padding:14px;
+    background:rgba(8,13,24,.92);
+    padding:13px;
     border:1px solid rgba(53,212,154,.4);
-    border-radius:12px;
+    border-radius:10px;
+    pointer-events:none;
 }
 
 .logo{
     color:#35d49a;
-    font-size:19px;
+    font-size:17px;
     font-weight:bold;
     letter-spacing:1px;
 }
 
-.logo span{color:white}
+.logo span{
+    color:white;
+}
 
 #status{
     color:#35d49a;
-    font-size:11px;
+    font-size:10px;
     text-align:right;
 }
 
-#controlPanel{
+#walkLabel{
     position:absolute;
-    z-index:10;
-    top:82px;
-    left:12px;
-    width:205px;
-    background:rgba(8,13,24,.96);
-    padding:15px;
-    border:1px solid rgba(53,212,154,.4);
-    border-radius:12px;
-    color:white;
-}
-
-#controlPanel h3{
-    color:#35d49a;
-    font-size:15px;
-    margin:0 0 12px;
-}
-
-.cityName{
-    color:white;
-    font-size:14px;
-    font-weight:bold;
-    margin-bottom:5px;
-}
-
-.cityDescription{
-    color:#9aabbc;
-    font-size:11px;
-    line-height:1.5;
-    margin-bottom:14px;
-}
-
-button{
-    width:100%;
-    padding:12px;
-    margin-bottom:9px;
-    border:none;
-    border-radius:7px;
-    font-size:13px;
-    font-weight:bold;
-    cursor:pointer;
-    background:#35d49a;
-    color:#07150f;
-    touch-action:manipulation;
-}
-
-button:disabled{
-    opacity:.5;
-    cursor:wait;
-}
-
-.secondary{
-    background:#1c2a38;
-    color:#35d49a;
-    border:1px solid #35d49a;
-}
-
-#worldInfo{
-    border-top:1px solid rgba(53,212,154,.2);
-    padding-top:12px;
-    margin-top:5px;
-    font-size:11px;
-    line-height:1.8;
-    color:#9aabbc;
-}
-
-.infoValue{color:#35d49a}
-
-#bottomBar{
-    position:absolute;
-    z-index:10;
-    bottom:12px;
-    left:12px;
+    top:75px;
     right:12px;
-    padding:13px;
-    background:rgba(8,13,24,.96);
-    border:1px solid rgba(53,212,154,.25);
-    border-radius:9px;
-    color:white;
-    font-size:11px;
-    text-align:center;
-    letter-spacing:1px;
-}
-
-#messageBox{
-    display:none;
-    position:absolute;
-    z-index:30;
-    top:50%;
-    left:50%;
-    transform:translate(-50%,-50%);
-    width:85%;
-    max-width:380px;
-    padding:20px;
-    background:#101b29;
+    z-index:15;
+    background:rgba(8,13,24,.9);
     border:1px solid #35d49a;
-    border-radius:12px;
-    color:white;
-    text-align:center;
+    color:#35d49a;
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:10px;
+    pointer-events:none;
 }
-
-#messageBox h3{color:#35d49a}
-
-#messageText{
-    font-size:13px;
-    line-height:1.6;
-    overflow-wrap:anywhere;
-}
-
-#messageBox button{margin-top:10px}
-
-#loadingInfo{
-    color:#9aabbc;
-    font-size:11px;
-    text-align:center;
-    line-height:1.5;
-}
-
-/* FIRST PERSON CONTROLS */
 
 #walkControls{
-    display:none;
     position:absolute;
     z-index:20;
     left:0;
     right:0;
-    bottom:65px;
-    height:160px;
+    bottom:55px;
+    height:165px;
     pointer-events:none;
 }
 
 #joystickArea{
     position:absolute;
-    left:22px;
+    left:20px;
     bottom:8px;
-    width:125px;
-    height:125px;
+    width:130px;
+    height:130px;
     border-radius:50%;
-    background:rgba(8,13,24,.65);
-    border:2px solid rgba(53,212,154,.65);
+    background:rgba(8,13,24,.55);
+    border:2px solid rgba(53,212,154,.7);
     pointer-events:auto;
     touch-action:none;
 }
 
 #joystick{
     position:absolute;
-    width:48px;
-    height:48px;
-    left:36px;
-    top:36px;
+    width:50px;
+    height:50px;
+    left:38px;
+    top:38px;
     border-radius:50%;
     background:#35d49a;
     border:3px solid white;
-    box-shadow:0 2px 12px rgba(0,0,0,.5);
+    box-shadow:0 2px 15px rgba(0,0,0,.6);
+    pointer-events:none;
 }
 
 #lookArea{
@@ -221,60 +142,96 @@ button:disabled{
 #lookHint{
     position:absolute;
     right:15px;
-    bottom:140px;
+    bottom:225px;
+    z-index:20;
     color:white;
     font-size:10px;
     opacity:.7;
     pointer-events:none;
 }
 
-#walkLabel{
+#bottomBar{
     position:absolute;
-    top:82px;
-    right:12px;
-    z-index:15;
-    display:none;
-    background:rgba(8,13,24,.9);
-    border:1px solid #35d49a;
-    color:#35d49a;
-    padding:9px 12px;
+    z-index:10;
+    bottom:10px;
+    left:10px;
+    right:10px;
+    padding:12px;
+    background:rgba(8,13,24,.85);
+    border:1px solid rgba(53,212,154,.25);
     border-radius:8px;
-    font-size:11px;
+    color:white;
+    font-size:10px;
+    text-align:center;
+    letter-spacing:1px;
+    pointer-events:none;
 }
 
-#exitWalk{
-    display:none;
+#loadingScreen{
     position:absolute;
-    top:120px;
-    right:12px;
-    z-index:20;
-    width:auto;
-    padding:10px 14px;
-    background:#1c2a38;
+    inset:0;
+    z-index:30;
+    background:#080d18;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    color:white;
+    text-align:center;
+    padding:25px;
+}
+
+#loadingScreen h2{
     color:#35d49a;
-    border:1px solid #35d49a;
+    letter-spacing:2px;
+    font-size:22px;
+}
+
+#loadingText{
+    color:#9aabbc;
+    font-size:12px;
+    margin-top:10px;
+    line-height:1.6;
+}
+
+.loader{
+    width:38px;
+    height:38px;
+    border:3px solid #1c2a38;
+    border-top:3px solid #35d49a;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    margin-top:20px;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg)}
 }
 
 @media(max-width:600px){
 
-    #controlPanel{
-        width:190px;
-        top:75px;
-        left:10px;
-    }
-
     #topBar{
+        top:10px;
         left:10px;
         right:10px;
-        top:10px;
     }
 
-    .logo{font-size:17px}
+    .logo{
+        font-size:15px;
+    }
 
-    #bottomBar{
-        left:10px;
-        right:10px;
-        bottom:10px;
+    #walkControls{
+        bottom:55px;
+    }
+
+    #joystickArea{
+        width:120px;
+        height:120px;
+    }
+
+    #joystick{
+        left:33px;
+        top:33px;
     }
 
 }
@@ -289,64 +246,15 @@ button:disabled{
     <div class="logo">
         JIBAD <span>SIMULATION</span>
     </div>
-    <div id="status">Connecting...</div>
+
+    <div id="status">
+        Starting World...
+    </div>
 </div>
 
-<div id="controlPanel">
-
-    <h3>Simulation World</h3>
-
-    <div class="cityName">San Francisco</div>
-
-    <div class="cityDescription">
-        California, United States
-        <br>
-        Your JIBAD simulation environment.
-    </div>
-
-    <button id="exploreBtn">
-        Explore San Francisco
-    </button>
-
-    <h3>World Systems</h3>
-
-    <button id="buildingsBtn" class="secondary">
-        Load 3D Buildings
-    </button>
-
-    <button id="walkBtn" class="secondary">
-        Enter Walking Mode
-    </button>
-
-    <div id="loadingInfo"></div>
-
-    <div id="worldInfo">
-
-        WORLD:
-        <span class="infoValue">San Francisco</span>
-
-        <br>
-
-        TERRAIN:
-        <span class="infoValue" id="terrainStatus">Standard</span>
-
-        <br>
-
-        BUILDINGS:
-        <span class="infoValue" id="buildingStatus">Not loaded</span>
-
-        <br>
-
-        MODE:
-        <span class="infoValue" id="modeStatus">Exploration</span>
-
-    </div>
-
+<div id="walkLabel">
+    FIRST PERSON · SAN FRANCISCO
 </div>
-
-<div id="walkLabel">FIRST PERSON MODE</div>
-
-<button id="exitWalk">Exit Walking</button>
 
 <div id="walkControls">
 
@@ -358,26 +266,115 @@ button:disabled{
 
 </div>
 
-<div id="lookHint">DRAG RIGHT SIDE TO LOOK AROUND</div>
+<div id="lookHint">
+    DRAG RIGHT SIDE TO LOOK AROUND
+</div>
 
 <div id="bottomBar">
     JIBAD SIMULATION · SAN FRANCISCO · CALIFORNIA
 </div>
 
-<div id="messageBox">
-    <h3>JIBAD Simulation</h3>
-    <p id="messageText"></p>
-    <button id="closeMessageBtn">OK</button>
+<div id="loadingScreen">
+
+    <h2>JIBAD SIMULATION</h2>
+
+    <div id="loadingText">
+        Preparing San Francisco...
+    </div>
+
+    <div class="loader"></div>
+
 </div>
 
 <script>
 
 /* =====================================
-   CESIUM TOKEN
+   CESIUM CONFIGURATION
 ===================================== */
+
+// IMPORTANT: Replace this with your NEW Cesium token.
+// Do not reuse the token previously shared.
 
 Cesium.Ion.defaultAccessToken =
 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
+
+
+/* =====================================
+   CITY CONFIGURATION
+===================================== */
+
+const city = {
+    longitude:-122.4194,
+    latitude:37.7749
+};
+
+const cityLimits = {
+    west:-122.515,
+    east:-122.375,
+    south:37.705,
+    north:37.835
+};
+
+const cityRectangle =
+Cesium.Rectangle.fromDegrees(
+    cityLimits.west,
+    cityLimits.south,
+    cityLimits.east,
+    cityLimits.north
+);
+
+
+/* =====================================
+   MOVEMENT SETTINGS
+===================================== */
+
+const WALK_HEIGHT = 1.7;
+
+// Fast movement speed in metres per second.
+const WALK_SPEED = 30;
+
+// Look sensitivity.
+const LOOK_SENSITIVITY = 0.005;
+
+// Maximum vertical camera angle.
+const MAX_PITCH = 1.35;
+
+
+/* =====================================
+   VARIABLES
+===================================== */
+
+let viewer = null;
+
+let walking = false;
+
+let buildingsLoaded = false;
+
+let heading = 0;
+
+let pitch = 0;
+
+let walkLongitude = city.longitude;
+
+let walkLatitude = city.latitude;
+
+let joystickX = 0;
+
+let joystickY = 0;
+
+let lastFrame = 0;
+
+let movementFrame = null;
+
+let joystickPointer = null;
+
+let lookPointer = null;
+
+let previousLookX = 0;
+
+let previousLookY = 0;
+
+let terrainProvider = null;
 
 
 /* =====================================
@@ -387,103 +384,31 @@ Cesium.Ion.defaultAccessToken =
 const statusText =
 document.getElementById("status");
 
-const exploreBtn =
-document.getElementById("exploreBtn");
+const loadingScreen =
+document.getElementById("loadingScreen");
 
-const buildingsBtn =
-document.getElementById("buildingsBtn");
+const loadingText =
+document.getElementById("loadingText");
 
-const walkBtn =
-document.getElementById("walkBtn");
+const joystickArea =
+document.getElementById("joystickArea");
 
-const exitWalk =
-document.getElementById("exitWalk");
+const joystick =
+document.getElementById("joystick");
 
-const loadingInfo =
-document.getElementById("loadingInfo");
-
-const terrainStatus =
-document.getElementById("terrainStatus");
-
-const buildingStatus =
-document.getElementById("buildingStatus");
-
-const modeStatus =
-document.getElementById("modeStatus");
+const lookArea =
+document.getElementById("lookArea");
 
 
 /* =====================================
-   SAN FRANCISCO ONLY
+   LOADING SCREEN
 ===================================== */
 
-const city = {
-    longitude:-122.4194,
-    latitude:37.7749,
-    height:450
-};
+function updateLoading(message){
 
-
-/* =====================================
-   APPROXIMATE CITY BOUNDARY
-===================================== */
-
-const cityLimits = {
-    west:-122.515,
-    east:-122.375,
-    south:37.705,
-    north:37.835
-};
-
-
-/* =====================================
-   VARIABLES
-===================================== */
-
-let viewer = null;
-let buildingsLoaded = false;
-let loadingBuildings = false;
-let terrainLoaded = false;
-let walking = false;
-
-let heading = 0;
-let pitch = 0;
-
-let walkLongitude = city.longitude;
-let walkLatitude = city.latitude;
-
-let joystickX = 0;
-let joystickY = 0;
-
-let lastFrame = 0;
-let movementFrame = null;
-
-const WALK_HEIGHT = 1.7;
-const WALK_SPEED = 30;
-
-
-/* =====================================
-   MESSAGE
-===================================== */
-
-function showMessage(message){
-
-    document.getElementById("messageText").textContent =
-    message;
-
-    document.getElementById("messageBox").style.display =
-    "block";
+    loadingText.textContent = message;
 
 }
-
-function closeMessage(){
-
-    document.getElementById("messageBox").style.display =
-    "none";
-
-}
-
-document.getElementById("closeMessageBtn")
-.addEventListener("click",closeMessage);
 
 
 /* =====================================
@@ -493,6 +418,8 @@ document.getElementById("closeMessageBtn")
 async function initializeMap(){
 
     try{
+
+        updateLoading("Starting San Francisco environment...");
 
         viewer = new Cesium.Viewer(
             "cesiumContainer",
@@ -512,32 +439,42 @@ async function initializeMap(){
                 terrainProvider:
                 new Cesium.EllipsoidTerrainProvider(),
 
-                requestRenderMode:false
+                requestRenderMode:false,
+
+                maximumRenderTimeChange:Infinity
 
             }
         );
 
-        const controls =
-        viewer.scene.screenSpaceCameraController;
 
-        controls.enableRotate = true;
-        controls.enableZoom = true;
-        controls.enableTilt = true;
-        controls.enableLook = true;
-        controls.enableTranslate = true;
+        /* =====================================
+           BLACK WORLD OUTSIDE SAN FRANCISCO
+        ===================================== */
 
-        controls.minimumZoomDistance = 5;
-        controls.maximumZoomDistance = 15000;
+        viewer.scene.globe.baseColor =
+        Cesium.Color.BLACK;
+
+        viewer.scene.backgroundColor =
+        Cesium.Color.BLACK;
+
+        viewer.scene.globe.show = true;
 
         viewer.scene.globe.enableLighting = true;
 
         viewer.scene.globe.depthTestAgainstTerrain = true;
 
-        viewer.scene.backgroundColor =
-        Cesium.Color.fromCssColorString("#080d18");
+        viewer.scene.skyAtmosphere.show = false;
+
+        viewer.scene.skyBox = undefined;
+
+        viewer.scene.sun.show = false;
+
+        viewer.scene.moon.show = false;
 
 
-        /* STREET MAP */
+        /* =====================================
+           SAN FRANCISCO STREET IMAGERY ONLY
+        ===================================== */
 
         const imagery =
         new Cesium.UrlTemplateImageryProvider({
@@ -545,157 +482,161 @@ async function initializeMap(){
             url:
             "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
 
-            maximumLevel:19
+            maximumLevel:19,
+
+            rectangle:cityRectangle
 
         });
 
         viewer.imageryLayers.removeAll();
 
+        const imageryLayer =
         viewer.imageryLayers.addImageryProvider(imagery);
 
+        imageryLayer.alpha = 1;
 
-        /* INITIAL CAMERA */
 
-        viewer.camera.setView({
+        /* =====================================
+           CAMERA SETTINGS
+        ===================================== */
 
-            destination:
-            Cesium.Cartesian3.fromDegrees(
-                city.longitude,
-                city.latitude,
-                city.height
-            ),
+        const controls =
+        viewer.scene.screenSpaceCameraController;
 
-            orientation:{
+        controls.enableRotate = false;
 
-                heading:0,
+        controls.enableZoom = false;
 
-                pitch:Cesium.Math.toRadians(-25),
+        controls.enableTilt = false;
 
-                roll:0
+        controls.enableLook = false;
+
+        controls.enableTranslate = false;
+
+        controls.minimumZoomDistance = 1;
+
+        controls.maximumZoomDistance = 1000;
+
+
+        /* =====================================
+           INITIAL FIRST-PERSON POSITION
+        ===================================== */
+
+        walkLongitude = city.longitude;
+
+        walkLatitude = city.latitude;
+
+        heading = 0;
+
+        pitch = 0;
+
+        updateWalkingCamera();
+
+
+        statusText.textContent =
+        "San Francisco Starting";
+
+
+        /* =====================================
+           AUTOMATIC TERRAIN LOADING
+        ===================================== */
+
+        updateLoading(
+            "Loading San Francisco terrain..."
+        );
+
+        try{
+
+            terrainProvider =
+            await Cesium.createWorldTerrainAsync();
+
+            if(!viewer.isDestroyed()){
+
+                viewer.terrainProvider = terrainProvider;
+
+                viewer.scene.requestRender();
 
             }
 
-        });
+        }catch(error){
+
+            console.warn("Terrain loading:",error);
+
+            updateLoading(
+                "Preparing city environment..."
+            );
+
+        }
+
+
+        /* =====================================
+           AUTOMATIC BUILDING LOADING
+        ===================================== */
+
+        updateLoading(
+            "Loading San Francisco 3D buildings..."
+        );
+
+        try{
+
+            const buildings =
+            await Cesium.createOsmBuildingsAsync();
+
+            if(!viewer.isDestroyed()){
+
+                viewer.scene.primitives.add(buildings);
+
+                buildingsLoaded = true;
+
+                viewer.scene.requestRender();
+
+            }
+
+        }catch(error){
+
+            console.error("Building loading error:",error);
+
+            statusText.textContent =
+            "Building loading failed";
+
+        }
+
+
+        /* =====================================
+           START FIRST PERSON AUTOMATICALLY
+        ===================================== */
+
+        walking = true;
+
+        updateWalkingCamera();
+
+        loadingScreen.style.display = "none";
 
         statusText.textContent =
-        "San Francisco Ready";
+        buildingsLoaded ?
+        "San Francisco Ready" :
+        "Walking Mode";
 
-        loadingInfo.textContent =
-        "San Francisco environment initialized.";
+
+        lastFrame = performance.now();
+
+        movementFrame =
+        requestAnimationFrame(walkLoop);
+
 
     }catch(error){
 
         console.error(error);
 
-        statusText.textContent = "Map Error";
-
-        showMessage(
-            "Unable to initialize the simulation. Check your connection and Cesium configuration."
+        updateLoading(
+            "Unable to start the simulation. Check your internet connection and Cesium token."
         );
+
+        statusText.textContent = "Simulation Error";
 
     }
 
 }
-
-
-/* =====================================
-   LOAD TERRAIN
-===================================== */
-
-async function loadTerrain(){
-
-    if(terrainLoaded)return;
-
-    const terrain =
-    await Cesium.createWorldTerrainAsync();
-
-    viewer.terrainProvider = terrain;
-
-    terrainLoaded = true;
-
-    terrainStatus.textContent = "3D Loaded";
-
-}
-
-
-/* =====================================
-   LOAD BUILDINGS
-===================================== */
-
-async function loadBuildings(){
-
-    if(!viewer || loadingBuildings)return;
-
-    if(buildingsLoaded){
-
-        showMessage("3D buildings are already loaded.");
-
-        return;
-
-    }
-
-    loadingBuildings = true;
-
-    buildingsBtn.disabled = true;
-
-    buildingsBtn.textContent = "Loading Buildings...";
-
-    loadingInfo.textContent =
-    "Loading San Francisco 3D environment...";
-
-    try{
-
-        await loadTerrain();
-
-        statusText.textContent =
-        "Loading 3D buildings...";
-
-        const buildings =
-        await Cesium.createOsmBuildingsAsync();
-
-        viewer.scene.primitives.add(buildings);
-
-        buildingsLoaded = true;
-
-        buildingStatus.textContent = "Loaded";
-
-        buildingsBtn.textContent = "Buildings Loaded";
-
-        loadingInfo.textContent =
-        "3D buildings are ready.";
-
-        statusText.textContent =
-        "3D City Ready";
-
-        showMessage(
-            "San Francisco 3D buildings and terrain are ready. You can now enter walking mode."
-        );
-
-    }catch(error){
-
-        console.error("Building error:",error);
-
-        buildingsBtn.textContent = "Retry Buildings";
-
-        statusText.textContent = "Loading Error";
-
-        loadingInfo.textContent = "";
-
-        showMessage(
-            "Could not load 3D buildings. Check your Cesium token and permissions."
-        );
-
-    }finally{
-
-        loadingBuildings = false;
-
-        buildingsBtn.disabled = false;
-
-    }
-
-}
-
-buildingsBtn.addEventListener("click",loadBuildings);
 
 
 /* =====================================
@@ -703,6 +644,8 @@ buildingsBtn.addEventListener("click",loadBuildings);
 ===================================== */
 
 function getGroundHeight(longitude,latitude){
+
+    if(!viewer)return 0;
 
     const cartographic =
     Cesium.Cartographic.fromDegrees(
@@ -719,12 +662,12 @@ function getGroundHeight(longitude,latitude){
 
 
 /* =====================================
-   UPDATE FIRST-PERSON CAMERA
+   UPDATE FIRST PERSON CAMERA
 ===================================== */
 
 function updateWalkingCamera(){
 
-    if(!viewer)return;
+    if(!viewer || viewer.isDestroyed())return;
 
     const groundHeight =
     getGroundHeight(
@@ -757,142 +700,23 @@ function updateWalkingCamera(){
 
 
 /* =====================================
-   ENTER WALKING MODE
+   CHECK SAN FRANCISCO BOUNDARY
 ===================================== */
 
-function enterWalkingMode(){
+function isInsideCity(longitude,latitude){
 
-    if(!viewer)return;
-
-    if(!buildingsLoaded){
-
-        showMessage(
-            "Please load 3D buildings and terrain before entering walking mode."
-        );
-
-        return;
-
-    }
-
-    walking = true;
-
-    walkLongitude = city.longitude;
-
-    walkLatitude = city.latitude;
-
-    heading = 0;
-
-    pitch = 0;
-
-    viewer.scene.screenSpaceCameraController.enableRotate = false;
-
-    viewer.scene.screenSpaceCameraController.enableZoom = false;
-
-    viewer.scene.screenSpaceCameraController.enableTilt = false;
-
-    viewer.scene.screenSpaceCameraController.enableLook = false;
-
-    viewer.scene.screenSpaceCameraController.enableTranslate = false;
-
-    updateWalkingCamera();
-
-    document.getElementById("walkControls").style.display =
-    "block";
-
-    document.getElementById("walkLabel").style.display =
-    "block";
-
-    document.getElementById("lookHint").style.display =
-    "block";
-
-    exitWalk.style.display = "block";
-
-    document.getElementById("controlPanel").style.display =
-    "none";
-
-    document.getElementById("topBar").style.display =
-    "none";
-
-    document.getElementById("bottomBar").textContent =
-    "JIBAD SIMULATION · FIRST PERSON WALKING";
-
-    modeStatus.textContent = "Walking";
-
-    statusText.textContent = "Walking Mode";
-
-    lastFrame = performance.now();
-
-    movementFrame = requestAnimationFrame(walkLoop);
+    return (
+        longitude >= cityLimits.west &&
+        longitude <= cityLimits.east &&
+        latitude >= cityLimits.south &&
+        latitude <= cityLimits.north
+    );
 
 }
 
 
 /* =====================================
-   EXIT WALKING MODE
-===================================== */
-
-function leaveWalkingMode(){
-
-    walking = false;
-
-    if(movementFrame){
-
-        cancelAnimationFrame(movementFrame);
-
-        movementFrame = null;
-
-    }
-
-    joystickX = 0;
-
-    joystickY = 0;
-
-    document.getElementById("joystick").style.transform =
-    "translate(0px,0px)";
-
-    document.getElementById("walkControls").style.display =
-    "none";
-
-    document.getElementById("walkLabel").style.display =
-    "none";
-
-    document.getElementById("lookHint").style.display =
-    "none";
-
-    exitWalk.style.display = "none";
-
-    document.getElementById("controlPanel").style.display =
-    "block";
-
-    document.getElementById("topBar").style.display =
-    "flex";
-
-    document.getElementById("bottomBar").textContent =
-    "JIBAD SIMULATION · SAN FRANCISCO · CALIFORNIA";
-
-    viewer.scene.screenSpaceCameraController.enableRotate = true;
-
-    viewer.scene.screenSpaceCameraController.enableZoom = true;
-
-    viewer.scene.screenSpaceCameraController.enableTilt = true;
-
-    viewer.scene.screenSpaceCameraController.enableLook = true;
-
-    viewer.scene.screenSpaceCameraController.enableTranslate = true;
-
-    modeStatus.textContent = "Exploration";
-
-    statusText.textContent = "San Francisco Ready";
-
-}
-
-walkBtn.addEventListener("click",enterWalkingMode);
-
-exitWalk.addEventListener("click",leaveWalkingMode);
-
-
-/* =====================================
-   FIRST-PERSON MOVEMENT LOOP
+   MOVEMENT LOOP
 ===================================== */
 
 function walkLoop(time){
@@ -904,9 +728,11 @@ function walkLoop(time){
 
     lastFrame = time;
 
+
     const forward = -joystickY;
 
     const sideways = joystickX;
+
 
     if(forward !== 0 || sideways !== 0){
 
@@ -916,6 +742,7 @@ function walkLoop(time){
         const sideSpeed =
         sideways * WALK_SPEED * deltaTime;
 
+
         const moveNorth =
         Math.cos(heading)*forwardSpeed -
         Math.sin(heading)*sideSpeed;
@@ -924,37 +751,45 @@ function walkLoop(time){
         Math.sin(heading)*forwardSpeed +
         Math.cos(heading)*sideSpeed;
 
+
         const metersPerDegreeLat = 111320;
 
         const metersPerDegreeLon =
-        111320 * Math.cos(
+        111320 *
+        Math.cos(
             Cesium.Math.toRadians(walkLatitude)
         );
 
+
         const nextLatitude =
-        walkLatitude + moveNorth/metersPerDegreeLat;
+        walkLatitude +
+        moveNorth/metersPerDegreeLat;
 
         const nextLongitude =
-        walkLongitude + moveEast/metersPerDegreeLon;
+        walkLongitude +
+        moveEast/metersPerDegreeLon;
+
 
         if(
-            nextLongitude > cityLimits.west &&
-            nextLongitude < cityLimits.east &&
-            nextLatitude > cityLimits.south &&
-            nextLatitude < cityLimits.north
+            isInsideCity(
+                nextLongitude,
+                nextLatitude
+            )
         ){
 
             walkLongitude = nextLongitude;
 
             walkLatitude = nextLatitude;
 
-        }
+            updateWalkingCamera();
 
-        updateWalkingCamera();
+        }
 
     }
 
-    movementFrame = requestAnimationFrame(walkLoop);
+
+    movementFrame =
+    requestAnimationFrame(walkLoop);
 
 }
 
@@ -962,14 +797,6 @@ function walkLoop(time){
 /* =====================================
    MOBILE JOYSTICK
 ===================================== */
-
-const joystickArea =
-document.getElementById("joystickArea");
-
-const joystick =
-document.getElementById("joystick");
-
-let joystickPointer = null;
 
 function moveJoystick(event){
 
@@ -988,7 +815,8 @@ function moveJoystick(event){
 
     const maxDistance = 38;
 
-    const distance = Math.hypot(dx,dy);
+    const distance =
+    Math.hypot(dx,dy);
 
     if(distance > maxDistance){
 
@@ -1007,25 +835,36 @@ function moveJoystick(event){
 
 }
 
-joystickArea.addEventListener("pointerdown",event=>{
 
-    if(!walking)return;
+joystickArea.addEventListener(
+    "pointerdown",
+    event=>{
 
-    joystickPointer = event.pointerId;
+        if(!walking)return;
 
-    joystickArea.setPointerCapture(event.pointerId);
+        joystickPointer = event.pointerId;
 
-    moveJoystick(event);
+        joystickArea.setPointerCapture(
+            event.pointerId
+        );
 
-});
+        moveJoystick(event);
 
-joystickArea.addEventListener("pointermove",event=>{
+    }
+);
 
-    if(event.pointerId !== joystickPointer)return;
 
-    moveJoystick(event);
+joystickArea.addEventListener(
+    "pointermove",
+    event=>{
 
-});
+        if(event.pointerId !== joystickPointer)return;
+
+        moveJoystick(event);
+
+    }
+);
+
 
 function releaseJoystick(event){
 
@@ -1042,62 +881,82 @@ function releaseJoystick(event){
 
 }
 
-joystickArea.addEventListener("pointerup",releaseJoystick);
 
-joystickArea.addEventListener("pointercancel",releaseJoystick);
+joystickArea.addEventListener(
+    "pointerup",
+    releaseJoystick
+);
+
+joystickArea.addEventListener(
+    "pointercancel",
+    releaseJoystick
+);
 
 
 /* =====================================
-   TOUCH LOOK
+   RIGHT SIDE LOOK CONTROL
 ===================================== */
 
-const lookArea =
-document.getElementById("lookArea");
+lookArea.addEventListener(
+    "pointerdown",
+    event=>{
 
-let lookPointer = null;
+        if(!walking)return;
 
-let previousLookX = 0;
+        lookPointer = event.pointerId;
 
-let previousLookY = 0;
+        previousLookX = event.clientX;
 
-lookArea.addEventListener("pointerdown",event=>{
+        previousLookY = event.clientY;
 
-    if(!walking)return;
+        lookArea.setPointerCapture(
+            event.pointerId
+        );
 
-    lookPointer = event.pointerId;
+    }
+);
 
-    previousLookX = event.clientX;
 
-    previousLookY = event.clientY;
+lookArea.addEventListener(
+    "pointermove",
+    event=>{
 
-    lookArea.setPointerCapture(event.pointerId);
+        if(!walking)return;
 
-});
+        if(event.pointerId !== lookPointer)return;
 
-lookArea.addEventListener("pointermove",event=>{
 
-    if(!walking || event.pointerId !== lookPointer)return;
+        const dx =
+        event.clientX - previousLookX;
 
-    const dx = event.clientX-previousLookX;
+        const dy =
+        event.clientY - previousLookY;
 
-    const dy = event.clientY-previousLookY;
 
-    previousLookX = event.clientX;
+        previousLookX = event.clientX;
 
-    previousLookY = event.clientY;
+        previousLookY = event.clientY;
 
-    heading -= dx*0.004;
 
-    pitch -= dy*0.004;
+        // Horizontal steering: turn left and right.
+        heading -= dx * LOOK_SENSITIVITY;
 
-    pitch = Math.max(
-        -1.25,
-        Math.min(1.25,pitch)
-    );
 
-    updateWalkingCamera();
+        // Vertical steering: look up and down.
+        pitch -= dy * LOOK_SENSITIVITY;
 
-});
+
+        pitch = Math.max(
+            -MAX_PITCH,
+            Math.min(MAX_PITCH,pitch)
+        );
+
+
+        updateWalkingCamera();
+
+    }
+);
+
 
 function releaseLook(event){
 
@@ -1109,9 +968,16 @@ function releaseLook(event){
 
 }
 
-lookArea.addEventListener("pointerup",releaseLook);
 
-lookArea.addEventListener("pointercancel",releaseLook);
+lookArea.addEventListener(
+    "pointerup",
+    releaseLook
+);
+
+lookArea.addEventListener(
+    "pointercancel",
+    releaseLook
+);
 
 
 /* =====================================
@@ -1120,24 +986,50 @@ lookArea.addEventListener("pointercancel",releaseLook);
 
 const keys = {};
 
-document.addEventListener("keydown",event=>{
+document.addEventListener(
+    "keydown",
+    event=>{
 
-    if(!walking)return;
+        if(!walking)return;
 
-    keys[event.key.toLowerCase()] = true;
+        const key = event.key.toLowerCase();
 
-});
+        if([
+            "w",
+            "a",
+            "s",
+            "d",
+            "arrowup",
+            "arrowdown",
+            "arrowleft",
+            "arrowright"
+        ].includes(key)){
 
-document.addEventListener("keyup",event=>{
+            event.preventDefault();
 
-    keys[event.key.toLowerCase()] = false;
+        }
 
-});
+        keys[key] = true;
+
+    }
+);
 
 
-/* Keyboard movement */
+document.addEventListener(
+    "keyup",
+    event=>{
 
-function keyboardLoop(){
+        keys[event.key.toLowerCase()] = false;
+
+    }
+);
+
+
+/* =====================================
+   KEYBOARD MOVEMENT
+===================================== */
+
+function updateKeyboardMovement(){
 
     if(!walking)return;
 
@@ -1146,43 +1038,52 @@ function keyboardLoop(){
     (keys["s"] || keys["arrowdown"] ? 1:0);
 
     const sideways =
-    (keys["d"] || keys["arrowright"] ? 1:0) -
-    (keys["a"] || keys["arrowleft"] ? 1:0);
+    (keys["d"] ? 1:0) -
+    (keys["a"] ? 1:0);
+
 
     if(forward || sideways){
 
         const dt = 0.016;
 
         const north =
-        (Math.cos(heading)*forward -
-        Math.sin(heading)*sideways) *
-        WALK_SPEED * dt;
+        (
+            Math.cos(heading)*forward -
+            Math.sin(heading)*sideways
+        ) * WALK_SPEED * dt;
+
 
         const east =
-        (Math.sin(heading)*forward +
-        Math.cos(heading)*sideways) *
-        WALK_SPEED * dt;
+        (
+            Math.sin(heading)*forward +
+            Math.cos(heading)*sideways
+        ) * WALK_SPEED * dt;
+
 
         const nextLatitude =
         walkLatitude + north/111320;
+
 
         const nextLongitude =
         walkLongitude +
         east/(
             111320 *
-            Math.cos(Cesium.Math.toRadians(walkLatitude))
+            Math.cos(
+                Cesium.Math.toRadians(walkLatitude)
+            )
         );
 
+
         if(
-            nextLongitude > cityLimits.west &&
-            nextLongitude < cityLimits.east &&
-            nextLatitude > cityLimits.south &&
-            nextLatitude < cityLimits.north
+            isInsideCity(
+                nextLongitude,
+                nextLatitude
+            )
         ){
 
-            walkLongitude = nextLongitude;
-
             walkLatitude = nextLatitude;
+
+            walkLongitude = nextLongitude;
 
             updateWalkingCamera();
 
@@ -1190,60 +1091,58 @@ function keyboardLoop(){
 
     }
 
+}
+
+
+/* =====================================
+   KEYBOARD LOOP
+===================================== */
+
+function keyboardLoop(){
+
+    if(!walking)return;
+
+    updateKeyboardMovement();
+
     requestAnimationFrame(keyboardLoop);
 
 }
+
+
+/* =====================================
+   START SIMULATION
+===================================== */
+
+initializeMap();
 
 requestAnimationFrame(keyboardLoop);
 
 
 /* =====================================
-   EXPLORE CITY
+   CLEAN UP WHEN PAGE IS HIDDEN
 ===================================== */
 
-function flyToCity(){
+document.addEventListener(
+    "visibilitychange",
+    ()=>{
 
-    if(!viewer)return;
+        if(document.hidden){
 
-    if(walking){
+            joystickX = 0;
 
-        leaveWalkingMode();
+            joystickY = 0;
+
+            joystick.style.transform =
+            "translate(0px,0px)";
+
+            joystickPointer = null;
+
+            lookPointer = null;
+
+        }
 
     }
-
-    viewer.camera.flyTo({
-
-        destination:
-        Cesium.Cartesian3.fromDegrees(
-            city.longitude,
-            city.latitude,
-            450
-        ),
-
-        orientation:{
-
-            heading:0,
-
-            pitch:Cesium.Math.toRadians(-25),
-
-            roll:0
-
-        },
-
-        duration:2
-
-    });
-
-}
-
-exploreBtn.addEventListener("click",flyToCity);
-
-
-/* =====================================
-   START
-===================================== */
-
-initializeMap();
+);
 
 </script>
 
