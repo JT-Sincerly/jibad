@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>JIBAD SIMS</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
@@ -16,33 +15,27 @@
 }
 
 body{
-    width:100%;
-    height:100vh;
-    overflow:hidden;
     background:#fff;
+    overflow:hidden;
     font-family:Arial,sans-serif;
 }
 
-/* INTRO SCREEN */
+/* INTRO */
 #intro{
     position:fixed;
     inset:0;
-    background:#fff;
+    background:white;
     display:flex;
     align-items:center;
     justify-content:center;
-    overflow:hidden;
     z-index:10;
+    overflow:hidden;
 }
 
 .brand{
     position:relative;
     width:100%;
     height:260px;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    overflow:hidden;
 }
 
 .brand span{
@@ -51,8 +44,8 @@ body{
     font-weight:900;
     font-size:clamp(65px,16vw,150px);
     color:#79b83e;
-    line-height:1;
     white-space:nowrap;
+    line-height:1;
 }
 
 .jibad{
@@ -67,147 +60,155 @@ body{
     transform:translateX(120vw);
 }
 
-/* WORD ANIMATIONS */
 #intro.animate .jibad{
-    animation:slideJibad 1.5s cubic-bezier(.2,.8,.2,1) forwards;
+    animation:slideJibad 1.5s ease forwards;
 }
 
 #intro.animate .sims{
-    animation:slideSims 1.5s cubic-bezier(.2,.8,.2,1) forwards;
+    animation:slideSims 1.5s ease forwards;
 }
 
 @keyframes slideJibad{
-    from{
-        transform:translateX(-120vw);
-    }
-    to{
-        transform:translateX(0);
-    }
+    to{transform:translateX(0);}
 }
 
 @keyframes slideSims{
-    from{
-        transform:translateX(120vw);
-    }
-    to{
-        transform:translateX(0);
-    }
+    to{transform:translateX(0);}
 }
 
-/* BLACK AND WHITE TRANSITION */
-.wipe{
+/* CIRCULAR BLACK TRANSITION */
+.circle-transition{
     position:absolute;
-    width:180vw;
-    height:180vw;
-    min-height:180vh;
+    width:30px;
+    height:30px;
+    border-radius:50%;
     background:#000;
-
     left:50%;
     top:50%;
-
-    transform:translate(-50%,-50%) rotate(-45deg) scale(0);
-    transform-origin:center;
-
-    clip-path:polygon(
-        0 0,
-        100% 0,
-        100% 100%,
-        96% 96%,
-        92% 100%,
-        88% 96%,
-        84% 100%,
-        80% 96%,
-        76% 100%,
-        72% 96%,
-        68% 100%,
-        64% 96%,
-        60% 100%,
-        56% 96%,
-        52% 100%,
-        48% 96%,
-        44% 100%,
-        40% 96%,
-        36% 100%,
-        32% 96%,
-        28% 100%,
-        24% 96%,
-        20% 100%,
-        16% 96%,
-        12% 100%,
-        8% 96%,
-        4% 100%,
-        0 96%
-    );
-
+    transform:translate(-50%,-50%) scale(0);
     z-index:20;
-    opacity:0;
     pointer-events:none;
 }
 
-#intro.wiping .wipe{
-    opacity:1;
-    animation:spreadBlack 2.4s cubic-bezier(.7,0,.2,1) forwards;
+#intro.wiping .circle-transition{
+    animation:circleExpand 2.5s ease-in-out forwards;
 }
 
-@keyframes spreadBlack{
+@keyframes circleExpand{
     0%{
-        transform:translate(-50%,-50%) rotate(-45deg) scale(0);
+        transform:translate(-50%,-50%) scale(0);
     }
-
     100%{
-        transform:translate(-50%,-50%) rotate(-45deg) scale(2.2);
+        transform:translate(-50%,-50%) scale(100);
     }
 }
 
 /* ACCESS PAGE */
 #accessPage{
     position:fixed;
+    width:100%;
+    height:100%;
     inset:0;
-    background:#fff;
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:25px;
+    background:white;
+    z-index:30;
     opacity:0;
     visibility:hidden;
-    z-index:1;
-    transition:opacity 1s ease;
+}
+
+/* CIRCULAR ACCESS PANEL */
+.access-circle{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    background:#fff;
+    border:5px solid #79b83e;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    transform:scale(0);
+    opacity:0;
+    box-shadow:0 0 0 100vmax #fff;
 }
 
 #accessPage.show{
-    opacity:1;
     visibility:visible;
-    z-index:30;
+    opacity:1;
 }
 
-.access-box{
+#accessPage.show .access-circle{
+    animation:circleToSquare 2s cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+@keyframes circleToSquare{
+    0%{
+        width:100px;
+        height:100px;
+        border-radius:50%;
+        transform:scale(1);
+        opacity:1;
+        box-shadow:0 0 0 100vmax #fff;
+    }
+
+    45%{
+        width:min(75vw,420px);
+        height:min(75vw,420px);
+        border-radius:50%;
+        transform:scale(1);
+    }
+
+    100%{
+        width:100%;
+        height:100%;
+        border-radius:0;
+        transform:scale(1);
+        border:0;
+        box-shadow:none;
+    }
+}
+
+/* ACCESS CONTENT */
+.access-content{
     width:100%;
     max-width:390px;
+    padding:25px;
     text-align:center;
+    opacity:0;
+}
+
+#accessPage.show .access-content{
+    animation:showContent .8s ease 1.5s forwards;
+}
+
+@keyframes showContent{
+    to{opacity:1;}
 }
 
 .access-logo{
-    font-family:'Orbitron',Impact,sans-serif;
+    font-family:'Orbitron',sans-serif;
     font-size:clamp(35px,10vw,55px);
     font-weight:900;
     color:#79b83e;
     margin-bottom:10px;
 }
 
-.access-subtitle{
-    color:#777;
-    font-size:13px;
-    letter-spacing:3px;
+.subtitle{
+    color:#888;
+    font-size:12px;
+    letter-spacing:4px;
     margin-bottom:45px;
 }
 
-.access-box h2{
+h2{
     font-size:23px;
-    color:#171717;
     margin-bottom:12px;
+    color:#171717;
 }
 
-.access-box p{
+.description{
     color:#888;
     font-size:14px;
     margin-bottom:25px;
@@ -218,34 +219,28 @@ body{
     height:58px;
     border:1px solid #ddd;
     border-radius:10px;
-    padding:0 18px;
+    background:#fafafa;
     text-align:center;
     font-size:22px;
     letter-spacing:10px;
     outline:none;
-    background:#fafafa;
 }
 
 #accessCode:focus{
     border-color:#79b83e;
-    box-shadow:0 0 0 3px rgba(121,184,62,.12);
 }
 
 #enterButton{
     width:100%;
     height:55px;
     margin-top:18px;
-    border:none;
+    border:0;
     border-radius:10px;
     background:#79b83e;
-    color:#fff;
-    font-size:16px;
+    color:white;
+    font-size:15px;
     font-weight:bold;
     cursor:pointer;
-}
-
-#enterButton:active{
-    transform:scale(.98);
 }
 
 #error{
@@ -256,35 +251,21 @@ body{
 }
 
 .footer{
-    margin-top:55px;
-    font-size:11px;
+    margin-top:50px;
     color:#aaa;
+    font-size:11px;
     letter-spacing:2px;
 }
 
-/* SMALL SCREENS */
 @media(max-width:500px){
-    .brand{
-        height:200px;
-    }
-
-    .jibad{
-        left:15px;
-    }
-
-    .sims{
-        right:15px;
-    }
+    .brand{height:200px;}
+    .jibad{left:15px;}
+    .sims{right:15px;}
 }
 
 @media(prefers-reduced-motion:reduce){
-    #intro.animate .jibad,
-    #intro.animate .sims{
-        animation-duration:.1s;
-    }
-
-    #intro.wiping .wipe{
-        animation-duration:.1s;
+    *{
+        animation-duration:.01ms !important;
     }
 }
 </style>
@@ -292,7 +273,7 @@ body{
 
 <body>
 
-<!-- INTRO -->
+<!-- INTRO SCREEN -->
 <div id="intro">
 
     <div class="brand">
@@ -300,48 +281,52 @@ body{
         <span class="sims">SIMS</span>
     </div>
 
-    <div class="wipe"></div>
+    <div class="circle-transition"></div>
 
 </div>
 
 
-<!-- ACCESS PAGE -->
+<!-- ACCESS SCREEN -->
 <div id="accessPage">
 
-    <div class="access-box">
+    <div class="access-circle">
 
-        <div class="access-logo">JIBAD</div>
+        <div class="access-content">
 
-        <div class="access-subtitle">
-            SIMULATORS
-        </div>
+            <div class="access-logo">JIBAD</div>
 
-        <h2>Simulator Access</h2>
+            <div class="subtitle">SIMULATORS</div>
 
-        <p>Enter your access code to continue.</p>
+            <h2>Simulator Access</h2>
 
-        <form id="accessForm">
+            <p class="description">
+                Enter your access code to continue.
+            </p>
 
-            <input
-                type="password"
-                id="accessCode"
-                placeholder="••••"
-                maxlength="4"
-                inputmode="numeric"
-                autocomplete="off"
-                required
-            >
+            <form id="accessForm">
 
-            <button type="submit" id="enterButton">
-                ENTER SIMULATOR
-            </button>
+                <input
+                    type="password"
+                    id="accessCode"
+                    placeholder="••••"
+                    maxlength="4"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    required
+                >
 
-        </form>
+                <button type="submit" id="enterButton">
+                    ENTER SIMULATOR
+                </button>
 
-        <div id="error"></div>
+            </form>
 
-        <div class="footer">
-            JIBAD SIMULATORS
+            <div id="error"></div>
+
+            <div class="footer">
+                JIBAD SIMULATORS
+            </div>
+
         </div>
 
     </div>
@@ -353,23 +338,23 @@ body{
 const intro = document.getElementById("intro");
 const accessPage = document.getElementById("accessPage");
 
-/* START WORD ANIMATIONS */
 window.addEventListener("load", () => {
 
+    // Words slide in
     setTimeout(() => {
         intro.classList.add("animate");
     }, 200);
 
-    /* Start black-and-white transition after words arrive */
+    // Circular black transition
     setTimeout(() => {
         intro.classList.add("wiping");
     }, 2600);
 
-    /* Reveal access page */
+    // Show circular access panel
     setTimeout(() => {
-        accessPage.classList.add("show");
         intro.style.display = "none";
-    }, 5300);
+        accessPage.classList.add("show");
+    }, 5100);
 
 });
 
