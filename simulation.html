@@ -2,1169 +2,1126 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JIBAD Simulation | San Francisco</title>
-
-<script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script>
-<link href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>JIBAD | Electric Roadster</title>
 
 <style>
-* {
- box-sizing:border-box;
- -webkit-tap-highlight-color:transparent;
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#080d13;
+  color:white;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
+  touch-action:none;
 }
 
-html,body,#cesiumContainer {
- width:100%;
- height:100%;
- margin:0;
- overflow:hidden;
- background:#000;
- font-family:Arial,sans-serif;
+#game{
+  position:fixed;
+  inset:0;
 }
 
-body {
- touch-action:none;
- user-select:none;
+canvas{
+  display:block;
 }
 
-#cesiumContainer {
- position:absolute;
- inset:0;
+.panel{
+  position:absolute;
+  background:rgba(5,12,19,.88);
+  border:1px solid rgba(53,212,154,.3);
+  border-radius:14px;
+  backdrop-filter:blur(12px);
+  padding:12px;
 }
 
-.cesium-viewer-bottom {
- display:none;
+#topbar{
+  top:12px;
+  left:12px;
+  right:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:5;
 }
 
-#lookArea {
- position:absolute;
- inset:65px 0 250px;
- z-index:4;
- touch-action:none;
+.logo{
+  color:#35d49a;
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:3px;
 }
 
-#topBar {
- position:absolute;
- top:10px;
- left:10px;
- right:10px;
- z-index:20;
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:rgba(8,13,24,.92);
- padding:12px;
- border:1px solid rgba(53,212,154,.4);
- border-radius:10px;
- pointer-events:none;
+.small{
+  font-size:10px;
+  color:#9aabb8;
+  margin-top:4px;
 }
 
-.logo {
- color:#35d49a;
- font-size:16px;
- font-weight:bold;
- letter-spacing:1px;
+button,select{
+  background:#14251f;
+  color:white;
+  border:1px solid #28674f;
+  border-radius:8px;
+  padding:10px;
+  font-size:12px;
+  cursor:pointer;
 }
 
-.logo span {
- color:white;
+button.active{
+  background:#35d49a;
+  color:#07140e;
+  font-weight:bold;
 }
 
-#status {
- color:#35d49a;
- font-size:10px;
- text-align:right;
+#speedbox{
+  position:absolute;
+  top:85px;
+  left:14px;
+  z-index:4;
 }
 
-#modeBar {
- position:absolute;
- top:65px;
- right:10px;
- z-index:21;
- display:flex;
- gap:7px;
+.speed{
+  font-size:43px;
+  font-weight:bold;
+  color:#35d49a;
 }
 
-.modeBtn {
- border:1px solid #35d49a;
- background:rgba(8,13,24,.92);
- color:#35d49a;
- border-radius:7px;
- padding:9px 11px;
- font-size:10px;
- font-weight:bold;
+#speedbox span{
+  color:#9aabb8;
+  font-size:11px;
 }
 
-.modeBtn.active {
- background:#35d49a;
- color:#07140f;
+#status{
+  position:absolute;
+  top:85px;
+  right:14px;
+  text-align:right;
+  z-index:4;
 }
 
-#speedBox {
- position:absolute;
- top:65px;
- left:10px;
- z-index:20;
- background:rgba(8,13,24,.88);
- border:1px solid #35d49a;
- border-radius:7px;
- padding:8px 11px;
- color:white;
- font-size:11px;
+#status div{
+  margin-bottom:7px;
+  font-size:12px;
 }
 
-#speedValue {
- color:#35d49a;
- font-weight:bold;
- font-size:17px;
+.green{color:#35d49a}
+
+#dashboard{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:175px;
+  background:linear-gradient(180deg,rgba(8,15,22,.75),#080e15 30%);
+  border-top:1px solid rgba(53,212,154,.25);
+  z-index:5;
+  padding:12px;
 }
 
-#walkControls {
- position:absolute;
- z-index:20;
- left:0;
- right:0;
- bottom:58px;
- height:220px;
- pointer-events:none;
+#dashrow{
+  display:grid;
+  grid-template-columns:1fr 1.4fr 1fr;
+  gap:10px;
+  max-width:900px;
+  margin:auto;
 }
 
-#steeringWheelArea {
- position:absolute;
- left:8px;
- bottom:0;
- width:205px;
- height:205px;
- pointer-events:auto;
- touch-action:none;
- display:flex;
- align-items:center;
- justify-content:center;
+.dashcard{
+  background:#111c25;
+  border:1px solid #253a43;
+  border-radius:12px;
+  padding:10px;
+  min-width:0;
 }
 
-#steeringWheel {
- width:185px;
- height:185px;
- border-radius:50%;
- position:relative;
- background:radial-gradient(circle,#303a43 0%,#172029 60%,#080d13 100%);
- border:16px solid #171d24;
- box-shadow:0 0 0 3px #35d49a,0 8px 22px #000,inset 0 0 15px #000;
- transform-origin:center;
- pointer-events:none;
+.label{
+  color:#8ca0ad;
+  font-size:10px;
+  margin-bottom:8px;
 }
 
-#steeringWheel:before {
- content:"";
- position:absolute;
- width:20px;
- height:65px;
- background:linear-gradient(90deg,#111820,#69747c,#172029);
- left:calc(50% - 10px);
- top:7px;
- border-radius:8px;
+.value{
+  color:#35d49a;
+  font-size:19px;
+  font-weight:bold;
 }
 
-.wheelSpoke {
- position:absolute;
- width:65px;
- height:20px;
- top:calc(50% - 10px);
- border-radius:8px;
- background:linear-gradient(180deg,#111820,#68747d,#172029);
+#touchscreen{
+  position:absolute;
+  right:14px;
+  bottom:205px;
+  width:180px;
+  height:125px;
+  z-index:4;
+  padding:10px;
+  background:#07131b;
+  border:2px solid #354a50;
+  border-radius:12px;
 }
 
-#wheelSpokeLeft {
- left:5px;
- transform:rotate(25deg);
+.screen-title{
+  color:#35d49a;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:8px;
 }
 
-#wheelSpokeRight {
- right:5px;
- transform:rotate(-25deg);
+.screen-content{
+  font-size:10px;
+  color:#b9c9d0;
+  line-height:1.7;
 }
 
-#steeringWheelHub {
- position:absolute;
- width:60px;
- height:60px;
- background:radial-gradient(circle at 35% 30%,#55edb5,#139b6c,#07583d);
- border:5px solid #18232a;
- border-radius:50%;
- left:50%;
- top:50%;
- transform:translate(-50%,-50%);
- display:flex;
- align-items:center;
- justify-content:center;
- color:#07140f;
- font-size:10px;
- font-weight:bold;
+#controls{
+  position:absolute;
+  bottom:190px;
+  left:12px;
+  display:flex;
+  gap:8px;
+  z-index:6;
 }
 
-#pedalArea {
- position:absolute;
- right:10px;
- bottom:5px;
- width:125px;
- height:95px;
- pointer-events:auto;
- display:flex;
- align-items:center;
- justify-content:space-around;
+#controls button{
+  min-width:55px;
 }
 
-.pedal {
- width:44px;
- height:72px;
- border-radius:8px;
- background:linear-gradient(135deg,#424b53,#111820);
- border:2px solid #35d49a;
- position:relative;
- touch-action:none;
+#settings{
+  position:absolute;
+  top:145px;
+  right:12px;
+  z-index:8;
+  width:205px;
+  max-height:48vh;
+  overflow:auto;
+  display:none;
 }
 
-.pedal:after {
- content:"";
- position:absolute;
- inset:9px 7px;
- background:repeating-linear-gradient(to bottom,#87939b 0 3px,#222a30 3px 9px);
- border-radius:4px;
+#settings h3{
+  color:#35d49a;
+  font-size:14px;
+  margin-bottom:12px;
 }
 
-.pedalLabel {
- position:absolute;
- bottom:-16px;
- font-size:9px;
- font-weight:bold;
- color:white;
+.setting{
+  margin:12px 0;
 }
 
-#brakeLabel {
- left:8%;
+.setting label{
+  display:block;
+  font-size:11px;
+  color:#b7c7ce;
+  margin-bottom:6px;
 }
 
-#accelerateLabel {
- right:3%;
+.setting input{
+  width:100%;
+  accent-color:#35d49a;
 }
 
-#lookHint {
- position:absolute;
- right:12px;
- bottom:235px;
- z-index:20;
- color:white;
- font-size:9px;
- opacity:.75;
- pointer-events:none;
+.setting select{
+  width:100%;
 }
 
-#bottomBar {
- position:absolute;
- z-index:20;
- bottom:8px;
- left:10px;
- right:10px;
- padding:10px;
- background:rgba(8,13,24,.88);
- border:1px solid rgba(53,212,154,.25);
- border-radius:8px;
- color:white;
- font-size:9px;
- text-align:center;
- letter-spacing:1px;
- pointer-events:none;
+#mobile{
+  position:absolute;
+  bottom:190px;
+  right:14px;
+  z-index:6;
+  display:flex;
+  gap:8px;
 }
 
-#loadingScreen {
- position:absolute;
- inset:0;
- z-index:40;
- background:#080d18;
- display:flex;
- align-items:center;
- justify-content:center;
- flex-direction:column;
- color:white;
- text-align:center;
- padding:25px;
+#mobile button{
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  font-size:18px;
+  background:rgba(12,30,26,.9);
 }
 
-#loadingScreen h2 {
- color:#35d49a;
- letter-spacing:2px;
+#message{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:10;
+  background:#10221b;
+  border:1px solid #35d49a;
+  border-radius:12px;
+  padding:15px 20px;
+  color:#35d49a;
+  font-size:12px;
+  display:none;
+  text-align:center;
 }
 
-#loadingText {
- color:#9aabbc;
- font-size:12px;
- margin-top:10px;
- line-height:1.6;
-}
+@media(max-width:600px){
+  #touchscreen{
+    width:145px;
+    height:105px;
+    bottom:205px;
+    right:8px;
+  }
 
-.loader {
- width:38px;
- height:38px;
- border:3px solid #1c2a38;
- border-top:3px solid #35d49a;
- border-radius:50%;
- animation:spin .8s linear infinite;
- margin-top:20px;
-}
+  #controls{
+    left:8px;
+    bottom:195px;
+    gap:5px;
+  }
 
-@keyframes spin {
- to {transform:rotate(360deg)}
-}
+  #controls button{
+    min-width:45px;
+    padding:9px 5px;
+    font-size:10px;
+  }
 
-#retryButton {
- display:none;
- margin-top:20px;
- padding:12px 22px;
- background:#35d49a;
- color:#07140f;
- border:0;
- border-radius:8px;
- font-weight:bold;
-}
+  #mobile{
+    bottom:310px;
+    right:12px;
+  }
 
-@media(max-width:600px) {
- #walkControls {
-  height:205px;
-  bottom:58px;
- }
+  #mobile button{
+    width:46px;
+    height:46px;
+  }
 
- #steeringWheelArea {
-  width:190px;
-  height:190px;
- }
+  #dashboard{
+    min-height:165px;
+  }
 
- #steeringWheel {
-  width:172px;
-  height:172px;
- }
+  #dashrow{
+    gap:5px;
+  }
 
- #pedalArea {
-  width:112px;
-  height:88px;
-  right:5px;
- }
+  .dashcard{
+    padding:8px 5px;
+  }
 
- .pedal {
-  width:40px;
-  height:67px;
- }
+  .value{
+    font-size:15px;
+  }
 
- #lookHint {
-  bottom:220px;
- }
+  #speedbox{
+    top:78px;
+  }
+
+  .speed{
+    font-size:35px;
+  }
+
+  #status{
+    top:78px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div id="cesiumContainer"></div>
-<div id="lookArea"></div>
+<div id="game"></div>
 
-<div id="topBar">
- <div class="logo">JIBAD <span>SIMULATION</span></div>
- <div id="status">Starting World...</div>
-</div>
-
-<div id="speedBox">
- <span id="speedValue">0</span> km/h
-</div>
-
-<div id="modeBar">
- <button class="modeBtn active" id="cockpitBtn">COCKPIT</button>
- <button class="modeBtn" id="chaseBtn">CHASE VIEW</button>
-</div>
-
-<div id="walkControls">
-
- <div id="steeringWheelArea">
-  <div id="steeringWheel">
-   <div class="wheelSpoke" id="wheelSpokeLeft"></div>
-   <div class="wheelSpoke" id="wheelSpokeRight"></div>
-   <div id="steeringWheelHub">JIBAD</div>
+<div id="topbar" class="panel">
+  <div>
+    <div class="logo">JIBAD</div>
+    <div class="small">ELECTRIC ROADSTER</div>
   </div>
- </div>
-
- <div id="pedalArea">
-  <div class="pedal" id="brakeHit"></div>
-  <div class="pedal" id="accelerateHit"></div>
-
-  <span class="pedalLabel" id="brakeLabel">BRAKE</span>
-  <span class="pedalLabel" id="accelerateLabel">ACCEL</span>
- </div>
-
+  <div style="display:flex;gap:6px">
+    <button id="cameraBtn">CAMERA</button>
+    <button id="settingsBtn">SETTINGS</button>
+  </div>
 </div>
 
-<div id="lookHint">SWIPE TO LOOK AROUND</div>
-
-<div id="bottomBar">
- JIBAD SIMULATION · SAN FRANCISCO · CALIFORNIA
+<div id="speedbox">
+  <div class="speed"><span id="speed">0</span></div>
+  <span>KM/H</span>
 </div>
 
-<div id="loadingScreen">
- <h2>JIBAD SIMULATION</h2>
- <div id="loadingText">Preparing San Francisco and loading your vehicle...</div>
- <div class="loader"></div>
- <button id="retryButton" onclick="location.reload()">RELOAD SIMULATION</button>
+<div id="status">
+  <div>BATTERY <b class="green" id="battery">100%</b></div>
+  <div>GEAR <b class="green" id="gearDisplay">P</b></div>
+  <div>MODE <b class="green" id="modeDisplay">NORMAL</b></div>
+  <div>LIGHTS <b class="green" id="lightDisplay">OFF</b></div>
 </div>
 
-<script>
+<div id="touchscreen" class="panel">
+  <div class="screen-title">JIBAD OS</div>
+  <div class="screen-content" id="screenContent">
+    Welcome aboard.<br>
+    Electric Roadster<br>
+    System ready.<br>
+    <span class="green">All systems online</span>
+  </div>
+  <div style="display:flex;gap:5px;margin-top:7px">
+    <button id="screenNav">MAP</button>
+    <button id="screenMusic">MUSIC</button>
+    <button id="screenCar">CAR</button>
+  </div>
+</div>
 
-/* Replace this with your NEW Cesium ion token. */
-Cesium.Ion.defaultAccessToken =
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
+<div id="controls">
+  <button id="gearP">P</button>
+  <button id="gearR">R</button>
+  <button id="gearN">N</button>
+  <button id="gearD" class="active">D</button>
+</div>
 
-const city = {
- longitude:-122.4194,
- latitude:37.7749
-};
+<div id="mobile">
+  <button id="left">◀</button>
+  <button id="right">▶</button>
+  <button id="brake">■</button>
+  <button id="accelerate">▲</button>
+</div>
 
-const cityLimits = {
- west:-122.515,
- east:-122.375,
- south:37.705,
- north:37.835
-};
+<div id="settings" class="panel">
+  <h3>VEHICLE SETTINGS</h3>
 
-const MAX_SPEED = 30;
-const ACCELERATION = 8;
-const BRAKE_RATE = 18;
-const DRAG = 1.8;
+  <div class="setting">
+    <label>Air conditioning</label>
+    <button id="acBtn" class="active">AC ON</button>
+  </div>
 
-const MAX_WHEEL_ANGLE = 450;
-const WHEEL_RETURN_SPEED = 4.5;
+  <div class="setting">
+    <label>Temperature: <span id="tempText">22°C</span></label>
+    <input type="range" id="temperature" min="16" max="30" value="22">
+  </div>
 
-let viewer;
-let carModel;
+  <div class="setting">
+    <label>Fan speed: <span id="fanText">3</span></label>
+    <input type="range" id="fan" min="0" max="5" value="3">
+  </div>
 
-let carPosition = {
- longitude:city.longitude,
- latitude:city.latitude,
- height:2
-};
+  <div class="setting">
+    <label>Driving mode</label>
+    <select id="mode">
+      <option value="NORMAL">Normal</option>
+      <option value="SPORT">Sport</option>
+      <option value="ECO">Eco</option>
+    </select>
+  </div>
 
-let heading = 0;
-let currentSpeed = 0;
+  <div class="setting">
+    <label>Headlights</label>
+    <button id="lightsBtn">LIGHTS OFF</button>
+  </div>
 
-let throttle = false;
-let braking = false;
+  <div class="setting">
+    <label>Indicators</label>
+    <button id="indicatorLeft">LEFT</button>
+    <button id="indicatorRight">RIGHT</button>
+    <button id="indicatorOff">OFF</button>
+  </div>
 
-let lastFrame = 0;
+  <div class="setting">
+    <label>Hazard lights</label>
+    <button id="hazardBtn">HAZARD OFF</button>
+  </div>
 
-let steeringAngle = 0;
-let targetSteeringAngle = 0;
-let steeringInput = 0;
+  <div class="setting">
+    <label>Cabin display</label>
+    <button id="ambientBtn">AMBIENT LIGHT</button>
+  </div>
+</div>
 
-let wheelPointer = null;
-let previousFingerAngle = null;
+<div id="dashboard">
+  <div id="dashrow">
+    <div class="dashcard">
+      <div class="label">POWER OUTPUT</div>
+      <div class="value"><span id="power">0</span>%</div>
+      <div class="label" style="margin-top:8px">BATTERY RANGE</div>
+      <div class="value" style="font-size:14px" id="range">420 KM</div>
+    </div>
 
-let wheelCenterX = 0;
-let wheelCenterY = 0;
+    <div class="dashcard" style="text-align:center">
+      <div class="label">DIGITAL COCKPIT</div>
+      <div class="value" id="dashSpeed" style="font-size:28px">0</div>
+      <div class="label">KM/H</div>
+      <div class="label" id="dashGear">PARKING MODE</div>
+    </div>
 
-let lookPointer = null;
-let previousLookX = 0;
-let previousLookY = 0;
+    <div class="dashcard">
+      <div class="label">CLIMATE CONTROL</div>
+      <div class="value" id="climate">22°C</div>
+      <div class="label" id="fanDisplay">FAN LEVEL 3</div>
+      <div class="label green" id="acStatus">AC ACTIVE</div>
+    </div>
+  </div>
+</div>
 
-let cameraMode = "cockpit";
-let travelDistance = 0;
+<div id="message"></div>
 
-let wheelNodes = {};
-let wheelOriginal = {};
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-let steeringNode;
-let steeringOriginal;
+/* =====================================
+   JIBAD ROADSTER 3D ENGINE
+===================================== */
 
-const keys = {};
+const container = document.getElementById("game");
 
-const $ = id => document.getElementById(id);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91b4c8);
+scene.fog = new THREE.Fog(0x91b4c8, 70, 280);
 
-const loadingScreen = $("loadingScreen");
-const loadingText = $("loadingText");
-const statusText = $("status");
+const camera = new THREE.PerspectiveCamera(
+  70,
+  innerWidth / innerHeight,
+  0.1,
+  1000
+);
 
-const steeringWheel = $("steeringWheel");
-const steeringWheelArea = $("steeringWheelArea");
+const renderer = new THREE.WebGLRenderer({
+  antialias:true
+});
 
-const brakeHit = $("brakeHit");
-const accelerateHit = $("accelerateHit");
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-function showError(message) {
- loadingText.textContent = message;
- $("retryButton").style.display = "block";
- document.querySelector(".loader").style.display = "none";
- statusText.textContent = "Load error";
+container.appendChild(renderer.domElement);
+
+/* LIGHTING */
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x34404a,2));
+
+const sun = new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(30,60,30);
+sun.castShadow=true;
+scene.add(sun);
+
+/* MATERIALS */
+
+function mat(color,metalness=0,roughness=.5){
+  return new THREE.MeshStandardMaterial({
+    color,
+    metalness,
+    roughness
+  });
 }
 
-function insideCity(lon,lat) {
- return lon >= cityLimits.west &&
-        lon <= cityLimits.east &&
-        lat >= cityLimits.south &&
-        lat <= cityLimits.north;
+const black=mat(0x101820,.5,.35);
+const dark=mat(0x070b10,.4,.35);
+const leather=mat(0x171c23,.1,.7);
+const green=mat(0x35d49a,.5,.3);
+const metal=mat(0x9ba9b2,.8,.25);
+const glass=new THREE.MeshStandardMaterial({
+  color:0x83c7dc,
+  metalness:.3,
+  roughness:.15,
+  transparent:true,
+  opacity:.22,
+  side:THREE.DoubleSide
+});
+const screenMat=new THREE.MeshStandardMaterial({
+  color:0x06141b,
+  emissive:0x063c36,
+  emissiveIntensity:.5
+});
+
+/* CREATE OBJECT */
+
+function box(parent,x,y,z,w,h,d,material){
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    material
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
 }
 
-async function initialize() {
+function cylinder(parent,x,y,z,radius,length,material,rotation){
+  const mesh=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius,radius,length,24),
+    material
+  );
+  mesh.position.set(x,y,z);
+  if(rotation)mesh.rotation.set(...rotation);
+  parent.add(mesh);
+  return mesh;
+}
 
- try {
+/* WORLD */
 
-  if (!window.Cesium) {
-   throw new Error("Cesium did not load. Check your internet connection.");
+const ground=box(scene,0,-.3,0,600,.5,600,mat(0x65796c));
+ground.receiveShadow=true;
+
+const road=box(scene,0,-.02,-65,13,.1,450,mat(0x242a30));
+road.receiveShadow=true;
+
+for(let z=-280;z<180;z+=12){
+  box(scene,0,.04,z,.15,.03,5,mat(0xe2e5d9));
+}
+
+for(let side of [-1,1]){
+  box(scene,side*7,.1,-65,.3,.3,450,mat(0x89958d));
+
+  for(let z=-250;z<180;z+=25){
+    const tree=new THREE.Group();
+    tree.position.set(side*(12+Math.random()*10),0,z);
+    cylinder(tree,0,2,0,.25,4,mat(0x594633));
+    const leaves=new THREE.Mesh(
+      new THREE.SphereGeometry(2.2,10,10),
+      mat(0x315b3f)
+    );
+    leaves.position.y=4.5;
+    tree.add(leaves);
+    scene.add(tree);
+  }
+}
+
+/* BUILDINGS */
+
+for(let i=0;i<35;i++){
+  const side=i%2===0?-1:1;
+  const z=-i*13+100;
+  const height=8+Math.random()*25;
+  const building=box(
+    scene,
+    side*(18+Math.random()*15),
+    height/2,
+    z,
+    8+Math.random()*8,
+    height,
+    8+Math.random()*10,
+    mat(0x8d9da8,.15,.8)
+  );
+}
+
+/* ROADSTER BODY */
+
+const car=new THREE.Group();
+scene.add(car);
+
+/* Body */
+
+const body=box(car,0,.65,0,2.05,.65,4.5,mat(0x152c32,.8,.25));
+body.castShadow=true;
+
+/* Hood */
+
+box(car,0,.95,-1.65,1.95,.25,1.4,mat(0x173f3c,.7,.25));
+
+/* Rear section */
+
+box(car,0,.95,1.55,1.9,.35,1.15,black);
+
+/* Cabin */
+
+const cabin=box(car,0,1.65,.2,1.8,.95,2.1,black);
+
+/* Windscreen */
+
+const windshield=box(car,0,1.85,-.85,1.75,.95,.045,glass);
+windshield.rotation.x=-.2;
+
+/* Rear glass */
+
+const rearGlass=box(car,0,1.85,1.2,1.7,.8,.04,glass);
+rearGlass.rotation.x=.2;
+
+/* Side windows */
+
+for(const side of [-1,1]){
+  const window=box(car,side*.92,1.75,.2,.035,.7,1.65,glass);
+
+  /* Door trim */
+  box(car,side*1.03,.65,.3,.08,.6,1.5,metal);
+
+  /* Mirrors */
+  box(car,side*1.1,1.3,-.65,.3,.16,.35,black);
+}
+
+/* Wheels */
+
+const wheels=[];
+
+for(const x of [-1.05,1.05]){
+  for(const z of [-1.4,1.5]){
+    const wheel=new THREE.Group();
+    wheel.position.set(x,.42,z);
+
+    const tire=new THREE.Mesh(
+      new THREE.CylinderGeometry(.42,.42,.25,32),
+      dark
+    );
+
+    tire.rotation.z=Math.PI/2;
+    wheel.add(tire);
+
+    const rim=new THREE.Mesh(
+      new THREE.CylinderGeometry(.25,.25,.27,24),
+      metal
+    );
+    rim.rotation.z=Math.PI/2;
+    wheel.add(rim);
+
+    const center=new THREE.Mesh(
+      new THREE.CylinderGeometry(.09,.09,.29,20),
+      green
+    );
+    center.rotation.z=Math.PI/2;
+    wheel.add(center);
+
+    car.add(wheel);
+    wheels.push({wheel,x,z});
+  }
+}
+
+/* INTERIOR */
+
+const interior=new THREE.Group();
+car.add(interior);
+
+/* Dashboard */
+
+box(interior,0,1.35,-.72,1.95,.3,.65,black);
+
+/* Dashboard display */
+
+const dashScreen=box(interior,0,1.52,-.8,.95,.35,.045,screenMat);
+
+/* Central touchscreen */
+
+const centerScreen=box(interior,0,1.48,-.1,.55,.5,.045,screenMat);
+
+/* Center console */
+
+box(interior,0,.8,.2,.65,.22,1.2,black);
+
+/* Seats */
+
+for(const x of [-.58,.58]){
+  box(interior,x,.85,.75,.58,.3,.65,leather);
+
+  const seatBack=box(
+    interior,x,1.45,1.05,.58,1,.2,leather
+  );
+
+  seatBack.rotation.x=-.12;
+
+  box(interior,x,1.65,1.18,.5,.25,.12,black);
+}
+
+/* STEERING WHEEL */
+
+const steering=new THREE.Group();
+steering.position.set(-.55,1.48,-.45);
+steering.rotation.x=.18;
+interior.add(steering);
+
+const wheelRing=new THREE.Mesh(
+  new THREE.TorusGeometry(.29,.035,12,40),
+  black
+);
+steering.add(wheelRing);
+
+box(steering,0,0,0,.08,.08,.08,metal);
+
+const spoke1=box(steering,0,-.14,0,.045,.27,.05,metal);
+const spoke2=box(steering,-.14,.03,0,.27,.045,.05,metal);
+const spoke3=box(steering,.14,.03,0,.27,.045,.05,metal);
+
+/* Steering center badge */
+
+const badge=new THREE.Mesh(
+  new THREE.CircleGeometry(.09,24),
+  green
+);
+badge.position.z=.045;
+steering.add(badge);
+
+/* PEDALS */
+
+const accelerator=box(interior,.48,.5,-.45,.16,.28,.08,metal);
+const brakePedal=box(interior,.18,.5,-.45,.16,.28,.08,metal);
+
+/* AC VENTS */
+
+for(const x of [-.6,0,.6]){
+  box(interior,x,1.36,-.95,.22,.035,.04,metal);
+}
+
+/* LIGHTS */
+
+const headlights=[];
+
+for(const x of [-.75,.75]){
+  const light=new THREE.SpotLight(0xd8f6ff,0,65,Math.PI/8);
+  light.position.set(x,.85,-2.1);
+  light.target.position.set(x,.3,-30);
+  car.add(light);
+  car.add(light.target);
+  headlights.push(light);
+}
+
+/* CAR POSITION */
+
+car.position.set(0,0,0);
+
+/* CAMERA */
+
+let cameraMode="cockpit";
+
+function updateCamera(){
+  if(cameraMode==="cockpit"){
+    const localPos=new THREE.Vector3(-.55,1.65,-.15);
+    const localTarget=new THREE.Vector3(-.55,1.5,-20);
+
+    const pos=car.localToWorld(localPos);
+    const target=car.localToWorld(localTarget);
+
+    camera.position.copy(pos);
+    camera.lookAt(target);
+
+  }else{
+    const offset=new THREE.Vector3(0,3.5,7);
+    offset.applyAxisAngle(new THREE.Vector3(0,1,0),car.rotation.y);
+
+    camera.position.copy(car.position).add(offset);
+    camera.lookAt(car.position.x,1,car.position.z);
+  }
+}
+
+/* VEHICLE STATE */
+
+let speed=0;
+let battery=100;
+let steeringAngle=0;
+let throttle=false;
+let braking=false;
+let gear="P";
+let mode="NORMAL";
+let ac=true;
+let temperature=22;
+let fan=3;
+let lights=false;
+let indicator="OFF";
+let hazard=false;
+let ambient=true;
+
+const keys={};
+
+let previousTime=performance.now();
+
+/* MESSAGE */
+
+function notify(text){
+  const el=document.getElementById("message");
+  el.textContent=text;
+  el.style.display="block";
+  clearTimeout(el.timer);
+  el.timer=setTimeout(()=>el.style.display="none",1800);
+}
+
+/* GEAR */
+
+function setGear(value){
+  if(Math.abs(speed)>1 && value!=="D" && value!=="R"){
+    notify("Stop the vehicle before changing gear");
+    return;
   }
 
-  const rectangle = Cesium.Rectangle.fromDegrees(
-   cityLimits.west,
-   cityLimits.south,
-   cityLimits.east,
-   cityLimits.north
-  );
-
-  viewer = new Cesium.Viewer("cesiumContainer", {
-   animation:false,
-   timeline:false,
-   baseLayerPicker:false,
-   geocoder:false,
-   homeButton:false,
-   sceneModePicker:false,
-   navigationHelpButton:false,
-   fullscreenButton:false,
-   infoBox:false,
-   selectionIndicator:false,
-   terrainProvider:new Cesium.EllipsoidTerrainProvider(),
-   requestRenderMode:false,
-   maximumRenderTimeChange:Infinity
-  });
-
-  viewer.scene.globe.baseColor = Cesium.Color.BLACK;
-  viewer.scene.backgroundColor = Cesium.Color.BLACK;
-  viewer.scene.globe.enableLighting = true;
-  viewer.scene.globe.depthTestAgainstTerrain = true;
-
-  viewer.scene.skyAtmosphere.show = false;
-  viewer.scene.sun.show = false;
-  viewer.scene.moon.show = false;
-
-  viewer.imageryLayers.removeAll();
-
-  viewer.imageryLayers.addImageryProvider(
-   new Cesium.UrlTemplateImageryProvider({
-    url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    maximumLevel:19,
-    rectangle:rectangle
-   })
-  );
-
-  const controls = viewer.scene.screenSpaceCameraController;
-
-  controls.enableRotate = false;
-  controls.enableZoom = false;
-  controls.enableTilt = false;
-  controls.enableLook = false;
-  controls.enableTranslate = false;
-
-  loadingText.textContent = "Loading executive sedan...";
-
-  const position = Cesium.Cartesian3.fromDegrees(
-   carPosition.longitude,
-   carPosition.latitude,
-   carPosition.height
-  );
-
-  const hpr = new Cesium.HeadingPitchRoll(heading,0,0);
-
-  const frame = Cesium.Transforms.headingPitchRollToFixedFrame(
-   position,
-   hpr,
-   Cesium.Ellipsoid.WGS84,
-   Cesium.Transforms.eastNorthUpToFixedFrame
-  );
-
-  carModel = await Cesium.Model.fromGltfAsync({
-   url:"./executive-sedan.glb",
-   modelMatrix:frame,
-   scale:1
-  });
-
-  viewer.scene.primitives.add(carModel);
-
-  ["Wheel_FL","Wheel_FR","Wheel_RL","Wheel_RR"].forEach(name => {
-
-   const node = carModel.getNode(name);
-
-   if (node) {
-    wheelNodes[name] = node;
-    wheelOriginal[name] =
-     Cesium.Matrix4.clone(node.originalMatrix);
-   }
-
-  });
-
-  steeringNode = carModel.getNode("Steering_Wheel");
-
-  if (steeringNode) {
-   steeringOriginal =
-    Cesium.Matrix4.clone(steeringNode.originalMatrix);
+  if(value==="R" && speed>1){
+    notify("Stop before selecting reverse");
+    return;
   }
 
-  loadingText.textContent = "Loading city buildings...";
+  gear=value;
 
-  Cesium.createWorldTerrainAsync()
-   .then(terrain => {
-    if (viewer && !viewer.isDestroyed()) {
-     viewer.terrainProvider = terrain;
-    }
-   })
-   .catch(error => console.warn("Terrain:",error));
+  document.getElementById("gearDisplay").textContent=gear;
+  document.getElementById("dashGear").textContent=
+    gear==="P"?"PARKING MODE":
+    gear==="R"?"REVERSE":
+    gear==="N"?"NEUTRAL":"DRIVE";
 
-  Cesium.createOsmBuildingsAsync()
-   .then(buildings => {
-    if (viewer && !viewer.isDestroyed()) {
-     viewer.scene.primitives.add(buildings);
-    }
-   })
-   .catch(error => console.warn("Buildings:",error));
+  ["P","R","N","D"].forEach(g=>{
+    document.getElementById("gear"+g).classList.toggle("active",g===gear);
+  });
+}
+
+["P","R","N","D"].forEach(g=>{
+  document.getElementById("gear"+g).onclick=()=>setGear(g);
+});
+
+/* INPUT */
+
+window.addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase())){
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("keyup",e=>{
+  keys[e.key.toLowerCase()]=false;
+});
+
+function holdButton(id,callback){
+  const el=document.getElementById(id);
+
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    callback(true);
+  });
+
+  ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
+    el.addEventListener(event,()=>callback(false));
+  });
+}
+
+holdButton("accelerate",v=>throttle=v);
+holdButton("brake",v=>braking=v);
+holdButton("left",v=>keys.left=v);
+holdButton("right",v=>keys.right=v);
+
+/* AC */
+
+document.getElementById("acBtn").onclick=()=>{
+  ac=!ac;
+  document.getElementById("acBtn").textContent=ac?"AC ON":"AC OFF";
+  document.getElementById("acBtn").classList.toggle("active",ac);
+  document.getElementById("acStatus").textContent=ac?"AC ACTIVE":"AC OFF";
+};
+
+document.getElementById("temperature").oninput=e=>{
+  temperature=Number(e.target.value);
+  document.getElementById("tempText").textContent=temperature+"°C";
+  document.getElementById("climate").textContent=temperature+"°C";
+};
+
+document.getElementById("fan").oninput=e=>{
+  fan=Number(e.target.value);
+  document.getElementById("fanText").textContent=fan;
+  document.getElementById("fanDisplay").textContent="FAN LEVEL "+fan;
+};
+
+/* LIGHTS */
+
+document.getElementById("lightsBtn").onclick=()=>{
+  lights=!lights;
+  headlights.forEach(l=>l.intensity=lights?4:0);
+  document.getElementById("lightsBtn").textContent=
+    lights?"LIGHTS ON":"LIGHTS OFF";
+  document.getElementById("lightDisplay").textContent=
+    lights?"ON":"OFF";
+};
+
+/* INDICATORS */
+
+function setIndicator(value){
+  indicator=value;
+  notify(value==="OFF"?"Indicators off":value+" indicator on");
+}
+
+document.getElementById("indicatorLeft").onclick=()=>setIndicator("LEFT");
+document.getElementById("indicatorRight").onclick=()=>setIndicator("RIGHT");
+document.getElementById("indicatorOff").onclick=()=>setIndicator("OFF");
+
+document.getElementById("hazardBtn").onclick=()=>{
+  hazard=!hazard;
+  document.getElementById("hazardBtn").textContent=
+    hazard?"HAZARD ON":"HAZARD OFF";
+};
+
+/* DRIVING MODE */
+
+document.getElementById("mode").onchange=e=>{
+  mode=e.target.value;
+  document.getElementById("modeDisplay").textContent=mode;
+};
+
+/* CAMERA */
+
+document.getElementById("cameraBtn").onclick=()=>{
+  cameraMode=cameraMode==="cockpit"?"chase":"cockpit";
+  document.getElementById("cameraBtn").textContent=
+    cameraMode==="cockpit"?"COCKPIT":"CHASE";
+};
+
+/* SETTINGS */
+
+document.getElementById("settingsBtn").onclick=()=>{
+  const el=document.getElementById("settings");
+  el.style.display=el.style.display==="block"?"none":"block";
+};
+
+/* TOUCHSCREEN */
+
+document.getElementById("screenNav").onclick=()=>{
+  document.getElementById("screenContent").innerHTML=
+    "JIBAD NAVIGATION<br>Road ahead<br>Route: Free Drive<br><span class='green'>GPS ACTIVE</span>";
+};
+
+document.getElementById("screenMusic").onclick=()=>{
+  document.getElementById("screenContent").innerHTML=
+    "JIBAD MUSIC<br>Now playing<br>Electric Drive<br><span class='green'>PLAYER READY</span>";
+};
+
+document.getElementById("screenCar").onclick=()=>{
+  document.getElementById("screenContent").innerHTML=
+    "VEHICLE STATUS<br>Battery: "+Math.round(battery)+"%<br>Climate: "+temperature+"°C<br><span class='green'>SYSTEM READY</span>";
+};
+
+document.getElementById("ambientBtn").onclick=()=>{
+  ambient=!ambient;
+  notify(ambient?"Ambient lighting on":"Ambient lighting off");
+  green.emissive.setHex(ambient?0x35d49a:0x000000);
+};
+
+/* INDICATOR LIGHTS */
+
+const indicatorMeshes=[];
+
+for(const x of [-.85,.85]){
+  const bulb=new THREE.Mesh(
+    new THREE.SphereGeometry(.09,12,12),
+    new THREE.MeshBasicMaterial({color:0x222222})
+  );
+  bulb.position.set(x,.95,-2.26);
+  car.add(bulb);
+  indicatorMeshes.push(bulb);
+}
+
+let blink=0;
+
+/* PHYSICS */
+
+function updatePhysics(dt){
+  const forward=keys.w||keys.arrowup||throttle;
+  const reverse=keys.s||keys.arrowdown;
+  const left=keys.a||keys.arrowleft||keys.left;
+  const right=keys.d||keys.arrowright||keys.right;
+
+  const maxSpeed=mode==="SPORT"?65:mode==="ECO"?30:45;
+
+  if(gear==="D" && forward){
+    speed+= (mode==="SPORT"?17:mode==="ECO"?7:11)*dt;
+  }
+
+  if(gear==="R" && (forward||reverse)){
+    speed-=8*dt;
+  }
+
+  if(braking || keys[" "]){
+    speed*=Math.pow(.04,dt);
+  }else if(!forward && !reverse){
+    speed*=Math.pow(.55,dt);
+  }
+
+  if(gear==="P" || gear==="N"){
+    speed*=Math.pow(.04,dt);
+  }
+
+  speed=THREE.MathUtils.clamp(speed,-20,maxSpeed);
+
+  if(gear==="P")speed=0;
+
+  const moving=Math.abs(speed)>0.2;
+
+  if(moving){
+    const direction=speed>=0?1:-1;
+
+    if(left)steeringAngle=THREE.MathUtils.lerp(steeringAngle,-.5,.09);
+    else if(right)steeringAngle=THREE.MathUtils.lerp(steeringAngle,.5,.09);
+    else steeringAngle=THREE.MathUtils.lerp(steeringAngle,0,.08);
+
+    car.rotation.y+=steeringAngle*dt*direction*Math.min(Math.abs(speed)/10,2);
+
+    const movement=new THREE.Vector3(0,0,-speed*dt);
+    movement.applyAxisAngle(new THREE.Vector3(0,1,0),car.rotation.y);
+    car.position.add(movement);
+
+    battery=Math.max(0,battery-(Math.abs(speed)*.000025*dt*60));
+  }else{
+    steeringAngle=THREE.MathUtils.lerp(steeringAngle,0,.08);
+  }
+
+  steering.rotation.z=THREE.MathUtils.lerp(
+    steering.rotation.z,
+    -steeringAngle,
+    .18
+  );
+
+  wheels.forEach(({wheel,x})=>{
+    wheel.rotation.z=steeringAngle*(Math.abs(x)===1.05 && Math.abs(wheel.position.z)===1.4?1:0);
+    wheel.rotation.x-=speed*dt*1.8;
+  });
+
+  accelerator.position.y=forward?.44:.5;
+  brakePedal.position.y=braking?.44:.5;
+
+  if(forward)battery=Math.max(0,battery-.000015*dt*60);
+}
+
+/* DASHBOARD */
+
+function updateDashboard(){
+  const kmh=Math.round(Math.abs(speed)*3.6);
+
+  document.getElementById("speed").textContent=kmh;
+  document.getElementById("dashSpeed").textContent=kmh;
+
+  document.getElementById("battery").textContent=Math.round(battery)+"%";
+  document.getElementById("range").textContent=Math.round(battery*4.2)+" KM";
+
+  document.getElementById("power").textContent=
+    Math.round(Math.min(100,Math.abs(speed)*2.2));
+
+  document.getElementById("gearDisplay").textContent=gear;
+}
+
+/* ANIMATION */
+
+function animate(time){
+  requestAnimationFrame(animate);
+
+  const dt=Math.min((time-previousTime)/1000,.04);
+  previousTime=time;
+
+  updatePhysics(dt);
+  updateDashboard();
+
+  blink+=dt;
+
+  const indicatorOn=Math.floor(blink*2)%2===0;
+
+  indicatorMeshes.forEach((mesh,i)=>{
+    const active=hazard||
+      (indicator==="LEFT"&&i===0)||
+      (indicator==="RIGHT"&&i===1);
+
+    mesh.material.color.setHex(active&&indicatorOn?0xffa500:0x222222);
+  });
 
   updateCamera();
 
-  loadingScreen.style.display = "none";
-  statusText.textContent = "Vehicle ready";
-
-  lastFrame = performance.now();
-
-  requestAnimationFrame(loop);
-
- } catch(error) {
-
-  console.error(error);
-
-  showError(
-   "Could not load the car or map. Check the GLB file path, Cesium token and internet connection. " +
-   (error.message || "")
-  );
-
- }
-
+  renderer.render(scene,camera);
 }
 
-function updateCarMatrix() {
+requestAnimationFrame(animate);
 
- const position = Cesium.Cartesian3.fromDegrees(
-  carPosition.longitude,
-  carPosition.latitude,
-  carPosition.height
- );
+/* RESIZE */
 
- const hpr = new Cesium.HeadingPitchRoll(
-  heading,
-  0,
-  0
- );
-
- carModel.modelMatrix =
-  Cesium.Transforms.headingPitchRollToFixedFrame(
-   position,
-   hpr,
-   Cesium.Ellipsoid.WGS84,
-   Cesium.Transforms.eastNorthUpToFixedFrame
-  );
-
-}
-
-function updateNodeAnimations() {
-
- const spin = travelDistance / 0.345;
-
- const steer = Math.max(
-  -0.55,
-  Math.min(0.55,steeringInput * 0.55)
- );
-
- Object.keys(wheelNodes).forEach(name => {
-
-  const node = wheelNodes[name];
-
-  if (!node) return;
-
-  let matrix = Cesium.Matrix4.clone(
-   wheelOriginal[name]
-  );
-
-  const rolling =
-   Cesium.Matrix4.fromRotationTranslation(
-    Cesium.Matrix3.fromRotationX(spin),
-    Cesium.Cartesian3.ZERO
-   );
-
-  matrix = Cesium.Matrix4.multiply(
-   matrix,
-   rolling,
-   new Cesium.Matrix4()
-  );
-
-  if (
-   name === "Wheel_FL" ||
-   name === "Wheel_FR"
-  ) {
-
-   const turn =
-    Cesium.Matrix4.fromRotationTranslation(
-     Cesium.Matrix3.fromRotationY(steer),
-     Cesium.Cartesian3.ZERO
-    );
-
-   matrix = Cesium.Matrix4.multiply(
-    matrix,
-    turn,
-    new Cesium.Matrix4()
-   );
-
-  }
-
-  node.matrix = matrix;
-
- });
-
- if (steeringNode && steeringOriginal) {
-
-  const turn =
-   Cesium.Matrix4.fromRotationTranslation(
-    Cesium.Matrix3.fromRotationY(-steeringInput * 2.4),
-    Cesium.Cartesian3.ZERO
-   );
-
-  steeringNode.matrix = Cesium.Matrix4.multiply(
-   steeringOriginal,
-   turn,
-   new Cesium.Matrix4()
-  );
-
- }
-
-}
-
-function updateCamera() {
-
- if (!viewer || !carPosition) return;
-
- const base = Cesium.Cartesian3.fromDegrees(
-  carPosition.longitude,
-  carPosition.latitude,
-  carPosition.height
- );
-
- const enu = Cesium.Transforms.eastNorthUpToFixedFrame(base);
-
- let localOffset;
- let lookOffset;
-
- if (cameraMode === "cockpit") {
-
-  localOffset = new Cesium.Cartesian3(
-   0.37,
-   0.48,
-   1.20
-  );
-
-  lookOffset = new Cesium.Cartesian3(
-   0.37,
-   12,
-   1.05
-  );
-
- } else {
-
-  localOffset = new Cesium.Cartesian3(
-   0,
-   -8,
-   4.2
-  );
-
-  lookOffset = new Cesium.Cartesian3(
-   0,
-   12,
-   1.0
-  );
-
- }
-
- const cameraPosition =
-  Cesium.Matrix4.multiplyByPoint(
-   enu,
-   localOffset,
-   new Cesium.Cartesian3()
-  );
-
- const target =
-  Cesium.Matrix4.multiplyByPoint(
-   enu,
-   lookOffset,
-   new Cesium.Cartesian3()
-  );
-
- const direction =
-  Cesium.Cartesian3.normalize(
-   Cesium.Cartesian3.subtract(
-    target,
-    cameraPosition,
-    new Cesium.Cartesian3()
-   ),
-   new Cesium.Cartesian3()
-  );
-
- const up =
-  Cesium.Cartesian3.normalize(
-   Cesium.Matrix4.getColumn(
-    enu,
-    2,
-    new Cesium.Cartesian3()
-   ),
-   new Cesium.Cartesian3()
-  );
-
- viewer.camera.setView({
-  destination:cameraPosition,
-  orientation:{
-   direction,
-   up
-  }
- });
-
- $("lookHint").textContent =
-  cameraMode === "cockpit"
-   ? "SWIPE TO LOOK AROUND"
-   : "CHASE CAMERA · SWIPE TO LOOK AROUND";
-
-}
-
-function setCameraMode(mode) {
-
- cameraMode = mode;
-
- $("cockpitBtn").classList.toggle(
-  "active",
-  mode === "cockpit"
- );
-
- $("chaseBtn").classList.toggle(
-  "active",
-  mode === "chase"
- );
-
- updateCamera();
-
-}
-
-$("cockpitBtn").addEventListener(
- "click",
- () => setCameraMode("cockpit")
-);
-
-$("chaseBtn").addEventListener(
- "click",
- () => setCameraMode("chase")
-);
-
-function moveCar(dt) {
-
- const distance = currentSpeed * dt;
-
- if (distance > 0) {
-
-  const north = Math.cos(heading) * distance;
-  const east = Math.sin(heading) * distance;
-
-  const lat =
-   carPosition.latitude + north / 111320;
-
-  const metresLon =
-   111320 * Math.cos(
-    Cesium.Math.toRadians(carPosition.latitude)
-   );
-
-  const lon =
-   carPosition.longitude + east / metresLon;
-
-  if (insideCity(lon,lat)) {
-
-   carPosition.latitude = lat;
-   carPosition.longitude = lon;
-
-   travelDistance += distance;
-
-  }
-
- }
-
- const speedFactor =
-  0.25 + 0.75 * (currentSpeed / MAX_SPEED);
-
- heading -= steeringInput * 0.72 * speedFactor * dt;
-
-}
-
-function updateSteering(dt) {
-
- steeringAngle +=
-  (targetSteeringAngle - steeringAngle) *
-  Math.min(1,dt * 13);
-
- if (wheelPointer === null) {
-
-  steeringAngle +=
-   (0 - steeringAngle) *
-   Math.min(1,dt * WHEEL_RETURN_SPEED);
-
-  if (Math.abs(steeringAngle) < 0.15) {
-   steeringAngle = 0;
-  }
-
- }
-
- steeringWheel.style.transform =
-  `rotate(${steeringAngle}deg)`;
-
- steeringInput =
-  steeringAngle / MAX_WHEEL_ANGLE;
-
-}
-
-function loop(time) {
-
- const dt = Math.min(
-  (time - lastFrame) / 1000,
-  0.05
- );
-
- lastFrame = time;
-
- updateSteering(dt);
-
- if (keys.a || keys.arrowleft) {
-  targetSteeringAngle = Math.max(
-   -MAX_WHEEL_ANGLE,
-   targetSteeringAngle - 220 * dt
-  );
- }
-
- if (keys.d || keys.arrowright) {
-  targetSteeringAngle = Math.min(
-   MAX_WHEEL_ANGLE,
-   targetSteeringAngle + 220 * dt
-  );
- }
-
- if (throttle || keys.w || keys.arrowup) {
-
-  currentSpeed += ACCELERATION * dt;
-
- } else {
-
-  currentSpeed = Math.max(
-   0,
-   currentSpeed - DRAG * dt
-  );
-
- }
-
- if (braking || keys.s || keys.arrowdown) {
-  currentSpeed -= BRAKE_RATE * dt;
- }
-
- currentSpeed = Math.max(
-  0,
-  Math.min(MAX_SPEED,currentSpeed)
- );
-
- moveCar(dt);
-
- updateCarMatrix();
- updateNodeAnimations();
-
- $("speedValue").textContent =
-  Math.round(currentSpeed * 3.6);
-
- updateCamera();
-
- requestAnimationFrame(loop);
-
-}
-
-function holdPedal(button,setState) {
-
- button.addEventListener("pointerdown",e => {
-
-  e.preventDefault();
-
-  button.setPointerCapture(e.pointerId);
-
-  setState(true);
-
- },{passive:false});
-
- const release = () => setState(false);
-
- ["pointerup","pointercancel","lostpointercapture"].forEach(type => {
-  button.addEventListener(type,release);
- });
-
-}
-
-holdPedal(brakeHit,value => braking = value);
-holdPedal(accelerateHit,value => throttle = value);
-
-steeringWheelArea.addEventListener("pointerdown",e => {
-
- e.preventDefault();
-
- wheelPointer = e.pointerId;
-
- const rect = steeringWheel.getBoundingClientRect();
-
- wheelCenterX = rect.left + rect.width / 2;
- wheelCenterY = rect.top + rect.height / 2;
-
- previousFingerAngle = Math.atan2(
-  e.clientY - wheelCenterY,
-  e.clientX - wheelCenterX
- );
-
- steeringWheelArea.setPointerCapture(e.pointerId);
-
-},{passive:false});
-
-steeringWheelArea.addEventListener("pointermove",e => {
-
- if (e.pointerId !== wheelPointer) return;
-
- e.preventDefault();
-
- const dx = e.clientX - wheelCenterX;
- const dy = e.clientY - wheelCenterY;
-
- if (Math.hypot(dx,dy) < 20) return;
-
- const angle = Math.atan2(dy,dx);
-
- let diff = angle - previousFingerAngle;
-
- while (diff > Math.PI) diff -= Math.PI * 2;
- while (diff < -Math.PI) diff += Math.PI * 2;
-
- previousFingerAngle = angle;
-
- targetSteeringAngle = Math.max(
-  -MAX_WHEEL_ANGLE,
-  Math.min(
-   MAX_WHEEL_ANGLE,
-   targetSteeringAngle + diff * 180 / Math.PI
-  )
- );
-
-},{passive:false});
-
-function releaseWheel(e) {
-
- if (e.pointerId !== wheelPointer) return;
-
- wheelPointer = null;
- previousFingerAngle = null;
- targetSteeringAngle = 0;
-
-}
-
-steeringWheelArea.addEventListener("pointerup",releaseWheel);
-steeringWheelArea.addEventListener("pointercancel",releaseWheel);
-
-$("lookArea").addEventListener("pointerdown",e => {
-
- if (e.target.closest(
-  "#steeringWheelArea,#pedalArea,#modeBar"
- )) return;
-
- lookPointer = e.pointerId;
-
- previousLookX = e.clientX;
- previousLookY = e.clientY;
-
- $("lookArea").setPointerCapture(e.pointerId);
-
+window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
 });
 
-$("lookArea").addEventListener("pointermove",e => {
+/* START */
 
- if (e.pointerId !== lookPointer || !viewer) return;
+setGear("P");
+cameraMode="cockpit";
+updateCamera();
 
- const dx = e.clientX - previousLookX;
- const dy = e.clientY - previousLookY;
-
- previousLookX = e.clientX;
- previousLookY = e.clientY;
-
- heading -= dx * 0.002;
-
- updateCamera();
-
-});
-
-["pointerup","pointercancel"].forEach(type => {
-
- $("lookArea").addEventListener(type,e => {
-
-  if (e.pointerId === lookPointer) {
-   lookPointer = null;
-  }
-
- });
-
-});
-
-document.addEventListener("keydown",e => {
-
- const key = e.key.toLowerCase();
-
- if ([
-  "w","a","s","d",
-  "arrowup","arrowdown",
-  "arrowleft","arrowright"
- ].includes(key)) {
-  e.preventDefault();
- }
-
- keys[key] = true;
-
-});
-
-document.addEventListener("keyup",e => {
- keys[e.key.toLowerCase()] = false;
-});
-
-document.addEventListener("visibilitychange",() => {
-
- if (document.hidden) {
-
-  throttle = false;
-  braking = false;
-  currentSpeed = 0;
-
-  wheelPointer = null;
-  lookPointer = null;
-
-  targetSteeringAngle = 0;
-
-  Object.keys(keys).forEach(key => {
-   keys[key] = false;
-  });
-
- }
-
-});
-
-initialize();
-
+notify("JIBAD ROADSTER READY");
 </script>
+
 </body>
 </html>
