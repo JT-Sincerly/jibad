@@ -9,9 +9,7 @@
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 
 <style>
-*{
-    box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 html,body,#cesiumContainer{
     width:100%;
@@ -36,7 +34,6 @@ html,body,#cesiumContainer{
     padding:14px;
     border:1px solid rgba(53,212,154,.4);
     border-radius:12px;
-    box-shadow:0 5px 25px rgba(0,0,0,.3);
 }
 
 .logo{
@@ -46,9 +43,7 @@ html,body,#cesiumContainer{
     letter-spacing:1px;
 }
 
-.logo span{
-    color:white;
-}
+.logo span{color:white}
 
 #status{
     color:#35d49a;
@@ -67,7 +62,6 @@ html,body,#cesiumContainer{
     border:1px solid rgba(53,212,154,.4);
     border-radius:12px;
     color:white;
-    box-shadow:0 5px 25px rgba(0,0,0,.3);
 }
 
 #controlPanel h3{
@@ -123,9 +117,7 @@ button:disabled{
     color:#9aabbc;
 }
 
-.infoValue{
-    color:#35d49a;
-}
+.infoValue{color:#35d49a}
 
 #bottomBar{
     position:absolute;
@@ -158,12 +150,9 @@ button:disabled{
     border-radius:12px;
     color:white;
     text-align:center;
-    box-shadow:0 10px 40px rgba(0,0,0,.6);
 }
 
-#messageBox h3{
-    color:#35d49a;
-}
+#messageBox h3{color:#35d49a}
 
 #messageText{
     font-size:13px;
@@ -171,9 +160,7 @@ button:disabled{
     overflow-wrap:anywhere;
 }
 
-#messageBox button{
-    margin-top:10px;
-}
+#messageBox button{margin-top:10px}
 
 #loadingInfo{
     color:#9aabbc;
@@ -183,7 +170,6 @@ button:disabled{
 }
 
 @media(max-width:600px){
-
     #controlPanel{
         width:190px;
         top:75px;
@@ -196,16 +182,13 @@ button:disabled{
         top:10px;
     }
 
-    .logo{
-        font-size:17px;
-    }
+    .logo{font-size:17px}
 
     #bottomBar{
         left:10px;
         right:10px;
         bottom:10px;
     }
-
 }
 </style>
 </head>
@@ -215,25 +198,17 @@ button:disabled{
 <div id="cesiumContainer"></div>
 
 <div id="topBar">
-
     <div class="logo">
         JIBAD <span>SIMULATION</span>
     </div>
-
-    <div id="status">
-        Connecting...
-    </div>
-
+    <div id="status">Connecting...</div>
 </div>
-
 
 <div id="controlPanel">
 
     <h3>Simulation World</h3>
 
-    <div class="cityName">
-        San Francisco
-    </div>
+    <div class="cityName">San Francisco</div>
 
     <div class="cityDescription">
         California, United States
@@ -261,53 +236,37 @@ button:disabled{
         <br>
 
         TERRAIN:
-        <span class="infoValue" id="terrainStatus">
-            Standard
-        </span>
+        <span class="infoValue" id="terrainStatus">Standard</span>
 
         <br>
 
         BUILDINGS:
-        <span class="infoValue" id="buildingStatus">
-            Not loaded
-        </span>
+        <span class="infoValue" id="buildingStatus">Not loaded</span>
 
         <br>
 
         BOUNDARY:
-        <span class="infoValue">
-            Active
-        </span>
+        <span class="infoValue">Active</span>
 
     </div>
-
 </div>
-
 
 <div id="bottomBar">
     JIBAD SIMULATION · SAN FRANCISCO · CALIFORNIA
 </div>
 
-
 <div id="messageBox">
-
     <h3>JIBAD Simulation</h3>
-
     <p id="messageText"></p>
-
-    <button onclick="closeMessage()">
-        OK
-    </button>
-
+    <button id="closeMessageBtn">OK</button>
 </div>
-
 
 <script>
 
 /* =====================================
-   CESIUM ACCESS TOKEN
+   CESIUM TOKEN
 
-   REPLACE WITH YOUR NEW RESTRICTED TOKEN
+   INSERT YOUR NEW RESTRICTED TOKEN
 ===================================== */
 
 Cesium.Ion.defaultAccessToken =
@@ -318,121 +277,79 @@ Cesium.Ion.defaultAccessToken =
    ELEMENTS
 ===================================== */
 
-const statusText =
-document.getElementById("status");
-
-const exploreBtn =
-document.getElementById("exploreBtn");
-
-const buildingsBtn =
-document.getElementById("buildingsBtn");
-
-const loadingInfo =
-document.getElementById("loadingInfo");
-
-const terrainStatus =
-document.getElementById("terrainStatus");
-
-const buildingStatus =
-document.getElementById("buildingStatus");
+const statusText = document.getElementById("status");
+const exploreBtn = document.getElementById("exploreBtn");
+const buildingsBtn = document.getElementById("buildingsBtn");
+const loadingInfo = document.getElementById("loadingInfo");
+const terrainStatus = document.getElementById("terrainStatus");
+const buildingStatus = document.getElementById("buildingStatus");
 
 
 /* =====================================
-   SAN FRANCISCO CONFIGURATION
+   SAN FRANCISCO ONLY
 ===================================== */
 
 const city = {
-
     name:"San Francisco",
-
     longitude:-122.4194,
-
     latitude:37.7749,
 
-    height:1000
+    // Lower camera altitude
+    height:450,
 
+    // Camera viewing angle
+    pitch:-12
 };
 
 
 /* =====================================
    CITY BOUNDARY
-
-   Approximate San Francisco perimeter.
 ===================================== */
 
 const cityBoundary = [
-
     [-122.515,37.810],
-
     [-122.505,37.835],
-
     [-122.480,37.829],
-
     [-122.455,37.812],
-
     [-122.445,37.805],
-
     [-122.430,37.810],
-
     [-122.410,37.810],
-
     [-122.385,37.805],
-
     [-122.375,37.790],
-
     [-122.380,37.765],
-
     [-122.390,37.745],
-
     [-122.405,37.710],
-
     [-122.435,37.705],
-
     [-122.470,37.705],
-
     [-122.495,37.725],
-
     [-122.510,37.755],
-
     [-122.515,37.785],
-
     [-122.515,37.810]
-
 ];
 
 
 /* =====================================
    CAMERA LIMITS
-
-   Approximate city bounding area.
 ===================================== */
 
 const cityLimits = {
-
     west:-122.515,
-
     east:-122.375,
-
     south:37.705,
-
     north:37.835
-
 };
 
 
 /* =====================================
-   GLOBAL VARIABLES
+   VARIABLES
 ===================================== */
 
 let viewer = null;
-
 let buildingsLoaded = false;
-
 let loadingBuildings = false;
-
 let terrainLoaded = false;
-
 let boundaryEntities = [];
+let checkingCamera = false;
 
 
 /* =====================================
@@ -440,26 +357,20 @@ let boundaryEntities = [];
 ===================================== */
 
 function showMessage(message){
-
-    document.getElementById("messageText")
-    .textContent = message;
-
-    document.getElementById("messageBox")
-    .style.display = "block";
-
+    document.getElementById("messageText").textContent = message;
+    document.getElementById("messageBox").style.display = "block";
 }
-
 
 function closeMessage(){
-
-    document.getElementById("messageBox")
-    .style.display = "none";
-
+    document.getElementById("messageBox").style.display = "none";
 }
+
+document.getElementById("closeMessageBtn")
+.addEventListener("click",closeMessage);
 
 
 /* =====================================
-   BOUNDARY COORDINATES
+   BOUNDARY POSITIONS
 ===================================== */
 
 function getBoundaryPositions(height=0){
@@ -467,19 +378,10 @@ function getBoundaryPositions(height=0){
     const positions = [];
 
     for(const point of cityBoundary){
-
-        positions.push(
-            point[0],
-            point[1],
-            height
-        );
-
+        positions.push(point[0],point[1],height);
     }
 
-    return Cesium.Cartesian3.fromDegreesArrayHeights(
-        positions
-    );
-
+    return Cesium.Cartesian3.fromDegreesArrayHeights(positions);
 }
 
 
@@ -489,31 +391,15 @@ function getBoundaryPositions(height=0){
 
 function createCityFence(){
 
-    const positions = getBoundaryPositions(15);
-
-    /*
-       Green perimeter boundary.
-    */
-
     const outline = viewer.entities.add({
 
         name:"JIBAD San Francisco Boundary",
 
         polyline:{
-
-            positions:positions,
-
+            positions:getBoundaryPositions(15),
             width:5,
-
-            material:new Cesium.ColorMaterialProperty(
-
-                Cesium.Color.fromCssColorString("#35d49a")
-                .withAlpha(.95)
-
-            ),
-
+            material:Cesium.Color.fromCssColorString("#35d49a"),
             clampToGround:false
-
         }
 
     });
@@ -521,33 +407,19 @@ function createCityFence(){
     boundaryEntities.push(outline);
 
 
-    /*
-       Vertical perimeter wall.
-
-       This is a visual boundary, not a
-       real-world physical barrier.
-    */
-
     const wallPositions =
-    Cesium.Cartesian3.fromDegreesArray(
-
-        cityBoundary.flat()
-
-    );
+    Cesium.Cartesian3.fromDegreesArray(cityBoundary.flat());
 
     const wall = viewer.entities.add({
 
         name:"JIBAD City Perimeter Fence",
 
         wall:{
-
             positions:wallPositions,
 
-            minimumHeights:
-            cityBoundary.map(()=>0),
+            minimumHeights:cityBoundary.map(()=>0),
 
-            maximumHeights:
-            cityBoundary.map(()=>120),
+            maximumHeights:cityBoundary.map(()=>120),
 
             material:
             Cesium.Color.fromCssColorString("#35d49a")
@@ -557,53 +429,12 @@ function createCityFence(){
 
             outlineColor:
             Cesium.Color.fromCssColorString("#35d49a")
-            .withAlpha(.75),
-
-            outlineWidth:2
-
+            .withAlpha(.75)
         }
 
     });
 
     boundaryEntities.push(wall);
-
-
-    /*
-       Boundary posts.
-    */
-
-    for(let i=0;i<cityBoundary.length-1;i++){
-
-        const point = cityBoundary[i];
-
-        const post = viewer.entities.add({
-
-            position:Cesium.Cartesian3.fromDegrees(
-                point[0],
-                point[1],
-                125
-            ),
-
-            cylinder:{
-
-                length:250,
-
-                topRadius:1.5,
-
-                bottomRadius:1.5,
-
-                material:
-                Cesium.Color.fromCssColorString("#35d49a"),
-
-                outline:false
-
-            }
-
-        });
-
-        boundaryEntities.push(post);
-
-    }
 
 }
 
@@ -612,14 +443,11 @@ function createCityFence(){
    CAMERA BOUNDARY CONTROL
 ===================================== */
 
-let checkingCamera = false;
-
 function clampCameraToCity(){
 
     if(!viewer || checkingCamera)return;
 
     const camera = viewer.camera;
-
     const position = camera.positionCartographic;
 
     if(!position)return;
@@ -630,74 +458,89 @@ function clampCameraToCity(){
     const latitude =
     Cesium.Math.toDegrees(position.latitude);
 
-    const west = cityLimits.west;
-
-    const east = cityLimits.east;
-
-    const south = cityLimits.south;
-
-    const north = cityLimits.north;
-
-
     const outside =
-
-        longitude < west ||
-
-        longitude > east ||
-
-        latitude < south ||
-
-        latitude > north;
-
+        longitude < cityLimits.west ||
+        longitude > cityLimits.east ||
+        latitude < cityLimits.south ||
+        latitude > cityLimits.north;
 
     if(!outside)return;
 
-
     checkingCamera = true;
 
-
     const newLongitude = Math.max(
-        west,
-        Math.min(east,longitude)
+        cityLimits.west,
+        Math.min(cityLimits.east,longitude)
     );
 
     const newLatitude = Math.max(
-        south,
-        Math.min(north,latitude)
+        cityLimits.south,
+        Math.min(cityLimits.north,latitude)
     );
-
-
-    const height = Math.max(
-        500,
-        position.height
-    );
-
 
     camera.setView({
 
-        destination:
-        Cesium.Cartesian3.fromDegrees(
+        destination:Cesium.Cartesian3.fromDegrees(
             newLongitude,
             newLatitude,
-            height
+            Math.max(100,position.height)
         ),
 
         orientation:{
-
             heading:camera.heading,
-
             pitch:camera.pitch,
-
             roll:camera.roll
-
         }
 
     });
 
-
     checkingCamera = false;
 
 }
+
+
+/* =====================================
+   CAMERA VIEW
+===================================== */
+
+function flyToCity(){
+
+    if(!viewer)return;
+
+    statusText.textContent = "Entering San Francisco...";
+
+    viewer.camera.flyTo({
+
+        destination:Cesium.Cartesian3.fromDegrees(
+            city.longitude,
+            city.latitude,
+            city.height
+        ),
+
+        orientation:{
+
+            heading:Cesium.Math.toRadians(0),
+
+            // THIS IS THE CAMERA PITCH
+            // -12 degrees gives a low viewing angle
+            pitch:Cesium.Math.toRadians(city.pitch),
+
+            roll:0
+
+        },
+
+        duration:2
+
+    });
+
+    document.getElementById("bottomBar").textContent =
+    "SAN FRANCISCO · CALIFORNIA · USA";
+
+    statusText.textContent = "Exploring San Francisco";
+
+}
+
+exploreBtn.addEventListener("click",flyToCity);
 
 
 /* =====================================
@@ -708,81 +551,50 @@ async function initializeMap(){
 
     try{
 
-        viewer = new Cesium.Viewer(
-            "cesiumContainer",
-            {
+        viewer = new Cesium.Viewer("cesiumContainer",{
 
-                animation:false,
+            animation:false,
+            timeline:false,
+            baseLayerPicker:false,
+            geocoder:false,
+            homeButton:false,
+            sceneModePicker:false,
+            navigationHelpButton:false,
+            fullscreenButton:false,
+            infoBox:false,
+            selectionIndicator:false,
 
-                timeline:false,
+            terrainProvider:
+            new Cesium.EllipsoidTerrainProvider(),
 
-                baseLayerPicker:false,
+            requestRenderMode:false
 
-                geocoder:false,
+        });
 
-                homeButton:false,
-
-                sceneModePicker:false,
-
-                navigationHelpButton:false,
-
-                fullscreenButton:false,
-
-                infoBox:false,
-
-                selectionIndicator:false,
-
-                terrainProvider:
-                new Cesium.EllipsoidTerrainProvider(),
-
-                requestRenderMode:false,
-
-                maximumRenderTimeChange:Infinity
-
-            }
-        );
-
-
-        /*
-           CAMERA CONTROLS
-        */
 
         const controls =
         viewer.scene.screenSpaceCameraController;
 
         controls.enableRotate = true;
-
         controls.enableZoom = true;
-
         controls.enableTilt = true;
-
         controls.enableLook = true;
-
         controls.enableTranslate = true;
 
-        controls.minimumZoomDistance = 500;
+        controls.minimumZoomDistance = 100;
+        controls.maximumZoomDistance = 15000;
 
-        controls.maximumZoomDistance = 30000;
-
-
-        /*
-           SCENE SETTINGS
-        */
 
         viewer.scene.globe.enableLighting = true;
-
-        viewer.scene.globe.depthTestAgainstTerrain = false;
+        viewer.scene.globe.depthTestAgainstTerrain = true;
 
         viewer.scene.backgroundColor =
         Cesium.Color.fromCssColorString("#080d18");
 
 
-        /*
-           ESRI STREET IMAGERY
-        */
+        /* ESRI STREET MAP */
 
-        const imagery =
-        new Cesium.UrlTemplateImageryProvider({
+        const imagery = new Cesium.UrlTemplateImageryProvider({
 
             url:
             "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
@@ -791,40 +603,28 @@ async function initializeMap(){
 
         });
 
-
         viewer.imageryLayers.removeAll();
-
-        viewer.imageryLayers.addImageryProvider(
-            imagery
-        );
+        viewer.imageryLayers.addImageryProvider(imagery);
 
 
-        /*
-           CREATE CITY PERIMETER
-        */
+        /* CITY FENCE */
 
         createCityFence();
 
 
-        /*
-           CAMERA BOUNDARY LISTENER
-        */
+        /* CAMERA LIMIT */
 
         viewer.camera.changed.addEventListener(
             clampCameraToCity
         );
 
 
-        /*
-           INITIAL CITY VIEW
-        */
+        /* INITIAL VIEW */
 
         flyToCity();
 
 
-        statusText.textContent =
-        "San Francisco Ready";
-
+        statusText.textContent = "San Francisco Ready";
 
         loadingInfo.textContent =
         "City environment initialized.";
@@ -832,13 +632,9 @@ async function initializeMap(){
 
     }catch(error){
 
-        console.error(
-            "Map initialization error:",
-            error
-        );
+        console.error("Map initialization error:",error);
 
-        statusText.textContent =
-        "Map Error";
+        statusText.textContent = "Map Error";
 
         showMessage(
             "Could not initialize JIBAD Simulation. Check your internet connection and Cesium configuration."
@@ -850,59 +646,6 @@ async function initializeMap(){
 
 
 /* =====================================
-   EXPLORE SAN FRANCISCO
-===================================== */
-
-function flyToCity(){
-
-    if(!viewer)return;
-
-    viewer.camera.flyTo({
-
-        destination:
-        Cesium.Cartesian3.fromDegrees(
-
-            city.longitude,
-
-            city.latitude,
-
-            city.height
-
-        ),
-
-        orientation:{
-
-            heading:Cesium.Math.toRadians(0),
-
-            pitch:Cesium.Math.toRadians(-25),
-
-            roll:0
-
-        },
-
-        duration:2
-
-    });
-
-
-    document.getElementById("bottomBar")
-    .textContent =
-    "SAN FRANCISCO · CALIFORNIA · USA";
-
-
-    statusText.textContent =
-    "Exploring San Francisco";
-
-}
-
-
-exploreBtn.addEventListener(
-    "click",
-    flyToCity
-);
-
-
-/* =====================================
    LOAD 3D TERRAIN
 ===================================== */
 
@@ -910,13 +653,9 @@ async function loadTerrain(){
 
     if(terrainLoaded)return;
 
-    statusText.textContent =
-    "Loading terrain...";
+    statusText.textContent = "Loading terrain...";
 
-
-    const terrain =
-    await Cesium.createWorldTerrainAsync();
-
+    const terrain = await Cesium.createWorldTerrainAsync();
 
     viewer.terrainProvider = terrain;
 
@@ -935,100 +674,61 @@ async function loadBuildings(){
 
     if(!viewer || loadingBuildings)return;
 
-
     if(buildingsLoaded){
 
-        showMessage(
-            "San Francisco 3D buildings are already loaded."
-        );
+        showMessage("San Francisco 3D buildings are already loaded.");
 
         return;
 
     }
 
-
     loadingBuildings = true;
 
     buildingsBtn.disabled = true;
 
-    buildingsBtn.textContent =
-    "Loading Buildings...";
+    buildingsBtn.textContent = "Loading Buildings...";
 
     loadingInfo.textContent =
     "Preparing 3D city environment...";
 
-
     try{
-
-        /*
-           LOAD TERRAIN
-        */
 
         await loadTerrain();
 
+        statusText.textContent = "Loading 3D buildings...";
 
-        statusText.textContent =
-        "Loading 3D buildings...";
-
-
-        /*
-           LOAD OPENSTREETMAP BUILDINGS
-        */
-
-        const buildings =
-        await Cesium.createOsmBuildingsAsync();
-
+        const buildings = await Cesium.createOsmBuildingsAsync();
 
         viewer.scene.primitives.add(buildings);
 
-
         buildingsLoaded = true;
 
+        buildingStatus.textContent = "Loaded";
 
-        buildingStatus.textContent =
-        "Loaded";
+        buildingsBtn.textContent = "Buildings Loaded";
 
-
-        buildingsBtn.textContent =
-        "Buildings Loaded";
-
-
-        statusText.textContent =
-        "3D City Ready";
-
+        statusText.textContent = "3D City Ready";
 
         loadingInfo.textContent =
         "San Francisco 3D environment ready.";
-
 
         showMessage(
             "San Francisco 3D buildings and terrain have been loaded successfully."
         );
 
-
     }catch(error){
 
-        console.error(
-            "Building loading error:",
-            error
-        );
+        console.error("Building loading error:",error);
 
+        buildingsBtn.textContent = "Retry Buildings";
 
-        buildingsBtn.textContent =
-        "Retry Buildings";
-
-
-        statusText.textContent =
-        "Building Error";
-
+        statusText.textContent = "Building Error";
 
         loadingInfo.textContent = "";
-
 
         showMessage(
             "Could not load 3D buildings. Check your new Cesium token, permissions and internet connection."
         );
-
 
     }finally{
 
@@ -1040,11 +740,7 @@ async function loadBuildings(){
 
 }
 
-
-buildingsBtn.addEventListener(
-    "click",
-    loadBuildings
-);
+buildingsBtn.addEventListener("click",loadBuildings);
 
 
 /* =====================================
