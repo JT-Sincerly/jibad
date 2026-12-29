@@ -9,157 +9,149 @@
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+html,body,#cesiumContainer{
+    width:100%;
+    height:100%;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:#080d18;
 }
 
-html, body, #cesiumContainer {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    font-family: Arial, sans-serif;
-    background: #080d18;
+#topBar{
+    position:absolute;
+    top:15px;
+    left:15px;
+    right:15px;
+    z-index:10;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(8,13,24,.94);
+    padding:12px 16px;
+    border:1px solid rgba(53,212,154,.3);
+    border-radius:12px;
 }
 
-#topBar {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    right: 15px;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(8,13,24,.92);
-    padding: 12px 16px;
-    border: 1px solid rgba(53,212,154,.3);
-    border-radius: 12px;
+.logo{
+    color:#35d49a;
+    font-size:20px;
+    font-weight:bold;
 }
 
-.logo {
-    color: #35d49a;
-    font-size: 21px;
-    font-weight: bold;
-    letter-spacing: 2px;
+.logo span{color:white}
+
+#status{
+    color:#35d49a;
+    font-size:11px;
+    text-align:right;
 }
 
-.logo span {
-    color: white;
+#controlPanel{
+    position:absolute;
+    z-index:10;
+    top:85px;
+    left:15px;
+    width:220px;
+    background:rgba(8,13,24,.95);
+    padding:15px;
+    border:1px solid rgba(53,212,154,.3);
+    border-radius:12px;
+    color:white;
 }
 
-#status {
-    color: #35d49a;
-    font-size: 11px;
-    text-align: right;
+#controlPanel h3{
+    margin:0 0 12px;
+    font-size:15px;
+    color:#35d49a;
 }
 
-#controlPanel {
-    position: absolute;
-    z-index: 10;
-    top: 85px;
-    left: 15px;
-    width: 230px;
-    background: rgba(8,13,24,.94);
-    padding: 15px;
-    border: 1px solid rgba(53,212,154,.3);
-    border-radius: 12px;
-    color: white;
+select,button{
+    width:100%;
+    padding:11px;
+    margin-bottom:9px;
+    border:none;
+    border-radius:7px;
+    font-size:13px;
 }
 
-#controlPanel h3 {
-    margin: 0 0 12px;
-    font-size: 15px;
-    color: #35d49a;
+select{
+    background:#172231;
+    color:white;
+    border:1px solid #314052;
 }
 
-select, button {
-    width: 100%;
-    padding: 11px;
-    margin-bottom: 9px;
-    border: none;
-    border-radius: 7px;
-    font-size: 13px;
+button{
+    background:#35d49a;
+    color:#07150f;
+    font-weight:bold;
+    cursor:pointer;
 }
 
-select {
-    background: #172231;
-    color: white;
-    border: 1px solid #314052;
+button:disabled{
+    opacity:.5;
 }
 
-button {
-    background: #35d49a;
-    color: #07150f;
-    font-weight: bold;
-    cursor: pointer;
+.secondary{
+    background:#1c2a38;
+    color:#35d49a;
+    border:1px solid #35d49a;
 }
 
-button:disabled {
-    opacity: .5;
-    cursor: wait;
+#bottomBar{
+    position:absolute;
+    z-index:10;
+    bottom:15px;
+    left:15px;
+    right:15px;
+    padding:11px;
+    background:rgba(8,13,24,.92);
+    border-radius:9px;
+    color:white;
+    font-size:11px;
+    text-align:center;
 }
 
-.secondary {
-    background: #1c2a38;
-    color: #35d49a;
-    border: 1px solid #35d49a;
+#messageBox{
+    display:none;
+    position:absolute;
+    z-index:20;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:85%;
+    max-width:380px;
+    padding:20px;
+    background:#101b29;
+    border:1px solid #35d49a;
+    border-radius:12px;
+    color:white;
+    text-align:center;
 }
 
-#bottomBar {
-    position: absolute;
-    z-index: 10;
-    bottom: 15px;
-    left: 15px;
-    right: 15px;
-    padding: 11px;
-    background: rgba(8,13,24,.9);
-    border-radius: 9px;
-    color: white;
-    font-size: 11px;
-    text-align: center;
+#messageBox h3{color:#35d49a}
+
+#messageText{
+    font-size:13px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
 }
 
-#messageBox {
-    display: none;
-    position: absolute;
-    z-index: 20;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%,-50%);
-    width: 85%;
-    max-width: 380px;
-    padding: 20px;
-    background: #101b29;
-    border: 1px solid #35d49a;
-    border-radius: 12px;
-    color: white;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
-
-#messageBox h3 {
-    color: #35d49a;
-}
-
-#messageText {
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-@media(max-width:600px) {
-    #controlPanel {
-        width: 190px;
-        top: 80px;
-        left: 10px;
-        padding: 11px;
+@media(max-width:600px){
+    #controlPanel{
+        width:190px;
+        top:80px;
+        left:10px;
+        padding:11px;
     }
 
-    #topBar {
-        left: 10px;
-        right: 10px;
-        top: 10px;
+    #topBar{
+        left:10px;
+        right:10px;
+        top:10px;
     }
 }
 </style>
@@ -171,11 +163,11 @@ button:disabled {
 
 <div id="topBar">
     <div class="logo">JIBAD <span>SIMULATION</span></div>
-    <div id="status">Connecting to map...</div>
+    <div id="status">Connecting...</div>
 </div>
 
 <div id="controlPanel">
-    <h3>Explore Nigeria</h3>
+    <h3>Explore Locations</h3>
 
     <select id="citySelect">
         <option value="lagos">Lagos</option>
@@ -185,12 +177,13 @@ button:disabled {
         <option value="portharcourt">Port Harcourt</option>
         <option value="kano">Kano</option>
         <option value="kaduna">Kaduna</option>
+        <option value="sanfrancisco">San Francisco (3D Test)</option>
     </select>
 
-    <button id="exploreBtn">Explore City</button>
+    <button id="exploreBtn">Explore Location</button>
 
     <button id="buildingsBtn" class="secondary">
-        Load 3D World
+        Load 3D Buildings
     </button>
 </div>
 
@@ -205,331 +198,273 @@ button:disabled {
 </div>
 
 <script>
-/* =====================================
-   CESIUM CONFIGURATION
-===================================== */
+
+/* CESIUM TOKEN */
 
 Cesium.Ion.defaultAccessToken =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
 
 
-/* =====================================
-   ELEMENTS
-===================================== */
+/* ELEMENTS */
 
-const statusText = document.getElementById("status");
-const citySelect = document.getElementById("citySelect");
-const exploreBtn = document.getElementById("exploreBtn");
-const buildingsBtn = document.getElementById("buildingsBtn");
+const statusText=document.getElementById("status");
+const citySelect=document.getElementById("citySelect");
+const exploreBtn=document.getElementById("exploreBtn");
+const buildingsBtn=document.getElementById("buildingsBtn");
 
 
-/* =====================================
-   CITY LOCATIONS
-===================================== */
+/* LOCATIONS */
 
-const cities = {
-    lagos: {
-        name: "Lagos",
-        longitude: 3.3792,
-        latitude: 6.5244,
-        height: 12000
+const cities={
+
+    lagos:{
+        name:"Lagos",
+        longitude:3.3792,
+        latitude:6.5244,
+        height:1500
     },
 
-    ibadan: {
-        name: "Ibadan",
-        longitude: 3.9470,
-        latitude: 7.3775,
-        height: 12000
+    ibadan:{
+        name:"Ibadan",
+        longitude:3.9470,
+        latitude:7.3775,
+        height:1500
     },
 
-    abeokuta: {
-        name: "Abeokuta",
-        longitude: 3.3480,
-        latitude: 7.1475,
-        height: 12000
+    abeokuta:{
+        name:"Abeokuta",
+        longitude:3.3480,
+        latitude:7.1475,
+        height:1500
     },
 
-    abuja: {
-        name: "Abuja",
-        longitude: 7.4951,
-        latitude: 9.0579,
-        height: 12000
+    abuja:{
+        name:"Abuja",
+        longitude:7.4951,
+        latitude:9.0579,
+        height:1500
     },
 
-    portharcourt: {
-        name: "Port Harcourt",
-        longitude: 7.0134,
-        latitude: 4.8156,
-        height: 12000
+    portharcourt:{
+        name:"Port Harcourt",
+        longitude:7.0134,
+        latitude:4.8156,
+        height:1500
     },
 
-    kano: {
-        name: "Kano",
-        longitude: 8.5167,
-        latitude: 12.0022,
-        height: 12000
+    kano:{
+        name:"Kano",
+        longitude:8.5167,
+        latitude:12.0022,
+        height:1500
     },
 
-    kaduna: {
-        name: "Kaduna",
-        longitude: 7.4383,
-        latitude: 10.5105,
-        height: 12000
+    kaduna:{
+        name:"Kaduna",
+        longitude:7.4383,
+        latitude:10.5105,
+        height:1500
+    },
+
+    sanfrancisco:{
+        name:"San Francisco",
+        longitude:-122.4194,
+        latitude:37.7749,
+        height:900
     }
+
 };
 
 
-/* =====================================
-   MESSAGE BOX
-===================================== */
+/* MESSAGE */
 
-function showMessage(message) {
-    document.getElementById("messageText").textContent = message;
-    document.getElementById("messageBox").style.display = "block";
+function showMessage(message){
+    document.getElementById("messageText").textContent=message;
+    document.getElementById("messageBox").style.display="block";
 }
 
-function closeMessage() {
-    document.getElementById("messageBox").style.display = "none";
+function closeMessage(){
+    document.getElementById("messageBox").style.display="none";
 }
 
 
-/* =====================================
-   INITIALIZE CESIUM
-===================================== */
+/* VIEWER */
 
 let viewer;
-let terrainLoaded = false;
-let buildingsLoaded = false;
-let loadingWorld = false;
+let buildingsLoaded=false;
+let loadingBuildings=false;
 
-async function initializeMap() {
 
-    try {
+async function initializeMap(){
 
-        viewer = new Cesium.Viewer("cesiumContainer", {
+    try{
 
-            animation: false,
-            timeline: false,
-            baseLayerPicker: false,
-            geocoder: false,
-            homeButton: false,
-            sceneModePicker: false,
-            navigationHelpButton: false,
-            fullscreenButton: false,
-            infoBox: false,
-            selectionIndicator: false,
+        viewer=new Cesium.Viewer("cesiumContainer",{
 
-            terrainProvider: new Cesium.EllipsoidTerrainProvider()
+            animation:false,
+            timeline:false,
+            baseLayerPicker:false,
+            geocoder:false,
+            homeButton:false,
+            sceneModePicker:false,
+            navigationHelpButton:false,
+            fullscreenButton:false,
+            infoBox:false,
+            selectionIndicator:false,
+
+            terrainProvider:new Cesium.EllipsoidTerrainProvider()
 
         });
 
-        /* Enable manual camera controls */
+        const controls=
+        viewer.scene.screenSpaceCameraController;
 
-        const controls = viewer.scene.screenSpaceCameraController;
+        controls.enableRotate=true;
+        controls.enableZoom=true;
+        controls.enableTilt=true;
+        controls.enableLook=true;
+        controls.enableTranslate=true;
 
-        controls.enableRotate = true;
-        controls.enableZoom = true;
-        controls.enableTilt = true;
-        controls.enableLook = true;
-        controls.enableTranslate = true;
+        controls.minimumZoomDistance=20;
 
-        controls.minimumZoomDistance = 40;
-        controls.maximumZoomDistance = 50000000;
+        viewer.scene.globe.enableLighting=true;
 
-        viewer.scene.globe.enableLighting = true;
+        const imagery=
+        new Cesium.UrlTemplateImageryProvider({
 
-        /* Esri World Street Map */
+            url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
 
-        const imageryProvider =
-            new Cesium.UrlTemplateImageryProvider({
+            maximumLevel:19
 
-                url:
-                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-
-                maximumLevel: 19
-
-            });
+        });
 
         viewer.imageryLayers.removeAll();
+        viewer.imageryLayers.addImageryProvider(imagery);
 
-        viewer.imageryLayers.addImageryProvider(
-            imageryProvider
-        );
+        flyToLocation("lagos");
 
-        /* Start at Lagos */
+        statusText.textContent="Map connected";
 
-        const lagos = cities.lagos;
-
-        viewer.camera.flyTo({
-
-            destination: Cesium.Cartesian3.fromDegrees(
-                lagos.longitude,
-                lagos.latitude,
-                lagos.height
-            ),
-
-            orientation: {
-                heading: Cesium.Math.toRadians(0),
-                pitch: Cesium.Math.toRadians(-45),
-                roll: 0
-            },
-
-            duration: 2
-
-        });
-
-        statusText.textContent = "Esri map connected";
-
-        document.getElementById("bottomBar").textContent =
-            "LAGOS, NIGERIA · Map ready · Drag to move · Scroll to zoom";
-
-    } catch (error) {
+    }catch(error){
 
         console.error(error);
 
-        statusText.textContent = "Map connection failed";
+        statusText.textContent="Map failed";
 
-        showMessage(
-            "The map could not be initialized. Check your internet connection and reload the page."
-        );
+        showMessage("Map initialization failed. Check your internet connection and Cesium token.");
 
     }
 
 }
 
 
-/* =====================================
-   EXPLORE CITY
-===================================== */
+/* CAMERA */
 
-exploreBtn.addEventListener("click", function() {
+function flyToLocation(key){
 
-    if (!viewer) return;
+    if(!viewer)return;
 
-    const selectedCity = citySelect.value;
-    const city = cities[selectedCity];
-
-    if (!city) return;
-
-    statusText.textContent = "Loading " + city.name + "...";
+    const location=cities[key];
 
     viewer.camera.flyTo({
 
-        destination: Cesium.Cartesian3.fromDegrees(
-            city.longitude,
-            city.latitude,
-            city.height
+        destination:Cesium.Cartesian3.fromDegrees(
+            location.longitude,
+            location.latitude,
+            location.height
         ),
 
-        orientation: {
-            heading: Cesium.Math.toRadians(0),
-            pitch: Cesium.Math.toRadians(-45),
-            roll: 0
+        orientation:{
+            heading:Cesium.Math.toRadians(0),
+            pitch:Cesium.Math.toRadians(-30),
+            roll:0
         },
 
-        duration: 2
+        duration:2
 
     });
 
-    document.getElementById("bottomBar").textContent =
-        city.name.toUpperCase() + ", NIGERIA";
+    statusText.textContent=location.name;
 
-    statusText.textContent = city.name + " selected";
+    document.getElementById("bottomBar").textContent=
+    location.name.toUpperCase()+" · JIBAD SIMULATION";
+
+}
+
+
+/* EXPLORE */
+
+exploreBtn.addEventListener("click",function(){
+
+    flyToLocation(citySelect.value);
 
 });
 
 
-/* =====================================
-   LOAD 3D TERRAIN AND BUILDINGS
-===================================== */
+/* BUILDINGS */
 
-async function load3DWorld() {
+async function loadBuildings(){
 
-    if (!viewer || loadingWorld) return;
+    if(!viewer || loadingBuildings)return;
 
-    if (terrainLoaded && buildingsLoaded) {
+    if(buildingsLoaded){
 
-        showMessage("The 3D world is already loaded.");
+        showMessage("3D buildings are already loaded. Select San Francisco to test their elevation.");
 
         return;
 
     }
 
-    loadingWorld = true;
-    buildingsBtn.disabled = true;
-    buildingsBtn.textContent = "Loading 3D World...";
+    loadingBuildings=true;
 
-    try {
+    buildingsBtn.disabled=true;
+    buildingsBtn.textContent="Loading Buildings...";
 
-        statusText.textContent = "Loading 3D terrain...";
+    try{
 
-        if (!terrainLoaded) {
+        statusText.textContent="Requesting 3D building data...";
 
-            const terrain =
-                await Cesium.createWorldTerrainAsync();
+        const buildings=
+        await Cesium.createOsmBuildingsAsync();
 
-            viewer.terrainProvider = terrain;
+        viewer.scene.primitives.add(buildings);
 
-            terrainLoaded = true;
+        buildingsLoaded=true;
 
-        }
+        statusText.textContent="3D buildings loaded";
 
-        statusText.textContent = "Loading 3D buildings...";
-
-        if (!buildingsLoaded) {
-
-            const buildings =
-                await Cesium.createOsmBuildingsAsync();
-
-            viewer.scene.primitives.add(buildings);
-
-            buildingsLoaded = true;
-
-        }
-
-        statusText.textContent = "3D world loaded";
-
-        document.getElementById("bottomBar").textContent =
-            "3D TERRAIN AND BUILDINGS ENABLED · Coverage varies by location";
+        buildingsBtn.textContent="Buildings Loaded";
 
         showMessage(
-            "The 3D terrain and building layer have loaded. Explore the city and zoom in to inspect available buildings."
+            "3D building data has loaded. Select San Francisco (3D Test), then zoom in and tilt the camera to inspect the buildings."
         );
 
-        buildingsBtn.textContent = "3D World Loaded";
+    }catch(error){
 
-    } catch (error) {
+        console.error(error);
 
-        console.error("3D loading error:", error);
+        statusText.textContent="Building loading failed";
 
-        statusText.textContent = "3D loading failed";
-
-        buildingsBtn.textContent = "Retry 3D World";
+        buildingsBtn.textContent="Retry Loading";
 
         showMessage(
-            "Could not load the 3D world. Check your Cesium ion token, its permissions and URL restrictions, then try again."
+            "Could not load 3D buildings. Check your Cesium ion token, permissions and allowed website URLs."
         );
 
-    } finally {
+    }finally{
 
-        loadingWorld = false;
-        buildingsBtn.disabled = false;
+        loadingBuildings=false;
+        buildingsBtn.disabled=false;
 
     }
 
 }
 
 
-/* =====================================
-   BUTTON EVENT
-===================================== */
-
-buildingsBtn.addEventListener("click", load3DWorld);
+buildingsBtn.addEventListener("click",loadBuildings);
 
 
-/* =====================================
-   START
-===================================== */
+/* START */
 
 initializeMap();
 
