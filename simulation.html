@@ -306,18 +306,7 @@ viewer.camera.lookAt(
     )
 );
 
-viewer.clock.onTick.addEventListener(function(clock) {
-    heading += 0.0008;
 
-    viewer.camera.lookAt(
-        lagosCenter,
-        new Cesium.HeadingPitchRange(
-            heading,
-            pitch,
-            range
-        )
-    );
-});
   
   document.getElementById("mapStatus").innerText =
   "OpenStreetMap connected";
