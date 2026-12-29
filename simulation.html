@@ -232,14 +232,15 @@ async function initializeMap(){
 
  try{
 
-  const osmLayer = new Cesium.UrlTemplateImageryProvider({
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    credit: "© OpenStreetMap contributors"
+  // JIBAD REAL WORLD MAP - ESRI
+
+const esriMap = new Cesium.UrlTemplateImageryProvider({
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    credit: "Esri, HERE, Garmin, USGS, EPA, NPS"
 });
 
 viewer.imageryLayers.removeAll();
-viewer.imageryLayers.addImageryProvider(osmLayer);
-
+viewer.imageryLayers.addImageryProvider(esriMap);
 viewer.camera.flyTo({
 
    destination:Cesium.Cartesian3.fromDegrees(
