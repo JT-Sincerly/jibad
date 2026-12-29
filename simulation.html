@@ -4,303 +4,517 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>JIBAD Simulation | San Francisco</title>
-
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script>
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
-
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body,#cesiumContainer{width:100%;height:100%;margin:0;padding:0;overflow:hidden;font-family:Arial,sans-serif;background:#000}
-body{touch-action:none;user-select:none}
-#cesiumContainer{position:absolute;inset:0;background:#000}
-.cesium-viewer,.cesium-widget,.cesium-widget canvas{width:100%;height:100%}
-.cesium-viewer-bottom{display:none}
-
-#lookArea{position:absolute;inset:0;z-index:5;touch-action:none}
-
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+}
+html,body,#cesiumContainer{
+width:100%;
+height:100%;
+margin:0;
+padding:0;
+overflow:hidden;
+font-family:Arial,sans-serif;
+background:#000;
+}
+body{
+touch-action:none;
+user-select:none;
+}
+#cesiumContainer{
+position:absolute;
+inset:0;
+background:#000;
+}
+.cesium-viewer,
+.cesium-widget,
+.cesium-widget canvas{
+width:100%;
+height:100%;
+}
+.cesium-viewer-bottom{
+display:none;
+}
+/* CAMERA LOOK */
+#lookArea{
+position:absolute;
+inset:0;
+z-index:5;
+touch-action:none;
+}
+/* TOP BAR */
 #topBar{
-position:absolute;top:12px;left:12px;right:12px;z-index:25;
-display:flex;justify-content:space-between;align-items:center;
-background:rgba(8,13,24,.92);padding:13px;
-border:1px solid rgba(53,212,154,.4);border-radius:10px;
-pointer-events:none
+position:absolute;
+top:12px;
+left:12px;
+right:12px;
+z-index:25;
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:rgba(8,13,24,.92);
+padding:13px;
+border:1px solid rgba(53,212,154,.4);
+border-radius:10px;
+pointer-events:none;
 }
-.logo{color:#35d49a;font-size:17px;font-weight:bold;letter-spacing:1px}
-.logo span{color:white}
-#status{color:#35d49a;font-size:10px;text-align:right}
-
+.logo{
+color:#35d49a;
+font-size:17px;
+font-weight:bold;
+letter-spacing:1px;
+}
+.logo span{
+color:white;
+}
+#status{
+color:#35d49a;
+font-size:10px;
+text-align:right;
+}
+/* WALKING LABEL */
 #walkLabel{
-position:absolute;top:75px;right:12px;z-index:25;
-background:rgba(8,13,24,.9);border:1px solid #35d49a;
-color:#35d49a;padding:9px 12px;border-radius:8px;
-font-size:10px;pointer-events:none
+position:absolute;
+top:75px;
+right:12px;
+z-index:25;
+background:rgba(8,13,24,.9);
+border:1px solid #35d49a;
+color:#35d49a;
+padding:9px 12px;
+border-radius:8px;
+font-size:10px;
+pointer-events:none;
 }
-
+/* CONTROL AREA */
 #walkControls{
-position:absolute;z-index:20;left:0;right:0;
-bottom:65px;height:180px;pointer-events:none
+position:absolute;
+z-index:20;
+left:0;
+right:0;
+bottom:65px;
+height:250px;
+pointer-events:none;
 }
-
+/* STEERING WHEEL AREA */
 #steeringWheelArea{
-position:absolute;left:12px;bottom:0;
-width:155px;height:155px;
-pointer-events:auto;touch-action:none;
-display:flex;align-items:center;justify-content:center
+position:absolute;
+left:10px;
+bottom:0;
+width:250px;
+height:250px;
+pointer-events:auto;
+touch-action:none;
+display:flex;
+align-items:center;
+justify-content:center;
 }
-
+/* REALISTIC STEERING WHEEL */
 #steeringWheel{
-width:112px;height:112px;border:13px solid #202a30;
-border-radius:50%;position:relative;
-box-shadow:0 0 0 3px #35d49a,0 5px 15px #000;
+width:225px;
+height:225px;
+border-radius:50%;
+position:relative;
+background:
+radial-gradient(
+circle,
+#303a43 0%,
+#172029 60%,
+#080d13 100%
+);
+border:19px solid #171d24;
+box-shadow:
+0 0 0 3px #35d49a,
+0 8px 22px rgba(0,0,0,.85),
+inset 0 0 15px #000;
 transform:rotate(0deg);
-pointer-events:none
+transform-origin:center;
+pointer-events:none;
+will-change:transform;
 }
-#steeringWheel:before{
-content:"";position:absolute;left:42px;top:40px;
-width:16px;height:16px;border-radius:50%;
-background:#35d49a
+/* TOP SPOKE */
+#steeringWheel::before{
+content:"";
+position:absolute;
+width:23px;
+height:75px;
+background:
+linear-gradient(
+90deg,
+#111820,
+#69747c,
+#172029
+);
+left:calc(50% - 11.5px);
+top:7px;
+border-radius:8px;
 }
-#steeringWheel:after{
-content:"";position:absolute;left:35px;top:43px;
-width:30px;height:8px;background:#35d49a;
-transform:rotate(90deg);border-radius:5px
+/* SIDE SPOKES */
+.wheelSpoke{
+position:absolute;
+width:75px;
+height:22px;
+background:
+linear-gradient(
+180deg,
+#111820,
+#68747d,
+#172029
+);
+top:calc(50% - 11px);
+border-radius:8px;
 }
-
+#wheelSpokeLeft{
+left:7px;
+transform:rotate(25deg);
+}
+#wheelSpokeRight{
+right:7px;
+transform:rotate(-25deg);
+}
+/* CENTRE HUB */
+#steeringWheelHub{
+position:absolute;
+width:72px;
+height:72px;
+background:
+radial-gradient(
+circle at 35% 30%,
+#55edb5,
+#139b6c,
+#07583d
+);
+border:6px solid #18232a;
+border-radius:50%;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+z-index:3;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#07140f;
+font-size:12px;
+font-weight:bold;
+letter-spacing:1px;
+box-shadow:
+0 3px 10px #000,
+inset 0 2px 5px rgba(255,255,255,.3);
+pointer-events:none;
+}
+/* PEDALS */
 #pedalArea{
-position:absolute;right:12px;bottom:4px;
-width:150px;height:105px;
-pointer-events:auto;touch-action:none;
-display:flex;align-items:center;justify-content:space-around
+position:absolute;
+right:12px;
+bottom:5px;
+width:150px;
+height:110px;
+pointer-events:auto;
+touch-action:none;
+display:flex;
+align-items:center;
+justify-content:space-around;
 }
 .pedal{
-width:55px;height:85px;border-radius:9px;
-background:linear-gradient(135deg,#424b53,#111820);
+width:55px;
+height:85px;
+border-radius:9px;
+background:
+linear-gradient(
+135deg,
+#424b53,
+#111820
+);
 border:2px solid #35d49a;
 box-shadow:0 4px 10px #000;
-position:relative;touch-action:none
+position:relative;
+touch-action:none;
 }
 .pedal:after{
-content:"";position:absolute;inset:10px 8px;
-background:repeating-linear-gradient(
-to bottom,#87939b 0px,#87939b 3px,
-#222a30 3px,#222a30 9px
+content:"";
+position:absolute;
+inset:10px 8px;
+background:
+repeating-linear-gradient(
+to bottom,
+#87939b 0px,
+#87939b 3px,
+#222a30 3px,
+#222a30 9px
 );
-border-radius:4px
+border-radius:4px;
 }
 .pedalHit{
-position:absolute;top:0;bottom:0;width:50%;
-background:transparent;border:0;padding:0;touch-action:none
+position:absolute;
+top:0;
+bottom:0;
+width:50%;
+background:transparent;
+border:0;
+padding:0;
+touch-action:none;
 }
-#brakeHit{left:0}
-#accelerateHit{right:0}
-
+#brakeHit{
+left:0;
+}
+#accelerateHit{
+right:0;
+}
 .pedalLabel{
-position:absolute;bottom:-17px;
-font-size:9px;font-weight:bold;
-letter-spacing:.7px;color:white;
+position:absolute;
+bottom:-17px;
+font-size:9px;
+font-weight:bold;
+letter-spacing:.7px;
+color:white;
 text-shadow:0 1px 4px #000;
-pointer-events:none
+pointer-events:none;
 }
-#brakeLabel{left:12%}
-#accelerateLabel{right:7%}
-
+#brakeLabel{
+left:12%;
+}
+#accelerateLabel{
+right:7%;
+}
+/* LOOK HINT */
 #lookHint{
-position:absolute;right:15px;bottom:245px;
-z-index:25;color:white;font-size:10px;
-opacity:.7;pointer-events:none
+position:absolute;
+right:15px;
+bottom:245px;
+z-index:25;
+color:white;
+font-size:10px;
+opacity:.7;
+pointer-events:none;
 }
-
+/* BOTTOM BAR */
 #bottomBar{
-position:absolute;z-index:25;bottom:10px;
-left:10px;right:10px;padding:12px;
+position:absolute;
+z-index:25;
+bottom:10px;
+left:10px;
+right:10px;
+padding:12px;
 background:rgba(8,13,24,.85);
 border:1px solid rgba(53,212,154,.25);
-border-radius:8px;color:white;
-font-size:10px;text-align:center;
-letter-spacing:1px;pointer-events:none
+border-radius:8px;
+color:white;
+font-size:10px;
+text-align:center;
+letter-spacing:1px;
+pointer-events:none;
 }
-
+/* LOADING */
 #loadingScreen{
-position:absolute;inset:0;z-index:40;
-background:#080d18;display:flex;
-align-items:center;justify-content:center;
-flex-direction:column;color:white;
-text-align:center;padding:25px
+position:absolute;
+inset:0;
+z-index:40;
+background:#080d18;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+color:white;
+text-align:center;
+padding:25px;
 }
 #loadingScreen h2{
-color:#35d49a;letter-spacing:2px;font-size:22px
+color:#35d49a;
+letter-spacing:2px;
+font-size:22px;
 }
 #loadingText{
-color:#9aabbc;font-size:12px;
-margin-top:10px;line-height:1.6
+color:#9aabbc;
+font-size:12px;
+margin-top:10px;
+line-height:1.6;
 }
 .loader{
-width:38px;height:38px;
+width:38px;
+height:38px;
 border:3px solid #1c2a38;
 border-top:3px solid #35d49a;
 border-radius:50%;
 animation:spin .8s linear infinite;
-margin-top:20px
+margin-top:20px;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-
+@keyframes spin{
+to{
+transform:rotate(360deg);
+}
+}
+/* MOBILE */
 @media(max-width:600px){
-#topBar{top:10px;left:10px;right:10px}
-.logo{font-size:15px}
-#walkControls{bottom:65px;height:155px}
-#steeringWheelArea{left:10px;width:130px;height:130px}
-#steeringWheel{width:95px;height:95px}
-#steeringWheel:before{left:34px;top:32px}
-#steeringWheel:after{left:27px;top:35px}
-#pedalArea{right:8px;width:125px;height:90px}
-.pedal{width:45px;height:72px}
-#lookHint{bottom:220px}
+#topBar{
+top:10px;
+left:10px;
+right:10px;
+}
+.logo{
+font-size:15px;
+}
+#walkControls{
+bottom:65px;
+height:225px;
+}
+#steeringWheelArea{
+left:0;
+width:215px;
+height:215px;
+}
+#steeringWheel{
+width:195px;
+height:195px;
+border-width:17px;
+}
+#steeringWheelHub{
+width:62px;
+height:62px;
+font-size:10px;
+}
+#pedalArea{
+right:7px;
+width:125px;
+height:95px;
+}
+.pedal{
+width:45px;
+height:72px;
+}
+#lookHint{
+bottom:245px;
+font-size:9px;
+}
 }
 </style>
 </head>
-
 <body>
-
 <div id="cesiumContainer"></div>
 <div id="lookArea"></div>
-
 <div id="topBar">
-<div class="logo">JIBAD <span>SIMULATION</span></div>
-<div id="status">Starting World...</div>
+<div class="logo">
+JIBAD <span>SIMULATION</span>
 </div>
-
-<div id="walkLabel">FIRST PERSON · SAN FRANCISCO</div>
-
+<div id="status">
+Starting World...
+</div>
+</div>
+<div id="walkLabel">
+FIRST PERSON · SAN FRANCISCO
+</div>
 <div id="walkControls">
-
+<!-- STEERING WHEEL -->
 <div id="steeringWheelArea">
-<div id="steeringWheel"></div>
+<div id="steeringWheel">
+<div class="wheelSpoke" id="wheelSpokeLeft"></div>
+<div class="wheelSpoke" id="wheelSpokeRight"></div>
+<div id="steeringWheelHub">
+JIBAD
 </div>
-
+</div>
+</div>
+<!-- PEDALS -->
 <div id="pedalArea">
 <div class="pedal"></div>
 <div class="pedal"></div>
-
-<button class="pedalHit" id="brakeHit" aria-label="Brake"></button>
-<button class="pedalHit" id="accelerateHit" aria-label="Accelerator"></button>
-
-<span class="pedalLabel" id="brakeLabel">BRAKE</span>
-<span class="pedalLabel" id="accelerateLabel">ACCEL</span>
+<span class="pedalLabel" id="brakeLabel">
+BRAKE
+</span>
+<span class="pedalLabel" id="accelerateLabel">
+ACCEL
+</span>
 </div>
-
 </div>
-
-<div id="lookHint">SWIPE SCREEN TO LOOK AROUND</div>
-
+<div id="lookHint">
+SWIPE SCREEN TO LOOK AROUND
+</div>
 <div id="bottomBar">
 JIBAD SIMULATION · SAN FRANCISCO · CALIFORNIA
 </div>
-
 <div id="loadingScreen">
 <h2>JIBAD SIMULATION</h2>
-<div id="loadingText">Preparing San Francisco...</div>
+<div id="loadingText">
+Preparing San Francisco...
+</div>
 <div class="loader"></div>
 </div>
-
 <script>
-
 /* CESIUM TOKEN */
-
 Cesium.Ion.defaultAccessToken =
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkhkaWF1UE1weE5jYnlyZHoiLCJqdGkiOiJlNWU2ODkyYy00YTczLTRmYjMtOWJjZi02NzU3MDc0ZjczNjEiLCJpZCI6NTYxNDQxLCJzdWIiOiJBamliYWRlIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6IkppYmFkIFNpbXVsYXRpb24iLCJpYXQiOjE3OTg1MDI2NjZ9.jkyVwQYhicKQlKmIYAjBousg4YcC7h78kGD7MbNd8BE";
-
-
+"PASTE_YOUR_NEW_CESIUM_TOKEN_HERE";
 /* CITY SETTINGS */
-
 const city={
 longitude:-122.4194,
 latitude:37.7749
 };
-
 const cityLimits={
 west:-122.515,
 east:-122.375,
 south:37.705,
 north:37.835
 };
-
 const cityRectangle=Cesium.Rectangle.fromDegrees(
 cityLimits.west,
 cityLimits.south,
 cityLimits.east,
 cityLimits.north
 );
-
-
 /* MOVEMENT SETTINGS */
-
 const WALK_HEIGHT=1.7;
 const MAX_SPEED=30;
 const LOOK_SENSITIVITY=0.005;
 const MAX_PITCH=1.35;
-const STEERING_RATE=1.8;
+const STEERING_RATE=2.4;
 const BRAKE_RATE=60;
-
-
+const ACCELERATION=18;
+const MAX_WHEEL_ANGLE=450;
+const WHEEL_RETURN_SPEED=5;
 /* VARIABLES */
-
 let viewer=null;
 let walking=false;
-
 let heading=0;
 let pitch=0;
 let movementHeading=0;
-
 let walkLongitude=city.longitude;
 let walkLatitude=city.latitude;
-
 let currentSpeed=0;
 let lastFrame=0;
-
 let throttle=false;
 let braking=false;
-
+/* CAMERA POINTER */
 let lookPointer=null;
 let previousLookX=0;
 let previousLookY=0;
-
+/* STEERING VARIABLES */
 let wheelPointer=null;
-let wheelPreviousX=0;
 let wheelAngle=0;
-
+let targetWheelAngle=0;
+let steeringInput=0;
+let previousFingerAngle=null;
+let wheelCenterX=0;
+let wheelCenterY=0;
+/* KEYBOARD */
 const keys={};
-
-
 /* ELEMENTS */
-
 const statusText=document.getElementById("status");
 const loadingScreen=document.getElementById("loadingScreen");
 const loadingText=document.getElementById("loadingText");
-
 const lookArea=document.getElementById("lookArea");
-
 const steeringWheelArea=document.getElementById("steeringWheelArea");
 const steeringWheel=document.getElementById("steeringWheel");
-
 const brakeHit=document.getElementById("brakeHit");
 const accelerateHit=document.getElementById("accelerateHit");
-
-
 function updateLoading(message){
 loadingText.textContent=message;
 }
-
-
 /* INITIALIZE CESIUM */
-
 async function initializeMap(){
-
 try{
-
 updateLoading("Starting San Francisco environment...");
-
 viewer=new Cesium.Viewer("cesiumContainer",{
-
 animation:false,
 timeline:false,
 baseLayerPicker:false,
@@ -311,510 +525,410 @@ navigationHelpButton:false,
 fullscreenButton:false,
 infoBox:false,
 selectionIndicator:false,
-
 terrainProvider:new Cesium.EllipsoidTerrainProvider(),
-
 requestRenderMode:false,
 maximumRenderTimeChange:Infinity
-
 });
-
-
 /* BLACK WORLD */
-
 viewer.scene.globe.baseColor=Cesium.Color.BLACK;
 viewer.scene.backgroundColor=Cesium.Color.BLACK;
 viewer.scene.globe.show=true;
 viewer.scene.globe.enableLighting=true;
 viewer.scene.globe.depthTestAgainstTerrain=true;
-
 viewer.scene.skyAtmosphere.show=false;
 viewer.scene.skyBox=undefined;
 viewer.scene.sun.show=false;
 viewer.scene.moon.show=false;
-
-
 /* SAN FRANCISCO IMAGERY */
-
 const imagery=new Cesium.UrlTemplateImageryProvider({
-
 url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-
 maximumLevel:19,
 rectangle:cityRectangle
-
 });
-
 viewer.imageryLayers.removeAll();
 viewer.imageryLayers.addImageryProvider(imagery);
-
-
 /* DISABLE NORMAL CAMERA CONTROLS */
-
 const controls=viewer.scene.screenSpaceCameraController;
-
 controls.enableRotate=false;
 controls.enableZoom=false;
 controls.enableTilt=false;
 controls.enableLook=false;
 controls.enableTranslate=false;
-
-
 /* INITIAL POSITION */
-
 walkLongitude=city.longitude;
 walkLatitude=city.latitude;
-
 heading=0;
 pitch=0;
 movementHeading=0;
-
 updateWalkingCamera();
-
-
 /* START SIMULATION IMMEDIATELY */
-
 walking=true;
-
 lastFrame=performance.now();
-
 requestAnimationFrame(walkLoop);
-
 loadingScreen.style.display="none";
-
 statusText.textContent="Walking Mode";
-
-
 /* LOAD TERRAIN IN BACKGROUND */
-
 Cesium.createWorldTerrainAsync()
-
 .then(terrain=>{
-
 if(!viewer||viewer.isDestroyed())return;
-
 viewer.terrainProvider=terrain;
 viewer.scene.requestRender();
-
 console.log("Terrain loaded");
-
 })
-
 .catch(error=>{
-
 console.warn("Terrain loading error:",error);
-
 });
-
-
 /* LOAD BUILDINGS IN BACKGROUND */
-
 Cesium.createOsmBuildingsAsync()
-
 .then(buildings=>{
-
 if(!viewer||viewer.isDestroyed())return;
-
 viewer.scene.primitives.add(buildings);
 viewer.scene.requestRender();
-
 statusText.textContent="San Francisco Ready";
-
 console.log("Buildings loaded");
-
 })
-
 .catch(error=>{
-
 console.error("Building loading error:",error);
-
 statusText.textContent="Walking Mode";
-
 });
-
-
 }catch(error){
-
 console.error("Simulation error:",error);
-
 updateLoading(
 "Unable to start simulation. Check your internet connection and Cesium token."
 );
-
 statusText.textContent="Simulation Error";
-
 }
-
 }
-
-
 /* GROUND HEIGHT */
-
 function getGroundHeight(longitude,latitude){
-
 if(!viewer)return 0;
-
 const point=Cesium.Cartographic.fromDegrees(
-longitude,latitude
+longitude,
+latitude
 );
-
 const height=viewer.scene.globe.getHeight(point);
-
 return Number.isFinite(height)?height:0;
-
 }
-
-
 /* CAMERA */
-
 function updateWalkingCamera(){
-
 if(!viewer||viewer.isDestroyed())return;
-
 const groundHeight=getGroundHeight(
-walkLongitude,walkLatitude
+walkLongitude,
+walkLatitude
 );
-
 viewer.camera.setView({
-
 destination:Cesium.Cartesian3.fromDegrees(
 walkLongitude,
 walkLatitude,
 groundHeight+WALK_HEIGHT
 ),
-
 orientation:{
 heading:heading,
 pitch:pitch,
 roll:0
 }
-
 });
-
 }
-
-
 /* CITY BOUNDARY */
-
 function isInsideCity(longitude,latitude){
-
-return (
-longitude>=cityLimits.west &&
-longitude<=cityLimits.east &&
-latitude>=cityLimits.south &&
+return(
+longitude>=cityLimits.west&&
+longitude<=cityLimits.east&&
+latitude>=cityLimits.south&&
 latitude<=cityLimits.north
 );
-
 }
-
-
 /* PLAYER MOVEMENT */
-
 function movePlayer(dt){
-
 if(currentSpeed<=0)return;
-
 const distance=currentSpeed*dt;
-
 const north=Math.cos(movementHeading)*distance;
 const east=Math.sin(movementHeading)*distance;
-
 const nextLatitude=
 walkLatitude+north/111320;
-
 const metresPerDegreeLon=
 111320*Math.cos(
 Cesium.Math.toRadians(walkLatitude)
 );
-
 const nextLongitude=
 walkLongitude+east/metresPerDegreeLon;
-
 if(isInsideCity(nextLongitude,nextLatitude)){
-
 walkLatitude=nextLatitude;
 walkLongitude=nextLongitude;
-
 }
-
 }
-
-
+/* SMOOTH STEERING SYSTEM */
+function updateSteering(dt){
+/* Smooth steering wheel movement */
+const difference=targetWheelAngle-wheelAngle;
+wheelAngle+=difference*Math.min(1,dt*14);
+/* Automatic return to centre */
+if(wheelPointer===null){
+const returnAmount=
+Math.min(1,dt*WHEEL_RETURN_SPEED);
+wheelAngle+=
+(0-wheelAngle)*returnAmount;
+if(Math.abs(wheelAngle)<0.15){
+wheelAngle=0;
+}
+}
+/* Update wheel appearance */
+steeringWheel.style.transform=
+`rotate(${wheelAngle}deg)`;
+/* Steering input */
+steeringInput=
+wheelAngle/MAX_WHEEL_ANGLE;
+/* Speed-sensitive steering */
+const speedRatio=
+currentSpeed/MAX_SPEED;
+const speedFactor=
+0.45+(speedRatio*0.55);
+/* Steering response */
+const steeringStrength=
+steeringInput*
+STEERING_RATE*
+speedFactor;
+/* Apply gradual directional changes */
+movementHeading-=
+steeringStrength*dt;
+}
 /* MAIN MOVEMENT LOOP */
-
 function walkLoop(time){
-
 if(!walking)return;
-
-const dt=Math.min((time-lastFrame)/1000,0.05);
-
+const dt=Math.min(
+(time-lastFrame)/1000,
+0.05
+);
 lastFrame=time;
-
-
+/* STEERING WHEEL */
+updateSteering(dt);
 /* KEYBOARD STEERING */
-
 if(keys["a"]||keys["arrowleft"]){
 movementHeading+=STEERING_RATE*dt;
 }
-
 if(keys["d"]||keys["arrowright"]){
 movementHeading-=STEERING_RATE*dt;
 }
-
-
 /* ACCELERATION */
-
 if(throttle||keys["w"]||keys["arrowup"]){
-
-currentSpeed+=MAX_SPEED*2.5*dt;
-
+currentSpeed+=ACCELERATION*dt;
 }
-
-
-/* BRAKE */
-
+/* BRAKING */
 if(braking||keys["s"]||keys["arrowdown"]){
-
 currentSpeed-=BRAKE_RATE*dt;
-
 }
-
+/* SPEED LIMIT */
 currentSpeed=Math.max(
 0,
 Math.min(MAX_SPEED,currentSpeed)
 );
-
-
 /* MOVE */
-
 movePlayer(dt);
-
+/* UPDATE CAMERA */
 updateWalkingCamera();
-
 requestAnimationFrame(walkLoop);
-
 }
-
-
-/* INTERACTIVE STEERING WHEEL */
-
-steeringWheelArea.addEventListener("pointerdown",event=>{
-
+/* REALISTIC STEERING WHEEL INPUT */
+steeringWheelArea.addEventListener(
+"pointerdown",
+event=>{
 if(!walking)return;
-
 event.preventDefault();
-
 wheelPointer=event.pointerId;
-
-wheelPreviousX=event.clientX;
-
-steeringWheelArea.setPointerCapture(event.pointerId);
-
-});
-
-
-steeringWheelArea.addEventListener("pointermove",event=>{
-
-if(event.pointerId!==wheelPointer)return;
-
-const dx=event.clientX-wheelPreviousX;
-
-wheelPreviousX=event.clientX;
-
-const steeringChange=dx*0.012;
-
-wheelAngle=Math.max(
--150,
-Math.min(150,wheelAngle+steeringChange*35)
+const rect=
+steeringWheel.getBoundingClientRect();
+wheelCenterX=
+rect.left+rect.width/2;
+wheelCenterY=
+rect.top+rect.height/2;
+/* Record initial finger angle */
+previousFingerAngle=
+Math.atan2(
+event.clientY-wheelCenterY,
+event.clientX-wheelCenterX
 );
-
-steeringWheel.style.transform=
-`rotate(${wheelAngle}deg)`;
-
-/* STEERING CHANGES MOVEMENT DIRECTION ONLY */
-
-movementHeading-=steeringChange;
-
-});
-
-
-function releaseWheel(event){
-
+steeringWheelArea.setPointerCapture(
+event.pointerId
+);
+},
+{passive:false}
+);
+/* ROTATE WHEEL USING CIRCULAR FINGER MOVEMENT */
+steeringWheelArea.addEventListener(
+"pointermove",
+event=>{
 if(event.pointerId!==wheelPointer)return;
-
-wheelPointer=null;
-
-wheelAngle=0;
-
-steeringWheel.style.transition="transform .22s ease";
-
-steeringWheel.style.transform="rotate(0deg)";
-
-setTimeout(()=>{
-steeringWheel.style.transition="none";
-},240);
-
-}
-
-steeringWheelArea.addEventListener("pointerup",releaseWheel);
-steeringWheelArea.addEventListener("pointercancel",releaseWheel);
-
-
-/* PEDALS */
-
-function holdPedal(button,setState){
-
-button.addEventListener("pointerdown",event=>{
-
 event.preventDefault();
-
-button.setPointerCapture(event.pointerId);
-
+const dx=event.clientX-wheelCenterX;
+const dy=event.clientY-wheelCenterY;
+const radius=Math.sqrt(dx*dx+dy*dy);
+/* Ignore movements too close to the centre */
+if(radius<20)return;
+const currentFingerAngle=
+Math.atan2(dy,dx);
+let angleDifference=
+currentFingerAngle-previousFingerAngle;
+/* Prevent angle jumps when crossing the 180-degree boundary */
+while(angleDifference>Math.PI){
+angleDifference-=Math.PI*2;
+}
+while(angleDifference<-Math.PI){
+angleDifference+=Math.PI*2;
+}
+previousFingerAngle=currentFingerAngle;
+/* Convert circular finger movement into wheel rotation */
+const rotationChange=
+angleDifference*180/Math.PI;
+/* Accumulate steering wheel rotation */
+targetWheelAngle+=rotationChange;
+/* Mechanical steering limit */
+targetWheelAngle=Math.max(
+-MAX_WHEEL_ANGLE,
+Math.min(MAX_WHEEL_ANGLE,targetWheelAngle)
+);
+},
+{passive:false}
+);
+/* RELEASE STEERING WHEEL */
+function releaseWheel(event){
+if(event.pointerId!==wheelPointer)return;
+wheelPointer=null;
+previousFingerAngle=null;
+targetWheelAngle=0;
+}
+steeringWheelArea.addEventListener(
+"pointerup",
+releaseWheel
+);
+steeringWheelArea.addEventListener(
+"pointercancel",
+releaseWheel
+);
+/* PEDALS */
+function holdPedal(button,setState){
+button.addEventListener(
+"pointerdown",
+event=>{
+event.preventDefault();
+button.setPointerCapture(
+event.pointerId
+);
 setState(true);
-
-});
-
-const release=()=>setState(false);
-
+},
+{passive:false}
+);
+const release=()=>{
+setState(false);
+};
 button.addEventListener("pointerup",release);
 button.addEventListener("pointercancel",release);
 button.addEventListener("lostpointercapture",release);
-
 }
-
-
 /* LEFT PEDAL = BRAKE */
-
 holdPedal(brakeHit,value=>{
 braking=value;
 });
-
-
 /* RIGHT PEDAL = ACCELERATOR */
-
 holdPedal(accelerateHit,value=>{
 throttle=value;
 });
-
-
-/* FULL SCREEN CAMERA LOOK */
-
-lookArea.addEventListener("pointerdown",event=>{
-
+/* CAMERA LOOK */
+lookArea.addEventListener(
+"pointerdown",
+event=>{
 if(!walking)return;
-
-if(event.target.closest("#steeringWheelArea,#pedalArea"))return;
-
+if(event.target.closest(
+"#steeringWheelArea,#pedalArea"
+))return;
 lookPointer=event.pointerId;
-
 previousLookX=event.clientX;
 previousLookY=event.clientY;
-
-lookArea.setPointerCapture(event.pointerId);
-
-});
-
-
-lookArea.addEventListener("pointermove",event=>{
-
+lookArea.setPointerCapture(
+event.pointerId
+);
+}
+);
+lookArea.addEventListener(
+"pointermove",
+event=>{
 if(!walking||event.pointerId!==lookPointer)return;
-
-const dx=event.clientX-previousLookX;
-const dy=event.clientY-previousLookY;
-
+const dx=
+event.clientX-previousLookX;
+const dy=
+event.clientY-previousLookY;
 previousLookX=event.clientX;
 previousLookY=event.clientY;
-
 /* CAMERA ROTATION */
-
 heading-=dx*LOOK_SENSITIVITY;
-
 pitch=Math.max(
 -MAX_PITCH,
-Math.min(MAX_PITCH,pitch-dy*LOOK_SENSITIVITY)
+Math.min(
+MAX_PITCH,
+pitch-dy*LOOK_SENSITIVITY
+)
 );
-
 /* CAMERA ONLY */
-
 updateWalkingCamera();
-
-});
-
-
+}
+);
 function releaseLook(event){
-
 if(event.pointerId===lookPointer){
 lookPointer=null;
 }
-
 }
-
-lookArea.addEventListener("pointerup",releaseLook);
-lookArea.addEventListener("pointercancel",releaseLook);
-
-
+lookArea.addEventListener(
+"pointerup",
+releaseLook
+);
+lookArea.addEventListener(
+"pointercancel",
+releaseLook
+);
 /* KEYBOARD */
-
-document.addEventListener("keydown",event=>{
-
+document.addEventListener(
+"keydown",
+event=>{
 if(!walking)return;
-
 const key=event.key.toLowerCase();
-
 if([
 "w","a","s","d",
 "arrowup","arrowdown",
 "arrowleft","arrowright"
 ].includes(key)){
-
 event.preventDefault();
-
 }
-
 keys[key]=true;
-
-});
-
-
-document.addEventListener("keyup",event=>{
-
+}
+);
+document.addEventListener(
+"keyup",
+event=>{
 keys[event.key.toLowerCase()]=false;
-
-});
-
-
+}
+);
 /* RESET CONTROLS WHEN PAGE IS HIDDEN */
-
-document.addEventListener("visibilitychange",()=>{
-
+document.addEventListener(
+"visibilitychange",
+()=>{
 if(document.hidden){
-
 throttle=false;
 braking=false;
-
 currentSpeed=0;
-
 wheelPointer=null;
 lookPointer=null;
-
+previousFingerAngle=null;
+targetWheelAngle=0;
+wheelAngle=0;
 Object.keys(keys).forEach(key=>{
 keys[key]=false;
 });
-
-wheelAngle=0;
-
-steeringWheel.style.transform="rotate(0deg)";
-
+steeringWheel.style.transform=
+"rotate(0deg)";
 }
-
-});
-
-
-/* START SIMULATION */
-
+}
+);
+/* START */
 initializeMap();
-
 </script>
-
 </body>
 </html>
