@@ -4,22 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD SIMS</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
-
 <style>
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
 }
-
 body{
     background:#fff;
     font-family:Arial,sans-serif;
     overflow:hidden;
 }
-
 /* INTRO */
 #intro{
     position:fixed;
@@ -31,13 +27,11 @@ body{
     overflow:hidden;
     z-index:10;
 }
-
 .brand{
     position:relative;
     width:100%;
     height:260px;
 }
-
 .brand span{
     position:absolute;
     font-family:'Orbitron',Impact,sans-serif;
@@ -46,35 +40,28 @@ body{
     color:#79b83e;
     white-space:nowrap;
 }
-
 .jibad{
     top:10px;
     left:20px;
     transform:translateX(-120vw);
 }
-
 .sims{
     bottom:10px;
     right:20px;
     transform:translateX(120vw);
 }
-
 #intro.animate .jibad{
     animation:slideJibad 1.5s ease forwards;
 }
-
 #intro.animate .sims{
     animation:slideSims 1.5s ease forwards;
 }
-
 @keyframes slideJibad{
     to{transform:translateX(0);}
 }
-
 @keyframes slideSims{
     to{transform:translateX(0);}
 }
-
 /* CIRCULAR TRANSITION */
 .circle-transition{
     position:absolute;
@@ -87,17 +74,14 @@ body{
     transform:translate(-50%,-50%) scale(0);
     z-index:20;
 }
-
 #intro.wiping .circle-transition{
     animation:circleExpand 2.5s ease-in-out forwards;
 }
-
 @keyframes circleExpand{
     to{
         transform:translate(-50%,-50%) scale(100);
     }
 }
-
 /* ACCESS PAGE */
 #accessPage{
     position:fixed;
@@ -110,11 +94,9 @@ body{
     visibility:hidden;
     overflow:hidden;
 }
-
 #accessPage.show{
     visibility:visible;
 }
-
 /* CIRCLE THAT BECOMES RECTANGLE */
 .access-circle{
     width:100px;
@@ -129,11 +111,9 @@ body{
     transform:scale(0);
     opacity:0;
 }
-
 #accessPage.show .access-circle{
     animation:circleToSquare 2.2s cubic-bezier(.2,.8,.2,1) forwards;
 }
-
 @keyframes circleToSquare{
     0%{
         width:100px;
@@ -142,13 +122,11 @@ body{
         transform:scale(1);
         opacity:1;
     }
-
     45%{
         width:min(75vw,420px);
         height:min(75vw,420px);
         border-radius:50%;
     }
-
     100%{
         width:100%;
         height:100%;
@@ -158,8 +136,7 @@ body{
         opacity:1;
     }
 }
-
-/* ACTUAL CODE PAGE CONTENT */
+/* ACCESS CONTENT */
 .access-content{
     width:100%;
     max-width:420px;
@@ -167,15 +144,12 @@ body{
     text-align:center;
     opacity:0;
 }
-
 #accessPage.show .access-content{
     animation:showContent .8s ease 1.5s forwards;
 }
-
 @keyframes showContent{
     to{opacity:1;}
 }
-
 .logo{
     font-family:'Orbitron',sans-serif;
     font-size:clamp(35px,10vw,55px);
@@ -183,7 +157,6 @@ body{
     color:#79b83e;
     margin-bottom:8px;
 }
-
 .system-name{
     font-family:'Orbitron',sans-serif;
     color:#555;
@@ -191,21 +164,18 @@ body{
     letter-spacing:4px;
     margin-bottom:55px;
 }
-
 .welcome{
     color:#171717;
     font-size:22px;
     font-weight:700;
     margin-bottom:14px;
 }
-
 .description{
     color:#888;
     font-size:14px;
     line-height:1.6;
     margin-bottom:28px;
 }
-
 #code{
     width:100%;
     height:58px;
@@ -217,12 +187,10 @@ body{
     font-size:23px;
     letter-spacing:12px;
 }
-
 #code:focus{
     border-color:#79b83e;
     box-shadow:0 0 0 3px rgba(121,184,62,.12);
 }
-
 #enterButton{
     width:100%;
     height:55px;
@@ -235,24 +203,20 @@ body{
     font-weight:bold;
     cursor:pointer;
 }
-
 #enterButton:active{
     transform:scale(.98);
 }
-
 #error{
     min-height:22px;
     margin-top:15px;
     font-size:13px;
 }
-
 .footer{
     margin-top:55px;
     color:#aaa;
     font-size:11px;
     letter-spacing:2px;
 }
-
 @media(max-width:500px){
     .brand{height:200px;}
     .jibad{left:15px;}
@@ -260,125 +224,98 @@ body{
 }
 </style>
 </head>
-
 <body>
-
 <!-- INTRO ANIMATION -->
 <div id="intro">
-
-    <div class="brand">
-        <span class="jibad">JIBAD</span>
-        <span class="sims">SIMS</span>
-    </div>
-
-    <div class="circle-transition"></div>
-
+<div class="brand">
+    <span class="jibad">JIBAD</span>
+    <span class="sims">SIMS</span>
 </div>
-
-
-<!-- FULL JIBAD SIMS ACCESS CODE PAGE -->
+<div class="circle-transition"></div>
+</div>
+<!-- JIBAD SIMS ACCESS PAGE -->
 <div id="accessPage">
-
-    <div class="access-circle">
-
-        <div class="access-content">
-
-            <div class="logo">JIBAD</div>
-
-            <div class="system-name">
-                SIMULATION SYSTEMS
-            </div>
-
-            <h2 class="welcome">
-                WELCOME TO JIBAD SIMS
-            </h2>
-
-            <p class="description">
-                Enter your simulator access code to continue.
-            </p>
-
-            <form id="accessForm">
-
-                <input
-                    type="password"
-                    id="code"
-                    maxlength="4"
-                    inputmode="numeric"
-                    placeholder="••••"
-                    autocomplete="off"
-                    required
-                >
-
-                <button type="submit" id="enterButton">
-                    ENTER SIMULATOR
-                </button>
-
-            </form>
-
-            <div id="error"></div>
-
-            <div class="footer">
-                JIBAD SIMS © 2026
-            </div>
-
+<div class="access-circle">
+    <div class="access-content">
+        <div class="logo">JIBAD</div>
+        <div class="system-name">
+            SIMULATION SYSTEMS
         </div>
-
+        <h2 class="welcome">
+            WELCOME TO JIBAD SIMS
+        </h2>
+        <p class="description">
+            Enter your simulator access code to continue.
+        </p>
+        <form id="accessForm">
+            <input
+                type="password"
+                id="code"
+                maxlength="4"
+                inputmode="numeric"
+                placeholder="••••"
+                autocomplete="off"
+                required
+            >
+            <button type="submit" id="enterButton">
+                ENTER SIMULATOR
+            </button>
+        </form>
+        <div id="error"></div>
+        <div class="footer">
+            JIBAD SIMS © 2026
+        </div>
     </div>
-
 </div>
-
-
+</div>
 <script>
 const intro = document.getElementById("intro");
 const accessPage = document.getElementById("accessPage");
-
 window.addEventListener("load", () => {
-
     // JIBAD and SIMS slide into position
     setTimeout(() => {
         intro.classList.add("animate");
     }, 200);
-
     // Circular black transition begins
     setTimeout(() => {
         intro.classList.add("wiping");
     }, 2600);
-
-    // Reveal the actual access-code page
+    // Reveal access-code page
     setTimeout(() => {
         intro.style.display = "none";
         accessPage.classList.add("show");
     }, 5100);
-
 });
-
-
 /* ACCESS CODE VALIDATION */
 document.getElementById("accessForm").addEventListener("submit", function(e){
-
     e.preventDefault();
-
     const enteredCode = document.getElementById("code").value;
     const error = document.getElementById("error");
-
+    const button = document.getElementById("enterButton");
+    // MAIN SIMULATOR
     if(enteredCode === "1111"){
-
         error.style.color = "#79b83e";
         error.textContent = "ACCESS GRANTED. Loading simulator...";
-
+        button.disabled = true;
         setTimeout(() => {
             window.location.href = "simulator.html";
         }, 1000);
-
-    }else{
-
+    }
+    // SIMULATOR SETTINGS
+    else if(enteredCode === "0000"){
+        error.style.color = "#79b83e";
+        error.textContent = "SETTINGS ACCESS GRANTED. Loading settings...";
+        button.disabled = true;
+        setTimeout(() => {
+            window.location.href = "simulatorsettings.html";
+        }, 1000);
+    }
+    // INVALID CODE
+    else{
         error.style.color = "#e53935";
         error.textContent = "INVALID ACCESS CODE!";
-
     }
-
 });
 </script>
-
 </body>
 </html>
