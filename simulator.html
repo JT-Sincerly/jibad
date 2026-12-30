@@ -2,459 +2,291 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIBAD SIMS | Simulator Hub</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JIBAD | Flying Simulator</title>
+
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
+*{box-sizing:border-box}
 body{
-    background:#080d18;
-    color:white;
-    font-family:Arial,sans-serif;
-    min-height:100vh;
+  margin:0;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+  background:#06111d;
+  color:white;
+  user-select:none;
+  -webkit-user-select:none;
 }
-:root{
-    --green:#79b83e;
-    --dark:#080d18;
-    --card:#111b2b;
+canvas{display:block}
+
+#controls{
+  position:fixed;
+  bottom:20px;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  padding:0 20px;
+  z-index:5;
+  pointer-events:none;
 }
-header{
-    height:75px;
-    padding:0 6%;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    border-bottom:1px solid #1d2b3d;
+.group{
+  display:flex;
+  gap:10px;
+  pointer-events:auto;
 }
-.logo{
-    font-family:'Orbitron',sans-serif;
-    color:var(--green);
-    font-size:25px;
-    font-weight:900;
+button{
+  background:#102b35cc;
+  border:1px solid #35d49a;
+  color:white;
+  border-radius:50%;
+  width:58px;
+  height:58px;
+  font-size:22px;
+  font-weight:bold;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
 }
-.header-label{
-    color:#8492a6;
-    font-size:11px;
-    letter-spacing:3px;
+button:active{
+  background:#35d49a;
+  color:#06111d;
 }
-.container{
-    max-width:1100px;
-    margin:auto;
-    padding:45px 20px;
+#topbuttons{
+  position:fixed;
+  top:15px;
+  right:15px;
+  z-index:6;
+  display:flex;
+  gap:7px;
 }
-/* WELCOME */
-.welcome{
-    margin-bottom:35px;
-}
-.welcome h1{
-    font-family:'Orbitron',sans-serif;
-    font-size:clamp(24px,5vw,40px);
-    margin-bottom:12px;
-}
-.welcome h1 span{
-    color:var(--green);
-}
-.welcome p{
-    color:#8492a6;
-    font-size:14px;
-    line-height:1.7;
-}
-/* DEVELOPER ID */
-.developer-box{
-    background:var(--card);
-    border:1px solid #26384c;
-    border-radius:14px;
-    padding:22px;
-    margin-bottom:35px;
-}
-.developer-box label{
-    display:block;
-    color:var(--green);
-    font-size:12px;
-    font-weight:bold;
-    letter-spacing:2px;
-    margin-bottom:13px;
-}
-.input-row{
-    display:flex;
-    gap:10px;
-}
-.input-row input{
-    flex:1;
-    min-width:0;
-    height:52px;
-    padding:0 15px;
-    background:#080d18;
-    border:1px solid #304157;
-    border-radius:8px;
-    color:white;
-    outline:none;
-    font-size:14px;
-}
-.input-row input:focus{
-    border-color:var(--green);
-}
-.input-row button{
-    width:115px;
-    border:none;
-    border-radius:8px;
-    background:var(--green);
-    color:white;
-    font-weight:bold;
-    cursor:pointer;
-}
-#developerMessage{
-    font-size:12px;
-    margin-top:12px;
-    min-height:15px;
-}
-/* SECTION TITLE */
-.section-heading{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:20px;
-}
-.section-heading h2{
-    font-family:'Orbitron',sans-serif;
-    font-size:18px;
-}
-.section-heading span{
-    color:var(--green);
-    font-size:11px;
-}
-/* LOCKED GAMES */
-.games-wrapper{
-    position:relative;
-    border:1px solid #26384c;
-    border-radius:15px;
-    overflow:hidden;
-    background:#0d1624;
-}
-.games-content{
-    padding:20px;
-    filter:blur(5px);
-    opacity:.35;
-    pointer-events:none;
-    transition:.5s;
-}
-.games-wrapper.unlocked .games-content{
-    filter:blur(0);
-    opacity:1;
-    pointer-events:auto;
-}
-.lock-screen{
-    position:absolute;
-    inset:0;
-    z-index:5;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:rgba(5,10,18,.68);
-    backdrop-filter:blur(3px);
-}
-.games-wrapper.unlocked .lock-screen{
-    display:none;
-}
-.lock-card{
-    text-align:center;
-    padding:20px;
-    width:100%;
-    max-width:350px;
-}
-.lock-icon{
-    font-size:42px;
-    margin-bottom:15px;
-}
-.lock-card h3{
-    font-family:'Orbitron',sans-serif;
-    font-size:17px;
-    margin-bottom:10px;
-}
-.lock-card p{
-    color:#a0aec0;
-    font-size:12px;
-    line-height:1.6;
-    margin-bottom:18px;
-}
-.lock-input{
-    width:100%;
-    height:48px;
-    border:1px solid #40516a;
-    border-radius:8px;
-    background:#080d18;
-    color:white;
-    text-align:center;
-    letter-spacing:8px;
-    font-size:20px;
-    outline:none;
-}
-.unlock-button{
-    width:100%;
-    height:47px;
-    border:none;
-    background:var(--green);
-    color:white;
-    font-weight:bold;
-    border-radius:8px;
-    margin-top:12px;
-    cursor:pointer;
-}
-#lockMessage{
-    min-height:18px;
-    font-size:12px;
-    margin-top:12px;
-}
-/* GAME CARDS */
-.games-grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:15px;
-}
-.game-card{
-    background:#111e30;
-    border:1px solid #26384c;
-    border-radius:12px;
-    overflow:hidden;
-    transition:.3s;
-}
-.game-card:hover{
-    transform:translateY(-5px);
-    border-color:var(--green);
-}
-.game-visual{
-    height:155px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    font-size:65px;
-    background:linear-gradient(135deg,#172c3d,#080d18);
-}
-.game-info{
-    padding:18px;
-}
-.game-info h3{
-    font-family:'Orbitron',sans-serif;
-    font-size:13px;
-    margin-bottom:10px;
-}
-.game-info p{
-    font-size:11px;
-    color:#8b9aad;
-    line-height:1.6;
-    min-height:35px;
-}
-.play-button{
-    display:block;
-    text-align:center;
-    text-decoration:none;
-    background:var(--green);
-    color:white;
-    padding:12px;
-    border-radius:7px;
-    font-size:11px;
-    font-weight:bold;
-    margin-top:15px;
-}
-.play-button.disabled{
-    background:#26384c;
-    color:#8492a6;
-}
-/* FOOTER */
-footer{
-    text-align:center;
-    padding:40px 15px;
-    color:#637187;
-    font-size:11px;
-    letter-spacing:2px;
-    margin-top:35px;
-    border-top:1px solid #1d2b3d;
-}
-@media(max-width:650px){
-    .games-grid{
-        grid-template-columns:1fr;
-    }
-    .game-visual{
-        height:130px;
-    }
-    .input-row{
-        flex-direction:column;
-    }
-    .input-row button{
-        width:100%;
-        height:48px;
-    }
-    .section-heading h2{
-        font-size:14px;
-    }
+#topbuttons button{
+  width:42px;
+  height:42px;
+  font-size:18px;
 }
 </style>
 </head>
+
 <body>
-<header>
-    <div class="logo">JIBAD</div>
-    <div class="header-label">SIMULATION SYSTEMS</div>
-</header>
-<main class="container">
-<section class="welcome">
-    <h1>SIMULATOR <span>HUB</span></h1>
-    <p>
-        Welcome to JIBAD Simulation Systems.
-        Explore virtual worlds, experience different environments
-        and discover the future of simulation gaming.
-    </p>
-</section>
-<!-- DEVELOPER ID -->
-<section class="developer-box">
-    <label>DEVELOPER IDENTIFICATION</label>
-    <div class="input-row">
-        <input
-            type="text"
-            id="developerID"
-            placeholder="Enter Developer ID"
-            autocomplete="off"
-        >
-        <button onclick="verifyDeveloper()">
-            PROCEED
-        </button>
-    </div>
-    <div id="developerMessage"></div>
-</section>
-<!-- MOST SEARCHED GAMES -->
-<div class="section-heading">
-    <h2>MOST SEARCHED GAMES</h2>
-    <span>JIBAD GAMES</span>
+
+<div id="topbuttons">
+  <button onclick="togglePause()">Ⅱ</button>
+  <button onclick="restart()">↻</button>
+  <button onclick="location.href='simulator.html'">⌂</button>
 </div>
-<section class="games-wrapper" id="gamesWrapper">
-    <!-- LOCK SCREEN -->
-    <div class="lock-screen">
-        <div class="lock-card">
-            <div class="lock-icon">🔒</div>
-            <h3>GAMES LOCKED</h3>
-            <p>
-                Enter your JIBAD Games access code
-                to unlock the simulator collection.
-            </p>
-            <input
-                type="password"
-                id="unlockCode"
-                class="lock-input"
-                maxlength="4"
-                inputmode="numeric"
-                placeholder="••••"
-            >
-            <button
-                class="unlock-button"
-                onclick="unlockGames()"
-            >
-                UNLOCK GAMES
-            </button>
-            <div id="lockMessage"></div>
-        </div>
-    </div>
-    <!-- GAME COLLECTION -->
-    <div class="games-content">
-        <div class="games-grid">
-            <!-- FLYING -->
-            <div class="game-card">
-                <div class="game-visual">
-                    ✈️
-                </div>
-                <div class="game-info">
-                    <h3>FLYING SIMULATOR</h3>
-                    <p>
-                        Experience aircraft control
-                        and explore the virtual skies.
-                    </p>
-                    <a href="flyingsimulator.html"
-                       class="play-button">
-                        PLAY SIMULATOR
-                    </a>
-                </div>
-            </div>
-            <!-- DRIVING -->
-            <div class="game-card">
-                <div class="game-visual">
-                    🚘
-                </div>
-                <div class="game-info">
-                    <h3>DRIVING SIMULATOR</h3>
-                    <p>
-                        Drive through virtual cities
-                        and experience realistic roads.
-                    </p>
-                    <a href="drivingsimulator.html"
-                       class="play-button">
-                        PLAY SIMULATOR
-                    </a>
-                </div>
-            </div>
-            <!-- SAILING -->
-            <div class="game-card">
-                <div class="game-visual">
-                    ⛵
-                </div>
-                <div class="game-info">
-                    <h3>SAILING SIMULATOR</h3>
-                    <p>
-                        Navigate the waters and
-                        experience virtual sailing.
-                    </p>
-                    <a href="sailingsimulator.html"
-                       class="play-button">
-                        PLAY SIMULATOR
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-</main>
-<footer>
-    JIBAD SIMS © 2026 | SIMULATION SYSTEMS
-</footer>
-<script>
-/* DEVELOPER ID */
-function verifyDeveloper(){
-    const id = document.getElementById("developerID").value.trim();
-    const message = document.getElementById("developerMessage");
-    if(id === ""){
-        message.style.color = "#e53935";
-        message.textContent = "PLEASE ENTER YOUR DEVELOPER ID.";
-    }else{
-        message.style.color = "#79b83e";
-        message.textContent = "DEVELOPER ID RECEIVED.";
-    }
+
+<div id="controls">
+  <div class="group">
+    <button data-key="ArrowLeft">◀</button>
+    <button data-key="ArrowRight">▶</button>
+  </div>
+
+  <div class="group">
+    <button data-key="ArrowUp">▲</button>
+    <button data-key="ArrowDown">▼</button>
+    <button data-key="KeyW">●</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb,100,900);
+
+const camera = new THREE.PerspectiveCamera(
+  65,innerWidth/innerHeight,0.1,2000
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x536b50,2));
+
+const sun = new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(100,200,100);
+scene.add(sun);
+
+// Ground
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(2000,2000),
+  new THREE.MeshStandardMaterial({color:0x43834b})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-2;
+scene.add(ground);
+
+// Runway
+const runway = new THREE.Mesh(
+  new THREE.BoxGeometry(35,0.5,600),
+  new THREE.MeshStandardMaterial({color:0x343b42})
+);
+runway.position.set(0,-1.5,0);
+scene.add(runway);
+
+// Runway markings
+for(let z=-280;z<300;z+=35){
+  const line=new THREE.Mesh(
+    new THREE.BoxGeometry(1,0.2,18),
+    new THREE.MeshStandardMaterial({color:0xffffff})
+  );
+  line.position.set(0,-1.2,z);
+  scene.add(line);
 }
-/* GAME UNLOCK SYSTEM */
-function unlockGames(){
-    const code = document.getElementById("unlockCode").value;
-    const message = document.getElementById("lockMessage");
-    const wrapper = document.getElementById("gamesWrapper");
-    if(code === "2007"){
-        message.style.color = "#79b83e";
-        message.textContent = "ACCESS GRANTED! GAMES UNLOCKED.";
-        wrapper.classList.add("unlocked");
-    }else{
-        message.style.color = "#e53935";
-        message.textContent = "INVALID ACCESS CODE.";
-    }
+
+// Aircraft
+const plane = new THREE.Group();
+
+const body = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.7,0.9,12,16),
+  new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.4})
+);
+body.rotation.x=Math.PI/2;
+plane.add(body);
+
+const nose = new THREE.Mesh(
+  new THREE.ConeGeometry(0.7,2,16),
+  new THREE.MeshStandardMaterial({color:0x35d49a})
+);
+nose.rotation.x=-Math.PI/2;
+nose.position.z=-7;
+plane.add(nose);
+
+const wing = new THREE.Mesh(
+  new THREE.BoxGeometry(18,0.25,2.5),
+  new THREE.MeshStandardMaterial({color:0x35d49a})
+);
+plane.add(wing);
+
+const tail = new THREE.Mesh(
+  new THREE.BoxGeometry(5,0.2,1.5),
+  new THREE.MeshStandardMaterial({color:0xffffff})
+);
+tail.position.set(0,0,5);
+plane.add(tail);
+
+const verticalTail = new THREE.Mesh(
+  new THREE.BoxGeometry(0.3,2,2),
+  new THREE.MeshStandardMaterial({color:0x35d49a})
+);
+verticalTail.position.set(0,1,5);
+plane.add(verticalTail);
+
+plane.position.set(0,4,0);
+scene.add(plane);
+
+// Clouds
+for(let i=0;i<35;i++){
+  const cloud=new THREE.Group();
+
+  for(let j=0;j<5;j++){
+    const puff=new THREE.Mesh(
+      new THREE.SphereGeometry(5+Math.random()*3,12,10),
+      new THREE.MeshStandardMaterial({color:0xffffff})
+    );
+    puff.position.set(j*5,Math.random()*2,Math.random()*3);
+    cloud.add(puff);
+  }
+
+  cloud.position.set(
+    (Math.random()-0.5)*700,
+    40+Math.random()*100,
+    (Math.random()-0.5)*1000
+  );
+
+  scene.add(cloud);
 }
-/* ENTER KEY SUPPORT */
-document.getElementById("unlockCode").addEventListener("keydown",function(e){
-    if(e.key === "Enter"){
-        unlockGames();
-    }
+
+let speed=0;
+let altitude=4;
+let paused=false;
+
+const keys={};
+
+window.addEventListener('keydown',e=>{
+  keys[e.code]=true;
 });
-document.getElementById("developerID").addEventListener("keydown",function(e){
-    if(e.key === "Enter"){
-        verifyDeveloper();
-    }
+
+window.addEventListener('keyup',e=>{
+  keys[e.code]=false;
+});
+
+document.querySelectorAll('[data-key]').forEach(btn=>{
+  const key=btn.dataset.key;
+
+  btn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    keys[key]=true;
+  });
+
+  ['pointerup','pointerleave','pointercancel'].forEach(event=>{
+    btn.addEventListener(event,()=>{
+      keys[key]=false;
+    });
+  });
+});
+
+window.togglePause=()=>{
+  paused=!paused;
+};
+
+window.restart=()=>{
+  speed=0;
+  altitude=4;
+  plane.position.set(0,4,0);
+  plane.rotation.set(0,0,0);
+};
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(!paused){
+
+    if(keys.KeyW) speed+=0.12;
+    if(keys.KeyS) speed-=0.15;
+
+    speed=Math.max(0,Math.min(speed,300));
+
+    if(keys.ArrowLeft) plane.rotation.z+=0.015;
+    if(keys.ArrowRight) plane.rotation.z-=0.015;
+
+    if(keys.ArrowUp) plane.rotation.x-=0.01;
+    if(keys.ArrowDown) plane.rotation.x+=0.01;
+
+    altitude+=Math.sin(plane.rotation.x)*speed*0.002;
+    altitude=Math.max(2,altitude);
+
+    plane.position.y=altitude;
+    plane.position.z-=speed*0.015;
+
+    camera.position.set(
+      plane.position.x,
+      plane.position.y+8,
+      plane.position.z+25
+    );
+
+    camera.lookAt(
+      plane.position.x,
+      plane.position.y,
+      plane.position.z-20
+    );
+  }
+
+  renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
 });
 </script>
+
 </body>
 </html>
