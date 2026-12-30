@@ -1,1 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIBAD | Crypto Wallet</title>
 
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ min-height:100vh;
+ padding:20px;
+ background:#f3faf5;
+ color:#18382a;
+ font-family:Arial,sans-serif;
+ display:grid;
+ place-items:center;
+}
+
+.card{
+ width:100%;
+ max-width:440px;
+ background:white;
+ border:1px solid #dcebe0;
+ border-radius:22px;
+ padding:24px;
+ box-shadow:0 10px 35px #0001;
+}
+
+.logo{
+ font-size:26px;
+ font-weight:900;
+ color:#15803d;
+}
+
+.title{
+ font-size:23px;
+ font-weight:800;
+ margin:18px 0 8px;
+}
+
+.sub,.small{
+ font-size:13px;
+ color:#64748b;
+ line-height:1.6;
+}
+
+label{
+ display:block;
+ font-size:13px;
+ margin:16px 0 8px;
+}
+
+input:not([type=checkbox]){
+ width:100%;
+ padding:14px;
+ border:1px solid #d7e5da;
+ border-radius:11px;
+ font-size:15px;
+ background:#f8fcf9;
+}
+
+button{
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:12px;
+ background:#15803d;
+ color:white;
+ font-weight:800;
+ margin-top:13px;
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.alt{
+ background:#e8f5eb;
+ color:#166534;
+}
+
+.warn{
+ background:#fff8e8;
+ color:#92400e;
+ padding:12px;
+ border-radius:10px;
+ font-size:12px;
+ line-height:1.6;
+ margin-top:13px;
+}
+
+.msg{
+ font-size:13px;
+ line-height:1.6;
+ margin-top:13px;
+}
+
+.err{color:#dc2626}
+.ok{color:#15803d}
+
+.phrase{
+ padding:13px;
+ background:#f3faf5;
+ border:1px solid #cce8d2;
+ border-radius:11px;
+ line-height:1.8;
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+
+.hide{display:none!important}
+</style>
+</head>
+
+<body>
+
+<main class="card">
+
+<div class="logo">JIBAD</div>
+
+<div class="title" id="title">Crypto Wallet Access</div>
+
+<p class="sub" id="intro">
+Create a wallet or unlock one already saved on this device.
+</p>
+
+<!-- HOME -->
+<section id="home">
+
+<button id="new">Create New Wallet</button>
+
+<button id="login" class="alt">
+Unlock Existing Wallet
+</button>
+
+<p class="small">
+Your private key is encrypted on this device. Your passphrase is never sent to JIBAD.
+</p>
+
+</section>
+
+<!-- CREATE WALLET -->
+<section id="create" class="hide">
+
+<label>New passphrase (minimum 12 characters)</label>
+<input id="p1" type="password" autocomplete="new-password">
+
+<label>Confirm passphrase</label>
+<input id="p2" type="password" autocomplete="new-password">
+
+<div class="warn">
+Keep your passphrase and recovery phrase safe. Anyone with your recovery phrase can control your funds. JIBAD cannot recover a lost passphrase.
+</div>
+
+<button id="make">Create Wallet</button>
+
+<button class="alt back">Back</button>
+
+</section>
+
+<!-- RECOVERY PHRASE -->
+<section id="phrase" class="hide">
+
+<div class="title">Save your recovery phrase</div>
+
+<p class="sub">
+Write these words down offline in the correct order. Never share them.
+</p>
+
+<div class="phrase" id="words"></div>
+
+<label>
+<input id="saved" type="checkbox" style="width:auto">
+I have safely saved my recovery phrase.
+</label>
+
+<button id="continue" disabled>Continue</button>
+
+</section>
+
+<!-- UNLOCK -->
+<section id="unlock" class="hide">
+
+<label>Wallet passphrase</label>
+
+<input id="pass" type="password" autocomplete="current-password">
+
+<button id="open">Unlock Wallet</button>
+
+<button class="alt back">Back</button>
+
+</section>
+
+<!-- RESTORE -->
+<section id="restore" class="hide">
+
+<label>12-word recovery phrase</label>
+
+<input id="mnemonic" type="password" autocomplete="off">
+
+<label>New passphrase (minimum 12 characters)</label>
+
+<input id="rp" type="password" autocomplete="new-password">
+
+<button id="restoreBtn">Restore Wallet</button>
+
+<button class="alt back">Back</button>
+
+</section>
+
+<div id="msg" class="msg" role="status"></div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+
+<script>
+"use strict";
+
+const KEY = "jibad_crypto_wallet_v1";
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+const $ = id => document.getElementById(id);
+const ITER = 310000;
+
+function panel(id){
+
+ ["home","create","phrase","unlock","restore"].forEach(x=>{
+  $(x).classList.add("hide");
+ });
+
+ $(id).classList.remove("hide");
+ $("msg").textContent = "";
+
+}
+
+function message(t,c=""){
+
+ $("msg").className = "msg " + c;
+ $("msg").textContent = t;
+
+}
+
+function b64(a){
+
+ let s = "";
+
+ a.forEach(x=>{
+  s += String.fromCharCode(x);
+ });
+
+ return btoa(s);
+
+}
+
+function un64(s){
+
+ return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+}
+
+async function deriveKey(pass,salt){
+
+ let material = await crypto.subtle.importKey(
+  "raw",
+  enc.encode(pass),
+  "PBKDF2",
+  false,
+  ["deriveKey"]
+ );
+
+ return crypto.subtle.deriveKey(
+  {
+   name:"PBKDF2",
+   salt,
+   iterations:ITER,
+   hash:"SHA-256"
+  },
+  material,
+  {
+   name:"AES-GCM",
+   length:256
+  },
+  false,
+  ["encrypt","decrypt"]
+ );
+
+}
+
+async function saveWallet(wallet,pass){
+
+ let salt = crypto.getRandomValues(new Uint8Array(16));
+ let iv = crypto.getRandomValues(new Uint8Array(12));
+
+ let k = await deriveKey(pass,salt);
+
+ let ct = await crypto.subtle.encrypt(
+  {name:"AES-GCM",iv},
+  k,
+  enc.encode(wallet.privateKey)
+ );
+
+ localStorage.setItem(KEY,JSON.stringify({
+  version:1,
+  address:wallet.address,
+  salt:b64(salt),
+  iv:b64(iv),
+  encryptedPrivateKey:b64(new Uint8Array(ct)),
+  iterations:ITER,
+  createdAt:new Date().toISOString()
+ }));
+
+}
+
+async function unlockWallet(pass){
+
+ let r = JSON.parse(localStorage.getItem(KEY)||"null");
+
+ if(!r) throw Error("No wallet found");
+
+ let k = await deriveKey(pass,un64(r.salt));
+
+ let pt = await crypto.subtle.decrypt(
+  {name:"AES-GCM",iv:un64(r.iv)},
+  k,
+  un64(r.encryptedPrivateKey)
+ );
+
+ let wallet = new ethers.Wallet(dec.decode(pt));
+
+ if(wallet.address.toLowerCase() !== r.address.toLowerCase()){
+  throw Error("Wallet verification failed");
+ }
+
+ return wallet;
+
+}
+
+function enter(wallet){
+
+ sessionStorage.setItem(
+  "jibad_crypto_wallet_session_v1",
+  JSON.stringify({
+   address:wallet.address,
+   unlockedAt:Date.now()
+  })
+ );
+
+ location.href = "send-Onchain.html";
+
+}
+
+// HOME BUTTONS
+
+$("new").onclick = ()=>{
+ panel("create");
+};
+
+$("login").onclick = ()=>{
+ panel(
+  localStorage.getItem(KEY)
+  ? "unlock"
+  : "restore"
+ );
+};
+
+document.querySelectorAll(".back").forEach(button=>{
+ button.onclick = ()=>panel("home");
+});
+
+// CREATE WALLET
+
+let pending = null;
+
+$("make").onclick = async()=>{
+
+ let a = $("p1").value;
+ let b = $("p2").value;
+
+ if(a.length < 12){
+  return message("Use at least 12 characters.","err");
+ }
+
+ if(a !== b){
+  return message("Passphrases do not match.","err");
+ }
+
+ if(localStorage.getItem(KEY)){
+  return message("A wallet already exists on this device. Unlock it instead.","err");
+ }
+
+ let btn = $("make");
+ btn.disabled = true;
+
+ try{
+
+  pending = ethers.Wallet.createRandom();
+
+  await saveWallet(pending,a);
+
+  $("words").textContent = pending.mnemonic.phrase;
+
+  panel("phrase");
+
+ }catch(e){
+
+  message(e.message || "Wallet creation failed.","err");
+
+ }finally{
+
+  btn.disabled = false;
+
+ }
+
+};
+
+// RECOVERY PHRASE CONFIRMATION
+
+$("saved").onchange = ()=>{
+ $("continue").disabled = !$("saved").checked;
+};
+
+$("continue").onclick = ()=>{
+
+ pending = null;
+
+ panel("unlock");
+
+ message(
+  "Wallet created. Unlock it with your passphrase.",
+  "ok"
+ );
+
+};
+
+// UNLOCK WALLET
+
+$("open").onclick = async()=>{
+
+ let btn = $("open");
+ btn.disabled = true;
+
+ try{
+
+  const wallet = await unlockWallet($("pass").value);
+
+  enter(wallet);
+
+ }catch(e){
+
+  message(
+   "Incorrect passphrase or wallet data could not be unlocked.",
+   "err"
+  );
+
+ }finally{
+
+  btn.disabled = false;
+
+ }
+
+};
+
+// RESTORE WALLET
+
+$("restoreBtn").onclick = async()=>{
+
+ let p = $("rp").value;
+
+ if(p.length < 12){
+  return message(
+   "Use at least 12 characters for the passphrase.",
+   "err"
+  );
+ }
+
+ let btn = $("restoreBtn");
+ btn.disabled = true;
+
+ try{
+
+  let phrase = $("mnemonic").value
+   .trim()
+   .toLowerCase()
+   .replace(/\s+/g," ");
+
+  let wallet = ethers.Wallet.fromPhrase(phrase);
+
+  await saveWallet(wallet,p);
+
+  enter(wallet);
+
+ }catch(e){
+
+  message(
+   "Invalid recovery phrase or wallet could not be restored.",
+   "err"
+  );
+
+ }finally{
+
+  btn.disabled = false;
+
+ }
+
+};
+
+if(!window.crypto?.subtle){
+
+ message(
+  "Open this page over HTTPS to use secure wallet encryption.",
+  "err"
+ );
+
+}
+
+</script>
+
+</body>
+</html>
