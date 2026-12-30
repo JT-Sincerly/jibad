@@ -4,12 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>JIBAD | Send Onchain</title>
+
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:20px;background:#f3faf5;
- color:#18382a;font-family:Arial,sans-serif
-}
+body{margin:0;padding:20px;background:#f3faf5;color:#18382a;font-family:Arial,sans-serif}
 .container{max-width:520px;margin:auto}
 .header{display:flex;align-items:center;gap:12px;margin-bottom:25px}
 .back{color:#15803d;text-decoration:none;font-size:25px;font-weight:bold}
@@ -17,227 +15,210 @@ body{
 h1{font-size:26px;margin-bottom:7px}
 h3{margin-top:0}
 .subtitle{color:#64748b;font-size:14px;line-height:1.6}
-.card{
- background:white;border:1px solid #dcebe0;border-radius:18px;
- padding:19px;margin-top:17px;box-shadow:0 5px 18px rgba(21,128,61,.045)
-}
+.card{background:white;border:1px solid #dcebe0;border-radius:18px;padding:19px;margin-top:17px;box-shadow:0 5px 18px rgba(21,128,61,.045)}
 label{display:block;color:#475569;font-size:13px;margin:15px 0 8px}
-input,select{
- width:100%;padding:14px;border-radius:11px;
- border:1px solid #d7e5da;background:#f8fcf9;
- color:#18382a;font-size:15px;outline:none
-}
+input,select{width:100%;padding:14px;border-radius:11px;border:1px solid #d7e5da;background:#f8fcf9;color:#18382a;font-size:15px;outline:none}
 input:focus,select:focus{border-color:#15803d}
-button{
- width:100%;border:0;border-radius:12px;padding:15px;
- margin-top:15px;background:#15803d;color:white;
- font-size:15px;font-weight:800;cursor:pointer
-}
+button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:15px;background:#15803d;color:white;font-size:15px;font-weight:800;cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
 .secondary{background:#e8f5eb;color:#166534;border:1px solid #cce8d2}
 .danger{background:#fee2e2;color:#b91c1c}
-.status{
- padding:13px;border-radius:11px;background:#f1f8f3;
- color:#64748b;font-size:13px;line-height:1.6;overflow-wrap:anywhere
-}
+.status{padding:13px;border-radius:11px;background:#f1f8f3;color:#64748b;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .success{color:#15803d}
 .error{color:#dc2626}
 .warning{color:#b45309}
 .small{font-size:12px;color:#64748b;line-height:1.7}
-.address{
- font-size:13px;color:#15803d;line-height:1.7;
- overflow-wrap:anywhere;word-break:break-all;
- background:#f5fbf6;border:1px solid #cce8d2;
- border-radius:12px;padding:15px;margin-top:12px
-}
-.balance-card{
- background:linear-gradient(135deg,#073d20,#087b39,#35a965);
- color:white;border-radius:20px;padding:21px;margin-top:17px
-}
+.address{font-size:13px;color:#15803d;line-height:1.7;overflow-wrap:anywhere;word-break:break-all;background:#f5fbf6;border:1px solid #cce8d2;border-radius:12px;padding:15px;margin-top:12px}
+.balance-card{background:linear-gradient(135deg,#073d20,#087b39,#35a965);color:white;border-radius:20px;padding:21px;margin-top:17px}
 .balance-label{font-size:12px;color:#d7f5df;font-weight:700}
 .balance-number{font-size:27px;font-weight:900;margin:12px 0;overflow-wrap:anywhere}
 .balance-sub{font-size:12px;color:#d7f5df}
-.row{
- display:flex;justify-content:space-between;gap:15px;
- padding:11px 0;border-bottom:1px solid #e5eee7;font-size:13px
-}
+.row{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #e5eee7;font-size:13px}
 .row:last-child{border-bottom:0}
 .value{text-align:right;overflow-wrap:anywhere;color:#15803d;font-weight:700}
 .network-count{color:#15803d;font-size:12px;margin-top:10px}
 .hidden{display:none!important}
-.notice{
- padding:12px;border-radius:11px;background:#fff8e8;
- color:#92400e;font-size:12px;line-height:1.6;margin-top:12px
-}
+.notice{padding:12px;border-radius:11px;background:#fff8e8;color:#92400e;font-size:12px;line-height:1.6;margin-top:12px}
 .scan-box{margin-top:14px;overflow:hidden;border-radius:14px}
 #reader{width:100%;background:#f8fcf9}
-.modal{
- position:fixed;inset:0;z-index:80000;background:rgba(0,0,0,.65);
- display:none;align-items:center;justify-content:center;padding:15px
-}
+.modal{position:fixed;inset:0;z-index:80000;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:15px}
 .modal.open{display:flex}
-.modal-card{
- background:white;width:100%;max-width:460px;max-height:90vh;
- overflow:auto;border-radius:20px;padding:22px
-}
+.modal-card{background:white;width:100%;max-width:460px;max-height:90vh;overflow:auto;border-radius:20px;padding:22px}
 .modal-title{font-size:19px;font-weight:900;margin-bottom:12px}
-.confirm-address{
- background:#f3faf5;padding:12px;border-radius:10px;
- overflow-wrap:anywhere;font-size:12px
-}
-#jibadWalletOverlay{
- position:fixed;inset:0;z-index:999999;background:#f3faf5;
- display:flex;align-items:center;justify-content:center;
- padding:18px;overflow-y:auto
-}
-.jw-card{
- width:100%;max-width:440px;background:white;padding:25px;
- border-radius:22px;border:1px solid #dcebe0;
- box-shadow:0 12px 40px rgba(0,0,0,.08)
-}
+.confirm-address{background:#f3faf5;padding:12px;border-radius:10px;overflow-wrap:anywhere;font-size:12px}
+#jibadWalletOverlay{position:fixed;inset:0;z-index:999999;background:#f3faf5;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.jw-card{width:100%;max-width:440px;background:white;padding:25px;border-radius:22px;border:1px solid #dcebe0;box-shadow:0 12px 40px rgba(0,0,0,.08)}
 .jw-logo{color:#15803d;font-size:25px;font-weight:900}
 .jw-title{font-size:23px;font-weight:800;margin:15px 0;color:#18382a}
 .jw-text{color:#64748b;font-size:14px;line-height:1.6}
-.jw-input{
- width:100%;padding:14px;border:1px solid #d7e5da;
- border-radius:12px;margin:8px 0 14px;font-size:15px
-}
-.jw-button{
- width:100%;padding:15px;border:0;border-radius:12px;
- background:#15803d;color:white;font-weight:800;margin-top:10px
-}
+.jw-input{width:100%;padding:14px;border:1px solid #d7e5da;border-radius:12px;margin:8px 0 14px;font-size:15px}
+.jw-button{width:100%;padding:15px;border:0;border-radius:12px;background:#15803d;color:white;font-weight:800;margin-top:10px}
 .jw-message{font-size:13px;margin-top:13px;line-height:1.5}
-.token-box{
- padding:12px;background:#f8fcf9;border:1px solid #dcebe0;
- border-radius:12px;margin-top:12px
-}
-.fee-box{
- background:#f1f8f3;padding:13px;border-radius:12px;
- font-size:13px;line-height:1.8;margin-top:12px
-}
-@media(prefers-reduced-motion:reduce){
- *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
+.token-box{padding:12px;background:#f8fcf9;border:1px solid #dcebe0;border-radius:12px;margin-top:12px}
+.fee-box{background:#f1f8f3;padding:13px;border-radius:12px;font-size:13px;line-height:1.8;margin-top:12px}
+.history-item{border:1px solid #e0eee3;border-radius:12px;padding:13px;margin-top:12px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.history-top{display:flex;justify-content:space-between;gap:10px;font-weight:bold}
+.history-link{color:#15803d;font-weight:bold;text-decoration:none}
+.camera-row{display:flex;gap:8px;align-items:center}
+.camera-row select{flex:1;min-width:0}
+.camera-row button{width:auto;white-space:nowrap;margin-top:0;padding:14px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
+
 <body>
 <div class="container">
- <div class="header">
-  <a href="wallet.html" class="back">←</a>
-  <div class="logo">JIBAD</div>
- </div>
- <h1>Send Onchain</h1>
- <p class="subtitle">
- Send cryptocurrency from your JIBAD wallet to another blockchain address.
- </p>
- <div class="card">
-  <h3>Connected JIBAD Wallet</h3>
-  <div id="walletStatus" class="status">Initialising wallet...</div>
-  <div id="walletAddress" class="address hidden"></div>
-  <button id="copyWallet" class="secondary" disabled>Copy My Wallet Address</button>
- </div>
- <div class="balance-card">
-  <div class="balance-label">AVAILABLE ASSET BALANCE</div>
-  <div class="balance-number" id="balanceAmount">---</div>
-  <div class="balance-sub" id="balanceFiat">Select a network and asset.</div>
-  <button id="refreshBalance" class="secondary" disabled>↻ Refresh Balance</button>
- </div>
- <div class="card">
-  <h3>Transaction Details</h3>
-  <label>Search Blockchain</label>
-  <input id="networkSearch" type="search" placeholder="Search Ethereum, Bitcoin, Solana...">
-  <label>Blockchain Network</label>
-  <select id="network"></select>
-  <div class="network-count" id="networkCount"></div>
-  <div id="networkNotice" class="notice hidden"></div>
-  <label>Asset to Send</label>
-  <select id="asset">
-   <option value="native">Native coin</option>
-  </select>
-  <div id="tokenDetails" class="token-box hidden">
-   <div class="small">Token contract</div>
-   <div id="tokenContractText" style="font-size:12px;overflow-wrap:anywhere"></div>
-  </div>
-  <button id="addTokenButton" class="secondary">+ Add ERC-20 Token</button>
-  <label>Recipient Address</label>
-  <input id="recipient" type="text" placeholder="Enter recipient wallet address" autocomplete="off">
-  <button id="scanButton" class="secondary">▣ Scan Recipient QR Code</button>
-  <div id="scannerPanel" class="hidden">
-   <div class="scan-box">
-    <div id="reader"></div>
-   </div>
-   <button id="stopScanner" class="danger">Stop Scanner</button>
-   <div class="small">Camera access requires HTTPS and permission.</div>
-  </div>
-  <label>Amount to Send</label>
-  <input id="amount" type="number" min="0" step="any" placeholder="0.00">
-  <div class="small" id="availableText">Available balance: ---</div>
-  <button id="maxButton" class="secondary" disabled>Use Maximum Available Balance</button>
-  <div class="notice">
-   Always verify the recipient address and selected network. Blockchain transfers are generally irreversible.
-  </div>
-  <button id="reviewButton" disabled>Review Transaction</button>
- </div>
- <div class="card">
-  <h3>Transaction Information</h3>
-  <div class="row"><span>Network</span><span class="value" id="infoNetwork">---</span></div>
-  <div class="row"><span>Asset</span><span class="value" id="infoAsset">---</span></div>
-  <div class="row"><span>Wallet type</span><span class="value">Non-custodial</span></div>
-  <div class="row"><span>Wallet address</span><span class="value" id="infoWallet">---</span></div>
-  <div class="row"><span>Transaction status</span><span class="value" id="transactionStatus">Not started</span></div>
- </div>
- <div class="card">
-  <h3>Transaction Result</h3>
-  <div id="result" class="status">No transaction has been submitted.</div>
-  <button id="copyTx" class="secondary hidden">Copy Transaction Hash</button>
-  <a id="explorerLink" class="hidden" href="#" target="_blank" rel="noopener">
-   <button type="button">View on Blockchain Explorer</button>
-  </a>
- </div>
+
+<div class="header">
+<a href="wallet.html" class="back">←</a>
+<div class="logo">JIBAD</div>
 </div>
-<!-- REVIEW MODAL -->
+
+<h1>Send Onchain</h1>
+<p class="subtitle">Send cryptocurrency from your JIBAD wallet to another blockchain address.</p>
+
+<div class="card">
+<h3>Connected JIBAD Wallet</h3>
+<div id="walletStatus" class="status">Initialising wallet...</div>
+<div id="walletAddress" class="address hidden"></div>
+<button id="copyWallet" class="secondary" disabled>Copy My Wallet Address</button>
+</div>
+
+<div class="balance-card">
+<div class="balance-label">AVAILABLE ASSET BALANCE</div>
+<div class="balance-number" id="balanceAmount">---</div>
+<div class="balance-sub" id="balanceFiat">Select a network and asset.</div>
+<button id="refreshBalance" class="secondary" disabled>↻ Refresh Balance</button>
+</div>
+
+<div class="card">
+<h3>Transaction Details</h3>
+
+<label>Search Blockchain</label>
+<input id="networkSearch" type="search" placeholder="Search Ethereum, Bitcoin, Solana...">
+
+<label>Blockchain Network</label>
+<select id="network"></select>
+<div class="network-count" id="networkCount"></div>
+<div id="networkNotice" class="notice hidden"></div>
+
+<label>Search Asset</label>
+<input id="assetSearch" type="search" placeholder="Search coin name or symbol, e.g. Tether or USDT">
+
+<label>Asset to Send</label>
+<select id="asset">
+<option value="native">Native coin</option>
+</select>
+
+<div id="tokenDetails" class="token-box hidden">
+<div class="small">Token contract</div>
+<div id="tokenContractText" style="font-size:12px;overflow-wrap:anywhere"></div>
+</div>
+
+<button id="addTokenButton" class="secondary">+ Add ERC-20 Token</button>
+
+<label>Recipient Address</label>
+<input id="recipient" type="text" placeholder="Enter recipient wallet address" autocomplete="off">
+
+<button id="scanButton" class="secondary">▣ Scan Recipient QR Code</button>
+
+<div id="scannerPanel" class="hidden">
+<label>Select Camera</label>
+<div class="camera-row">
+<select id="cameraSelect"></select>
+<button id="switchCamera" type="button" class="secondary">Switch</button>
+</div>
+<div class="scan-box"><div id="reader"></div></div>
+<button id="stopScanner" class="danger">Stop Scanner</button>
+<div class="small">Camera access requires HTTPS and permission.</div>
+</div>
+
+<label>Amount to Send</label>
+<input id="amount" type="number" min="0" step="any" placeholder="0.00">
+<div class="small" id="availableText">Available balance: ---</div>
+<button id="maxButton" class="secondary" disabled>Use Maximum Available Balance</button>
+
+<div class="notice">Always verify the recipient address and selected network. Blockchain transfers are generally irreversible.</div>
+<button id="reviewButton" disabled>Review Transaction</button>
+</div>
+
+<div class="card">
+<h3>Transaction Information</h3>
+<div class="row"><span>Network</span><span class="value" id="infoNetwork">---</span></div>
+<div class="row"><span>Asset</span><span class="value" id="infoAsset">---</span></div>
+<div class="row"><span>Wallet type</span><span class="value">Non-custodial</span></div>
+<div class="row"><span>Wallet address</span><span class="value" id="infoWallet">---</span></div>
+<div class="row"><span>Transaction status</span><span class="value" id="transactionStatus">Not started</span></div>
+</div>
+
+<div class="card">
+<h3>Transaction Result</h3>
+<div id="result" class="status">No transaction has been submitted.</div>
+<button id="copyTx" class="secondary hidden">Copy Transaction Hash</button>
+<a id="explorerLink" class="hidden" href="#" target="_blank" rel="noopener">
+<button type="button">View on Blockchain Explorer</button>
+</a>
+</div>
+
+<div class="card">
+<h3>Onchain Transaction History</h3>
+<p class="small">Your recent JIBAD onchain transactions.</p>
+<button id="refreshHistory" class="secondary">↻ Refresh Transaction History</button>
+<div id="historyList" class="small" style="margin-top:12px">Loading transaction history...</div>
+</div>
+
+</div>
+
+<!-- CONFIRM MODAL -->
 <div class="modal" id="confirmModal">
- <div class="modal-card">
-  <div class="modal-title">Confirm Your Transaction</div>
-  <div class="small">Carefully check these details before sending.</div>
-  <div class="row"><span>Network</span><span class="value" id="confirmNetwork"></span></div>
-  <div class="row"><span>Asset</span><span class="value" id="confirmAsset"></span></div>
-  <div class="row"><span>Amount</span><span class="value" id="confirmAmount"></span></div>
-  <label>Recipient</label>
-  <div class="confirm-address" id="confirmRecipient"></div>
-  <div class="fee-box" id="feeDetails">Estimating network fee...</div>
-  <div class="notice">
-   Confirm that the recipient address belongs to the selected network. JIBAD cannot reverse a confirmed blockchain transfer.
-  </div>
-  <button id="sendNowButton">Confirm and Send</button>
-  <button id="cancelReview" class="secondary">Cancel</button>
- </div>
+<div class="modal-card">
+<div class="modal-title">Confirm Your Transaction</div>
+<div class="small">Carefully check these details before sending.</div>
+<div class="row"><span>Network</span><span class="value" id="confirmNetwork"></span></div>
+<div class="row"><span>Asset</span><span class="value" id="confirmAsset"></span></div>
+<div class="row"><span>Amount</span><span class="value" id="confirmAmount"></span></div>
+<label>Recipient</label>
+<div class="confirm-address" id="confirmRecipient"></div>
+<div class="fee-box" id="feeDetails">Estimating network fee...</div>
+<div class="notice">Confirm that the recipient address belongs to the selected network. JIBAD cannot reverse a confirmed blockchain transfer.</div>
+<button id="sendNowButton">Confirm and Send</button>
+<button id="cancelReview" class="secondary">Cancel</button>
 </div>
+</div>
+
 <!-- ADD TOKEN MODAL -->
 <div class="modal" id="tokenModal">
- <div class="modal-card">
-  <div class="modal-title">Add ERC-20 Token</div>
-  <p class="small">Enter the token contract address for the currently selected EVM network. Verify the contract from a trusted source.</p>
-  <label>Token Contract Address</label>
-  <input id="newTokenAddress" placeholder="0x...">
-  <label>Token Symbol</label>
-  <input id="newTokenSymbol" placeholder="e.g. USDT">
-  <label>Token Decimals</label>
-  <input id="newTokenDecimals" type="number" min="0" max="36" value="18">
-  <button id="saveToken">Add Token</button>
-  <button id="cancelToken" class="secondary">Cancel</button>
- </div>
+<div class="modal-card">
+<div class="modal-title">Add ERC-20 Token</div>
+<p class="small">Enter the token contract address for the currently selected EVM network. Verify the contract from a trusted source.</p>
+
+<label>Token Contract Address</label>
+<input id="newTokenAddress" placeholder="0x...">
+
+<label>Token Name (optional)</label>
+<input id="newTokenName" placeholder="e.g. Tether USD">
+
+<label>Token Symbol</label>
+<input id="newTokenSymbol" placeholder="e.g. USDT">
+
+<label>Token Decimals</label>
+<input id="newTokenDecimals" type="number" min="0" max="36" value="18">
+
+<button id="saveToken">Add Token</button>
+<button id="cancelToken" class="secondary">Cancel</button>
 </div>
-<!-- WALLET UNLOCK -->
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
+
 <script>
 "use strict";
-/* =========================================
-   NETWORKS — MATCHING RECEIVE ONCHAIN
-========================================= */
-const networks = [
+
+/* NETWORKS */
+
+const networks=[
 {id:"ethereum",name:"Ethereum Mainnet",symbol:"ETH",type:"EVM",chainId:1},
 {id:"bsc",name:"BNB Smart Chain",symbol:"BNB",type:"EVM",chainId:56},
 {id:"arbitrum",name:"Arbitrum One",symbol:"ETH",type:"EVM",chainId:42161},
@@ -298,6 +279,7 @@ const networks = [
 {id:"tezos",name:"Tezos",symbol:"XTZ",type:"NON-EVM"},
 {id:"filecoin",name:"Filecoin",symbol:"FIL",type:"NON-EVM"}
 ];
+
 const RPC_URLS={
 ethereum:"https://cloudflare-eth.com",
 bsc:"https://bsc-dataseed.binance.org",
@@ -335,14 +317,17 @@ core:"https://rpc.coredao.org",
 "polygon-zkevm":"https://zkevm-rpc.com",
 apechain:"https://rpc.apechain.com"
 };
-/* =========================================
-   CONFIGURATION
-========================================= */
+
+/* CONFIG */
+
 const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
-const SUPABASE_KEY="sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
+const SUPABASE_KEY="sb_publishable_XQe8H9MPx7T1WpOfmh9vQ_FI6xUCrv";
 const STORAGE_PREFIX="jibad_wallet_v1_";
 const TOKEN_PREFIX="jibad_custom_tokens_v1_";
+
 const $=id=>document.getElementById(id);
+
+let supabaseClient=null;
 let currentUser=null;
 let unlockedWallet=null;
 let currentAddress="";
@@ -351,851 +336,1355 @@ let currentNetwork=null;
 let currentBalance=null;
 let currentTokenList=[];
 let scanner=null;
+let cameraDevices=[];
+let currentCameraIndex=0;
 let pendingTransaction=null;
 let fiatCurrency="NGN";
 let fiatRate=1;
 let balanceRequest=0;
-let currentGasEstimate=null;
-/* =========================================
-   WALLET DECRYPTION — SAME AS RECEIVE PAGE
-========================================= */
+let sending=false;
+
 const encoder=new TextEncoder();
 const decoder=new TextDecoder();
-function walletStorageKey(){
- return STORAGE_PREFIX+currentUser.id;
-}
+
+/* WALLET DECRYPTION */
+
+function walletStorageKey(){return STORAGE_PREFIX+currentUser.id}
+
 function getStoredWallet(){
- const saved=localStorage.getItem(walletStorageKey());
- if(!saved)return null;
- try{return JSON.parse(saved)}catch{return null}
+const saved=localStorage.getItem(walletStorageKey());
+if(!saved)return null;
+try{return JSON.parse(saved)}catch{return null}
 }
+
 function fromBase64(value){
- const binary=atob(value);
- return Uint8Array.from(binary,c=>c.charCodeAt(0));
+const binary=atob(value);
+return Uint8Array.from(binary,c=>c.charCodeAt(0));
 }
+
 async function deriveKey(pin,salt){
- const pinKey=await crypto.subtle.importKey(
-  "raw",encoder.encode(pin),"PBKDF2",false,["deriveKey"]
- );
- return crypto.subtle.deriveKey(
-  {name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},
-  pinKey,{name:"AES-GCM",length:256},false,["decrypt"]
- );
+const pinKey=await crypto.subtle.importKey("raw",encoder.encode(pin),"PBKDF2",false,["deriveKey"]);
+return crypto.subtle.deriveKey(
+{name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},
+pinKey,{name:"AES-GCM",length:256},false,["decrypt"]
+);
 }
+
 async function decryptPrivateKey(record,pin){
- const salt=fromBase64(record.salt);
- const iv=fromBase64(record.iv);
- const encrypted=fromBase64(record.encryptedPrivateKey);
- const key=await deriveKey(pin,salt);
- const decrypted=await crypto.subtle.decrypt(
-  {name:"AES-GCM",iv},key,encrypted
- );
- return decoder.decode(decrypted);
+const salt=fromBase64(record.salt);
+const iv=fromBase64(record.iv);
+const encrypted=fromBase64(record.encryptedPrivateKey);
+const key=await deriveKey(pin,salt);
+const decrypted=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,encrypted);
+return decoder.decode(decrypted);
 }
+
 function createWalletOverlay(){
- const overlay=document.createElement("div");
- overlay.id="jibadWalletOverlay";
- overlay.innerHTML=`
- <div class="jw-card">
-  <div class="jw-logo">JIBAD</div>
-  <div id="jwContent"></div>
- </div>`;
- document.body.appendChild(overlay);
- return overlay.querySelector("#jwContent");
+const overlay=document.createElement("div");
+overlay.id="jibadWalletOverlay";
+overlay.innerHTML=`<div class="jw-card"><div class="jw-logo">JIBAD</div><div id="jwContent"></div></div>`;
+document.body.appendChild(overlay);
+return overlay.querySelector("#jwContent");
 }
+
 function showWalletPrompt(content,stored){
- if(!stored){
-  content.innerHTML=`
-   <div class="jw-title">JIBAD Wallet Not Found</div>
-   <div class="jw-text">No existing JIBAD wallet was found for this account. Create or restore your wallet first.</div>
-   <button class="jw-button" id="jwGoWallet">Open Wallet</button>`;
-  $("jwGoWallet").onclick=()=>location.href="wallet.html";
-  return;
- }
- content.innerHTML=`
-  <div class="jw-title">Unlock JIBAD Wallet</div>
-  <div class="jw-text">Enter your existing 8-digit wallet PIN.</div>
-  <label>8-digit wallet PIN</label>
-  <input class="jw-input" id="jwPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter your PIN">
-  <button class="jw-button" id="jwUnlock">Unlock Wallet</button>
-  <div class="jw-message" id="jwMessage"></div>`;
- $("jwUnlock").onclick=unlockJibadWallet;
- $("jwPin").onkeydown=e=>{
-  if(e.key==="Enter")unlockJibadWallet();
- };
+if(!stored){
+content.innerHTML=`
+<div class="jw-title">JIBAD Wallet Not Found</div>
+<div class="jw-text">No existing JIBAD wallet was found for this account. Create or restore your wallet first.</div>
+<button class="jw-button" id="jwGoWallet">Open Wallet</button>`;
+$("jwGoWallet").onclick=()=>location.href="wallet.html";
+return;
 }
+
+content.innerHTML=`
+<div class="jw-title">Unlock JIBAD Wallet</div>
+<div class="jw-text">Enter your existing 8-digit wallet PIN.</div>
+<label>8-digit wallet PIN</label>
+<input class="jw-input" id="jwPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter your PIN">
+<button class="jw-button" id="jwUnlock">Unlock Wallet</button>
+<div class="jw-message" id="jwMessage"></div>`;
+
+$("jwUnlock").onclick=unlockJibadWallet;
+$("jwPin").onkeydown=e=>{if(e.key==="Enter")unlockJibadWallet()};
+}
+
 async function unlockJibadWallet(){
- const pin=$("jwPin").value;
- const message=$("jwMessage");
- if(!/^[0-9]{8}$/.test(pin)){
-  message.textContent="Enter your 8-digit PIN.";
-  message.style.color="#dc2626";
-  return;
- }
- const record=getStoredWallet();
- if(!record){
-  message.textContent="Wallet record not found.";
-  return;
- }
- const button=$("jwUnlock");
- button.disabled=true;
- button.textContent="Unlocking...";
- try{
-  const privateKey=await decryptPrivateKey(record,pin);
-  const wallet=new ethers.Wallet(privateKey);
-  if(wallet.address.toLowerCase()!==record.address.toLowerCase()){
-   throw new Error("Wallet verification failed.");
-  }
-  unlockedWallet=wallet;
-  currentAddress=wallet.address;
-  window.JIBAD_WALLET={
-   address:wallet.address,
-   getAddress:()=>wallet.address,
-   isUnlocked:()=>!!unlockedWallet,
-   getSigner:()=>{
-    if(!unlockedWallet)throw new Error("Wallet locked.");
-    return unlockedWallet;
-   },
-   lock:()=>{
-    unlockedWallet=null;
-    delete window.JIBAD_WALLET;
-    location.reload();
-   }
-  };
-  $("jibadWalletOverlay").remove();
-  walletReady();
- }catch(error){
-  console.error(error);
-  button.disabled=false;
-  button.textContent="Unlock Wallet";
-  message.textContent="Incorrect PIN or wallet data could not be unlocked.";
-  message.style.color="#dc2626";
- }
+const pin=$("jwPin").value;
+const message=$("jwMessage");
+
+if(!/^[0-9]{8}$/.test(pin)){
+message.textContent="Enter your 8-digit PIN.";
+message.style.color="#dc2626";
+return;
 }
-/* =========================================
-   SUPABASE AUTHENTICATION
-========================================= */
+
+const record=getStoredWallet();
+if(!record){message.textContent="Wallet record not found.";return}
+
+const button=$("jwUnlock");
+button.disabled=true;
+button.textContent="Unlocking...";
+
+try{
+const privateKey=await decryptPrivateKey(record,pin);
+const wallet=new ethers.Wallet(privateKey);
+
+if(wallet.address.toLowerCase()!==record.address.toLowerCase()){
+throw new Error("Wallet verification failed.");
+}
+
+unlockedWallet=wallet;
+currentAddress=wallet.address;
+
+window.JIBAD_WALLET={
+address:wallet.address,
+getAddress:()=>wallet.address,
+isUnlocked:()=>!!unlockedWallet,
+getSigner:()=>{
+if(!unlockedWallet)throw new Error("Wallet locked.");
+return unlockedWallet;
+},
+lock:()=>{
+unlockedWallet=null;
+delete window.JIBAD_WALLET;
+location.reload();
+}
+};
+
+$("jibadWalletOverlay").remove();
+walletReady();
+
+}catch(error){
+console.error(error);
+button.disabled=false;
+button.textContent="Unlock Wallet";
+message.textContent="Incorrect PIN or wallet data could not be unlocked.";
+message.style.color="#dc2626";
+}
+}
+
+/* SUPABASE */
+
 async function initialise(){
- try{
-  if(!window.supabase||!window.ethers){
-   $("walletStatus").textContent="Required wallet libraries could not load.";
-   return;
-  }
-  if(!crypto.subtle){
-   $("walletStatus").textContent="Secure wallet decryption requires HTTPS.";
-   return;
-  }
-  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const {data,error}=await client.auth.getUser();
-  if(error||!data.user){
-   location.href="auth.html";
-   return;
-  }
-  currentUser=data.user;
-  const content=createWalletOverlay();
-  showWalletPrompt(content,getStoredWallet());
-  await loadFiatSettings();
- }catch(error){
-  console.error(error);
-  $("walletStatus").textContent="JIBAD wallet could not initialise.";
- }
+try{
+if(!window.supabase||!window.ethers){
+$("walletStatus").textContent="Required wallet libraries could not load.";
+return;
 }
+
+if(!crypto.subtle){
+$("walletStatus").textContent="Secure wallet decryption requires HTTPS.";
+return;
+}
+
+supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const {data,error}=await supabaseClient.auth.getUser();
+
+if(error||!data.user){
+location.href="auth.html";
+return;
+}
+
+currentUser=data.user;
+
+const content=createWalletOverlay();
+showWalletPrompt(content,getStoredWallet());
+
+await loadFiatSettings();
+
+}catch(error){
+console.error(error);
+$("walletStatus").textContent="JIBAD wallet could not initialise.";
+}
+}
+
 function walletReady(){
- $("walletStatus").className="status success";
- $("walletStatus").textContent="Your JIBAD wallet is unlocked and connected.";
- $("walletAddress").textContent=currentAddress;
- $("walletAddress").classList.remove("hidden");
- $("infoWallet").textContent=shortAddress(currentAddress);
- $("refreshBalance").disabled=false;
- $("maxButton").disabled=false;
- updateSelectedNetwork();
+$("walletStatus").className="status success";
+$("walletStatus").textContent="Your JIBAD wallet is unlocked and connected.";
+$("walletAddress").textContent=currentAddress;
+$("walletAddress").classList.remove("hidden");
+$("infoWallet").textContent=shortAddress(currentAddress);
+$("copyWallet").disabled=false;
+$("refreshBalance").disabled=false;
+$("maxButton").disabled=false;
+updateSelectedNetwork();
+loadTransactionHistory();
 }
-/* =========================================
-   NETWORK SELECTOR
-========================================= */
+
+/* NETWORK SELECTOR */
+
 function populateNetworks(filter=""){
- const previous=$("network").value;
- const select=$("network");
- select.innerHTML="";
- const filtered=networks.filter(n=>
-  n.name.toLowerCase().includes(filter.toLowerCase())||
-  n.symbol.toLowerCase().includes(filter.toLowerCase())||
-  n.type.toLowerCase().includes(filter.toLowerCase())
- );
- const evm=document.createElement("optgroup");
- evm.label="EVM NETWORKS — TRANSACTION ENABLED";
- const non=document.createElement("optgroup");
- non.label="OTHER BLOCKCHAINS — INTEGRATION REQUIRED";
- filtered.forEach(n=>{
-  const option=document.createElement("option");
-  option.value=n.id;
-  option.textContent=n.name+" ("+n.symbol+")";
-  if(n.type==="EVM")evm.appendChild(option);
-  else non.appendChild(option);
- });
- if(evm.children.length)select.appendChild(evm);
- if(non.children.length)select.appendChild(non);
- $("networkCount").textContent=filtered.length+" networks available";
- if(filtered.some(n=>n.id===previous))select.value=previous;
- else if(filtered.length)select.selectedIndex=0;
- updateSelectedNetwork();
+const previous=$("network").value;
+const select=$("network");
+select.innerHTML="";
+
+const term=filter.toLowerCase().trim();
+
+const filtered=networks.filter(n=>
+n.name.toLowerCase().includes(term)||
+n.symbol.toLowerCase().includes(term)||
+n.type.toLowerCase().includes(term)
+);
+
+const evm=document.createElement("optgroup");
+evm.label="EVM NETWORKS — TRANSACTION ENABLED";
+
+const non=document.createElement("optgroup");
+non.label="OTHER BLOCKCHAINS — INTEGRATION REQUIRED";
+
+filtered.forEach(n=>{
+const option=document.createElement("option");
+option.value=n.id;
+option.textContent=n.name+" ("+n.symbol+")";
+(n.type==="EVM"?evm:non).appendChild(option);
+});
+
+if(evm.children.length)select.appendChild(evm);
+if(non.children.length)select.appendChild(non);
+
+$("networkCount").textContent=filtered.length+" networks available";
+
+if(filtered.some(n=>n.id===previous))select.value=previous;
+else if(filtered.length)select.selectedIndex=0;
+
+updateSelectedNetwork();
 }
-function getNetwork(){
- return networks.find(n=>n.id===$("network").value);
-}
-/* =========================================
-   CUSTOM ERC-20 TOKEN STORAGE
-========================================= */
+
+function getNetwork(){return networks.find(n=>n.id===$("network").value)}
+
+/* TOKEN STORAGE AND SEARCH */
+
 function tokenStorageKey(networkId){
- return TOKEN_PREFIX+currentUser.id+"_"+networkId;
+return TOKEN_PREFIX+currentUser.id+"_"+networkId;
 }
+
 function getCustomTokens(networkId){
- try{
-  return JSON.parse(localStorage.getItem(tokenStorageKey(networkId))||"[]");
- }catch{return []}
+try{return JSON.parse(localStorage.getItem(tokenStorageKey(networkId))||"[]")}
+catch{return []}
 }
+
 function populateAssets(){
- const network=getNetwork();
- const select=$("asset");
- select.innerHTML="";
- if(!network)return;
- const native=document.createElement("option");
- native.value="native";
- native.textContent=network.symbol+" — Native Coin";
- select.appendChild(native);
- currentTokenList=getCustomTokens(network.id);
- currentTokenList.forEach((token,index)=>{
-  const option=document.createElement("option");
-  option.value="token:"+index;
-  option.textContent=token.symbol+" — ERC-20 Token";
-  select.appendChild(option);
- });
- $("tokenDetails").classList.add("hidden");
- $("infoAsset").textContent=network.symbol;
+const network=getNetwork();
+const select=$("asset");
+const previous=select.value;
+select.innerHTML="";
+if(!network)return;
+
+currentTokenList=getCustomTokens(network.id);
+
+const term=$("assetSearch").value.toLowerCase().trim();
+
+const nativeMatches=
+(network.symbol+" "+network.name+" native coin").toLowerCase().includes(term);
+
+if(nativeMatches||!term){
+const native=document.createElement("option");
+native.value="native";
+native.textContent=network.name+" — "+network.symbol+" (Native Coin)";
+select.appendChild(native);
 }
+
+currentTokenList.forEach((token,index)=>{
+const searchable=[
+token.name||"",
+token.symbol||"",
+token.address||""
+].join(" ").toLowerCase();
+
+if(term&&!searchable.includes(term))return;
+
+const option=document.createElement("option");
+option.value="token:"+index;
+option.textContent=(token.name||token.symbol)+" ("+token.symbol+")";
+select.appendChild(option);
+});
+
+if(!select.options.length){
+const empty=document.createElement("option");
+empty.value="";
+empty.textContent="No matching asset found";
+select.appendChild(empty);
+}
+
+if([...select.options].some(o=>o.value===previous)){
+select.value=previous;
+}else if(select.querySelector('option[value="native"]')){
+select.value="native";
+}else{
+select.selectedIndex=0;
+}
+
+updateAssetDisplay();
+}
+
 function getSelectedToken(){
- const value=$("asset").value;
- if(!value.startsWith("token:"))return null;
- const index=Number(value.split(":")[1]);
- return currentTokenList[index]||null;
+const value=$("asset").value;
+if(!value.startsWith("token:"))return null;
+const index=Number(value.split(":")[1]);
+return currentTokenList[index]||null;
 }
+
+function updateAssetDisplay(){
+const network=getNetwork();
+const token=getSelectedToken();
+
+if(token){
+$("infoAsset").textContent=(token.name||token.symbol)+" ("+token.symbol+")";
+$("tokenDetails").classList.remove("hidden");
+$("tokenContractText").textContent=token.address;
+}else{
+$("infoAsset").textContent=network?network.symbol:"---";
+$("tokenDetails").classList.add("hidden");
+}
+}
+
 function updateSelectedNetwork(){
- const network=getNetwork();
- if(!network)return;
- currentNetwork=network;
- populateAssets();
- $("infoNetwork").textContent=network.name;
- $("infoAsset").textContent=network.symbol;
- const notice=$("networkNotice");
- if(network.type!=="EVM"){
-  notice.classList.remove("hidden");
-  notice.textContent=network.name+" is listed for ecosystem coverage, but its independent wallet and signing integration is not connected. Sending is disabled for this network.";
-  disableSending();
-  resetBalance();
-  return;
- }
- notice.classList.add("hidden");
- $("reviewButton").disabled=!currentAddress;
- loadBalance();
+const network=getNetwork();
+if(!network)return;
+
+currentNetwork=network;
+populateAssets();
+$("infoNetwork").textContent=network.name;
+
+const notice=$("networkNotice");
+
+if(network.type!=="EVM"){
+notice.classList.remove("hidden");
+notice.textContent=network.name+" is listed for ecosystem coverage, but its independent wallet and signing integration is not connected. Sending is disabled for this network.";
+disableSending();
+resetBalance();
+return;
 }
+
+notice.classList.add("hidden");
+$("reviewButton").disabled=!currentAddress;
+$("maxButton").disabled=!currentAddress;
+$("refreshBalance").disabled=!currentAddress;
+
+if(currentAddress)loadBalance();
+}
+
 function disableSending(){
- $("reviewButton").disabled=true;
- $("maxButton").disabled=true;
- $("refreshBalance").disabled=true;
+$("reviewButton").disabled=true;
+$("maxButton").disabled=true;
+$("refreshBalance").disabled=true;
 }
+
 function resetBalance(){
- $("balanceAmount").textContent="Unavailable";
- $("balanceFiat").textContent="Separate blockchain wallet integration required.";
- $("availableText").textContent="Balance unavailable.";
- currentBalance=null;
+$("balanceAmount").textContent="Unavailable";
+$("balanceFiat").textContent="Separate blockchain wallet integration required.";
+$("availableText").textContent="Balance unavailable.";
+currentBalance=null;
 }
-/* =========================================
-   TOKEN ADDITION
-========================================= */
+
+/* ADD ERC-20 TOKEN */
+
 $("addTokenButton").onclick=()=>{
- const network=getNetwork();
- if(!network||network.type!=="EVM"){
-  alert("Select an EVM network first.");
-  return;
- }
- $("tokenModal").classList.add("open");
+const network=getNetwork();
+if(!network||network.type!=="EVM"){
+alert("Select an EVM network first.");
+return;
+}
+$("tokenModal").classList.add("open");
 };
+
 $("cancelToken").onclick=()=>$("tokenModal").classList.remove("open");
+
 $("saveToken").onclick=async()=>{
- const network=getNetwork();
- const address=$("newTokenAddress").value.trim();
- const symbol=$("newTokenSymbol").value.trim().toUpperCase();
- const decimals=Number($("newTokenDecimals").value);
- if(!ethers.isAddress(address)){
-  alert("Enter a valid ERC-20 contract address.");
-  return;
- }
- if(!/^[A-Z0-9]{1,12}$/.test(symbol)){
-  alert("Enter a valid token symbol.");
-  return;
- }
- if(!Number.isInteger(decimals)||decimals<0||decimals>36){
-  alert("Token decimals must be between 0 and 36.");
-  return;
- }
- try{
-  const provider=new ethers.JsonRpcProvider(RPC_URLS[network.id],network.chainId);
-  const contract=new ethers.Contract(address,[
-   "function symbol() view returns (string)",
-   "function decimals() view returns (uint8)"
-  ],provider);
-  const [actualSymbol,actualDecimals]=await Promise.all([
-   contract.symbol(),contract.decimals()
-  ]);
-  if(actualSymbol.toUpperCase()!==symbol||Number(actualDecimals)!==decimals){
-   alert("The symbol or decimals do not match the contract. Check the details.");
-   return;
-  }
-  const tokens=getCustomTokens(network.id);
-  if(tokens.some(t=>t.address.toLowerCase()===address.toLowerCase())){
-   alert("This token is already added.");
-   return;
-  }
-  tokens.push({address,symbol,decimals});
-  localStorage.setItem(tokenStorageKey(network.id),JSON.stringify(tokens));
-  $("tokenModal").classList.remove("open");
-  $("newTokenAddress").value="";
-  $("newTokenSymbol").value="";
-  $("newTokenDecimals").value="18";
-  populateAssets();
-  $("asset").value="token:"+(tokens.length-1);
-  await loadBalance();
- }catch(error){
-  console.error(error);
-  alert("Could not verify this token on the selected network.");
- }
+const network=getNetwork();
+const address=$("newTokenAddress").value.trim();
+const enteredName=$("newTokenName").value.trim();
+const symbol=$("newTokenSymbol").value.trim().toUpperCase();
+const decimals=Number($("newTokenDecimals").value);
+const button=$("saveToken");
+
+if(!ethers.isAddress(address)){
+alert("Enter a valid ERC-20 contract address.");
+return;
+}
+
+if(!/^[A-Z0-9]{1,12}$/.test(symbol)){
+alert("Enter a valid token symbol.");
+return;
+}
+
+if(!Number.isInteger(decimals)||decimals<0||decimals>36){
+alert("Token decimals must be between 0 and 36.");
+return;
+}
+
+button.disabled=true;
+button.textContent="Verifying token...";
+
+try{
+const provider=new ethers.JsonRpcProvider(RPC_URLS[network.id],network.chainId);
+
+const contract=new ethers.Contract(address,[
+"function name() view returns (string)",
+"function symbol() view returns (string)",
+"function decimals() view returns (uint8)"
+],provider);
+
+const [actualSymbol,actualDecimals]=await Promise.all([
+contract.symbol(),
+contract.decimals()
+]);
+
+let actualName=enteredName||actualSymbol;
+
+try{
+actualName=await contract.name();
+}catch{
+actualName=enteredName||actualSymbol;
+}
+
+if(actualSymbol.toUpperCase()!==symbol||Number(actualDecimals)!==decimals){
+throw new Error("The symbol or decimals do not match the contract.");
+}
+
+const tokens=getCustomTokens(network.id);
+
+if(tokens.some(t=>t.address.toLowerCase()===address.toLowerCase())){
+throw new Error("This token is already added.");
+}
+
+tokens.push({
+address,
+name:actualName||symbol,
+symbol:actualSymbol,
+decimals:Number(actualDecimals)
+});
+
+localStorage.setItem(tokenStorageKey(network.id),JSON.stringify(tokens));
+
+$("tokenModal").classList.remove("open");
+$("newTokenAddress").value="";
+$("newTokenName").value="";
+$("newTokenSymbol").value="";
+$("newTokenDecimals").value="18";
+$("assetSearch").value="";
+
+populateAssets();
+$("asset").value="token:"+(tokens.length-1);
+updateAssetDisplay();
+await loadBalance();
+
+}catch(error){
+console.error(error);
+alert(error.message||"Could not verify this token on the selected network.");
+}finally{
+button.disabled=false;
+button.textContent="Add Token";
+}
 };
-/* =========================================
-   FIAT CURRENCY
-========================================= */
+
+/* FIAT */
+
 async function loadFiatSettings(){
- // Nigeria is the default. Change this to read the user's saved
- // JIBAD profile country/currency when that profile field is connected.
- fiatCurrency="NGN";
- try{
-  const response=await fetch("https://open.er-api.com/v6/latest/USD");
-  const data=await response.json();
-  if(data&&data.result==="success"&&data.rates&&data.rates[fiatCurrency]){
-   fiatRate=data.rates[fiatCurrency];
-  }
- }catch(error){
-  console.warn("Fiat exchange rate unavailable.",error);
- }
+fiatCurrency="NGN";
+try{
+const response=await fetch("https://open.er-api.com/v6/latest/USD");
+const data=await response.json();
+if(data&&data.result==="success"&&data.rates&&data.rates[fiatCurrency]){
+fiatRate=data.rates[fiatCurrency];
 }
+}catch(error){
+console.warn("Fiat exchange rate unavailable.",error);
+}
+}
+
 function formatFiat(usd){
- if(!Number.isFinite(usd))return "Market value unavailable";
- const value=usd*fiatRate;
- return new Intl.NumberFormat("en-US",{
-  style:"currency",currency:fiatCurrency,
-  maximumFractionDigits:2
- }).format(value);
+if(!Number.isFinite(usd))return "Market value unavailable";
+return new Intl.NumberFormat("en-US",{
+style:"currency",currency:fiatCurrency,maximumFractionDigits:2
+}).format(usd*fiatRate);
 }
+
 const PRICE_IDS={
- ETH:"ethereum",BNB:"binancecoin",POL:"matic-network",
- AVAX:"avalanche-2",FTM:"fantom",CELO:"celo",
- xDAI:"xdai",CRO:"crypto-com-chain",MNT:"mantle",
- ONE:"harmony",KAVA:"kava",BERA:"berachain",
- SEI:"sei-network",RON:"ronin",CHZ:"chiliz",
- CORE:"coredaoorg",APE:"apecoin",BTC:"bitcoin",
- SOL:"solana",TRX:"tron",XRP:"ripple",TON:"the-open-network",
- ADA:"cardano",SUI:"sui",APT:"aptos",NEAR:"near",
- ATOM:"cosmos",DOT:"polkadot",LTC:"litecoin",
- DOGE:"dogecoin",BCH:"bitcoin-cash",XLM:"stellar",
- ALGO:"algorand",KAS:"kaspa",HBAR:"hedera-hashgraph",
- ICP:"internet-computer",INJ:"injective-protocol",
- OSMO:"osmosis",EGLD:"elrond-erd-2",XTZ:"tezos",
- FIL:"filecoin",GLMR:"moonbeam",MOVR:"moonriver",
- IMX:"immutable-x",S:"sonic-3"
+ETH:"ethereum",BNB:"binancecoin",POL:"matic-network",
+AVAX:"avalanche-2",FTM:"fantom",CELO:"celo",xDAI:"xdai",
+CRO:"crypto-com-chain",MNT:"mantle",ONE:"harmony",KAVA:"kava",
+BERA:"berachain",SEI:"sei-network",RON:"ronin",CHZ:"chiliz",
+CORE:"coredaoorg",APE:"apecoin",BTC:"bitcoin",SOL:"solana",
+TRX:"tron",XRP:"ripple",TON:"the-open-network",ADA:"cardano",
+SUI:"sui",APT:"aptos",NEAR:"near",ATOM:"cosmos",DOT:"polkadot",
+LTC:"litecoin",DOGE:"dogecoin",BCH:"bitcoin-cash",XLM:"stellar",
+ALGO:"algorand",KAS:"kaspa",HBAR:"hedera-hashgraph",
+ICP:"internet-computer",INJ:"injective-protocol",OSMO:"osmosis",
+EGLD:"elrond-erd-2",XTZ:"tezos",FIL:"filecoin",GLMR:"moonbeam",
+MOVR:"moonriver",IMX:"immutable-x",S:"sonic-3"
 };
+
 async function getNativeUsdPrice(symbol){
- const id=PRICE_IDS[symbol];
- if(!id)return null;
- try{
-  const response=await fetch(
-   "https://api.coingecko.com/api/v3/simple/price?ids="+
-   encodeURIComponent(id)+"&vs_currencies=usd"
-  );
-  const data=await response.json();
-  return data[id]?.usd??null;
- }catch{return null}
+const id=PRICE_IDS[symbol];
+if(!id)return null;
+try{
+const response=await fetch("https://api.coingecko.com/api/v3/simple/price?ids="+encodeURIComponent(id)+"&vs_currencies=usd");
+const data=await response.json();
+return data[id]?.usd??null;
+}catch{return null}
 }
+
 async function getTokenUsdPrice(network,token){
- // DexScreener returns token price in USD where market data exists.
- const chainMap={
-  ethereum:"ethereum",bsc:"bsc",arbitrum:"arbitrum",
-  polygon:"polygon",avalanche:"avalanche",optimism:"optimism",
-  base:"base",fantom:"fantom",celo:"celo",gnosis:"gnosis",
-  cronos:"cronos",mantle:"mantle",blast:"blast",opbnb:"opbnb",
-  moonbeam:"moonbeam",moonriver:"moonriver",harmony:"harmony",
-  aurora:"aurora",kava:"kava",mode:"mode",zora:"zora",
-  taiko:"taiko",berachain:"berachain",sonic:"sonic",
-  world:"worldchain","sei-evm":"sei",ronin:"ronin",
-  chiliz:"chiliz",immutable:"immutable-zkevm",core:"core",
-  "polygon-zkevm":"polygon-zkevm",apechain:"apechain",
-  zksync:"zksync",linea:"linea",scroll:"scroll"
- };
- const chain=chainMap[network.id];
- if(!chain)return null;
- try{
-  const response=await fetch(
-   "https://api.dexscreener.com/token-pairs/v1/"+
-   chain+"/"+token.address
-  );
-  const pairs=await response.json();
-  if(!Array.isArray(pairs)||!pairs.length)return null;
-  const valid=pairs.filter(p=>p.priceUsd&&Number(p.liquidity?.usd||0)>0);
-  if(!valid.length)return null;
-  valid.sort((a,b)=>Number(b.liquidity?.usd||0)-Number(a.liquidity?.usd||0));
-  return Number(valid[0].priceUsd);
- }catch{return null}
-}
-/* =========================================
-   BALANCE READER
-========================================= */
-async function loadBalance(){
- const request=++balanceRequest;
- const network=getNetwork();
- if(!currentAddress||!network||network.type!=="EVM")return;
- $("balanceAmount").textContent="Loading...";
- $("balanceFiat").textContent="Checking blockchain balance...";
- $("availableText").textContent="Retrieving available balance...";
- try{
-  const provider=new ethers.JsonRpcProvider(
-   RPC_URLS[network.id],network.chainId,{staticNetwork:true}
-  );
-  currentProvider=provider;
-  const actualChain=await provider.send("eth_chainId",[]);
-  if(BigInt(actualChain)!==BigInt(network.chainId)){
-   throw new Error("RPC chain verification failed.");
-  }
-  const token=getSelectedToken();
-  let balance;
-  let symbol;
-  let decimals;
-  if(token){
-   const contract=new ethers.Contract(token.address,[
-    "function balanceOf(address) view returns (uint256)"
-   ],provider);
-   balance=await contract.balanceOf(currentAddress);
-   symbol=token.symbol;
-   decimals=token.decimals;
-   $("tokenDetails").classList.remove("hidden");
-   $("tokenContractText").textContent=token.address;
-  }else{
-   balance=await provider.getBalance(currentAddress);
-   symbol=network.symbol;
-   decimals=18;
-   $("tokenDetails").classList.add("hidden");
-  }
-  if(request!==balanceRequest)return;
-  currentBalance=balance;
-  const formatted=ethers.formatUnits(balance,decimals);
-  const display=Number(formatted).toLocaleString("en-US",{maximumFractionDigits:8});
-  $("balanceAmount").textContent=display+" "+symbol;
-  $("availableText").textContent="Available balance: "+display+" "+symbol;
-  let usdPrice=token?
-   await getTokenUsdPrice(network,token):
-   await getNativeUsdPrice(symbol);
-  if(request!==balanceRequest)return;
-  if(usdPrice!==null){
-   $("balanceFiat").textContent="Estimated value: "+formatFiat(Number(formatted)*usdPrice);
-  }else{
-   $("balanceFiat").textContent="Local-currency market estimate unavailable.";
-  }
-  $("refreshBalance").disabled=false;
-  $("maxButton").disabled=false;
-  $("reviewButton").disabled=false;
- }catch(error){
-  console.error("Balance error:",error);
-  if(request!==balanceRequest)return;
-  $("balanceAmount").textContent="Unavailable";
-  $("balanceFiat").textContent="Could not retrieve balance from this network.";
-  $("availableText").textContent="Balance check failed.";
-  currentBalance=null;
- }
-}
-function selectedDecimals(){
- const token=getSelectedToken();
- return token?token.decimals:18;
-}
-function selectedSymbol(){
- const token=getSelectedToken();
- return token?token.symbol:getNetwork().symbol;
-}
-$("asset").addEventListener("change",loadBalance);
-$("refreshBalance").onclick=loadBalance;
-/* =========================================
-   MAX AMOUNT
-========================================= */
-$("maxButton").onclick=async()=>{
- if(currentBalance===null)return;
- const network=getNetwork();
- const token=getSelectedToken();
- try{
-  let amount;
-  if(token){
-   amount=ethers.formatUnits(currentBalance,token.decimals);
-  }else{
-   // Reserve gas for the native coin transfer.
-   const provider=currentProvider;
-   const fee=await provider.getFeeData();
-   const gasPrice=fee.maxFeePerGas||fee.gasPrice;
-   if(!gasPrice)throw new Error("Gas price unavailable.");
-   const reserve=gasPrice*21000n*BigInt(2);
-   const spendable=currentBalance>reserve?currentBalance-reserve:0n;
-   amount=ethers.formatEther(spendable);
-  }
-  $("amount").value=Number(amount).toString();
- }catch(error){
-  alert("Could not calculate maximum amount. Enter an amount manually.");
- }
+const chainMap={
+ethereum:"ethereum",bsc:"bsc",arbitrum:"arbitrum",polygon:"polygon",
+avalanche:"avalanche",optimism:"optimism",base:"base",fantom:"fantom",
+celo:"celo",gnosis:"gnosis",cronos:"cronos",mantle:"mantle",
+blast:"blast",opbnb:"opbnb",moonbeam:"moonbeam",moonriver:"moonriver",
+harmony:"harmony",aurora:"aurora",kava:"kava",mode:"mode",zora:"zora",
+taiko:"taiko",berachain:"berachain",sonic:"sonic",world:"worldchain",
+"sei-evm":"sei",ronin:"ronin",chiliz:"chiliz",immutable:"immutable-zkevm",
+core:"core","polygon-zkevm":"polygon-zkevm",apechain:"apechain",
+zksync:"zksync",linea:"linea",scroll:"scroll"
 };
-/* =========================================
-   ADDRESS VALIDATION
-========================================= */
-function validateRecipient(address){
- if(!ethers.isAddress(address))return false;
- return true;
+const chain=chainMap[network.id];
+if(!chain)return null;
+try{
+const response=await fetch("https://api.dexscreener.com/token-pairs/v1/"+chain+"/"+token.address);
+const pairs=await response.json();
+if(!Array.isArray(pairs)||!pairs.length)return null;
+const valid=pairs.filter(p=>p.priceUsd&&Number(p.liquidity?.usd||0)>0);
+if(!valid.length)return null;
+valid.sort((a,b)=>Number(b.liquidity?.usd||0)-Number(a.liquidity?.usd||0));
+return Number(valid[0].priceUsd);
+}catch{return null}
 }
+
+/* BALANCE */
+
+async function loadBalance(){
+const request=++balanceRequest;
+const network=getNetwork();
+
+if(!currentAddress||!network||network.type!=="EVM")return;
+
+$("balanceAmount").textContent="Loading...";
+$("balanceFiat").textContent="Checking blockchain balance...";
+$("availableText").textContent="Retrieving available balance...";
+
+try{
+const provider=new ethers.JsonRpcProvider(
+RPC_URLS[network.id],network.chainId,{staticNetwork:true}
+);
+currentProvider=provider;
+
+const actualChain=await provider.send("eth_chainId",[]);
+if(BigInt(actualChain)!==BigInt(network.chainId)){
+throw new Error("RPC chain verification failed.");
+}
+
+const token=getSelectedToken();
+let balance,symbol,decimals;
+
+if(token){
+const contract=new ethers.Contract(token.address,[
+"function balanceOf(address) view returns (uint256)"
+],provider);
+balance=await contract.balanceOf(currentAddress);
+symbol=token.symbol;
+decimals=token.decimals;
+}else{
+balance=await provider.getBalance(currentAddress);
+symbol=network.symbol;
+decimals=18;
+}
+
+if(request!==balanceRequest)return;
+
+currentBalance=balance;
+const formatted=ethers.formatUnits(balance,decimals);
+const display=Number(formatted).toLocaleString("en-US",{maximumFractionDigits:8});
+
+$("balanceAmount").textContent=display+" "+symbol;
+$("availableText").textContent="Available balance: "+display+" "+symbol;
+
+const usdPrice=token?
+await getTokenUsdPrice(network,token):
+await getNativeUsdPrice(symbol);
+
+if(request!==balanceRequest)return;
+
+$("balanceFiat").textContent=usdPrice!==null?
+"Estimated value: "+formatFiat(Number(formatted)*usdPrice):
+"Local-currency market estimate unavailable.";
+
+$("refreshBalance").disabled=false;
+$("maxButton").disabled=false;
+$("reviewButton").disabled=false;
+
+}catch(error){
+console.error("Balance error:",error);
+if(request!==balanceRequest)return;
+$("balanceAmount").textContent="Unavailable";
+$("balanceFiat").textContent="Could not retrieve balance from this network.";
+$("availableText").textContent="Balance check failed.";
+currentBalance=null;
+}
+}
+
+function selectedDecimals(){
+const token=getSelectedToken();
+return token?token.decimals:18;
+}
+
+function selectedSymbol(){
+const token=getSelectedToken();
+return token?token.symbol:getNetwork().symbol;
+}
+
+$("asset").addEventListener("change",()=>{
+updateAssetDisplay();
+loadBalance();
+});
+
+$("assetSearch").addEventListener("input",populateAssets);
+$("refreshBalance").onclick=loadBalance;
+
+/* MAX AMOUNT */
+
+$("maxButton").onclick=async()=>{
+if(currentBalance===null)return;
+const token=getSelectedToken();
+
+try{
+let amount;
+if(token){
+amount=ethers.formatUnits(currentBalance,token.decimals);
+}else{
+const fee=await currentProvider.getFeeData();
+const gasPrice=fee.maxFeePerGas||fee.gasPrice;
+if(!gasPrice)throw new Error("Gas price unavailable.");
+const reserve=gasPrice*21000n*2n;
+const spendable=currentBalance>reserve?currentBalance-reserve:0n;
+amount=ethers.formatEther(spendable);
+}
+$("amount").value=Number(amount).toString();
+}catch(error){
+alert("Could not calculate maximum amount. Enter an amount manually.");
+}
+};
+
+/* ADDRESS */
+
+function validateRecipient(address){return ethers.isAddress(address)}
+
 function shortAddress(address){
- if(!address)return "---";
- return address.slice(0,8)+"..."+address.slice(-6);
+if(!address)return "---";
+return address.slice(0,8)+"..."+address.slice(-6);
 }
-/* =========================================
-   QR SCANNER
-========================================= */
+
+/* EXPLORERS */
+
+const EXPLORERS={
+ethereum:"https://etherscan.io/tx/",
+bsc:"https://bscscan.com/tx/",
+arbitrum:"https://arbiscan.io/tx/",
+polygon:"https://polygonscan.com/tx/",
+avalanche:"https://snowtrace.io/tx/",
+optimism:"https://optimistic.etherscan.io/tx/",
+base:"https://basescan.org/tx/",
+zksync:"https://explorer.zksync.io/tx/",
+linea:"https://lineascan.build/tx/",
+scroll:"https://scrollscan.com/tx/",
+fantom:"https://ftmscan.com/tx/",
+celo:"https://celoscan.io/tx/",
+gnosis:"https://gnosisscan.io/tx/",
+cronos:"https://cronoscan.com/tx/",
+mantle:"https://mantlescan.xyz/tx/",
+blast:"https://blastscan.io/tx/",
+opbnb:"https://opbnbscan.com/tx/",
+moonbeam:"https://moonscan.io/tx/",
+moonriver:"https://moonriver.moonscan.io/tx/",
+harmony:"https://explorer.harmony.one/tx/",
+aurora:"https://explorer.mainnet.aurora.dev/tx/",
+kava:"https://kavascan.com/tx/",
+mode:"https://explorer.mode.network/tx/",
+zora:"https://explorer.zora.energy/tx/",
+taiko:"https://taikoscan.io/tx/",
+berachain:"https://berascan.com/tx/",
+sonic:"https://sonicscan.org/tx/",
+world:"https://worldscan.org/tx/",
+"sei-evm":"https://seitrace.com/tx/",
+ronin:"https://app.roninchain.com/tx/",
+chiliz:"https://scan.chiliz.com/tx/",
+immutable:"https://explorer.immutable.com/tx/",
+core:"https://scan.coredao.org/tx/",
+"polygon-zkevm":"https://zkevm.polygonscan.com/tx/",
+apechain:"https://apescan.io/tx/"
+};
+
+function getExplorerUrl(networkId,hash){
+const base=EXPLORERS[networkId];
+return base?base+hash:"";
+}
+
+/* QR SCANNER WITH CAMERA SWITCHING */
+
 $("scanButton").onclick=startScanner;
 $("stopScanner").onclick=stopScanner;
+$("switchCamera").onclick=switchCamera;
+
+async function getCameraList(){
+try{
+cameraDevices=await Html5Qrcode.getCameras();
+}catch(error){
+cameraDevices=[];
+}
+}
+
+function populateCameraSelect(){
+const select=$("cameraSelect");
+select.innerHTML="";
+
+cameraDevices.forEach((camera,index)=>{
+const option=document.createElement("option");
+option.value=camera.id;
+option.textContent=camera.label||("Camera "+(index+1));
+select.appendChild(option);
+});
+
+if(cameraDevices.length){
+select.selectedIndex=Math.min(currentCameraIndex,cameraDevices.length-1);
+}
+}
+
+async function stopActiveScanner(){
+if(scanner){
+try{
+if(scanner.isScanning)await scanner.stop();
+}catch(error){
+console.warn("Scanner stop:",error);
+}
+try{await scanner.clear()}catch(error){}
+scanner=null;
+}
+}
+
 async function startScanner(){
- if(!window.Html5Qrcode){
-  alert("QR scanner library did not load.");
-  return;
- }
- $("scannerPanel").classList.remove("hidden");
- $("scanButton").disabled=true;
- try{
-  scanner=new Html5Qrcode("reader");
-  await scanner.start(
-   {facingMode:"environment"},
-   {fps:10,qrbox:{width:230,height:230}},
-   decodedText=>{
-    handleScannedQR(decodedText);
-   },
-   ()=>{}
-  );
- }catch(error){
-  console.error(error);
-  alert("Camera could not start. Allow camera permission and use HTTPS.");
-  $("scannerPanel").classList.add("hidden");
-  $("scanButton").disabled=false;
- }
+if(!window.Html5Qrcode){
+alert("QR scanner library did not load.");
+return;
 }
+
+$("scannerPanel").classList.remove("hidden");
+$("scanButton").disabled=true;
+
+try{
+await stopActiveScanner();
+await getCameraList();
+
+if(!cameraDevices.length){
+throw new Error("No camera was detected.");
+}
+
+currentCameraIndex=Math.min(currentCameraIndex,cameraDevices.length-1);
+populateCameraSelect();
+
+await startCameraById(cameraDevices[currentCameraIndex].id);
+
+}catch(error){
+console.error(error);
+alert("Camera could not start. Allow camera permission and use HTTPS.");
+$("scannerPanel").classList.add("hidden");
+$("scanButton").disabled=false;
+}
+}
+
+async function startCameraById(cameraId){
+await stopActiveScanner();
+
+scanner=new Html5Qrcode("reader");
+
+await scanner.start(
+cameraId,
+{fps:10,qrbox:{width:230,height:230}},
+decodedText=>handleScannedQR(decodedText),
+()=>{}
+);
+}
+
+async function switchCamera(){
+if(!cameraDevices.length){
+await getCameraList();
+}
+
+if(cameraDevices.length<2){
+alert("Only one camera is available on this device.");
+return;
+}
+
+currentCameraIndex=(currentCameraIndex+1)%cameraDevices.length;
+populateCameraSelect();
+
+try{
+await startCameraById(cameraDevices[currentCameraIndex].id);
+}catch(error){
+console.error(error);
+alert("Could not switch camera.");
+}
+}
+
+$("cameraSelect").addEventListener("change",async()=>{
+const selected=$("cameraSelect").value;
+const index=cameraDevices.findIndex(c=>c.id===selected);
+if(index>=0)currentCameraIndex=index;
+
+try{
+await startCameraById(selected);
+}catch(error){
+console.error(error);
+alert("Could not start the selected camera.");
+}
+});
+
 async function stopScanner(){
- try{
-  if(scanner&&scanner.isScanning){
-   await scanner.stop();
-   await scanner.clear();
-  }
- }catch(error){console.warn(error)}
- scanner=null;
- $("scannerPanel").classList.add("hidden");
- $("scanButton").disabled=false;
+await stopActiveScanner();
+$("scannerPanel").classList.add("hidden");
+$("scanButton").disabled=false;
 }
+
 function handleScannedQR(raw){
- let address="";
- let scannedAmount="";
- try{
-  const text=raw.trim();
-  // Plain EVM address
-  if(ethers.isAddress(text)){
-   address=text;
-  }
-  // Ethereum payment request: ethereum:ADDRESS@CHAIN?value=...
-  else if(text.toLowerCase().startsWith("ethereum:")){
-   const withoutPrefix=text.slice(9);
-   const [target,query=""]=withoutPrefix.split("?");
-   address=target.split("@")[0];
-   const params=new URLSearchParams(query);
-   const value=params.get("value");
-   if(value){
-    scannedAmount=ethers.formatEther(BigInt(value));
-   }
-  }else{
-   const parsed=new URL(text);
-   const possible=parsed.searchParams.get("address")||
-    parsed.searchParams.get("recipient");
-   if(possible&&ethers.isAddress(possible))address=possible;
-  }
-  if(!address){
-   alert("This QR code does not contain a supported EVM recipient address.");
-   return;
-  }
-  $("recipient").value=address;
-  if(scannedAmount)$("amount").value=scannedAmount;
-  stopScanner();
-  alert("Recipient address scanned. Please verify it before sending.");
- }catch(error){
-  console.error(error);
-  alert("Could not read a supported wallet address from this QR code.");
- }
+let address="";
+let scannedAmount="";
+
+try{
+const text=raw.trim();
+
+if(ethers.isAddress(text)){
+address=text;
+}else if(text.toLowerCase().startsWith("ethereum:")){
+const withoutPrefix=text.slice(9);
+const [target,query=""]=withoutPrefix.split("?");
+address=target.split("@")[0];
+const params=new URLSearchParams(query);
+const value=params.get("value");
+if(value)scannedAmount=ethers.formatEther(BigInt(value));
+}else{
+const parsed=new URL(text);
+const possible=parsed.searchParams.get("address")||parsed.searchParams.get("recipient");
+if(possible&&ethers.isAddress(possible))address=possible;
 }
-/* =========================================
-   REVIEW TRANSACTION
-========================================= */
+
+if(!address){
+alert("This QR code does not contain a supported EVM recipient address.");
+return;
+}
+
+$("recipient").value=address;
+if(scannedAmount)$("amount").value=scannedAmount;
+
+stopScanner();
+alert("Recipient address scanned. Please verify it before sending.");
+
+}catch(error){
+console.error(error);
+alert("Could not read a supported wallet address from this QR code.");
+}
+}
+
+/* REVIEW TRANSACTION */
+
 $("reviewButton").onclick=reviewTransaction;
+
 async function reviewTransaction(){
- const network=getNetwork();
- const recipient=$("recipient").value.trim();
- const amountText=$("amount").value.trim();
- const token=getSelectedToken();
- if(!network||network.type!=="EVM"){
-  alert("This network does not currently support sending.");
-  return;
- }
- if(!currentAddress||!unlockedWallet){
-  alert("Unlock your JIBAD wallet first.");
-  return;
- }
- if(!validateRecipient(recipient)){
-  alert("Enter a valid EVM recipient address.");
-  return;
- }
- if(!amountText||!Number.isFinite(Number(amountText))||Number(amountText)<=0){
-  alert("Enter a valid amount.");
-  return;
- }
- let amount;
- try{
-  amount=ethers.parseUnits(amountText,selectedDecimals());
- }catch{
-  alert("Amount has too many decimal places or is invalid.");
-  return;
- }
- if(currentBalance===null){
-  alert("Refresh your balance before proceeding.");
-  return;
- }
- if(amount>currentBalance){
-  alert("Insufficient asset balance.");
-  return;
- }
- const provider=new ethers.JsonRpcProvider(
-  RPC_URLS[network.id],network.chainId,{staticNetwork:true}
- );
- try{
-  const actualChain=await provider.send("eth_chainId",[]);
-  if(BigInt(actualChain)!==BigInt(network.chainId)){
-   throw new Error("Selected RPC does not match the selected network.");
-  }
-  const signer=unlockedWallet.connect(provider);
-  let request;
-  let fee;
-  if(token){
-   const contract=new ethers.Contract(token.address,[
-    "function transfer(address,uint256) returns (bool)"
-   ],signer);
-   request=await contract.transfer.populateTransaction(recipient,amount);
-   request.from=currentAddress;
-   const gas=await provider.estimateGas(request);
-   const feeData=await provider.getFeeData();
-   const gasPrice=feeData.maxFeePerGas||feeData.gasPrice;
-   if(!gasPrice)throw new Error("Could not estimate gas price.");
-   fee=gas*gasPrice;
-   if(await provider.getBalance(currentAddress)<fee){
-    throw new Error("Insufficient native coin to pay network fees.");
-   }
-   pendingTransaction={
-    network,recipient,amount,amountText,
-    token,provider,signer,request,gas,fee
-   };
-  }else{
-   request={
-    to:recipient,
-    value:amount
-   };
-   const gas=await provider.estimateGas({
-    from:currentAddress,
-    to:recipient,
-    value:amount
-   });
-   const feeData=await provider.getFeeData();
-   const gasPrice=feeData.maxFeePerGas||feeData.gasPrice;
-   if(!gasPrice)throw new Error("Could not estimate gas price.");
-   fee=gas*gasPrice;
-   const nativeBalance=await provider.getBalance(currentAddress);
-   if(amount+fee>nativeBalance){
-    throw new Error("Insufficient balance for amount plus network fee.");
-   }
-   pendingTransaction={
-    network,recipient,amount,amountText,
-    token:null,provider,signer,request,gas,fee
-   };
-  }
-  showConfirmation();
- }catch(error){
-  console.error(error);
-  alert(error.shortMessage||error.message||"Could not prepare transaction.");
- }
+const network=getNetwork();
+const recipient=$("recipient").value.trim();
+const amountText=$("amount").value.trim();
+const token=getSelectedToken();
+
+if(!network||network.type!=="EVM"){
+alert("This network does not currently support sending.");
+return;
 }
-function showConfirmation(){
- const p=pendingTransaction;
- if(!p)return;
- $("confirmNetwork").textContent=p.network.name;
- $("confirmAsset").textContent=p.token?p.token.symbol:p.network.symbol;
- $("confirmAmount").textContent=p.amountText+" "+(p.token?p.token.symbol:p.network.symbol);
- $("confirmRecipient").textContent=p.recipient;
- const feeCoin=p.network.symbol;
- const feeAmount=ethers.formatEther(p.fee);
- $("feeDetails").innerHTML=
-  "<b>Estimated network fee</b><br>"+
-  Number(feeAmount).toFixed(8)+" "+feeCoin+
-  "<br><span class='small'>The actual fee may change before confirmation.</span>";
- $("confirmModal").classList.add("open");
+
+if(!currentAddress||!unlockedWallet){
+alert("Unlock your JIBAD wallet first.");
+return;
 }
-/* =========================================
-   SEND TRANSACTION
-========================================= */
-$("cancelReview").onclick=()=>{
- $("confirmModal").classList.remove("open");
- pendingTransaction=null;
+
+if(!validateRecipient(recipient)){
+alert("Enter a valid EVM recipient address.");
+return;
+}
+
+if(!amountText||!Number.isFinite(Number(amountText))||Number(amountText)<=0){
+alert("Enter a valid amount.");
+return;
+}
+
+let amount;
+try{
+amount=ethers.parseUnits(amountText,selectedDecimals());
+}catch{
+alert("Amount has too many decimal places or is invalid.");
+return;
+}
+
+if(currentBalance===null){
+alert("Refresh your balance before proceeding.");
+return;
+}
+
+if(amount>currentBalance){
+alert("Insufficient asset balance.");
+return;
+}
+
+const provider=new ethers.JsonRpcProvider(
+RPC_URLS[network.id],network.chainId,{staticNetwork:true}
+);
+
+try{
+const actualChain=await provider.send("eth_chainId",[]);
+if(BigInt(actualChain)!==BigInt(network.chainId)){
+throw new Error("Selected RPC does not match the selected network.");
+}
+
+const signer=unlockedWallet.connect(provider);
+let request,fee,gas;
+
+if(token){
+const contract=new ethers.Contract(token.address,[
+"function transfer(address,uint256) returns (bool)"
+],signer);
+
+request=await contract.transfer.populateTransaction(recipient,amount);
+request.from=currentAddress;
+
+gas=await provider.estimateGas(request);
+const feeData=await provider.getFeeData();
+const gasPrice=feeData.maxFeePerGas||feeData.gasPrice;
+
+if(!gasPrice)throw new Error("Could not estimate gas price.");
+
+fee=gas*gasPrice;
+
+if(await provider.getBalance(currentAddress)<fee){
+throw new Error("Insufficient native coin to pay network fees.");
+}
+
+}else{
+request={to:recipient,value:amount};
+
+gas=await provider.estimateGas({
+from:currentAddress,to:recipient,value:amount
+});
+
+const feeData=await provider.getFeeData();
+const gasPrice=feeData.maxFeePerGas||feeData.gasPrice;
+
+if(!gasPrice)throw new Error("Could not estimate gas price.");
+
+fee=gas*gasPrice;
+
+const nativeBalance=await provider.getBalance(currentAddress);
+if(amount+fee>nativeBalance){
+throw new Error("Insufficient balance for amount plus network fee.");
+}
+}
+
+pendingTransaction={
+network,recipient,amount,amountText,
+token,provider,signer,request,gas,fee
 };
+
+showConfirmation();
+
+}catch(error){
+console.error(error);
+alert(error.shortMessage||error.message||"Could not prepare transaction.");
+}
+}
+
+function showConfirmation(){
+const p=pendingTransaction;
+if(!p)return;
+
+const symbol=p.token?p.token.symbol:p.network.symbol;
+$("confirmNetwork").textContent=p.network.name;
+$("confirmAsset").textContent=symbol;
+$("confirmAmount").textContent=p.amountText+" "+symbol;
+$("confirmRecipient").textContent=p.recipient;
+
+const feeCoin=p.network.symbol;
+const feeAmount=ethers.formatEther(p.fee);
+
+$("feeDetails").innerHTML=
+"<b>Estimated network fee</b><br>"+
+Number(feeAmount).toFixed(8)+" "+feeCoin+
+"<br><span class='small'>The actual fee may change before confirmation.</span>";
+
+$("confirmModal").classList.add("open");
+}
+
+/* SUPABASE TRANSACTION HISTORY */
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[char]);
+}
+
+async function saveTransactionRecord(data){
+if(!supabaseClient||!currentUser)throw new Error("Supabase is not ready.");
+
+const {data:inserted,error}=await supabaseClient
+.from("jibad_onchain_transactions")
+.insert(data)
+.select()
+.single();
+
+if(error)throw error;
+return inserted;
+}
+
+async function updateTransactionRecord(hash,updates){
+if(!supabaseClient||!currentUser)return;
+
+const {error}=await supabaseClient
+.from("jibad_onchain_transactions")
+.update({...updates,updated_at:new Date().toISOString()})
+.eq("user_id",currentUser.id)
+.eq("transaction_hash",hash);
+
+if(error)throw error;
+}
+
+async function loadTransactionHistory(){
+const list=$("historyList");
+
+if(!supabaseClient||!currentUser){
+list.textContent="Sign in to view transaction history.";
+return;
+}
+
+list.textContent="Loading transaction history...";
+
+try{
+const {data,error}=await supabaseClient
+.from("jibad_onchain_transactions")
+.select("*")
+.eq("user_id",currentUser.id)
+.eq("transaction_type","send")
+.order("created_at",{ascending:false})
+.limit(30);
+
+if(error)throw error;
+
+if(!data||!data.length){
+list.textContent="No onchain transactions recorded yet.";
+return;
+}
+
+list.innerHTML="";
+
+data.forEach(tx=>{
+const item=document.createElement("div");
+item.className="history-item";
+
+const statusClass=
+tx.transaction_status==="confirmed"?"success":
+tx.transaction_status==="failed"?"error":"warning";
+
+const date=tx.created_at?
+new Date(tx.created_at).toLocaleString():"Date unavailable";
+
+const explorer=tx.explorer_url?
+`<a class="history-link" href="${escapeHTML(tx.explorer_url)}" target="_blank" rel="noopener">View transaction ↗</a>`:"";
+
+item.innerHTML=`
+<div class="history-top">
+<span>${escapeHTML(tx.amount)} ${escapeHTML(tx.asset_symbol)}</span>
+<span class="${statusClass}">${escapeHTML(tx.transaction_status)}</span>
+</div>
+<div>${escapeHTML(tx.network_name)}</div>
+<div class="small">To: ${escapeHTML(shortAddress(tx.to_address))}</div>
+<div class="small">Date: ${escapeHTML(date)}</div>
+<div class="small" style="overflow-wrap:anywhere">Hash: ${escapeHTML(tx.transaction_hash)}</div>
+${explorer}
+`;
+list.appendChild(item);
+});
+
+}catch(error){
+console.error("History error:",error);
+list.textContent="Could not load transaction history. Check the Supabase table and RLS policies.";
+}
+}
+
+$("refreshHistory").onclick=loadTransactionHistory;
+
+/* SEND TRANSACTION */
+
+$("cancelReview").onclick=()=>{
+$("confirmModal").classList.remove("open");
+pendingTransaction=null;
+};
+
 $("sendNowButton").onclick=sendTransaction;
+
 async function sendTransaction(){
- const p=pendingTransaction;
- if(!p)return;
- const button=$("sendNowButton");
- button.disabled=true;
- button.textContent="Submitting transaction...";
- $("transactionStatus").textContent="Submitting...";
- $("result").className="status warning";
- $("result").textContent="Please wait. Your transaction is being submitted to the blockchain.";
- try{
-  const actualChain=await p.provider.send("eth_chainId",[]);
-  if(BigInt(actualChain)!==BigInt(p.network.chainId)){
-   throw new Error("Network changed. Please review the transaction again.");
-  }
-  let tx;
-  if(p.token){
-   const contract=new ethers.Contract(
-    p.token.address,
-    ["function transfer(address,uint256) returns (bool)"],
-    p.signer
-   );
-   tx=await contract.transfer(
-    p.recipient,p.amount,
-    {gasLimit:p.gas}
-   );
-  }else{
-   tx=await p.signer.sendTransaction({
-    to:p.recipient,
-    value:p.amount,
-    gasLimit:p.gas
-   });
-  }
-  $("transactionStatus").textContent="Pending confirmation";
-  $("result").textContent="Transaction submitted. Waiting for blockchain confirmation...";
-  const receipt=await tx.wait();
-  if(!receipt||Number(receipt.status)!==1){
-   throw new Error("The transaction was not successfully confirmed.");
-  }
-  $("transactionStatus").textContent="Confirmed";
-  $("result").className="status success";
-  $("result").textContent=
-   "Transaction confirmed successfully. Hash: "+tx.hash;
-  $("copyTx").classList.remove("hidden");
-  $("copyTx").onclick=()=>copyValue(tx.hash);
-  const explorers={
-   ethereum:"https://etherscan.io/tx/",
-   bsc:"https://bscscan.com/tx/",
-   arbitrum:"https://arbiscan.io/tx/",
-   polygon:"https://polygonscan.com/tx/",
-   avalanche:"https://snowtrace.io/tx/",
-   optimism:"https://optimistic.etherscan.io/tx/",
-   base:"https://basescan.org/tx/",
-   zksync:"https://explorer.zksync.io/tx/",
-   linea:"https://lineascan.build/tx/",
-   scroll:"https://scrollscan.com/tx/",
-   fantom:"https://ftmscan.com/tx/",
-   celo:"https://celoscan.io/tx/",
-   gnosis:"https://gnosisscan.io/tx/",
-   cronos:"https://cronoscan.com/tx/",
-   mantle:"https://mantlescan.xyz/tx/",
-   blast:"https://blastscan.io/tx/",
-   opbnb:"https://opbnbscan.com/tx/",
-   moonbeam:"https://moonscan.io/tx/",
-   moonriver:"https://moonriver.moonscan.io/tx/",
-   harmony:"https://explorer.harmony.one/tx/",
-   aurora:"https://explorer.mainnet.aurora.dev/tx/",
-   kava:"https://kavascan.com/tx/",
-   mode:"https://explorer.mode.network/tx/",
-   zora:"https://explorer.zora.energy/tx/",
-   taiko:"https://taikoscan.io/tx/",
-   berachain:"https://berascan.com/tx/",
-   sonic:"https://sonicscan.org/tx/",
-   world:"https://worldscan.org/tx/",
-   "sei-evm":"https://seitrace.com/tx/",
-   ronin:"https://app.roninchain.com/tx/",
-   chiliz:"https://scan.chiliz.com/tx/",
-   immutable:"https://explorer.immutable.com/tx/",
-   core:"https://scan.coredao.org/tx/",
-   "polygon-zkevm":"https://zkevm.polygonscan.com/tx/",
-   apechain:"https://apescan.io/tx/"
-  };
-  const explorer=explorers[p.network.id];
-  if(explorer){
-   $("explorerLink").href=explorer+tx.hash;
-   $("explorerLink").classList.remove("hidden");
-  }
-  $("confirmModal").classList.remove("open");
-  pendingTransaction=null;
-  await loadBalance();
- }catch(error){
-  console.error(error);
-  $("transactionStatus").textContent="Failed";
-  $("result").className="status error";
-  $("result").textContent=
-   error.shortMessage||error.message||"Transaction failed.";
- }finally{
-  button.disabled=false;
-  button.textContent="Confirm and Send";
- }
+const p=pendingTransaction;
+if(!p||sending)return;
+
+sending=true;
+
+const button=$("sendNowButton");
+button.disabled=true;
+button.textContent="Submitting transaction...";
+
+$("transactionStatus").textContent="Submitting...";
+$("result").className="status warning";
+$("result").textContent="Please wait. Your transaction is being submitted to the blockchain.";
+
+let tx=null;
+let recordSaved=false;
+
+try{
+const actualChain=await p.provider.send("eth_chainId",[]);
+if(BigInt(actualChain)!==BigInt(p.network.chainId)){
+throw new Error("Network changed. Please review the transaction again.");
 }
-/* =========================================
-   COPY FUNCTIONS
-========================================= */
+
+if(p.token){
+const contract=new ethers.Contract(
+p.token.address,
+["function transfer(address,uint256) returns (bool)"],
+p.signer
+);
+
+tx=await contract.transfer(
+p.recipient,p.amount,{gasLimit:p.gas}
+);
+}else{
+tx=await p.signer.sendTransaction({
+to:p.recipient,
+value:p.amount,
+gasLimit:p.gas
+});
+}
+
+/* Record transaction immediately after broadcast. */
+
+const symbol=p.token?p.token.symbol:p.network.symbol;
+const explorerUrl=getExplorerUrl(p.network.id,tx.hash);
+
+$("transactionStatus").textContent="Pending confirmation";
+$("result").textContent="Transaction submitted. Waiting for blockchain confirmation...";
+
+const record={
+user_id:currentUser.id,
+network_name:p.network.name,
+chain_id:p.network.chainId,
+transaction_type:"send",
+asset_symbol:symbol,
+token_address:p.token?p.token.address:null,
+from_address:currentAddress,
+to_address:p.recipient,
+amount:p.amountText,
+transaction_hash:tx.hash,
+transaction_status:"pending",
+network_fee:null,
+block_number:null,
+explorer_url:explorerUrl||null
+};
+
+try{
+await saveTransactionRecord(record);
+recordSaved=true;
+}catch(dbError){
+console.error("Initial transaction record save failed:",dbError);
+}
+
+/* Wait for the actual blockchain receipt. */
+
+let receipt;
+
+try{
+receipt=await tx.wait();
+}catch(waitError){
+console.error("Receipt wait error:",waitError);
+
+$("transactionStatus").textContent="Pending verification";
+$("result").className="status warning";
+$("result").textContent=
+"Your transaction was broadcast, but confirmation could not yet be verified. Do not send it again. Transaction hash: "+tx.hash;
+
+showTransactionExplorer(explorerUrl,tx.hash);
+
+if(recordSaved){
+try{
+await updateTransactionRecord(tx.hash,{
+transaction_status:"pending"
+});
+}catch(dbError){console.error(dbError)}
+}else{
+try{
+await saveTransactionRecord(record);
+}catch(dbError){console.error("History retry failed:",dbError)}
+}
+
+await loadTransactionHistory();
+return;
+}
+
+if(!receipt||Number(receipt.status)!==1){
+if(recordSaved){
+try{
+await updateTransactionRecord(tx.hash,{
+transaction_status:"failed",
+block_number:receipt?.blockNumber??null
+});
+}catch(dbError){console.error(dbError)}
+}else{
+try{
+await saveTransactionRecord({...record,transaction_status:"failed"});
+}catch(dbError){console.error(dbError)}
+}
+
+$("transactionStatus").textContent="Failed";
+$("result").className="status error";
+$("result").textContent="The blockchain reported that this transaction failed. Hash: "+tx.hash;
+showTransactionExplorer(explorerUrl,tx.hash);
+await loadTransactionHistory();
+return;
+}
+
+/* Calculate actual fee from receipt. */
+
+let actualFee=null;
+try{
+const gasPrice=receipt.gasPrice??receipt.effectiveGasPrice;
+if(receipt.gasUsed&&gasPrice){
+actualFee=ethers.formatEther(receipt.gasUsed*gasPrice);
+}
+}catch(error){
+console.warn("Could not calculate actual transaction fee.",error);
+}
+
+/* Update Supabase record to confirmed. */
+
+let updateFailed=false;
+
+if(recordSaved){
+try{
+await updateTransactionRecord(tx.hash,{
+transaction_status:"confirmed",
+network_fee:actualFee,
+block_number:receipt.blockNumber
+});
+}catch(dbError){
+console.error("Could not update transaction status:",dbError);
+updateFailed=true;
+}
+}else{
+try{
+await saveTransactionRecord({
+...record,
+transaction_status:"confirmed",
+network_fee:actualFee,
+block_number:receipt.blockNumber
+});
+}catch(dbError){
+console.error("Could not save confirmed transaction:",dbError);
+updateFailed=true;
+}
+}
+
+$("transactionStatus").textContent="Confirmed";
+$("result").className="status success";
+$("result").textContent=
+"Transaction confirmed successfully. Hash: "+tx.hash+
+(updateFailed?" However, Supabase history could not be updated.":"");
+
+showTransactionExplorer(explorerUrl,tx.hash);
+
+$("confirmModal").classList.remove("open");
+pendingTransaction=null;
+
+await loadBalance();
+await loadTransactionHistory();
+
+}catch(error){
+console.error(error);
+
+/*
+If a transaction hash exists, it was broadcast.
+Do not automatically label it failed just because a later
+operation failed. Keep the hash visible for verification.
+*/
+
+if(tx){
+$("transactionStatus").textContent="Pending verification";
+$("result").className="status warning";
+$("result").textContent=
+"Transaction was broadcast. Check its blockchain status before attempting another transfer. Hash: "+tx.hash;
+showTransactionExplorer(getExplorerUrl(p.network.id,tx.hash),tx.hash);
+}else{
+$("transactionStatus").textContent="Failed";
+$("result").className="status error";
+$("result").textContent=
+error.shortMessage||error.message||"Transaction could not be submitted.";
+}
+
+}finally{
+sending=false;
+button.disabled=false;
+button.textContent="Confirm and Send";
+}
+}
+
+function showTransactionExplorer(url,hash){
+$("copyTx").classList.remove("hidden");
+$("copyTx").onclick=()=>copyValue(hash);
+
+if(url){
+$("explorerLink").href=url;
+$("explorerLink").classList.remove("hidden");
+}else{
+$("explorerLink").classList.add("hidden");
+}
+}
+
+/* COPY */
+
 async function copyValue(value){
- try{
-  await navigator.clipboard.writeText(value);
-  alert("Copied successfully.");
- }catch{
-  const input=document.createElement("textarea");
-  input.value=value;
-  document.body.appendChild(input);
-  input.select();
-  document.execCommand("copy");
-  input.remove();
-  alert("Copied successfully.");
- }
+try{
+await navigator.clipboard.writeText(value);
+alert("Copied successfully.");
+}catch{
+const input=document.createElement("textarea");
+input.value=value;
+document.body.appendChild(input);
+input.select();
+document.execCommand("copy");
+input.remove();
+alert("Copied successfully.");
 }
+}
+
 $("copyWallet").onclick=()=>copyValue(currentAddress);
+
 $("networkSearch").addEventListener("input",e=>{
- populateNetworks(e.target.value);
+populateNetworks(e.target.value);
 });
+
 $("network").addEventListener("change",updateSelectedNetwork);
+
 $("amount").addEventListener("input",()=>{
- $("result").textContent="No transaction has been submitted.";
- $("transactionStatus").textContent="Not started";
+$("result").textContent="No transaction has been submitted.";
+$("transactionStatus").textContent="Not started";
+$("copyTx").classList.add("hidden");
+$("explorerLink").classList.add("hidden");
 });
-/* =========================================
-   INITIALISE
-========================================= */
+
+/* INITIALISE */
+
 populateNetworks();
 initialise();
+
 </script>
 </body>
 </html>
