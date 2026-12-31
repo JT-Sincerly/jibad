@@ -1,2026 +1,734 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>JIBAD | Send Onchain</title>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:#f3faf5;color:#18382a;font-family:Arial,sans-serif}
-.container{max-width:520px;margin:auto}
-.header{display:flex;align-items:center;gap:12px;margin-bottom:25px}
-.back{color:#15803d;text-decoration:none;font-size:25px;font-weight:bold}
-.logo{color:#15803d;font-size:24px;font-weight:900}
-h1{font-size:26px;margin-bottom:7px}
-h3{margin-top:0}
-.subtitle{color:#64748b;font-size:14px;line-height:1.6}
-.card{background:white;border:1px solid #dcebe0;border-radius:18px;padding:19px;margin-top:17px;box-shadow:0 5px 18px rgba(21,128,61,.045)}
-label{display:block;color:#475569;font-size:13px;margin:15px 0 8px}
-input,select{width:100%;padding:14px;border-radius:11px;border:1px solid #d7e5da;background:#f8fcf9;color:#18382a;font-size:15px;outline:none}
-input:focus,select:focus{border-color:#15803d}
-button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:15px;background:#15803d;color:white;font-size:15px;font-weight:800;cursor:pointer}
-button:disabled{opacity:.4;cursor:not-allowed}
-.secondary{background:#e8f5eb;color:#166534;border:1px solid #cce8d2}
-.danger{background:#fee2e2;color:#b91c1c}
-.status{padding:13px;border-radius:11px;background:#f1f8f3;color:#64748b;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.success{color:#15803d}
-.error{color:#dc2626}
-.warning{color:#b45309}
-.small{font-size:12px;color:#64748b;line-height:1.7}
-.address{font-size:13px;color:#15803d;line-height:1.7;overflow-wrap:anywhere;word-break:break-all;background:#f5fbf6;border:1px solid #cce8d2;border-radius:12px;padding:15px;margin-top:12px}
-.balance-card{background:linear-gradient(135deg,#073d20,#087b39,#35a965);color:white;border-radius:20px;padding:21px;margin-top:17px}
-.balance-label{font-size:12px;color:#d7f5df;font-weight:700}
-.balance-number{font-size:27px;font-weight:900;margin:12px 0;overflow-wrap:anywhere}
-.balance-sub{font-size:12px;color:#d7f5df}
-.row{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #e5eee7;font-size:13px}
-.row:last-child{border-bottom:0}
-.value{text-align:right;overflow-wrap:anywhere;color:#15803d;font-weight:700}
-.network-count{color:#15803d;font-size:12px;margin-top:10px}
-.hidden{display:none!important}
-.notice{padding:12px;border-radius:11px;background:#fff8e8;color:#92400e;font-size:12px;line-height:1.6;margin-top:12px}
-.scan-box{margin-top:14px;overflow:hidden;border-radius:14px}
-#reader{width:100%;background:#f8fcf9}
-.modal{position:fixed;inset:0;z-index:80000;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:15px}
-.modal.open{display:flex}
-.modal-card{background:white;width:100%;max-width:460px;max-height:90vh;overflow:auto;border-radius:20px;padding:22px}
-.modal-title{font-size:19px;font-weight:900;margin-bottom:12px}
-.confirm-address{background:#f3faf5;padding:12px;border-radius:10px;overflow-wrap:anywhere;font-size:12px}
-#jibadWalletOverlay{position:fixed;inset:0;z-index:999999;background:#f3faf5;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-.jw-card{width:100%;max-width:440px;background:white;padding:25px;border-radius:22px;border:1px solid #dcebe0;box-shadow:0 12px 40px rgba(0,0,0,.08)}
-.jw-logo{color:#15803d;font-size:25px;font-weight:900}
-.jw-title{font-size:23px;font-weight:800;margin:15px 0;color:#18382a}
-.jw-text{color:#64748b;font-size:14px;line-height:1.6}
-.jw-input{width:100%;padding:14px;border:1px solid #d7e5da;border-radius:12px;margin:8px 0 14px;font-size:15px}
-.jw-button{width:100%;padding:15px;border:0;border-radius:12px;background:#15803d;color:white;font-weight:800;margin-top:10px}
-.jw-message{font-size:13px;margin-top:13px;line-height:1.5}
-.token-box{padding:12px;background:#f8fcf9;border:1px solid #dcebe0;border-radius:12px;margin-top:12px}
-.fee-box{background:#f1f8f3;padding:13px;border-radius:12px;font-size:13px;line-height:1.8;margin-top:12px}
-.history-item{border:1px solid #e0eee3;border-radius:12px;padding:13px;margin-top:12px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
-.history-top{display:flex;justify-content:space-between;gap:10px;font-weight:bold}
-.history-link{color:#15803d;font-weight:bold;text-decoration:none}
-.camera-row{display:flex;gap:8px;align-items:center}
-.camera-row select{flex:1;min-width:0}
-.camera-row button{width:auto;white-space:nowrap;margin-top:0;padding:14px}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
-</head>
-
-<body>
-<div class="container">
-
-<div class="header">
-<a href="wallet.html" class="back">←</a>
-<div class="logo">JIBAD</div>
-</div>
-
-<h1>Send Onchain</h1>
-<p class="subtitle">Send cryptocurrency from your JIBAD wallet to another blockchain address.</p>
-
-<div class="card">
-<h3>Connected JIBAD Wallet</h3>
-<div id="walletStatus" class="status">Initialising wallet...</div>
-<div id="walletAddress" class="address hidden"></div>
-<button id="copyWallet" class="secondary" disabled>Copy My Wallet Address</button>
-<button id="lockWallet" class="secondary" disabled>Lock Wallet</button>
-</div>
-
-<div class="balance-card">
-<div class="balance-label">AVAILABLE ASSET BALANCE</div>
-<div class="balance-number" id="balanceAmount">---</div>
-<div class="balance-sub" id="balanceFiat">Select a network and asset.</div>
-<button id="refreshBalance" class="secondary" disabled>↻ Refresh Balance</button>
-</div>
-
-<div class="card">
-<h3>Transaction Details</h3>
-
-<label>Search Blockchain</label>
-<input id="networkSearch" type="search" placeholder="Search Ethereum, Bitcoin, Solana...">
-
-<label>Blockchain Network</label>
-<select id="network"></select>
-<div class="network-count" id="networkCount"></div>
-<div id="networkNotice" class="notice hidden"></div>
-
-<label>Search Asset</label>
-<input id="assetSearch" type="search" placeholder="Search coin name or symbol, e.g. Tether or USDT">
-
-<label>Asset to Send</label>
-<select id="asset"><option value="native">Native coin</option></select>
-
-<div id="tokenDetails" class="token-box hidden">
-<div class="small">Token contract</div>
-<div id="tokenContractText" style="font-size:12px;overflow-wrap:anywhere"></div>
-</div>
-
-<button id="addTokenButton" class="secondary">+ Add ERC-20 Token</button>
-
-<label>Recipient Address</label>
-<input id="recipient" type="text" placeholder="Enter recipient wallet address" autocomplete="off">
-
-<button id="scanButton" class="secondary">▣ Scan Recipient QR Code</button>
-
-<div id="scannerPanel" class="hidden">
-<label>Select Camera</label>
-<div class="camera-row">
-<select id="cameraSelect"></select>
-<button id="switchCamera" type="button" class="secondary">Switch</button>
-</div>
-<div class="scan-box"><div id="reader"></div></div>
-<button id="stopScanner" class="danger">Stop Scanner</button>
-<div class="small">Camera access requires HTTPS and permission.</div>
-</div>
-
-<label>Amount to Send</label>
-<input id="amount" type="number" min="0" step="any" placeholder="0.00">
-<div class="small" id="availableText">Available balance: ---</div>
-<button id="maxButton" class="secondary" disabled>Use Maximum Available Balance</button>
-
-<div class="notice">Always verify the recipient address and selected network. Blockchain transfers are generally irreversible.</div>
-<button id="reviewButton" disabled>Review Transaction</button>
-</div>
-
-<div class="card">
-<h3>Transaction Information</h3>
-<div class="row"><span>Network</span><span class="value" id="infoNetwork">---</span></div>
-<div class="row"><span>Asset</span><span class="value" id="infoAsset">---</span></div>
-<div class="row"><span>Wallet type</span><span class="value">Non-custodial</span></div>
-<div class="row"><span>Wallet address</span><span class="value" id="infoWallet">---</span></div>
-<div class="row"><span>Transaction status</span><span class="value" id="transactionStatus">Not started</span></div>
-</div>
-
-<div class="card">
-<h3>Transaction Result</h3>
-<div id="result" class="status">No transaction has been submitted.</div>
-<button id="copyTx" class="secondary hidden">Copy Transaction Hash</button>
-<a id="explorerLink" class="hidden" href="#" target="_blank" rel="noopener">
-<button type="button">View on Blockchain Explorer</button>
-</a>
-</div>
-
-<div class="card">
-<h3>Onchain Transaction History</h3>
-<p class="small">Your recent JIBAD onchain transactions.</p>
-<button id="refreshHistory" class="secondary">↻ Refresh Transaction History</button>
-<div id="historyList" class="small" style="margin-top:12px">Loading transaction history...</div>
-</div>
-
-</div>
-
-<!-- CONFIRM MODAL -->
-<div class="modal" id="confirmModal">
-<div class="modal-card">
-<div class="modal-title">Confirm Your Transaction</div>
-<div class="small">Carefully check these details before sending.</div>
-<div class="row"><span>Network</span><span class="value" id="confirmNetwork"></span></div>
-<div class="row"><span>Asset</span><span class="value" id="confirmAsset"></span></div>
-<div class="row"><span>Amount</span><span class="value" id="confirmAmount"></span></div>
-<label>Recipient</label>
-<div class="confirm-address" id="confirmRecipient"></div>
-<div class="fee-box" id="feeDetails">Estimating network fee...</div>
-<div class="notice">Confirm that the recipient address belongs to the selected network. JIBAD cannot reverse a confirmed blockchain transfer.</div>
-<button id="sendNowButton">Confirm and Send</button>
-<button id="cancelReview" class="secondary">Cancel</button>
-</div>
-</div>
-
-<!-- ADD TOKEN MODAL -->
-<div class="modal" id="tokenModal">
-<div class="modal-card">
-<div class="modal-title">Add ERC-20 Token</div>
-<p class="small">Enter the token contract address for the currently selected EVM network. Verify the contract from a trusted source.</p>
-<label>Token Contract Address</label>
-<input id="newTokenAddress" placeholder="0x...">
-<label>Token Name (optional)</label>
-<input id="newTokenName" placeholder="e.g. Tether USD">
-<label>Token Symbol</label>
-<input id="newTokenSymbol" placeholder="e.g. USDT">
-<label>Token Decimals</label>
-<input id="newTokenDecimals" type="number" min="0" max="36" value="18">
-<button id="saveToken">Add Token</button>
-<button id="cancelToken" class="secondary">Cancel</button>
-</div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode"></script>
-
 <script>
-"use strict";
-
-/* NETWORKS */
-
-const networks=[
-{id:"ethereum",name:"Ethereum Mainnet",symbol:"ETH",type:"EVM",chainId:1},
-{id:"bsc",name:"BNB Smart Chain",symbol:"BNB",type:"EVM",chainId:56},
-{id:"arbitrum",name:"Arbitrum One",symbol:"ETH",type:"EVM",chainId:42161},
-{id:"polygon",name:"Polygon PoS",symbol:"POL",type:"EVM",chainId:137},
-{id:"avalanche",name:"Avalanche C-Chain",symbol:"AVAX",type:"EVM",chainId:43114},
-{id:"optimism",name:"Optimism",symbol:"ETH",type:"EVM",chainId:10},
-{id:"base",name:"Base",symbol:"ETH",type:"EVM",chainId:8453},
-{id:"zksync",name:"zkSync Era",symbol:"ETH",type:"EVM",chainId:324},
-{id:"linea",name:"Linea",symbol:"ETH",type:"EVM",chainId:59144},
-{id:"scroll",name:"Scroll",symbol:"ETH",type:"EVM",chainId:534352},
-{id:"fantom",name:"Fantom Opera",symbol:"FTM",type:"EVM",chainId:250},
-{id:"celo",name:"Celo",symbol:"CELO",type:"EVM",chainId:42220},
-{id:"gnosis",name:"Gnosis Chain",symbol:"xDAI",type:"EVM",chainId:100},
-{id:"cronos",name:"Cronos",symbol:"CRO",type:"EVM",chainId:25},
-{id:"mantle",name:"Mantle",symbol:"MNT",type:"EVM",chainId:5000},
-{id:"blast",name:"Blast",symbol:"ETH",type:"EVM",chainId:81457},
-{id:"opbnb",name:"opBNB",symbol:"BNB",type:"EVM",chainId:204},
-{id:"moonbeam",name:"Moonbeam",symbol:"GLMR",type:"EVM",chainId:1284},
-{id:"moonriver",name:"Moonriver",symbol:"MOVR",type:"EVM",chainId:1285},
-{id:"harmony",name:"Harmony",symbol:"ONE",type:"EVM",chainId:1666600000},
-{id:"aurora",name:"Aurora",symbol:"ETH",type:"EVM",chainId:1313161554},
-{id:"kava",name:"Kava EVM",symbol:"KAVA",type:"EVM",chainId:2222},
-{id:"mode",name:"Mode",symbol:"ETH",type:"EVM",chainId:34443},
-{id:"zora",name:"Zora",symbol:"ETH",type:"EVM",chainId:7777777},
-{id:"taiko",name:"Taiko",symbol:"ETH",type:"EVM",chainId:167000},
-{id:"berachain",name:"Berachain",symbol:"BERA",type:"EVM",chainId:80094},
-{id:"sonic",name:"Sonic",symbol:"S",type:"EVM",chainId:146},
-{id:"world",name:"World Chain",symbol:"ETH",type:"EVM",chainId:480},
-{id:"sei-evm",name:"Sei EVM",symbol:"SEI",type:"EVM",chainId:1329},
-{id:"ronin",name:"Ronin",symbol:"RON",type:"EVM",chainId:2020},
-{id:"chiliz",name:"Chiliz Chain",symbol:"CHZ",type:"EVM",chainId:88888},
-{id:"immutable",name:"Immutable zkEVM",symbol:"IMX",type:"EVM",chainId:13371},
-{id:"core",name:"Core Blockchain",symbol:"CORE",type:"EVM",chainId:1116},
-{id:"polygon-zkevm",name:"Polygon zkEVM",symbol:"ETH",type:"EVM",chainId:1101},
-{id:"apechain",name:"ApeChain",symbol:"APE",type:"EVM",chainId:33139},
-{id:"bitcoin",name:"Bitcoin",symbol:"BTC",type:"NON-EVM"},
-{id:"solana",name:"Solana",symbol:"SOL",type:"NON-EVM"},
-{id:"tron",name:"TRON",symbol:"TRX",type:"NON-EVM"},
-{id:"xrp",name:"XRP Ledger",symbol:"XRP",type:"NON-EVM"},
-{id:"ton",name:"TON",symbol:"TON",type:"NON-EVM"},
-{id:"cardano",name:"Cardano",symbol:"ADA",type:"NON-EVM"},
-{id:"sui",name:"Sui",symbol:"SUI",type:"NON-EVM"},
-{id:"aptos",name:"Aptos",symbol:"APT",type:"NON-EVM"},
-{id:"near",name:"NEAR Protocol",symbol:"NEAR",type:"NON-EVM"},
-{id:"cosmos",name:"Cosmos Hub",symbol:"ATOM",type:"NON-EVM"},
-{id:"polkadot",name:"Polkadot",symbol:"DOT",type:"NON-EVM"},
-{id:"litecoin",name:"Litecoin",symbol:"LTC",type:"NON-EVM"},
-{id:"dogecoin",name:"Dogecoin",symbol:"DOGE",type:"NON-EVM"},
-{id:"bitcoin-cash",name:"Bitcoin Cash",symbol:"BCH",type:"NON-EVM"},
-{id:"stellar",name:"Stellar",symbol:"XLM",type:"NON-EVM"},
-{id:"algorand",name:"Algorand",symbol:"ALGO",type:"NON-EVM"},
-{id:"kaspa",name:"Kaspa",symbol:"KAS",type:"NON-EVM"},
-{id:"hedera",name:"Hedera",symbol:"HBAR",type:"NON-EVM"},
-{id:"internet-computer",name:"Internet Computer",symbol:"ICP",type:"NON-EVM"},
-{id:"injective",name:"Injective",symbol:"INJ",type:"NON-EVM"},
-{id:"osmosis",name:"Osmosis",symbol:"OSMO",type:"NON-EVM"},
-{id:"multiversx",name:"MultiversX",symbol:"EGLD",type:"NON-EVM"},
-{id:"tezos",name:"Tezos",symbol:"XTZ",type:"NON-EVM"},
-{id:"filecoin",name:"Filecoin",symbol:"FIL",type:"NON-EVM"}
-];
-
-const RPC_URLS={
-ethereum:"https://cloudflare-eth.com",
-bsc:"https://bsc-dataseed.binance.org",
-arbitrum:"https://arb1.arbitrum.io/rpc",
-polygon:"https://polygon-rpc.com",
-avalanche:"https://api.avax.network/ext/bc/C/rpc",
-optimism:"https://mainnet.optimism.io",
-base:"https://mainnet.base.org",
-zksync:"https://mainnet.era.zksync.io",
-linea:"https://rpc.linea.build",
-scroll:"https://rpc.scroll.io",
-fantom:"https://rpcapi.fantom.network",
-celo:"https://forno.celo.org",
-gnosis:"https://rpc.gnosischain.com",
-cronos:"https://evm.cronos.org",
-mantle:"https://rpc.mantle.xyz",
-blast:"https://rpc.blast.io",
-opbnb:"https://opbnb-mainnet-rpc.bnbchain.org",
-moonbeam:"https://rpc.api.moonbeam.network",
-moonriver:"https://rpc.api.moonriver.moonbeam.network",
-harmony:"https://api.harmony.one",
-aurora:"https://mainnet.aurora.dev",
-kava:"https://evm.kava.io",
-mode:"https://mainnet.mode.network",
-zora:"https://rpc.zora.energy",
-taiko:"https://rpc.mainnet.taiko.xyz",
-berachain:"https://rpc.berachain.com",
-sonic:"https://rpc.soniclabs.com",
-world:"https://worldchain-mainnet.g.alchemy.com/public",
-"sei-evm":"https://evm-rpc.sei-apis.com",
-ronin:"https://api.roninchain.com/rpc",
-chiliz:"https://rpc.chiliz.com",
-immutable:"https://rpc.immutable.com",
-core:"https://rpc.coredao.org",
-"polygon-zkevm":"https://zkevm-rpc.com",
-apechain:"https://rpc.apechain.com"
-};
-
-/* CONFIGURATION */
-
-const SUPABASE_URL="https://neqsgepqbgbmznxwbvlo.supabase.co";
-const SUPABASE_KEY="sb_publishable_XQe8H9MPx7T1WpOfmh9vQ_FI6xUCrv";
-
-const CRYPTO_WALLET_KEY="jibad_crypto_wallet_v1";
-const CRYPTO_SESSION_KEY="jibad_crypto_wallet_session_v1";
-const TOKEN_PREFIX="jibad_custom_tokens_v1_";
-
-const $=id=>document.getElementById(id);
-
-let supabaseClient=null;
-let currentUser=null;
-let unlockedWallet=null;
-let currentAddress="";
-let currentProvider=null;
-let currentNetwork=null;
-let currentBalance=null;
-let currentTokenList=[];
-let scanner=null;
-let cameraDevices=[];
-let currentCameraIndex=0;
-let pendingTransaction=null;
-let fiatCurrency="NGN";
-let fiatRate=1;
-let balanceRequest=0;
-let sending=false;
-
-const encoder=new TextEncoder();
-const decoder=new TextDecoder();
-
-/* CRYPTO WALLET STORAGE */
+/* =========================================================
+   JIBAD AUTOMATIC CRYPTO WALLET CREATION AND RECOVERY
+   Requires ethers.js v6
+========================================================= */
 
 function getCryptoWalletRecord(){
-try{
-return JSON.parse(localStorage.getItem(CRYPTO_WALLET_KEY)||"null");
-}catch{
-return null;
+  try{
+    return JSON.parse(
+      localStorage.getItem(CRYPTO_WALLET_KEY) || "null"
+    );
+  }catch{
+    return null;
+  }
 }
+
+function toBase64(bytes){
+  return btoa(
+    String.fromCharCode(...new Uint8Array(bytes))
+  );
 }
 
 function fromBase64(value){
-const binary=atob(value);
-return Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const binary = atob(value);
+
+  return Uint8Array.from(
+    binary,
+    c => c.charCodeAt(0)
+  );
 }
 
 async function deriveCryptoKey(passphrase,salt,iterations){
-const material=await crypto.subtle.importKey(
-"raw",
-encoder.encode(passphrase),
-"PBKDF2",
-false,
-["deriveKey"]
-);
+  const material = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
 
-return crypto.subtle.deriveKey(
-{
-name:"PBKDF2",
-salt,
-iterations:iterations||310000,
-hash:"SHA-256"
-},
-material,
-{
-name:"AES-GCM",
-length:256
-},
-false,
-["decrypt"]
-);
+  return crypto.subtle.deriveKey(
+    {
+      name:"PBKDF2",
+      salt,
+      iterations:iterations || 310000,
+      hash:"SHA-256"
+    },
+    material,
+    {
+      name:"AES-GCM",
+      length:256
+    },
+    false,
+    ["encrypt","decrypt"]
+  );
+}
+
+async function encryptCryptoWallet(wallet,password){
+  const salt = crypto.getRandomValues(
+    new Uint8Array(16)
+  );
+
+  const iv = crypto.getRandomValues(
+    new Uint8Array(12)
+  );
+
+  const iterations = 310000;
+
+  const key = await deriveCryptoKey(
+    password,
+    salt,
+    iterations
+  );
+
+  const encrypted = await crypto.subtle.encrypt(
+    {
+      name:"AES-GCM",
+      iv
+    },
+    key,
+    encoder.encode(wallet.privateKey)
+  );
+
+  return {
+    version:1,
+    address:wallet.address,
+    encryptedPrivateKey:toBase64(encrypted),
+    salt:toBase64(salt),
+    iv:toBase64(iv),
+    iterations,
+    createdAt:new Date().toISOString()
+  };
 }
 
 async function decryptCryptoWallet(record,passphrase){
-if(!record||!record.salt||!record.iv||!record.encryptedPrivateKey){
-throw new Error("Invalid wallet record.");
+  if(
+    !record ||
+    !record.salt ||
+    !record.iv ||
+    !record.encryptedPrivateKey
+  ){
+    throw new Error("Invalid wallet record.");
+  }
+
+  const salt = fromBase64(record.salt);
+  const iv = fromBase64(record.iv);
+  const encrypted = fromBase64(
+    record.encryptedPrivateKey
+  );
+
+  const key = await deriveCryptoKey(
+    passphrase,
+    salt,
+    record.iterations || 310000
+  );
+
+  const decrypted = await crypto.subtle.decrypt(
+    {
+      name:"AES-GCM",
+      iv
+    },
+    key,
+    encrypted
+  );
+
+  const privateKey = decoder.decode(decrypted);
+  const wallet = new ethers.Wallet(privateKey);
+
+  if(
+    wallet.address.toLowerCase() !==
+    String(record.address).toLowerCase()
+  ){
+    throw new Error("Wallet address verification failed.");
+  }
+
+  return wallet;
 }
 
-const salt=fromBase64(record.salt);
-const iv=fromBase64(record.iv);
-const encrypted=fromBase64(record.encryptedPrivateKey);
-
-const key=await deriveCryptoKey(
-passphrase,
-salt,
-record.iterations||310000
-);
-
-const decrypted=await crypto.subtle.decrypt(
-{name:"AES-GCM",iv},
-key,
-encrypted
-);
-
-const privateKey=decoder.decode(decrypted);
-const wallet=new ethers.Wallet(privateKey);
-
-if(wallet.address.toLowerCase()!==String(record.address).toLowerCase()){
-throw new Error("Wallet address verification failed.");
-}
-
-return wallet;
-}
-
-/* WALLET UNLOCK SCREEN */
+/* WALLET OVERLAY */
 
 function createWalletOverlay(){
-const overlay=document.createElement("div");
-overlay.id="jibadWalletOverlay";
+  const overlay = document.createElement("div");
 
-overlay.innerHTML=`
-<div class="jw-card">
-<div class="jw-logo">JIBAD</div>
-<div id="jwContent"></div>
-</div>`;
+  overlay.id = "jibadWalletOverlay";
 
-document.body.appendChild(overlay);
-return overlay.querySelector("#jwContent");
+  overlay.innerHTML = `
+    <div class="jw-card">
+      <div class="jw-logo">JIBAD</div>
+      <div id="jwContent"></div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  return overlay.querySelector("#jwContent");
 }
+
+/* MAIN WALLET SCREEN */
 
 function showWalletPrompt(content){
-const record=getCryptoWalletRecord();
+  const record = getCryptoWalletRecord();
 
-if(!record){
-content.innerHTML=`
-<div class="jw-title">Crypto Wallet Not Found</div>
-<div class="jw-text">
-There is no JIBAD crypto wallet saved on this device.
-Create or restore your crypto wallet before sending cryptocurrency.
-</div>
-<button class="jw-button" id="jwGoWallet">Open Crypto Wallet</button>`;
+  if(!record){
+    content.innerHTML = `
+      <div class="jw-title">
+        Welcome to JIBAD Wallet
+      </div>
 
-$("jwGoWallet").onclick=()=>{
-location.href="authcryptowallet.html";
-};
-return;
+      <div class="jw-text">
+        Create your personal non-custodial crypto wallet
+        or recover an existing wallet using your recovery phrase.
+      </div>
+
+      <button class="jw-button" id="jwCreate">
+        Create New Wallet
+      </button>
+
+      <button class="jw-button"
+        id="jwRecover"
+        style="background:#e8f5eb;color:#166534">
+        Recover Existing Wallet
+      </button>
+
+      <div class="jw-message" id="jwMessage"></div>
+    `;
+
+    $("jwCreate").onclick = generateNewWallet;
+    $("jwRecover").onclick = showRecoveryScreen;
+
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="jw-title">
+      Unlock JIBAD Wallet
+    </div>
+
+    <div class="jw-text">
+      Enter your wallet password to access your funds.
+    </div>
+
+    <div class="address">
+      ${escapeHTML(record.address)}
+    </div>
+
+    <label>Wallet Password</label>
+
+    <input
+      class="jw-input"
+      id="jwPassphrase"
+      type="password"
+      autocomplete="current-password"
+      placeholder="Enter your wallet password"
+    >
+
+    <button class="jw-button" id="jwUnlock">
+      Unlock Wallet
+    </button>
+
+    <button class="jw-button"
+      id="jwWalletRecovery"
+      style="background:#e8f5eb;color:#166534">
+      Recover / Import Another Wallet
+    </button>
+
+    <div class="jw-message" id="jwMessage"></div>
+  `;
+
+  $("jwUnlock").onclick = unlockCryptoWallet;
+
+  $("jwPassphrase").onkeydown = e=>{
+    if(e.key === "Enter"){
+      unlockCryptoWallet();
+    }
+  };
+
+  $("jwWalletRecovery").onclick = showRecoveryScreen;
 }
 
-content.innerHTML=`
-<div class="jw-title">Unlock JIBAD Crypto Wallet</div>
-<div class="jw-text">
-Enter the passphrase you created when setting up your crypto wallet.
-</div>
+/* AUTOMATIC WALLET GENERATION */
 
-<div class="address">${escapeHTML(record.address)}</div>
+let pendingGeneratedWallet = null;
 
-<label>Wallet passphrase</label>
-<input class="jw-input" id="jwPassphrase"
-type="password" autocomplete="current-password"
-placeholder="Enter your wallet passphrase">
+function generateNewWallet(){
+  try{
+    const wallet = ethers.Wallet.createRandom();
 
-<button class="jw-button" id="jwUnlock">Unlock Wallet</button>
+    if(!wallet.mnemonic){
+      throw new Error("Recovery phrase generation failed.");
+    }
 
-<button class="jw-button" style="background:#e8f5eb;color:#166534"
-id="jwWalletLogin">Wallet Login / Recovery</button>
+    pendingGeneratedWallet = wallet;
 
-<div class="jw-message" id="jwMessage"></div>`;
+    const phrase = wallet.mnemonic.phrase;
+    const words = phrase.split(" ");
 
-$("jwUnlock").onclick=unlockCryptoWallet;
+    const content = $("jwContent");
 
-$("jwPassphrase").onkeydown=e=>{
-if(e.key==="Enter")unlockCryptoWallet();
-};
+    content.innerHTML = `
+      <div class="jw-title">
+        Your Wallet Has Been Created!
+      </div>
 
-$("jwWalletLogin").onclick=()=>{
-location.href="authcryptowallet.html";
-};
+      <div class="jw-text">
+        Your 12-word recovery phrase is the master key
+        to your wallet. Write it down and keep it somewhere safe.
+      </div>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:8px;
+        margin-top:18px;
+      ">
+        ${words.map((word,index)=>`
+          <div style="
+            background:#f1f8f3;
+            border:1px solid #dcebe0;
+            padding:10px 5px;
+            border-radius:9px;
+            text-align:center;
+            font-size:12px;
+            font-weight:bold;
+          ">
+            <span style="color:#94a3b8">
+              ${index+1}.
+            </span>
+            ${escapeHTML(word)}
+          </div>
+        `).join("")}
+      </div>
+
+      <button class="jw-button"
+        id="jwCopyPhrase">
+        Copy Recovery Phrase
+      </button>
+
+      <div class="notice">
+        Never share this phrase with anyone.
+        JIBAD will never ask you to send it to another person.
+      </div>
+
+      <label style="display:flex;gap:9px;align-items:flex-start">
+        <input
+          id="jwBackedUp"
+          type="checkbox"
+          style="width:auto;margin-top:2px"
+        >
+        <span>
+          I have safely written down my recovery phrase.
+        </span>
+      </label>
+
+      <button class="jw-button"
+        id="jwContinue"
+        disabled>
+        Continue
+      </button>
+
+      <button class="jw-button"
+        id="jwCancel"
+        style="background:#e8f5eb;color:#166534">
+        Cancel
+      </button>
+    `;
+
+    $("jwCopyPhrase").onclick = ()=>{
+      copyValue(phrase);
+    };
+
+    $("jwBackedUp").onchange = e=>{
+      $("jwContinue").disabled = !e.target.checked;
+    };
+
+    $("jwContinue").onclick = showWalletPasswordSetup;
+
+    $("jwCancel").onclick = ()=>{
+      pendingGeneratedWallet = null;
+      showWalletPrompt($("jwContent"));
+    };
+
+  }catch(error){
+    console.error(error);
+
+    alert(
+      "Could not generate your wallet. Please try again."
+    );
+  }
 }
+
+/* PASSWORD SETUP */
+
+function showWalletPasswordSetup(){
+  if(!pendingGeneratedWallet)return;
+
+  $("jwContent").innerHTML = `
+    <div class="jw-title">
+      Secure Your Wallet
+    </div>
+
+    <div class="jw-text">
+      Create a strong password to encrypt your wallet
+      on this device.
+    </div>
+
+    <label>Create Password</label>
+
+    <input
+      class="jw-input"
+      id="jwNewPassword"
+      type="password"
+      autocomplete="new-password"
+      placeholder="At least 12 characters"
+    >
+
+    <label>Confirm Password</label>
+
+    <input
+      class="jw-input"
+      id="jwConfirmPassword"
+      type="password"
+      autocomplete="new-password"
+      placeholder="Repeat your password"
+    >
+
+    <button class="jw-button" id="jwSaveWallet">
+      Secure and Save Wallet
+    </button>
+
+    <div class="jw-message" id="jwMessage"></div>
+  `;
+
+  $("jwSaveWallet").onclick = saveGeneratedWallet;
+}
+
+/* SAVE GENERATED WALLET */
+
+async function saveGeneratedWallet(){
+  const password = $("jwNewPassword").value;
+  const confirm = $("jwConfirmPassword").value;
+  const message = $("jwMessage");
+  const button = $("jwSaveWallet");
+
+  if(!pendingGeneratedWallet){
+    message.textContent = "No generated wallet found.";
+    return;
+  }
+
+  if(password.length < 12){
+    message.textContent =
+      "Your password must contain at least 12 characters.";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  if(password !== confirm){
+    message.textContent = "Passwords do not match.";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Encrypting Wallet...";
+
+  try{
+    const walletRecord = await encryptCryptoWallet(
+      pendingGeneratedWallet,
+      password
+    );
+
+    localStorage.setItem(
+      CRYPTO_WALLET_KEY,
+      JSON.stringify(walletRecord)
+    );
+
+    unlockedWallet = pendingGeneratedWallet;
+    currentAddress = unlockedWallet.address;
+
+    pendingGeneratedWallet = null;
+
+    activateJibadWallet();
+
+    $("jibadWalletOverlay").remove();
+
+    walletReady();
+
+  }catch(error){
+    console.error(error);
+
+    message.textContent =
+      "Could not securely save wallet. Please try again.";
+
+    message.style.color = "#dc2626";
+
+    button.disabled = false;
+    button.textContent = "Secure and Save Wallet";
+  }
+}
+
+/* RECOVERY SCREEN */
+
+function showRecoveryScreen(){
+  $("jwContent").innerHTML = `
+    <div class="jw-title">
+      Recover Your Wallet
+    </div>
+
+    <div class="jw-text">
+      Enter your 12-word recovery phrase to restore
+      your existing Ethereum-compatible wallet.
+    </div>
+
+    <label>Recovery Phrase</label>
+
+    <textarea
+      id="jwRecoveryPhrase"
+      class="jw-input"
+      rows="4"
+      placeholder="Enter your 12 recovery words separated by spaces"
+      style="resize:vertical"
+    ></textarea>
+
+    <button class="jw-button" id="jwRecoverContinue">
+      Verify Recovery Phrase
+    </button>
+
+    <button class="jw-button"
+      id="jwBack"
+      style="background:#e8f5eb;color:#166534">
+      Back
+    </button>
+
+    <div class="jw-message" id="jwMessage"></div>
+  `;
+
+  $("jwRecoverContinue").onclick = verifyRecoveryPhrase;
+
+  $("jwBack").onclick = ()=>{
+    showWalletPrompt($("jwContent"));
+  };
+}
+
+let pendingRecoveredWallet = null;
+
+function verifyRecoveryPhrase(){
+  const phrase = $("jwRecoveryPhrase").value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g," ");
+
+  const message = $("jwMessage");
+
+  try{
+    if(!ethers.Mnemonic.isValidMnemonic(phrase)){
+      throw new Error("Invalid recovery phrase.");
+    }
+
+    const wallet = ethers.Wallet.fromPhrase(phrase);
+
+    pendingRecoveredWallet = wallet;
+
+    $("jwContent").innerHTML = `
+      <div class="jw-title">
+        Wallet Verified
+      </div>
+
+      <div class="jw-text">
+        Your recovery phrase is valid.
+        Create a new local password to secure this wallet.
+      </div>
+
+      <div class="address">
+        ${escapeHTML(wallet.address)}
+      </div>
+
+      <label>New Wallet Password</label>
+
+      <input
+        class="jw-input"
+        id="jwRecoveryPassword"
+        type="password"
+        placeholder="At least 12 characters"
+      >
+
+      <label>Confirm Password</label>
+
+      <input
+        class="jw-input"
+        id="jwRecoveryConfirm"
+        type="password"
+        placeholder="Repeat password"
+      >
+
+      <button class="jw-button" id="jwSaveRecovered">
+        Save Recovered Wallet
+      </button>
+
+      <div class="jw-message" id="jwMessage"></div>
+    `;
+
+    $("jwSaveRecovered").onclick = saveRecoveredWallet;
+
+  }catch(error){
+    message.textContent =
+      error.message || "Could not verify recovery phrase.";
+
+    message.style.color = "#dc2626";
+  }
+}
+
+/* SAVE RECOVERED WALLET */
+
+async function saveRecoveredWallet(){
+  const password = $("jwRecoveryPassword").value;
+  const confirm = $("jwRecoveryConfirm").value;
+
+  const message = $("jwMessage");
+  const button = $("jwSaveRecovered");
+
+  if(!pendingRecoveredWallet){
+    message.textContent = "No recovered wallet found.";
+    return;
+  }
+
+  if(password.length < 12){
+    message.textContent =
+      "Password must contain at least 12 characters.";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  if(password !== confirm){
+    message.textContent = "Passwords do not match.";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving Wallet...";
+
+  try{
+    const record = await encryptCryptoWallet(
+      pendingRecoveredWallet,
+      password
+    );
+
+    localStorage.setItem(
+      CRYPTO_WALLET_KEY,
+      JSON.stringify(record)
+    );
+
+    unlockedWallet = pendingRecoveredWallet;
+    currentAddress = unlockedWallet.address;
+
+    pendingRecoveredWallet = null;
+
+    activateJibadWallet();
+
+    $("jibadWalletOverlay").remove();
+
+    walletReady();
+
+  }catch(error){
+    console.error(error);
+
+    message.textContent =
+      "Could not save recovered wallet.";
+
+    message.style.color = "#dc2626";
+
+    button.disabled = false;
+    button.textContent = "Save Recovered Wallet";
+  }
+}
+
+/* ACTIVATE WALLET */
+
+function activateJibadWallet(){
+  if(!unlockedWallet)return;
+
+  currentAddress = unlockedWallet.address;
+
+  window.JIBAD_WALLET = {
+    address:currentAddress,
+
+    getAddress:()=>currentAddress,
+
+    isUnlocked:()=>!!unlockedWallet,
+
+    getSigner:()=>{
+      if(!unlockedWallet){
+        throw new Error("Wallet is locked.");
+      }
+
+      return unlockedWallet;
+    },
+
+    lock:lockWallet
+  };
+
+  sessionStorage.setItem(
+    CRYPTO_SESSION_KEY,
+    JSON.stringify({
+      address:currentAddress,
+      unlockedAt:Date.now()
+    })
+  );
+}
+
+/* UNLOCK EXISTING WALLET */
 
 async function unlockCryptoWallet(){
-const input=$("jwPassphrase");
-const message=$("jwMessage");
-const button=$("jwUnlock");
+  const input = $("jwPassphrase");
+  const message = $("jwMessage");
+  const button = $("jwUnlock");
 
-const passphrase=input.value;
+  const password = input.value;
 
-if(!passphrase){
-message.textContent="Enter your wallet passphrase.";
-message.style.color="#dc2626";
-return;
+  if(!password){
+    message.textContent = "Enter your wallet password.";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Unlocking...";
+
+  try{
+    const record = getCryptoWalletRecord();
+
+    if(!record){
+      throw new Error("Wallet record not found.");
+    }
+
+    unlockedWallet = await decryptCryptoWallet(
+      record,
+      password
+    );
+
+    activateJibadWallet();
+
+    $("jibadWalletOverlay").remove();
+
+    walletReady();
+
+  }catch(error){
+    console.error("Wallet unlock failed:",error);
+
+    message.textContent =
+      "Incorrect password or wallet could not be decrypted.";
+
+    message.style.color = "#dc2626";
+
+  }finally{
+    button.disabled = false;
+    button.textContent = "Unlock Wallet";
+  }
 }
 
-button.disabled=true;
-button.textContent="Unlocking...";
-
-try{
-const record=getCryptoWalletRecord();
-
-if(!record){
-throw new Error("Wallet record not found.");
-}
-
-const wallet=await decryptCryptoWallet(record,passphrase);
-
-unlockedWallet=wallet;
-currentAddress=wallet.address;
-
-window.JIBAD_WALLET={
-address:wallet.address,
-getAddress:()=>wallet.address,
-isUnlocked:()=>!!unlockedWallet,
-getSigner:()=>{
-if(!unlockedWallet)throw new Error("Wallet is locked.");
-return unlockedWallet;
-},
-lock:lockWallet
-};
-
-sessionStorage.setItem(
-CRYPTO_SESSION_KEY,
-JSON.stringify({
-address:wallet.address,
-unlockedAt:Date.now()
-})
-);
-
-$("jibadWalletOverlay").remove();
-
-walletReady();
-
-}catch(error){
-console.error("Wallet unlock failed:",error);
-message.textContent="Incorrect passphrase or wallet could not be decrypted.";
-message.style.color="#dc2626";
-}finally{
-button.disabled=false;
-button.textContent="Unlock Wallet";
-}
-}
+/* LOCK WALLET */
 
 function lockWallet(){
-unlockedWallet=null;
-currentAddress="";
-currentProvider=null;
-currentBalance=null;
+  unlockedWallet = null;
+  currentAddress = "";
+  currentProvider = null;
+  currentBalance = null;
 
-sessionStorage.removeItem(CRYPTO_SESSION_KEY);
-delete window.JIBAD_WALLET;
+  sessionStorage.removeItem(CRYPTO_SESSION_KEY);
 
-location.reload();
-}
-
-/* SUPABASE
-   Supabase is optional for wallet sending.
-   It is only used for transaction history when the
-   visitor also has a valid Supabase account session.
-*/
-
-async function initialise(){
-try{
-if(!window.ethers||!window.crypto?.subtle){
-$("walletStatus").textContent="Required wallet security libraries could not load. Open this page over HTTPS.";
-return;
-}
-
-if(window.supabase){
-supabaseClient=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-try{
-const {data,error}=await supabaseClient.auth.getUser();
-
-if(!error&&data?.user){
-currentUser=data.user;
-}
-}catch(error){
-console.warn("Supabase history session unavailable.",error);
-}
-}
-
-const content=createWalletOverlay();
-showWalletPrompt(content);
-
-await loadFiatSettings();
-
-}catch(error){
-console.error(error);
-$("walletStatus").textContent="JIBAD wallet could not initialise.";
-}
-}
-
-function walletReady(){
-$("walletStatus").className="status success";
-$("walletStatus").textContent="Your JIBAD crypto wallet is unlocked and connected.";
-
-$("walletAddress").textContent=currentAddress;
-$("walletAddress").classList.remove("hidden");
-
-$("infoWallet").textContent=shortAddress(currentAddress);
-
-$("copyWallet").disabled=false;
-$("lockWallet").disabled=false;
-$("refreshBalance").disabled=false;
-$("maxButton").disabled=false;
-
-updateSelectedNetwork();
-
-if(currentUser){
-loadTransactionHistory();
-}else{
-$("historyList").textContent=
-"Wallet sending is available. Sign in to your JIBAD account to use the current Supabase transaction-history feature.";
-}
-}
-
-/* NETWORK SELECTOR */
-
-function populateNetworks(filter=""){
-const previous=$("network").value;
-const select=$("network");
-select.innerHTML="";
-
-const term=filter.toLowerCase().trim();
-
-const filtered=networks.filter(n=>
-n.name.toLowerCase().includes(term)||
-n.symbol.toLowerCase().includes(term)||
-n.type.toLowerCase().includes(term)
-);
-
-const evm=document.createElement("optgroup");
-evm.label="EVM NETWORKS — TRANSACTION ENABLED";
-
-const non=document.createElement("optgroup");
-non.label="OTHER BLOCKCHAINS — INTEGRATION REQUIRED";
-
-filtered.forEach(n=>{
-const option=document.createElement("option");
-option.value=n.id;
-option.textContent=n.name+" ("+n.symbol+")";
-(n.type==="EVM"?evm:non).appendChild(option);
-});
-
-if(evm.children.length)select.appendChild(evm);
-if(non.children.length)select.appendChild(non);
-
-$("networkCount").textContent=filtered.length+" networks available";
-
-if(filtered.some(n=>n.id===previous)){
-select.value=previous;
-}else if(filtered.length){
-select.selectedIndex=0;
-}
-
-updateSelectedNetwork();
-}
-
-function getNetwork(){
-return networks.find(n=>n.id===$("network").value);
-}
-
-/* TOKEN STORAGE
-   Tokens are now saved against the crypto wallet address,
-   not a Supabase user ID.
-*/
-
-function tokenStorageKey(networkId){
-return TOKEN_PREFIX+currentAddress.toLowerCase()+"_"+networkId;
-}
-
-function getCustomTokens(networkId){
-try{
-return JSON.parse(localStorage.getItem(tokenStorageKey(networkId))||"[]");
-}catch{
-return [];
-}
-}
-
-function populateAssets(){
-const network=getNetwork();
-const select=$("asset");
-const previous=select.value;
-
-select.innerHTML="";
-if(!network)return;
-
-currentTokenList=getCustomTokens(network.id);
-
-const term=$("assetSearch").value.toLowerCase().trim();
-
-const nativeMatches=
-(network.symbol+" "+network.name+" native coin").toLowerCase().includes(term);
-
-if(nativeMatches||!term){
-const native=document.createElement("option");
-native.value="native";
-native.textContent=network.name+" — "+network.symbol+" (Native Coin)";
-select.appendChild(native);
-}
-
-currentTokenList.forEach((token,index)=>{
-const searchable=[
-token.name||"",
-token.symbol||"",
-token.address||""
-].join(" ").toLowerCase();
-
-if(term&&!searchable.includes(term))return;
-
-const option=document.createElement("option");
-option.value="token:"+index;
-option.textContent=(token.name||token.symbol)+" ("+token.symbol+")";
-select.appendChild(option);
-});
-
-if(!select.options.length){
-const empty=document.createElement("option");
-empty.value="";
-empty.textContent="No matching asset found";
-select.appendChild(empty);
-}
-
-if([...select.options].some(o=>o.value===previous)){
-select.value=previous;
-}else if(select.querySelector('option[value="native"]')){
-select.value="native";
-}else{
-select.selectedIndex=0;
-}
-
-updateAssetDisplay();
-}
-
-function getSelectedToken(){
-const value=$("asset").value;
-
-if(!value.startsWith("token:"))return null;
-
-const index=Number(value.split(":")[1]);
-return currentTokenList[index]||null;
-}
-
-function updateAssetDisplay(){
-const network=getNetwork();
-const token=getSelectedToken();
-
-if(token){
-$("infoAsset").textContent=(token.name||token.symbol)+" ("+token.symbol+")";
-$("tokenDetails").classList.remove("hidden");
-$("tokenContractText").textContent=token.address;
-}else{
-$("infoAsset").textContent=network?network.symbol:"---";
-$("tokenDetails").classList.add("hidden");
-}
-}
-
-function updateSelectedNetwork(){
-const network=getNetwork();
-if(!network)return;
-
-currentNetwork=network;
-populateAssets();
-
-$("infoNetwork").textContent=network.name;
-
-const notice=$("networkNotice");
-
-if(network.type!=="EVM"){
-notice.classList.remove("hidden");
-notice.textContent=network.name+
-" is listed for ecosystem coverage, but its independent wallet and signing integration is not connected. Sending is disabled for this network.";
-
-disableSending();
-resetBalance();
-return;
-}
-
-notice.classList.add("hidden");
-
-$("reviewButton").disabled=!currentAddress;
-$("maxButton").disabled=!currentAddress;
-$("refreshBalance").disabled=!currentAddress;
-
-if(currentAddress)loadBalance();
-}
-
-function disableSending(){
-$("reviewButton").disabled=true;
-$("maxButton").disabled=true;
-$("refreshBalance").disabled=true;
-}
-
-function resetBalance(){
-$("balanceAmount").textContent="Unavailable";
-$("balanceFiat").textContent="Separate blockchain wallet integration required.";
-$("availableText").textContent="Balance unavailable.";
-currentBalance=null;
-}
-
-/* ADD ERC-20 TOKEN */
-
-$("addTokenButton").onclick=()=>{
-const network=getNetwork();
-
-if(!network||network.type!=="EVM"){
-alert("Select an EVM network first.");
-return;
-}
-
-if(!currentAddress){
-alert("Unlock your wallet first.");
-return;
-}
-
-$("tokenModal").classList.add("open");
-};
-
-$("cancelToken").onclick=()=>{
-$("tokenModal").classList.remove("open");
-};
-
-$("saveToken").onclick=async()=>{
-const network=getNetwork();
-const address=$("newTokenAddress").value.trim();
-const enteredName=$("newTokenName").value.trim();
-const symbol=$("newTokenSymbol").value.trim().toUpperCase();
-const decimals=Number($("newTokenDecimals").value);
-const button=$("saveToken");
-
-if(!ethers.isAddress(address)){
-alert("Enter a valid ERC-20 contract address.");
-return;
-}
-
-if(!/^[A-Z0-9]{1,12}$/.test(symbol)){
-alert("Enter a valid token symbol.");
-return;
-}
-
-if(!Number.isInteger(decimals)||decimals<0||decimals>36){
-alert("Token decimals must be between 0 and 36.");
-return;
-}
-
-button.disabled=true;
-button.textContent="Verifying token...";
-
-try{
-const provider=new ethers.JsonRpcProvider(
-RPC_URLS[network.id],
-network.chainId
-);
-
-const contract=new ethers.Contract(address,[
-"function name() view returns (string)",
-"function symbol() view returns (string)",
-"function decimals() view returns (uint8)"
-],provider);
-
-const [actualSymbol,actualDecimals]=await Promise.all([
-contract.symbol(),
-contract.decimals()
-]);
-
-let actualName=enteredName||actualSymbol;
-
-try{
-actualName=await contract.name();
-}catch{
-actualName=enteredName||actualSymbol;
-}
-
-if(
-actualSymbol.toUpperCase()!==symbol||
-Number(actualDecimals)!==decimals
-){
-throw new Error("The symbol or decimals do not match the contract.");
-}
-
-const tokens=getCustomTokens(network.id);
-
-if(tokens.some(t=>t.address.toLowerCase()===address.toLowerCase())){
-throw new Error("This token is already added.");
-}
-
-tokens.push({
-address,
-name:actualName||symbol,
-symbol:actualSymbol,
-decimals:Number(actualDecimals)
-});
-
-localStorage.setItem(
-tokenStorageKey(network.id),
-JSON.stringify(tokens)
-);
-
-$("tokenModal").classList.remove("open");
-$("newTokenAddress").value="";
-$("newTokenName").value="";
-$("newTokenSymbol").value="";
-$("newTokenDecimals").value="18";
-$("assetSearch").value="";
-
-populateAssets();
-$("asset").value="token:"+(tokens.length-1);
-updateAssetDisplay();
-
-await loadBalance();
-
-}catch(error){
-console.error(error);
-alert(error.message||"Could not verify this token on the selected network.");
-}finally{
-button.disabled=false;
-button.textContent="Add Token";
-}
-};
-
-/* FIAT */
-
-async function loadFiatSettings(){
-fiatCurrency="NGN";
-
-try{
-const response=await fetch("https://open.er-api.com/v6/latest/USD");
-const data=await response.json();
-
-if(
-data&&data.result==="success"&&
-data.rates&&data.rates[fiatCurrency]
-){
-fiatRate=data.rates[fiatCurrency];
-}
-}catch(error){
-console.warn("Fiat exchange rate unavailable.",error);
-}
-}
-
-function formatFiat(usd){
-if(!Number.isFinite(usd))return "Market value unavailable";
-
-return new Intl.NumberFormat("en-US",{
-style:"currency",
-currency:fiatCurrency,
-maximumFractionDigits:2
-}).format(usd*fiatRate);
-}
-
-const PRICE_IDS={
-ETH:"ethereum",BNB:"binancecoin",POL:"matic-network",
-AVAX:"avalanche-2",FTM:"fantom",CELO:"celo",xDAI:"xdai",
-CRO:"crypto-com-chain",MNT:"mantle",ONE:"harmony",KAVA:"kava",
-BERA:"berachain",SEI:"sei-network",RON:"ronin",CHZ:"chiliz",
-CORE:"coredaoorg",APE:"apecoin",BTC:"bitcoin",SOL:"solana",
-TRX:"tron",XRP:"ripple",TON:"the-open-network",ADA:"cardano",
-SUI:"sui",APT:"aptos",NEAR:"near",ATOM:"cosmos",DOT:"polkadot",
-LTC:"litecoin",DOGE:"dogecoin",BCH:"bitcoin-cash",XLM:"stellar",
-ALGO:"algorand",KAS:"kaspa",HBAR:"hedera-hashgraph",
-ICP:"internet-computer",INJ:"injective-protocol",OSMO:"osmosis",
-EGLD:"elrond-erd-2",XTZ:"tezos",FIL:"filecoin",GLMR:"moonbeam",
-MOVR:"moonriver",IMX:"immutable-x",S:"sonic-3"
-};
-
-async function getNativeUsdPrice(symbol){
-const id=PRICE_IDS[symbol];
-if(!id)return null;
-
-try{
-const response=await fetch(
-"https://api.coingecko.com/api/v3/simple/price?ids="+
-encodeURIComponent(id)+"&vs_currencies=usd"
-);
-
-const data=await response.json();
-return data[id]?.usd??null;
-}catch{
-return null;
-}
-}
-
-async function getTokenUsdPrice(network,token){
-const chainMap={
-ethereum:"ethereum",bsc:"bsc",arbitrum:"arbitrum",polygon:"polygon",
-avalanche:"avalanche",optimism:"optimism",base:"base",fantom:"fantom",
-celo:"celo",gnosis:"gnosis",cronos:"cronos",mantle:"mantle",
-blast:"blast",opbnb:"opbnb",moonbeam:"moonbeam",moonriver:"moonriver",
-harmony:"harmony",aurora:"aurora",kava:"kava",mode:"mode",zora:"zora",
-taiko:"taiko",berachain:"berachain",sonic:"sonic",world:"worldchain",
-"sei-evm":"sei",ronin:"ronin",chiliz:"chiliz",immutable:"immutable-zkevm",
-core:"core","polygon-zkevm":"polygon-zkevm",apechain:"apechain",
-zksync:"zksync",linea:"linea",scroll:"scroll"
-};
-
-const chain=chainMap[network.id];
-if(!chain)return null;
-
-try{
-const response=await fetch(
-"https://api.dexscreener.com/token-pairs/v1/"+
-chain+"/"+token.address
-);
-
-const pairs=await response.json();
-
-if(!Array.isArray(pairs)||!pairs.length)return null;
-
-const valid=pairs.filter(
-p=>p.priceUsd&&Number(p.liquidity?.usd||0)>0
-);
-
-if(!valid.length)return null;
-
-valid.sort(
-(a,b)=>Number(b.liquidity?.usd||0)-Number(a.liquidity?.usd||0)
-);
-
-return Number(valid[0].priceUsd);
-
-}catch{
-return null;
-}
-}
-
-/* BALANCE */
-
-async function loadBalance(){
-const request=++balanceRequest;
-const network=getNetwork();
-
-if(!currentAddress||!network||network.type!=="EVM")return;
-
-$("balanceAmount").textContent="Loading...";
-$("balanceFiat").textContent="Checking blockchain balance...";
-$("availableText").textContent="Retrieving available balance...";
-
-try{
-const provider=new ethers.JsonRpcProvider(
-RPC_URLS[network.id],
-network.chainId,
-{staticNetwork:true}
-);
-
-currentProvider=provider;
-
-const actualChain=await provider.send("eth_chainId",[]);
-
-if(BigInt(actualChain)!==BigInt(network.chainId)){
-throw new Error("RPC chain verification failed.");
-}
-
-const token=getSelectedToken();
-let balance,symbol,decimals;
-
-if(token){
-const contract=new ethers.Contract(
-token.address,
-["function balanceOf(address) view returns (uint256)"],
-provider
-);
-
-balance=await contract.balanceOf(currentAddress);
-symbol=token.symbol;
-decimals=token.decimals;
-
-}else{
-balance=await provider.getBalance(currentAddress);
-symbol=network.symbol;
-decimals=18;
-}
-
-if(request!==balanceRequest)return;
-
-currentBalance=balance;
-
-const formatted=ethers.formatUnits(balance,decimals);
-
-const display=Number(formatted).toLocaleString(
-"en-US",
-{maximumFractionDigits:8}
-);
-
-$("balanceAmount").textContent=display+" "+symbol;
-$("availableText").textContent="Available balance: "+display+" "+symbol;
-
-const usdPrice=token?
-await getTokenUsdPrice(network,token):
-await getNativeUsdPrice(symbol);
-
-if(request!==balanceRequest)return;
-
-$("balanceFiat").textContent=usdPrice!==null?
-"Estimated value: "+formatFiat(Number(formatted)*usdPrice):
-"Local-currency market estimate unavailable.";
-
-$("refreshBalance").disabled=false;
-$("maxButton").disabled=false;
-$("reviewButton").disabled=false;
-
-}catch(error){
-console.error("Balance error:",error);
-
-if(request!==balanceRequest)return;
-
-$("balanceAmount").textContent="Unavailable";
-$("balanceFiat").textContent="Could not retrieve balance from this network.";
-$("availableText").textContent="Balance check failed.";
-
-currentBalance=null;
-}
-}
-
-function selectedDecimals(){
-const token=getSelectedToken();
-return token?token.decimals:18;
-}
-
-function selectedSymbol(){
-const token=getSelectedToken();
-return token?token.symbol:getNetwork().symbol;
-}
-
-$("asset").addEventListener("change",()=>{
-updateAssetDisplay();
-loadBalance();
-});
-
-$("assetSearch").addEventListener("input",populateAssets);
-$("refreshBalance").onclick=loadBalance;
-
-/* MAX AMOUNT */
-
-$("maxButton").onclick=async()=>{
-if(currentBalance===null||!currentProvider)return;
-
-const token=getSelectedToken();
-
-try{
-let amount;
-
-if(token){
-amount=ethers.formatUnits(currentBalance,token.decimals);
-
-}else{
-const fee=await currentProvider.getFeeData();
-const gasPrice=fee.maxFeePerGas||fee.gasPrice;
-
-if(!gasPrice)throw new Error("Gas price unavailable.");
-
-const reserve=gasPrice*21000n*2n;
-
-const spendable=currentBalance>reserve?
-currentBalance-reserve:0n;
-
-amount=ethers.formatEther(spendable);
-}
-
-$("amount").value=Number(amount).toString();
-
-}catch(error){
-console.error(error);
-alert("Could not calculate maximum amount. Enter an amount manually.");
-}
-};
-
-/* ADDRESS */
-
-function validateRecipient(address){
-return ethers.isAddress(address);
-}
-
-function shortAddress(address){
-if(!address)return "---";
-return address.slice(0,8)+"..."+address.slice(-6);
-}
-
-/* EXPLORERS */
-
-const EXPLORERS={
-ethereum:"https://etherscan.io/tx/",
-bsc:"https://bscscan.com/tx/",
-arbitrum:"https://arbiscan.io/tx/",
-polygon:"https://polygonscan.com/tx/",
-avalanche:"https://snowtrace.io/tx/",
-optimism:"https://optimistic.etherscan.io/tx/",
-base:"https://basescan.org/tx/",
-zksync:"https://explorer.zksync.io/tx/",
-linea:"https://lineascan.build/tx/",
-scroll:"https://scrollscan.com/tx/",
-fantom:"https://ftmscan.com/tx/",
-celo:"https://celoscan.io/tx/",
-gnosis:"https://gnosisscan.io/tx/",
-cronos:"https://cronoscan.com/tx/",
-mantle:"https://mantlescan.xyz/tx/",
-blast:"https://blastscan.io/tx/",
-opbnb:"https://opbnbscan.com/tx/",
-moonbeam:"https://moonscan.io/tx/",
-moonriver:"https://moonriver.moonscan.io/tx/",
-harmony:"https://explorer.harmony.one/tx/",
-aurora:"https://explorer.mainnet.aurora.dev/tx/",
-kava:"https://kavascan.com/tx/",
-mode:"https://explorer.mode.network/tx/",
-zora:"https://explorer.zora.energy/tx/",
-taiko:"https://taikoscan.io/tx/",
-berachain:"https://berascan.com/tx/",
-sonic:"https://sonicscan.org/tx/",
-world:"https://worldscan.org/tx/",
-"sei-evm":"https://seitrace.com/tx/",
-ronin:"https://app.roninchain.com/tx/",
-chiliz:"https://scan.chiliz.com/tx/",
-immutable:"https://explorer.immutable.com/tx/",
-core:"https://scan.coredao.org/tx/",
-"polygon-zkevm":"https://zkevm.polygonscan.com/tx/",
-apechain:"https://apescan.io/tx/"
-};
-
-function getExplorerUrl(networkId,hash){
-const base=EXPLORERS[networkId];
-return base?base+hash:"";
-}
-
-/* QR SCANNER */
-
-$("scanButton").onclick=startScanner;
-$("stopScanner").onclick=stopScanner;
-$("switchCamera").onclick=switchCamera;
-
-async function getCameraList(){
-try{
-cameraDevices=await Html5Qrcode.getCameras();
-}catch(error){
-cameraDevices=[];
-}
-}
-
-function populateCameraSelect(){
-const select=$("cameraSelect");
-select.innerHTML="";
-
-cameraDevices.forEach((camera,index)=>{
-const option=document.createElement("option");
-option.value=camera.id;
-option.textContent=camera.label||("Camera "+(index+1));
-select.appendChild(option);
-});
-
-if(cameraDevices.length){
-select.selectedIndex=Math.min(
-currentCameraIndex,
-cameraDevices.length-1
-);
-}
-}
-
-async function stopActiveScanner(){
-if(scanner){
-try{
-if(scanner.isScanning)await scanner.stop();
-}catch(error){
-console.warn("Scanner stop:",error);
-}
-
-try{
-await scanner.clear();
-}catch(error){}
-
-scanner=null;
-}
-}
-
-async function startScanner(){
-if(!window.Html5Qrcode){
-alert("QR scanner library did not load.");
-return;
-}
-
-$("scannerPanel").classList.remove("hidden");
-$("scanButton").disabled=true;
-
-try{
-await stopActiveScanner();
-await getCameraList();
-
-if(!cameraDevices.length){
-throw new Error("No camera was detected.");
-}
-
-currentCameraIndex=Math.min(
-currentCameraIndex,
-cameraDevices.length-1
-);
-
-populateCameraSelect();
+  delete window.JIBAD_WALLET;
 
-await startCameraById(
-cameraDevices[currentCameraIndex].id
-);
-
-}catch(error){
-console.error(error);
-alert("Camera could not start. Allow camera permission and use HTTPS.");
-$("scannerPanel").classList.add("hidden");
-$("scanButton").disabled=false;
-}
-}
-
-async function startCameraById(cameraId){
-await stopActiveScanner();
-
-scanner=new Html5Qrcode("reader");
-
-await scanner.start(
-cameraId,
-{fps:10,qrbox:{width:230,height:230}},
-decodedText=>handleScannedQR(decodedText),
-()=>{}
-);
-}
-
-async function switchCamera(){
-if(!cameraDevices.length){
-await getCameraList();
-}
-
-if(cameraDevices.length<2){
-alert("Only one camera is available on this device.");
-return;
-}
-
-currentCameraIndex=(currentCameraIndex+1)%cameraDevices.length;
-populateCameraSelect();
-
-try{
-await startCameraById(cameraDevices[currentCameraIndex].id);
-}catch(error){
-console.error(error);
-alert("Could not switch camera.");
-}
-}
-
-$("cameraSelect").addEventListener("change",async()=>{
-const selected=$("cameraSelect").value;
-const index=cameraDevices.findIndex(c=>c.id===selected);
-
-if(index>=0)currentCameraIndex=index;
-
-try{
-await startCameraById(selected);
-}catch(error){
-console.error(error);
-alert("Could not start the selected camera.");
-}
-});
-
-async function stopScanner(){
-await stopActiveScanner();
-$("scannerPanel").classList.add("hidden");
-$("scanButton").disabled=false;
-}
-
-function handleScannedQR(raw){
-let address="";
-let scannedAmount="";
-
-try{
-const text=raw.trim();
-
-if(ethers.isAddress(text)){
-address=text;
-
-}else if(text.toLowerCase().startsWith("ethereum:")){
-const withoutPrefix=text.slice(9);
-const [target,query=""]=withoutPrefix.split("?");
-
-address=target.split("@")[0];
-
-const params=new URLSearchParams(query);
-const value=params.get("value");
-
-if(value)scannedAmount=ethers.formatEther(BigInt(value));
-
-}else{
-const parsed=new URL(text);
-
-const possible=
-parsed.searchParams.get("address")||
-parsed.searchParams.get("recipient");
-
-if(possible&&ethers.isAddress(possible)){
-address=possible;
-}
-}
-
-if(!address){
-alert("This QR code does not contain a supported EVM recipient address.");
-return;
-}
-
-$("recipient").value=address;
-
-if(scannedAmount){
-$("amount").value=scannedAmount;
-}
-
-stopScanner();
-
-alert("Recipient address scanned. Please verify it before sending.");
-
-}catch(error){
-console.error(error);
-alert("Could not read a supported wallet address from this QR code.");
-}
-}
-
-/* REVIEW TRANSACTION */
-
-$("reviewButton").onclick=reviewTransaction;
-
-async function reviewTransaction(){
-const network=getNetwork();
-const recipient=$("recipient").value.trim();
-const amountText=$("amount").value.trim();
-const token=getSelectedToken();
-
-if(!network||network.type!=="EVM"){
-alert("This network does not currently support sending.");
-return;
-}
-
-if(!currentAddress||!unlockedWallet){
-alert("Unlock your JIBAD wallet first.");
-return;
-}
-
-if(!validateRecipient(recipient)){
-alert("Enter a valid EVM recipient address.");
-return;
-}
-
-if(!amountText||!Number.isFinite(Number(amountText))||Number(amountText)<=0){
-alert("Enter a valid amount.");
-return;
-}
-
-let amount;
-
-try{
-amount=ethers.parseUnits(amountText,selectedDecimals());
-}catch{
-alert("Amount has too many decimal places or is invalid.");
-return;
-}
-
-if(currentBalance===null){
-alert("Refresh your balance before proceeding.");
-return;
-}
-
-if(amount>currentBalance){
-alert("Insufficient asset balance.");
-return;
-}
-
-const provider=new ethers.JsonRpcProvider(
-RPC_URLS[network.id],
-network.chainId,
-{staticNetwork:true}
-);
-
-try{
-const actualChain=await provider.send("eth_chainId",[]);
-
-if(BigInt(actualChain)!==BigInt(network.chainId)){
-throw new Error("Selected RPC does not match the selected network.");
-}
-
-const signer=unlockedWallet.connect(provider);
-
-let request,fee,gas;
-
-if(token){
-const contract=new ethers.Contract(
-token.address,
-["function transfer(address,uint256) returns (bool)"],
-signer
-);
-
-request=await contract.transfer.populateTransaction(
-recipient,
-amount
-);
-
-request.from=currentAddress;
-
-gas=await provider.estimateGas(request);
-
-const feeData=await provider.getFeeData();
-const gasPrice=feeData.maxFeePerGas||feeData.gasPrice;
-
-if(!gasPrice){
-throw new Error("Could not estimate gas price.");
-}
-
-fee=gas*gasPrice;
-
-if(await provider.getBalance(currentAddress)<fee){
-throw new Error("Insufficient native coin to pay network fees.");
-}
-
-}else{
-request={
-to:recipient,
-value:amount
-};
-
-gas=await provider.estimateGas({
-from:currentAddress,
-to:recipient,
-value:amount
-});
-
-const feeData=await provider.getFeeData();
-const gasPrice=feeData.maxFeePerGas||feeData.gasPrice;
-
-if(!gasPrice){
-throw new Error("Could not estimate gas price.");
-}
-
-fee=gas*gasPrice;
-
-const nativeBalance=await provider.getBalance(currentAddress);
-
-if(amount+fee>nativeBalance){
-throw new Error("Insufficient balance for amount plus network fee.");
-}
-}
-
-pendingTransaction={
-network,
-recipient,
-amount,
-amountText,
-token,
-provider,
-signer,
-request,
-gas,
-fee
-};
-
-showConfirmation();
-
-}catch(error){
-console.error(error);
-alert(error.shortMessage||error.message||"Could not prepare transaction.");
-}
-}
-
-function showConfirmation(){
-const p=pendingTransaction;
-if(!p)return;
-
-const symbol=p.token?p.token.symbol:p.network.symbol;
-
-$("confirmNetwork").textContent=p.network.name;
-$("confirmAsset").textContent=symbol;
-$("confirmAmount").textContent=p.amountText+" "+symbol;
-$("confirmRecipient").textContent=p.recipient;
-
-const feeCoin=p.network.symbol;
-const feeAmount=ethers.formatEther(p.fee);
-
-$("feeDetails").innerHTML=
-"<b>Estimated network fee</b><br>"+
-Number(feeAmount).toFixed(8)+" "+feeCoin+
-"<br><span class='small'>The actual fee may change before confirmation.</span>";
-
-$("confirmModal").classList.add("open");
-}
-
-/* TRANSACTION HISTORY */
-
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
-})[char]);
-}
-
-async function saveTransactionRecord(data){
-if(!supabaseClient||!currentUser){
-throw new Error("No Supabase account session is available.");
-}
-
-const {data:inserted,error}=await supabaseClient
-.from("jibad_onchain_transactions")
-.insert(data)
-.select()
-.single();
-
-if(error)throw error;
-
-return inserted;
-}
-
-async function updateTransactionRecord(hash,updates){
-if(!supabaseClient||!currentUser)return;
-
-const {error}=await supabaseClient
-.from("jibad_onchain_transactions")
-.update({
-...updates,
-updated_at:new Date().toISOString()
-})
-.eq("user_id",currentUser.id)
-.eq("transaction_hash",hash);
-
-if(error)throw error;
-}
-
-async function loadTransactionHistory(){
-const list=$("historyList");
-
-if(!supabaseClient||!currentUser){
-list.textContent=
-"Transaction sending works with your crypto wallet. Sign in to your JIBAD account to view the existing Supabase transaction history.";
-return;
+  location.reload();
 }
-
-list.textContent="Loading transaction history...";
-
-try{
-const {data,error}=await supabaseClient
-.from("jibad_onchain_transactions")
-.select("*")
-.eq("user_id",currentUser.id)
-.eq("transaction_type","send")
-.order("created_at",{ascending:false})
-.limit(30);
-
-if(error)throw error;
-
-if(!data||!data.length){
-list.textContent="No onchain transactions recorded yet.";
-return;
-}
-
-list.innerHTML="";
-
-data.forEach(tx=>{
-const item=document.createElement("div");
-item.className="history-item";
-
-const statusClass=
-tx.transaction_status==="confirmed"?"success":
-tx.transaction_status==="failed"?"error":"warning";
-
-const date=tx.created_at?
-new Date(tx.created_at).toLocaleString():
-"Date unavailable";
-
-const explorer=tx.explorer_url?
-`<a class="history-link" href="${escapeHTML(tx.explorer_url)}" target="_blank" rel="noopener">View transaction ↗</a>`:"";
-
-item.innerHTML=`
-<div class="history-top">
-<span>${escapeHTML(tx.amount)} ${escapeHTML(tx.asset_symbol)}</span>
-<span class="${statusClass}">${escapeHTML(tx.transaction_status)}</span>
-</div>
-<div>${escapeHTML(tx.network_name)}</div>
-<div class="small">To: ${escapeHTML(shortAddress(tx.to_address))}</div>
-<div class="small">Date: ${escapeHTML(date)}</div>
-<div class="small" style="overflow-wrap:anywhere">Hash: ${escapeHTML(tx.transaction_hash)}</div>
-${explorer}
-`;
-
-list.appendChild(item);
-});
-
-}catch(error){
-console.error("History error:",error);
-list.textContent=
-"Could not load transaction history. Check the Supabase table and RLS policies.";
-}
-}
-
-$("refreshHistory").onclick=loadTransactionHistory;
-
-/* SEND TRANSACTION */
-
-$("cancelReview").onclick=()=>{
-$("confirmModal").classList.remove("open");
-pendingTransaction=null;
-};
-
-$("sendNowButton").onclick=sendTransaction;
-
-async function sendTransaction(){
-const p=pendingTransaction;
-
-if(!p||sending)return;
-
-if(!unlockedWallet){
-alert("Your wallet is locked. Unlock it before sending.");
-return;
-}
-
-sending=true;
-
-const button=$("sendNowButton");
-button.disabled=true;
-button.textContent="Submitting transaction...";
-
-$("transactionStatus").textContent="Submitting...";
-$("result").className="status warning";
-$("result").textContent=
-"Please wait. Your transaction is being submitted to the blockchain.";
-
-let tx=null;
-let recordSaved=false;
-
-try{
-const actualChain=await p.provider.send("eth_chainId",[]);
-
-if(BigInt(actualChain)!==BigInt(p.network.chainId)){
-throw new Error("Network changed. Please review the transaction again.");
-}
-
-if(p.token){
-const contract=new ethers.Contract(
-p.token.address,
-["function transfer(address,uint256) returns (bool)"],
-p.signer
-);
-
-tx=await contract.transfer(
-p.recipient,
-p.amount,
-{gasLimit:p.gas}
-);
-
-}else{
-tx=await p.signer.sendTransaction({
-to:p.recipient,
-value:p.amount,
-gasLimit:p.gas
-});
-}
-
-const symbol=p.token?p.token.symbol:p.network.symbol;
-const explorerUrl=getExplorerUrl(p.network.id,tx.hash);
-
-$("transactionStatus").textContent="Pending confirmation";
-$("result").textContent=
-"Transaction submitted. Waiting for blockchain confirmation...";
-
-const record={
-user_id:currentUser?.id||null,
-network_name:p.network.name,
-chain_id:p.network.chainId,
-transaction_type:"send",
-asset_symbol:symbol,
-token_address:p.token?p.token.address:null,
-from_address:currentAddress,
-to_address:p.recipient,
-amount:p.amountText,
-transaction_hash:tx.hash,
-transaction_status:"pending",
-network_fee:null,
-block_number:null,
-explorer_url:explorerUrl||null
-};
-
-/*
-The existing table may require a non-null user_id.
-If there is no Supabase user session, history saving is skipped.
-The actual blockchain transfer is not affected.
-*/
-
-if(currentUser){
-try{
-await saveTransactionRecord(record);
-recordSaved=true;
-}catch(dbError){
-console.error("Initial transaction record save failed:",dbError);
-}
-}
-
-/* WAIT FOR BLOCKCHAIN RECEIPT */
-
-let receipt;
-
-try{
-receipt=await tx.wait();
-
-}catch(waitError){
-console.error("Receipt wait error:",waitError);
-
-$("transactionStatus").textContent="Pending verification";
-$("result").className="status warning";
-
-$("result").textContent=
-"Your transaction was broadcast, but confirmation could not yet be verified. Do not send it again. Transaction hash: "+tx.hash;
-
-showTransactionExplorer(explorerUrl,tx.hash);
-
-if(currentUser){
-if(recordSaved){
-try{
-await updateTransactionRecord(tx.hash,{
-transaction_status:"pending"
-});
-}catch(dbError){
-console.error(dbError);
-}
-}else{
-try{
-await saveTransactionRecord(record);
-}catch(dbError){
-console.error("History retry failed:",dbError);
-}
-}
-}
-
-await loadTransactionHistory();
-return;
-}
-
-if(!receipt||Number(receipt.status)!==1){
-
-if(currentUser){
-if(recordSaved){
-try{
-await updateTransactionRecord(tx.hash,{
-transaction_status:"failed",
-block_number:receipt?.blockNumber??null
-});
-}catch(dbError){
-console.error(dbError);
-}
-}else{
-try{
-await saveTransactionRecord({
-...record,
-transaction_status:"failed"
-});
-}catch(dbError){
-console.error(dbError);
-}
-}
-}
-
-$("transactionStatus").textContent="Failed";
-$("result").className="status error";
-
-$("result").textContent=
-"The blockchain reported that this transaction failed. Hash: "+tx.hash;
-
-showTransactionExplorer(explorerUrl,tx.hash);
-await loadTransactionHistory();
-
-return;
-}
-
-/* ACTUAL NETWORK FEE */
-
-let actualFee=null;
-
-try{
-const gasPrice=
-receipt.gasPrice??receipt.effectiveGasPrice;
-
-if(receipt.gasUsed&&gasPrice){
-actualFee=ethers.formatEther(
-receipt.gasUsed*gasPrice
-);
-}
-}catch(error){
-console.warn("Could not calculate actual transaction fee.",error);
-}
-
-/* UPDATE HISTORY */
-
-let updateFailed=false;
-
-if(currentUser){
-
-if(recordSaved){
-try{
-await updateTransactionRecord(tx.hash,{
-transaction_status:"confirmed",
-network_fee:actualFee,
-block_number:receipt.blockNumber
-});
-}catch(dbError){
-console.error("Could not update transaction status:",dbError);
-updateFailed=true;
-}
-}else{
-try{
-await saveTransactionRecord({
-...record,
-transaction_status:"confirmed",
-network_fee:actualFee,
-block_number:receipt.blockNumber
-});
-}catch(dbError){
-console.error("Could not save confirmed transaction:",dbError);
-updateFailed=true;
-}
-}
-
-}
-
-$("transactionStatus").textContent="Confirmed";
-$("result").className="status success";
-
-$("result").textContent=
-"Transaction confirmed successfully. Hash: "+tx.hash+
-(updateFailed?" However, Supabase history could not be updated.":"");
-
-showTransactionExplorer(explorerUrl,tx.hash);
-
-$("confirmModal").classList.remove("open");
-pendingTransaction=null;
-
-await loadBalance();
-await loadTransactionHistory();
-
-}catch(error){
-console.error(error);
-
-if(tx){
-$("transactionStatus").textContent="Pending verification";
-$("result").className="status warning";
-
-$("result").textContent=
-"Transaction was broadcast. Check its blockchain status before attempting another transfer. Hash: "+tx.hash;
-
-showTransactionExplorer(
-getExplorerUrl(p.network.id,tx.hash),
-tx.hash
-);
-
-}else{
-$("transactionStatus").textContent="Failed";
-$("result").className="status error";
-
-$("result").textContent=
-error.shortMessage||error.message||"Transaction could not be submitted.";
-}
-
-}finally{
-sending=false;
-button.disabled=false;
-button.textContent="Confirm and Send";
-}
-}
-
-function showTransactionExplorer(url,hash){
-$("copyTx").classList.remove("hidden");
-$("copyTx").onclick=()=>copyValue(hash);
-
-if(url){
-$("explorerLink").href=url;
-$("explorerLink").classList.remove("hidden");
-}else{
-$("explorerLink").classList.add("hidden");
-}
-}
-
-/* COPY */
-
-async function copyValue(value){
-try{
-await navigator.clipboard.writeText(value);
-alert("Copied successfully.");
-
-}catch{
-const input=document.createElement("textarea");
-input.value=value;
-document.body.appendChild(input);
-input.select();
-document.execCommand("copy");
-input.remove();
-alert("Copied successfully.");
-}
-}
-
-$("copyWallet").onclick=()=>{
-if(currentAddress)copyValue(currentAddress);
-};
-
-$("lockWallet").onclick=lockWallet;
-
-/* SEARCH AND NETWORK EVENTS */
-
-$("networkSearch").addEventListener("input",e=>{
-populateNetworks(e.target.value);
-});
-
-$("network").addEventListener("change",updateSelectedNetwork);
-
-$("amount").addEventListener("input",()=>{
-$("result").textContent="No transaction has been submitted.";
-$("transactionStatus").textContent="Not started";
-$("copyTx").classList.add("hidden");
-$("explorerLink").classList.add("hidden");
-});
-
-/* INITIALISE */
-
-populateNetworks();
-initialise();
-
 </script>
-</body>
-</html>
