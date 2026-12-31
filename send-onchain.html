@@ -134,7 +134,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script>
 "use strict";
 
-/* JIBAD SHARED WALLET ENGINE */
+/* =========================================
+   JIBAD SHARED WALLET ENGINE
+========================================= */
 
 (function(){
 
@@ -779,29 +781,115 @@ document.addEventListener("jibadWalletReady",()=>{
 
 })();
 
-/* JIBAD SEND CRYPTO */
+
+/* =========================================
+   JIBAD SEND CRYPTO ENGINE
+========================================= */
+
+/* NETWORK CONFIGURATION */
 
 const networks={
  ethereum:{
   name:"Ethereum Mainnet",
   chainId:1,
   symbol:"ETH",
-  rpc:"https://ethereum-rpc.publicnode.com",
-  explorer:"https://etherscan.io/tx/"
+  explorer:"https://etherscan.io/tx/",
+  rpcs:[
+   "https://ethereum-rpc.publicnode.com",
+   "https://cloudflare-eth.com",
+   "https://eth.llamarpc.com"
+  ]
  },
+
  bsc:{
   name:"BNB Smart Chain",
   chainId:56,
   symbol:"BNB",
-  rpc:"https://bsc-rpc.publicnode.com",
-  explorer:"https://bscscan.com/tx/"
+  explorer:"https://bscscan.com/tx/",
+  rpcs:[
+   "https://bsc-rpc.publicnode.com",
+   "https://bsc-dataseed.binance.org",
+   "https://binance.llamarpc.com"
+  ]
  }
 };
 
 let reviewedTransaction=null;
 let sending=false;
+let balanceRequest=0;
 
 const $=id=>document.getElementById(id);
+
+
+/* =========================================
+   RPC FAILOVER ENGINE
+========================================= */
+
+async function createProvider(network){
+
+ let lastError=null;
+
+ for(const rpc of network.rpcs){
+
+  let provider=null;
+
+  try{
+
+   provider=new ethers.JsonRpcProvider(
+    rpc,
+    network.chainId,
+    {
+     staticNetwork:true,
+     batchMaxCount:1
+    }
+   );
+
+   // Verify the RPC actually responds.
+   const blockNumber=await provider.getBlockNumber();
+
+   if(!Number.isInteger(blockNumber)||blockNumber<0){
+    throw new Error("Invalid blockchain response.");
+   }
+
+   console.log(
+    "JIBAD RPC connected:",
+    network.name,
+    rpc,
+    "Block:",
+    blockNumber
+   );
+
+   return provider;
+
+  }catch(error){
+
+   console.warn(
+    "JIBAD RPC provider failed:",
+    rpc,
+    error
+   );
+
+   lastError=error;
+
+   if(provider){
+    try{
+     await provider.destroy();
+    }catch(e){}
+   }
+  }
+ }
+
+ throw new Error(
+  "All available "+network.name+
+  " RPC providers failed. "+
+  (lastError?.message||"")
+ );
+}
+
+
+/* =========================================
+   WALLET STATUS
+========================================= */
 
 function walletMessage(text,type=""){
  $("walletStatus").className="status "+type;
@@ -823,10 +911,14 @@ function getWallet(){
 }
 
 function walletReady(wallet){
+
  $("walletAddress").classList.remove("hidden");
  $("walletAddress").textContent="Address: "+wallet.address;
 
- walletMessage("JIBAD wallet successfully unlocked.","success");
+ walletMessage(
+  "JIBAD wallet successfully unlocked.",
+  "success"
+ );
 
  $("refreshBalance").disabled=false;
  $("reviewButton").disabled=false;
@@ -836,6 +928,7 @@ function walletReady(wallet){
 }
 
 function waitForWallet(){
+
  const existing=getWallet();
 
  if(existing){
@@ -857,12 +950,23 @@ function waitForWallet(){
 
  setTimeout(()=>{
   if(!getWallet()){
-   walletMessage("Wallet has not unlocked. Check your JIBAD login and reload this page.","error");
+   walletMessage(
+    "Wallet has not unlocked. Check your JIBAD login and reload this page.",
+    "error"
+   );
   }
  },20000);
 }
 
+
+/* =========================================
+   BALANCE RETRIEVAL WITH AUTOMATIC FAILOVER
+========================================= */
+
 async function refreshBalance(){
+
+ const requestId=++balanceRequest;
+
  const wallet=getWallet();
 
  if(!wallet){
@@ -872,42 +976,91 @@ async function refreshBalance(){
 
  const network=getNetwork();
 
- $("balance").textContent="Loading balance...";
+ $("balance").textContent="Connecting to blockchain...";
  $("refreshBalance").disabled=true;
 
+ let provider=null;
+
  try{
-  const provider=new ethers.JsonRpcProvider(
-   network.rpc,
-   network.chainId,
-   {staticNetwork:true}
-  );
+
+  provider=await createProvider(network);
 
   const balance=await provider.getBalance(wallet.address);
 
-  $("balance").textContent=ethers.formatEther(balance)+" "+network.symbol;
+  if(requestId!==balanceRequest)return;
 
-  walletMessage("JIBAD wallet successfully unlocked.","success");
+  const formatted=ethers.formatEther(balance);
+
+  $("balance").textContent=
+   Number(formatted).toLocaleString("en-US",{
+    maximumFractionDigits:8
+   })+" "+network.symbol;
+
+  walletMessage(
+   "Wallet connected. "+network.name+" balance retrieved successfully.",
+   "success"
+  );
 
  }catch(error){
-  $("balance").textContent="Balance unavailable";
-  walletMessage("Could not load balance. Check your connection or RPC availability.","error");
+
+  console.error("JIBAD balance retrieval error:",error);
+
+  if(requestId===balanceRequest){
+
+   $("balance").textContent="Balance unavailable";
+
+   walletMessage(
+    "Could not retrieve balance. All available RPC providers failed. Please try again.",
+    "error"
+   );
+  }
 
  }finally{
-  $("refreshBalance").disabled=false;
+
+  if(provider){
+   try{
+    await provider.destroy();
+   }catch(e){}
+  }
+
+  if(requestId===balanceRequest){
+   $("refreshBalance").disabled=false;
+  }
  }
 }
 
+
+/* =========================================
+   REFRESH BALANCE
+========================================= */
+
 $("refreshBalance").addEventListener("click",refreshBalance);
 
+
+/* =========================================
+   NETWORK CHANGE
+========================================= */
+
 $("network").addEventListener("change",()=>{
+
  $("reviewCard").classList.add("hidden");
  $("resultCard").classList.add("hidden");
+
  reviewedTransaction=null;
 
- if(getWallet())refreshBalance();
+ if(getWallet()){
+  refreshBalance();
+ }
+
 });
 
+
+/* =========================================
+   TRANSACTION REVIEW
+========================================= */
+
 $("reviewButton").addEventListener("click",async()=>{
+
  const wallet=getWallet();
 
  if(!wallet){
@@ -916,6 +1069,7 @@ $("reviewButton").addEventListener("click",async()=>{
  }
 
  const network=getNetwork();
+
  const recipient=$("recipient").value.trim();
  const amountText=$("amount").value.trim();
 
@@ -927,17 +1081,26 @@ $("reviewButton").addEventListener("click",async()=>{
  let value;
 
  try{
-  if(!amountText||!Number.isFinite(Number(amountText))||Number(amountText)<=0){
+
+  if(
+   !amountText||
+   !Number.isFinite(Number(amountText))||
+   Number(amountText)<=0
+  ){
    throw new Error("Enter an amount greater than zero.");
   }
 
   value=ethers.parseEther(amountText);
 
-  if(value<=0n)throw new Error("Amount must be greater than zero.");
+  if(value<=0n){
+   throw new Error("Amount must be greater than zero.");
+  }
 
  }catch(error){
+
   alert(error.message||"Enter a valid amount.");
   return;
+
  }
 
  $("reviewButton").disabled=true;
@@ -946,32 +1109,40 @@ $("reviewButton").addEventListener("click",async()=>{
  $("reviewFee").textContent="Calculating...";
  $("resultCard").classList.add("hidden");
 
- transactionMessage("Checking transaction and estimating network fee...");
+ transactionMessage("Connecting to blockchain and estimating network fee...");
+
+ let provider=null;
 
  try{
-  const provider=new ethers.JsonRpcProvider(
-   network.rpc,
-   network.chainId,
-   {staticNetwork:true}
-  );
+
+  provider=await createProvider(network);
 
   const signer=wallet.getSigner().connect(provider);
-  const tx={to:recipient,value};
+
+  const tx={
+   to:recipient,
+   value
+  };
 
   const gasLimit=await signer.estimateGas(tx);
+
   const feeData=await provider.getFeeData();
 
-  const gasPrice=feeData.gasPrice??feeData.maxFeePerGas;
+  const gasPrice=
+   feeData.gasPrice??feeData.maxFeePerGas;
 
   if(gasPrice==null){
    throw new Error("Network gas price is unavailable.");
   }
 
   const fee=gasLimit*gasPrice;
+
   const balance=await provider.getBalance(wallet.address);
 
   if(balance<value+fee){
-   throw new Error("Insufficient balance to cover the amount and network fee.");
+   throw new Error(
+    "Insufficient balance to cover the amount and network fee."
+   );
   }
 
   reviewedTransaction={
@@ -987,38 +1158,75 @@ $("reviewButton").addEventListener("click",async()=>{
   $("reviewAsset").textContent=network.symbol;
   $("reviewRecipient").textContent=recipient;
   $("reviewAmount").textContent=amountText+" "+network.symbol;
-  $("reviewFee").textContent=ethers.formatEther(fee)+" "+network.symbol;
 
-  transactionMessage("Check the recipient, amount and network fee before sending.");
+  $("reviewFee").textContent=
+   ethers.formatEther(fee)+" "+network.symbol;
+
+  transactionMessage(
+   "Check the recipient, amount and network fee before sending."
+  );
+
   $("confirmButton").disabled=false;
 
  }catch(error){
+
   reviewedTransaction=null;
 
+  console.error("JIBAD transaction review error:",error);
+
   transactionMessage(
-   error.shortMessage||error.message||"Could not prepare transaction.",
+   error.shortMessage||
+   error.message||
+   "Could not prepare transaction.",
    "error"
   );
 
  }finally{
+
+  if(provider){
+   try{
+    await provider.destroy();
+   }catch(e){}
+  }
+
   $("reviewButton").disabled=false;
  }
+
 });
+
+
+/* =========================================
+   CANCEL REVIEW
+========================================= */
 
 $("cancelButton").addEventListener("click",()=>{
+
  reviewedTransaction=null;
+
  $("reviewCard").classList.add("hidden");
  $("confirmButton").disabled=true;
+
 });
 
+
+/* =========================================
+   SEND TRANSACTION
+========================================= */
+
 $("confirmButton").addEventListener("click",async()=>{
+
  if(sending)return;
 
  const wallet=getWallet();
  const review=reviewedTransaction;
 
  if(!wallet||!review){
-  transactionMessage("Wallet locked or transaction review expired.","error");
+
+  transactionMessage(
+   "Wallet locked or transaction review expired.",
+   "error"
+  );
+
   return;
  }
 
@@ -1027,87 +1235,189 @@ $("confirmButton").addEventListener("click",async()=>{
   $("amount").value.trim()!==review.amountText||
   getNetwork().chainId!==review.network.chainId
  ){
-  transactionMessage("Transaction details changed. Please review again.","error");
+
+  transactionMessage(
+   "Transaction details changed. Please review again.",
+   "error"
+  );
+
   reviewedTransaction=null;
   $("confirmButton").disabled=true;
+
   return;
  }
 
- if(wallet.address.toLowerCase()!==review.walletAddress.toLowerCase()){
-  transactionMessage("Wallet changed. Please review again.","error");
+ if(
+  wallet.address.toLowerCase()!==
+  review.walletAddress.toLowerCase()
+ ){
+
+  transactionMessage(
+   "Wallet changed. Please review again.",
+   "error"
+  );
+
   return;
  }
 
  if(!confirm(
-  "You are about to send "+review.amountText+" "+review.network.symbol+
-  " to "+review.recipient+". Blockchain transactions cannot normally be reversed. Continue?"
+  "You are about to send "+
+  review.amountText+" "+review.network.symbol+
+  " to "+review.recipient+
+  ". Blockchain transactions cannot normally be reversed. Continue?"
  ))return;
 
  sending=true;
+
  $("confirmButton").disabled=true;
  $("reviewButton").disabled=true;
 
- transactionMessage("Sending transaction. Please wait...");
+ transactionMessage(
+  "Preparing transaction and connecting to blockchain..."
+ );
+
+ let provider=null;
 
  try{
-  const provider=new ethers.JsonRpcProvider(
-   review.network.rpc,
-   review.network.chainId,
-   {staticNetwork:true}
-  );
+
+  provider=await createProvider(review.network);
 
   const signer=wallet.getSigner().connect(provider);
 
-  const tx=await signer.sendTransaction({
-   to:review.recipient,
-   value:review.value,
-   gasLimit:review.gasLimit
-  });
+  // Recheck balance immediately before sending.
+  const balance=await provider.getBalance(wallet.address);
 
-  transactionMessage("Transaction submitted. Waiting for blockchain confirmation...");
+  const feeData=await provider.getFeeData();
 
-  const receipt=await tx.wait();
+  const gasPrice=
+   feeData.gasPrice??feeData.maxFeePerGas;
 
-  if(!receipt||receipt.status!==1){
-   throw new Error("Transaction was not confirmed successfully.");
+  if(gasPrice==null){
+   throw new Error("Could not retrieve current gas price.");
   }
 
-  $("resultCard").classList.remove("hidden");
-  $("resultStatus").className="status success";
-  $("resultStatus").textContent="Transaction confirmed. Hash: "+tx.hash;
+  const estimatedFee=review.gasLimit*gasPrice;
 
-  $("explorerLink").href=review.network.explorer+tx.hash;
+  if(balance<review.value+estimatedFee){
+   throw new Error(
+    "Insufficient balance. Your balance may have changed."
+   );
+  }
+
+  // Refresh gas limit before sending.
+  const gasLimit=await signer.estimateGas({
+   to:review.recipient,
+   value:review.value
+  });
+
+  const tx=await signer.sendTransaction({
+
+   to:review.recipient,
+   value:review.value,
+   gasLimit
+
+  });
+
+  $("resultCard").classList.remove("hidden");
+
+  $("resultStatus").className="status";
+
+  $("resultStatus").textContent=
+   "Transaction submitted. Waiting for blockchain confirmation... Hash: "+
+   tx.hash;
+
+  $("explorerLink").href=
+   review.network.explorer+tx.hash;
+
   $("explorerLink").classList.remove("hidden");
 
-  transactionMessage("Transaction confirmed successfully.","success");
+  transactionMessage(
+   "Transaction submitted. Waiting for confirmation..."
+  );
+
+  const receipt=await tx.wait(1);
+
+  if(!receipt||receipt.status!==1){
+
+   throw new Error(
+    "Transaction was not confirmed successfully."
+   );
+
+  }
+
+  $("resultStatus").className="status success";
+
+  $("resultStatus").textContent=
+   "Transaction confirmed successfully. Hash: "+tx.hash;
+
+  transactionMessage(
+   "Transaction confirmed successfully.",
+   "success"
+  );
 
   reviewedTransaction=null;
 
   await refreshBalance();
 
  }catch(error){
-  const msg=error.shortMessage||error.reason||error.message||"Transaction failed.";
+
+  console.error("JIBAD transaction error:",error);
+
+  const msg=
+   error.shortMessage||
+   error.reason||
+   error.message||
+   "Transaction failed.";
 
   $("resultCard").classList.remove("hidden");
+
   $("resultStatus").className="status error";
   $("resultStatus").textContent=msg;
 
   transactionMessage(msg,"error");
 
  }finally{
+
+  if(provider){
+   try{
+    await provider.destroy();
+   }catch(e){}
+  }
+
   sending=false;
+
   $("confirmButton").disabled=true;
   $("reviewButton").disabled=false;
+
  }
+
 });
 
+
+/* =========================================
+   START JIBAD WALLET
+========================================= */
+
 if(!window.supabase){
- walletMessage("Supabase library failed to load.","error");
+
+ walletMessage(
+  "Supabase library failed to load.",
+  "error"
+ );
+
 }else if(!window.ethers){
- walletMessage("Ethers.js failed to load.","error");
+
+ walletMessage(
+  "Ethers.js failed to load.",
+  "error"
+ );
+
 }else{
+
  waitForWallet();
+
 }
+
 </script>
 
 </body>
