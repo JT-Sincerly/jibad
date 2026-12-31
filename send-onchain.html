@@ -443,9 +443,7 @@ Create or restore your crypto wallet before sending cryptocurrency.
 </div>
 <button class="jw-button" id="jwGoWallet">Open Crypto Wallet</button>`;
 
-$("jwGoWallet").onclick=()=>{
-location.href="authcryptowallet.html";
-};
+$("jwGoWallet").onclick=openWalletCreation;
 return;
 }
 
@@ -475,10 +473,65 @@ $("jwPassphrase").onkeydown=e=>{
 if(e.key==="Enter")unlockCryptoWallet();
 };
 
-$("jwWalletLogin").onclick=()=>{
-location.href="authcryptowallet.html";
-};
+$("jwWalletLogin").onclick=openWalletCreation;
 }
+
+/* OPEN WALLET CREATION AND DETECT NEW WALLET */
+
+let walletCreationCheck=null;
+
+function openWalletCreation(){
+
+const oldRecord=localStorage.getItem(CRYPTO_WALLET_KEY);
+
+const authWindow=window.open(
+"authcryptowallet.html",
+"_blank"
+);
+
+if(!authWindow){
+alert(
+"Your browser blocked the new tab. Allow pop-ups for JIBAD and try again."
+);
+return;
+}
+
+$("walletStatus").className="status warning";
+$("walletStatus").textContent=
+"Wallet creation is open in another tab. Create or restore your wallet, then return here.";
+
+if(walletCreationCheck){
+clearInterval(walletCreationCheck);
+}
+
+walletCreationCheck=setInterval(()=>{
+
+const newRecord=localStorage.getItem(CRYPTO_WALLET_KEY);
+
+if(newRecord&&newRecord!==oldRecord){
+
+clearInterval(walletCreationCheck);
+walletCreationCheck=null;
+
+const content=document.querySelector("#jwContent");
+
+if(content){
+
+showWalletPrompt(content);
+
+$("walletStatus").className="status success";
+$("walletStatus").textContent=
+"Your JIBAD wallet has been detected. Enter your wallet passphrase to unlock it.";
+
+}
+
+}
+
+},1000);
+
+}
+
+/* WALLET UNLOCK */
 
 async function unlockCryptoWallet(){
 const input=$("jwPassphrase");
@@ -553,11 +606,7 @@ delete window.JIBAD_WALLET;
 location.reload();
 }
 
-/* SUPABASE
-   Supabase is optional for wallet sending.
-   It is only used for transaction history when the
-   visitor also has a valid Supabase account session.
-*/
+/* SUPABASE */
 
 async function initialise(){
 try{
