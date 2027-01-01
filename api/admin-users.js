@@ -13,10 +13,18 @@ export default async function handler(req, res) {
   const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const ADMIN_EMAIL = (process.env.FX_ADMIN_EMAIL || "").toLowerCase();
 
-  if (!SUPABASE_URL || !SUPABASE_KEY || !SERVICE_KEY || !ADMIN_EMAIL) {
+  const missingVariables = [];
+
+  if (!SUPABASE_URL) missingVariables.push("SUPABASE_URL");
+  if (!SUPABASE_KEY) missingVariables.push("SUPABASE_PUBLISHABLE_KEY");
+  if (!SERVICE_KEY) missingVariables.push("SUPABASE_SERVICE_ROLE_KEY");
+  if (!ADMIN_EMAIL) missingVariables.push("FX_ADMIN_EMAIL");
+
+  if (missingVariables.length > 0) {
     return res.status(500).json({
       success: false,
-      error: "Server configuration is incomplete. Check Vercel environment variables."
+      error: "Server configuration is incomplete.",
+      missing_variables: missingVariables
     });
   }
 
@@ -32,7 +40,6 @@ export default async function handler(req, res) {
   const token = authorization.slice(7);
 
   try {
-    // Verify administrator login.
     const authResponse = await fetch(
       SUPABASE_URL + "/auth/v1/user",
       {
@@ -63,7 +70,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Retrieve registered users using the protected Admin API.
     let users = [];
     let page = 1;
     const perPage = 100;
@@ -110,7 +116,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Return only the information required by the dashboard.
     const safeUsers = users.map(user => ({
       id: user.id,
       email: user.email || null,
