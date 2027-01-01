@@ -483,7 +483,6 @@ async function createReceiptUpload(user, body, res) {
   }
 
   const fileId = crypto.randomUUID();
-
   const path = `${user.id}/${fileId}.${extension}`;
 
   const result = await storageRequest(
@@ -586,9 +585,6 @@ async function submitManualDeposit(user, body, res) {
     });
   }
 
-  // Verify that the uploaded receipt exists in the
-  // private bucket under this user's own folder.
-
   const slash = receiptPath.lastIndexOf("/");
   const prefix = receiptPath.substring(0, slash);
   const fileName = receiptPath.substring(slash + 1);
@@ -609,7 +605,8 @@ async function submitManualDeposit(user, body, res) {
     }
   );
 
-  const receiptExists = Array.isArray(storedFiles) &&
+  const receiptExists =
+    Array.isArray(storedFiles) &&
     storedFiles.some(file => file.name === fileName);
 
   if (!receiptExists) {
@@ -752,7 +749,15 @@ async function reviewManualDeposit(user, body, res) {
   requireAdmin(user);
 
   const depositId = clean(body.deposit_id, 50);
-  const action = clean(body.action, 20).toLowerCase();
+
+  // IMPORTANT:
+  // body.action identifies the API endpoint.
+  // body.review_action identifies approve or reject.
+  const reviewAction = clean(
+    body.review_action,
+    20
+  ).toLowerCase();
+
   const rejectionReason = clean(
     body.rejection_reason,
     500
@@ -765,14 +770,14 @@ async function reviewManualDeposit(user, body, res) {
     });
   }
 
-  if (!["approve", "reject"].includes(action)) {
+  if (!["approve", "reject"].includes(reviewAction)) {
     return send(res, 400, {
       success: false,
       message: "Select approve or reject."
     });
   }
 
-  if (action === "reject" && !rejectionReason) {
+  if (reviewAction === "reject" && !rejectionReason) {
     return send(res, 400, {
       success: false,
       message: "Provide a reason for rejecting this deposit."
@@ -786,9 +791,9 @@ async function reviewManualDeposit(user, body, res) {
       body: JSON.stringify({
         p_deposit_id: depositId,
         p_admin_id: user.id,
-        p_action: action,
+        p_action: reviewAction,
         p_rejection_reason:
-          action === "reject" ? rejectionReason : null
+          reviewAction === "reject" ? rejectionReason : null
       })
     }
   );
@@ -796,7 +801,7 @@ async function reviewManualDeposit(user, body, res) {
   return send(res, 200, {
     success: true,
     message:
-      action === "approve"
+      reviewAction === "approve"
         ? "Deposit approved and wallet credit processed."
         : "Deposit rejected.",
     result
