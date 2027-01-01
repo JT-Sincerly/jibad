@@ -4,31 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIBAD | Deposit Management</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-
 body{
     background:#080d18;
     color:#f8fafc;
     padding:20px;
 }
-
 .container{max-width:1050px;margin:auto}
-
 .header{
     background:linear-gradient(135deg,#102d22,#173f2d);
     padding:25px;
     border-radius:18px;
     margin-bottom:22px;
 }
-
 .header a{color:#35d49a;text-decoration:none;font-size:13px}
 .header h2{margin-top:15px;font-size:23px}
 .header p{font-size:13px;color:#b9d5c5;margin-top:7px}
-
 .card{
     background:#111c2b;
     border:1px solid #263648;
@@ -36,28 +29,23 @@ body{
     padding:20px;
     margin-bottom:20px;
 }
-
 .section-title{
     font-size:16px;
     font-weight:bold;
     margin-bottom:16px;
 }
-
 .grid{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
     gap:14px;
 }
-
 .input-group{margin-bottom:14px}
-
 .input-group label{
     display:block;
     font-size:12px;
     margin-bottom:8px;
     color:#b9c9d7;
 }
-
 .input-group input,
 .input-group textarea{
     width:100%;
@@ -68,9 +56,7 @@ body{
     color:white;
     outline:none;
 }
-
 .input-group textarea{min-height:90px;resize:vertical}
-
 .button{
     border:none;
     padding:12px 17px;
@@ -80,13 +66,10 @@ body{
     font-weight:bold;
     cursor:pointer;
 }
-
 .button:disabled{opacity:.5;cursor:not-allowed}
-
 .secondary{background:#263648;color:white}
 .danger{background:#b83232;color:white}
 .approve{background:#18865a;color:white}
-
 .message{
     display:none;
     padding:12px;
@@ -95,33 +78,27 @@ body{
     font-size:13px;
     line-height:1.5;
 }
-
 .message.success{display:block;background:#123c2d;color:#8ef0be}
 .message.error{display:block;background:#451d25;color:#ffabb4}
 .message.loading{display:block;background:#1c3041;color:#b7dcff}
-
 .stats{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
     gap:12px;
     margin-bottom:20px;
 }
-
 .stat{
     background:#111c2b;
     border:1px solid #263648;
     border-radius:13px;
     padding:17px;
 }
-
 .stat strong{
     display:block;
     font-size:23px;
     margin-top:8px;
 }
-
 .stat span{font-size:12px;color:#9aabba}
-
 .deposit{
     border:1px solid #2b3b4d;
     border-radius:13px;
@@ -129,16 +106,13 @@ body{
     margin-top:14px;
     background:#0c1624;
 }
-
 .deposit-top{
     display:flex;
     justify-content:space-between;
     gap:10px;
     flex-wrap:wrap;
 }
-
 .deposit h3{font-size:15px}
-
 .deposit p{
     font-size:12px;
     color:#aebdcc;
@@ -146,7 +120,6 @@ body{
     margin-top:8px;
     overflow-wrap:anywhere;
 }
-
 .badge{
     padding:6px 10px;
     border-radius:20px;
@@ -154,386 +127,261 @@ body{
     font-weight:bold;
     height:fit-content;
 }
-
 .pending{background:#59431b;color:#ffd78b}
 .approved{background:#12432f;color:#8af0b7}
 .rejected{background:#51232b;color:#ffadb6}
-
 .actions{
     display:flex;
     flex-wrap:wrap;
     gap:9px;
     margin-top:15px;
 }
-
 .receipt-link{
     display:inline-block;
     color:#35d49a;
     margin-top:12px;
     font-size:13px;
 }
-
 .empty{
     text-align:center;
     padding:35px 10px;
     color:#91a2b2;
     font-size:13px;
 }
-
 .hidden{display:none!important}
-
 @media(max-width:500px){
     body{padding:12px}
     .card{padding:15px}
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
-    <div class="header">
-        <a href="admin.html">← Back to Admin Dashboard</a>
-        <h2>Manual Deposit Management</h2>
-        <p>Manage receiving bank details and verify customer deposits.</p>
-    </div>
-
-    <!-- BANK SETTINGS -->
-
-    <div class="card">
-
-        <div class="section-title">JIBAD Receiving Bank Account</div>
-
-        <div class="grid">
-
-            <div class="input-group">
-                <label>Bank Name</label>
-                <input id="bankName" placeholder="Enter bank name">
-            </div>
-
-            <div class="input-group">
-                <label>Account Name</label>
-                <input id="accountName" placeholder="Enter account name">
-            </div>
-
-            <div class="input-group">
-                <label>Account Number</label>
-                <input
-                    id="accountNumber"
-                    maxlength="10"
-                    inputmode="numeric"
-                    placeholder="10-digit account number"
-                >
-            </div>
-
-        </div>
-
-        <div class="input-group">
-            <label>Transfer Instructions</label>
-            <textarea
-                id="instructions"
-                placeholder="Instructions customers should follow..."
-            ></textarea>
-        </div>
-
-        <label style="font-size:13px;display:flex;gap:9px;align-items:center">
-            <input type="checkbox" id="bankActive" checked>
-            Enable manual bank deposits
-        </label>
-
-        <button class="button" id="saveSettingsButton"
-            style="margin-top:17px" onclick="saveSettings()">
-            Save Bank Details
-        </button>
-
-        <div id="settingsMessage" class="message"></div>
-
-    </div>
-
-
-    <!-- STATISTICS -->
-
-    <div class="stats">
-
-        <div class="stat">
-            <span>Total Submissions</span>
-            <strong id="totalCount">0</strong>
-        </div>
-
-        <div class="stat">
-            <span>Pending</span>
-            <strong id="pendingCount">0</strong>
-        </div>
-
-        <div class="stat">
-            <span>Approved</span>
-            <strong id="approvedCount">0</strong>
-        </div>
-
-        <div class="stat">
-            <span>Rejected</span>
-            <strong id="rejectedCount">0</strong>
-        </div>
-
-    </div>
-
-
-    <!-- DEPOSITS -->
-
-    <div class="card">
-
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-
-            <div class="section-title" style="margin:0">
-                Customer Deposit Submissions
-            </div>
-
-            <button class="button secondary" onclick="loadDeposits()">
-                Refresh
-            </button>
-
-        </div>
-
-        <div id="depositMessage" class="message"></div>
-
-        <div id="depositList">
-            <div class="empty">Loading deposits...</div>
-        </div>
-
-    </div>
-
+<div class="header">
+    <a href="admin.html">← Back to Admin Dashboard</a>
+    <h2>Manual Deposit Management</h2>
+    <p>Manage receiving bank details and verify customer deposits.</p>
 </div>
-
-
+<!-- BANK SETTINGS -->
+<div class="card">
+    <div class="section-title">JIBAD Receiving Bank Account</div>
+    <div class="grid">
+        <div class="input-group">
+            <label>Bank Name</label>
+            <input id="bankName" placeholder="Enter bank name">
+        </div>
+        <div class="input-group">
+            <label>Account Name</label>
+            <input id="accountName" placeholder="Enter account name">
+        </div>
+        <div class="input-group">
+            <label>Account Number</label>
+            <input
+                id="accountNumber"
+                maxlength="10"
+                inputmode="numeric"
+                placeholder="10-digit account number"
+            >
+        </div>
+    </div>
+    <div class="input-group">
+        <label>Transfer Instructions</label>
+        <textarea
+            id="instructions"
+            placeholder="Instructions customers should follow..."
+        ></textarea>
+    </div>
+    <label style="font-size:13px;display:flex;gap:9px;align-items:center">
+        <input type="checkbox" id="bankActive" checked>
+        Enable manual bank deposits
+    </label>
+    <button class="button" id="saveSettingsButton"
+        style="margin-top:17px" onclick="saveSettings()">
+        Save Bank Details
+    </button>
+    <div id="settingsMessage" class="message"></div>
+</div>
+<!-- STATISTICS -->
+<div class="stats">
+    <div class="stat">
+        <span>Total Submissions</span>
+        <strong id="totalCount">0</strong>
+    </div>
+    <div class="stat">
+        <span>Pending</span>
+        <strong id="pendingCount">0</strong>
+    </div>
+    <div class="stat">
+        <span>Approved</span>
+        <strong id="approvedCount">0</strong>
+    </div>
+    <div class="stat">
+        <span>Rejected</span>
+        <strong id="rejectedCount">0</strong>
+    </div>
+</div>
+<!-- DEPOSITS -->
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="section-title" style="margin:0">
+            Customer Deposit Submissions
+        </div>
+        <button class="button secondary" onclick="loadDeposits()">
+            Refresh
+        </button>
+    </div>
+    <div id="depositMessage" class="message"></div>
+    <div id="depositList">
+        <div class="empty">Loading deposits...</div>
+    </div>
+</div>
+</div>
 <script>
-
 // ======================================
 // SUPABASE CONFIGURATION
 // ======================================
-
 const SUPABASE_URL =
     "https://neqsgepqbgbmznxwbvlo.supabase.co";
-
 const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_XQe8H9MPxT7H1WpOfmh9vQ_FI6xUCrv";
-
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
 );
-
-
 // ======================================
 // AUTHENTICATION
 // ======================================
-
 let currentSession = null;
-
 async function authenticateAdmin(){
-
     const {data,error} =
         await supabaseClient.auth.getSession();
-
     if(error) throw error;
-
     if(!data.session?.access_token){
         throw new Error("Please log in to your JIBAD admin account.");
     }
-
     currentSession = data.session;
-
     return currentSession;
 }
-
-
 // ======================================
 // BANK API
 // ======================================
-
 async function bankAPI(payload){
-
     if(!currentSession){
         await authenticateAdmin();
     }
-
     const response = await fetch("/api/bank",{
-
         method:"POST",
-
         headers:{
             "Content-Type":"application/json",
             "Authorization":"Bearer "+currentSession.access_token
         },
-
         body:JSON.stringify(payload)
-
     });
-
     const result = await response.json();
-
     if(!response.ok || !result.success){
         throw new Error(
             result.message || "Bank API request failed."
         );
     }
-
     return result;
 }
-
-
 // ======================================
 // MESSAGES
 // ======================================
-
 function message(id,text,type){
-
     const element=document.getElementById(id);
-
     element.textContent=text;
     element.className="message "+type;
-
 }
-
 function clearMessage(id){
-
     const element=document.getElementById(id);
-
     element.textContent="";
     element.className="message";
-
 }
-
-
 // ======================================
 // LOAD BANK SETTINGS
 // ======================================
-
 async function loadSettings(){
-
     try{
-
         const result=await bankAPI({
             action:"get_settings"
         });
-
         const settings=result.settings;
-
         if(!settings) return;
-
         document.getElementById("bankName").value=
             settings.bank_name || "";
-
         document.getElementById("accountName").value=
             settings.account_name || "";
-
         document.getElementById("accountNumber").value=
             settings.account_number || "";
-
         document.getElementById("instructions").value=
             settings.instructions || "";
-
         document.getElementById("bankActive").checked=
             settings.is_active === true;
-
     }catch(error){
-
         message(
             "settingsMessage",
             error.message,
             "error"
         );
-
     }
-
 }
-
-
 // ======================================
 // SAVE BANK SETTINGS
 // ======================================
-
 async function saveSettings(){
-
     clearMessage("settingsMessage");
-
     const button=document.getElementById("saveSettingsButton");
-
     const bank_name=
         document.getElementById("bankName").value.trim();
-
     const account_name=
         document.getElementById("accountName").value.trim();
-
     const account_number=
         document.getElementById("accountNumber").value.trim();
-
     const instructions=
         document.getElementById("instructions").value.trim();
-
     const is_active=
         document.getElementById("bankActive").checked;
-
     if(!bank_name || !account_name || !/^\d{10}$/.test(account_number)){
-
         message(
             "settingsMessage",
             "Enter a bank name, account name and valid 10-digit account number.",
             "error"
         );
-
         return;
-
     }
-
     button.disabled=true;
     button.textContent="Saving...";
-
     try{
-
         const result=await bankAPI({
-
             action:"save_settings",
             bank_name,
             account_name,
             account_number,
             instructions,
             is_active
-
         });
-
         message(
             "settingsMessage",
             result.message,
             "success"
         );
-
     }catch(error){
-
         message(
             "settingsMessage",
             error.message,
             "error"
         );
-
     }finally{
-
         button.disabled=false;
         button.textContent="Save Bank Details";
-
     }
-
 }
-
-
 // ======================================
 // HTML ESCAPING
 // ======================================
-
 function escapeHTML(value){
-
     return String(value ?? "").replace(/[&<>"']/g,function(char){
-
         return {
             "&":"&amp;",
             "<":"&lt;",
@@ -541,18 +389,12 @@ function escapeHTML(value){
             '"':"&quot;",
             "'":"&#039;"
         }[char];
-
     });
-
 }
-
-
 // ======================================
 // CURRENCY FORMATTING
 // ======================================
-
 function formatMoney(amount){
-
     return "₦"+Number(amount || 0).toLocaleString(
         "en-NG",
         {
@@ -560,80 +402,54 @@ function formatMoney(amount){
             maximumFractionDigits:2
         }
     );
-
 }
-
-
 // ======================================
 // LOAD DEPOSITS
 // ======================================
-
 async function loadDeposits(){
-
     const list=document.getElementById("depositList");
-
     list.innerHTML=
         '<div class="empty">Loading deposits...</div>';
-
     clearMessage("depositMessage");
-
     try{
-
         const result=await bankAPI({
             action:"list_deposits"
         });
-
         const deposits=result.deposits || [];
-
         document.getElementById("totalCount").textContent=
             deposits.length;
-
         document.getElementById("pendingCount").textContent=
             deposits.filter(d=>d.status==="pending").length;
-
         document.getElementById("approvedCount").textContent=
             deposits.filter(d=>d.status==="approved").length;
-
         document.getElementById("rejectedCount").textContent=
             deposits.filter(d=>d.status==="rejected").length;
-
         if(!deposits.length){
-
             list.innerHTML=
                 '<div class="empty">No manual bank deposits have been submitted yet.</div>';
-
             return;
-
         }
-
         list.innerHTML=deposits.map(deposit=>{
-
             const profile=deposit.profile || {};
-
             const customerName=
                 profile.full_name ||
                 profile.username ||
                 "JIBAD User";
-
             const status=String(
                 deposit.status || "pending"
             ).toLowerCase();
-
             const date=new Date(
                 deposit.created_at
             ).toLocaleString();
-
             const receipt=deposit.receipt_url
                 ? `<a class="receipt-link" href="${escapeHTML(deposit.receipt_url)}" target="_blank" rel="noopener noreferrer">View Uploaded Receipt ↗</a>`
                 : '<p>Receipt link unavailable.</p>';
-
             const actions=status==="pending"
                 ? `
                     <button class="button approve"
                         onclick="reviewDeposit('${escapeHTML(deposit.id)}','approve')">
                         Approve Deposit
                     </button>
-
                     <button class="button danger"
                         onclick="reviewDeposit('${escapeHTML(deposit.id)}','reject')">
                         Reject Deposit
@@ -644,189 +460,126 @@ async function loadDeposits(){
                         This deposit has already been reviewed.
                     </span>
                   `;
-
             return `
-
                 <div class="deposit">
-
                     <div class="deposit-top">
-
                         <h3>${escapeHTML(customerName)}</h3>
-
                         <span class="badge ${escapeHTML(status)}">
                             ${escapeHTML(status.toUpperCase())}
                         </span>
-
                     </div>
-
                     <p>
                         <strong>Amount:</strong>
                         ${formatMoney(deposit.amount)}
                     </p>
-
                     <p>
                         <strong>Customer JIBAD ID:</strong>
                         ${escapeHTML(profile.jibad_id || "Not available")}
                     </p>
-
                     <p>
                         <strong>Sender Account Name:</strong>
                         ${escapeHTML(deposit.sender_account_name || "Not provided")}
                     </p>
-
                     <p>
                         <strong>Transfer Reference:</strong>
                         ${escapeHTML(deposit.sender_transfer_reference || "Not provided")}
                     </p>
-
                     <p>
                         <strong>Deposit Reference:</strong>
                         ${escapeHTML(deposit.transaction_reference)}
                     </p>
-
                     <p>
                         <strong>Submitted:</strong>
                         ${escapeHTML(date)}
                     </p>
-
                     ${receipt}
-
                     ${
                         deposit.rejection_reason
                         ? `<p><strong>Rejection reason:</strong> ${escapeHTML(deposit.rejection_reason)}</p>`
                         : ""
                     }
-
                     <div class="actions">
                         ${actions}
                     </div>
-
                 </div>
-
             `;
-
         }).join("");
-
     }catch(error){
-
         list.innerHTML=
             '<div class="empty">Unable to load deposit submissions.</div>';
-
         message(
             "depositMessage",
             error.message,
             "error"
         );
-
     }
-
 }
-
-
 // ======================================
 // REVIEW DEPOSIT
 // ======================================
-
 async function reviewDeposit(depositId,action){
-
     let rejectionReason=null;
-
     if(action==="reject"){
-
         rejectionReason=prompt(
             "Enter the reason for rejecting this deposit:"
         );
-
         if(rejectionReason===null) return;
-
         rejectionReason=rejectionReason.trim();
-
         if(!rejectionReason){
-
             alert("A rejection reason is required.");
-
             return;
-
         }
-
     }
-
     if(action==="approve"){
-
         const confirmed=confirm(
             "Have you independently confirmed that this money reached JIBAD's receiving bank account? Only approve after checking the actual bank transaction."
         );
-
         if(!confirmed) return;
-
     }
-
     try{
-
         message(
             "depositMessage",
             "Processing deposit review...",
             "loading"
         );
-
         const result=await bankAPI({
-
             action:"review_deposit",
             deposit_id:depositId,
-            action:action,
+            // This is the review decision.
+            // Keep "action" above as "review_deposit".
+            review_action:action,
             rejection_reason:rejectionReason
-
         });
-
         message(
             "depositMessage",
             result.message,
             "success"
         );
-
         await loadDeposits();
-
     }catch(error){
-
         message(
             "depositMessage",
             error.message,
             "error"
         );
-
     }
-
 }
-
-
 // ======================================
 // INITIALIZE
 // ======================================
-
 async function initialize(){
-
     try{
-
         await authenticateAdmin();
-
         await loadSettings();
-
         await loadDeposits();
-
     }catch(error){
-
         document.getElementById("depositList").innerHTML=
             '<div class="empty">'+
             escapeHTML(error.message)+
             '</div>';
-
     }
-
 }
-
 initialize();
-
 </script>
-
 </body>
 </html>
