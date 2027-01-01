@@ -8,234 +8,209 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+
+body{
+    background:#F3FAF5;
+    color:#18382A;
+    padding:20px;
 }
 
-body {
-    background: #F3FAF5;
-    color: #18382A;
-    padding: 20px;
+.container{max-width:520px;margin:auto}
+
+.header{
+    background:linear-gradient(135deg,#1F4D30,#1B452C);
+    color:white;
+    padding:22px;
+    border-radius:20px;
+    margin-bottom:22px;
 }
 
-.container {
-    max-width: 480px;
-    margin: auto;
+.header a{color:#ABE7AE;text-decoration:none;font-size:14px}
+.header h2{margin-top:18px;font-size:23px}
+.header p{color:#D6E8DB;font-size:13px;margin-top:7px;line-height:1.5}
+
+.card{
+    background:#F7FCF9;
+    border:1px solid #E2ECE5;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:18px;
 }
 
-.header {
-    background: linear-gradient(135deg, #1F4D30, #1B452C);
-    color: white;
-    padding: 22px;
-    border-radius: 20px;
-    margin-bottom: 25px;
+.section-title{font-size:15px;font-weight:bold;margin-bottom:15px}
+
+.account-card{
+    background:linear-gradient(135deg,#245D3D,#123E29);
+    color:white;
+    padding:22px;
+    border-radius:16px;
 }
 
-.header a {
-    color: #ABE7AE;
-    text-decoration: none;
-    font-size: 14px;
+.account-card .small{font-size:12px;color:#D6E8DB}
+
+.account-number{
+    font-size:25px;
+    font-weight:bold;
+    letter-spacing:2px;
+    margin:14px 0;
+    overflow-wrap:anywhere;
 }
 
-.header h2 {
-    margin-top: 18px;
-    font-size: 23px;
+.account-name{font-size:15px;font-weight:bold;margin-top:7px}
+.bank-name{font-size:14px;margin-top:6px}
+
+.copy-button{
+    border:none;
+    background:#ABE7AE;
+    color:#18382A;
+    padding:12px 16px;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:17px;
 }
 
-.header p {
-    color: #D6E8DB;
-    font-size: 13px;
-    margin-top: 7px;
+.button{
+    width:100%;
+    padding:15px;
+    background:#245D3D;
+    color:white;
+    border:none;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:bold;
+    margin-top:15px;
+    cursor:pointer;
 }
 
-.card {
-    background: #F7FCF9;
-    border: 1px solid #E2ECE5;
-    border-radius: 18px;
-    padding: 20px;
-    margin-bottom: 18px;
+.button:disabled{opacity:.6;cursor:not-allowed}
+
+.share-button{background:#E6F2E9;color:#245D3D}
+
+.detail-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:13px 0;
+    border-bottom:1px solid #E2ECE5;
+    font-size:13px;
 }
 
-.section-title {
-    font-size: 15px;
-    font-weight: bold;
-    margin-bottom: 16px;
+.detail-row:last-child{border-bottom:none}
+.detail-row span:last-child{font-weight:bold;text-align:right}
+
+.status{
+    color:#A66B13;
+    background:#FFF2D5;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
 }
 
-.account-card {
-    background: linear-gradient(135deg, #245D3D, #123E29);
-    color: white;
-    padding: 22px;
-    border-radius: 16px;
+.info{
+    font-size:12px;
+    color:#7B8981;
+    line-height:1.7;
+    margin-top:13px;
 }
 
-.account-card .small {
-    font-size: 12px;
-    color: #D6E8DB;
+.warning{
+    background:#FFF5DD;
+    color:#805B12;
+    padding:14px;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.6;
 }
 
-.account-number {
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    margin: 14px 0;
-    overflow-wrap: anywhere;
+.input-group{margin-top:15px}
+
+.input-group label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:8px;
 }
 
-.account-name {
-    font-size: 15px;
-    font-weight: bold;
-    margin-top: 7px;
-}
-
-.bank-name {
-    font-size: 14px;
-    margin-top: 6px;
-}
-
-.copy-button {
-    border: none;
-    background: #ABE7AE;
-    color: #18382A;
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 17px;
-}
-
-.button {
-    width: 100%;
-    padding: 15px;
-    background: #245D3D;
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: bold;
-    margin-top: 15px;
-    cursor: pointer;
-}
-
-.button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.share-button {
-    background: #E6F2E9;
-    color: #245D3D;
-}
-
-.detail-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 0;
-    border-bottom: 1px solid #E2ECE5;
-    font-size: 13px;
-}
-
-.detail-row:last-child {
-    border-bottom: none;
-}
-
-.detail-row span:last-child {
-    font-weight: bold;
-    text-align: right;
-}
-
-.status {
-    color: #A66B13;
-    background: #FFF2D5;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 11px;
-}
-
-.info {
-    font-size: 12px;
-    color: #7B8981;
-    line-height: 1.7;
-    margin-top: 13px;
-}
-
-.warning {
-    background: #FFF5DD;
-    color: #805B12;
-    padding: 14px;
-    border-radius: 10px;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.footer {
-    text-align: center;
-    font-size: 12px;
-    color: #7B8981;
-    margin-top: 25px;
-}
-
-.input-group {
-    margin-top: 15px;
-}
-
-.input-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 8px;
-}
-
+.input-group input,
 .input-group select,
-.input-group input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #E2ECE5;
-    border-radius: 10px;
-    background: white;
-    color: #18382A;
-    font-size: 14px;
-    outline: none;
+.input-group textarea{
+    width:100%;
+    padding:14px;
+    border:1px solid #E2ECE5;
+    border-radius:10px;
+    background:white;
+    color:#18382A;
+    font-size:14px;
+    outline:none;
 }
 
+.input-group textarea{min-height:85px;resize:vertical}
+
+.input-group input:focus,
 .input-group select:focus,
-.input-group input:focus {
-    border-color: #245D3D;
+.input-group textarea:focus{border-color:#245D3D}
+
+.message{
+    display:none;
+    padding:13px;
+    border-radius:10px;
+    margin-top:14px;
+    font-size:12px;
+    line-height:1.6;
 }
 
-.message {
-    display: none;
-    padding: 13px;
-    border-radius: 10px;
-    margin-top: 14px;
-    font-size: 12px;
-    line-height: 1.6;
+.message.error{display:block;background:#FFE9E9;color:#A52A2A}
+.message.success{display:block;background:#E5F6E9;color:#245D3D}
+.message.loading{display:block;background:#E8F0EA;color:#245D3D}
+
+.hidden{display:none!important}
+
+.method-label{
+    display:inline-block;
+    background:#E5F6E9;
+    color:#245D3D;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+    margin-bottom:12px;
 }
 
-.message.error {
-    display: block;
-    background: #FFE9E9;
-    color: #A52A2A;
+.manual-account{
+    background:#EAF5ED;
+    padding:16px;
+    border-radius:13px;
+    margin-top:12px;
 }
 
-.message.success {
-    display: block;
-    background: #E5F6E9;
-    color: #245D3D;
+.manual-account .label{
+    color:#718078;
+    font-size:11px;
+    margin-top:12px;
 }
 
-.message.loading {
-    display: block;
-    background: #E8F0EA;
-    color: #245D3D;
+.manual-account .value{
+    font-size:15px;
+    font-weight:bold;
+    margin-top:5px;
+    overflow-wrap:anywhere;
 }
 
-.hidden {
-    display: none !important;
+.file-note{
+    font-size:11px;
+    color:#78877E;
+    line-height:1.6;
+    margin-top:8px;
+}
+
+.footer{
+    text-align:center;
+    font-size:12px;
+    color:#7B8981;
+    margin-top:25px;
+    padding-bottom:20px;
 }
 </style>
 </head>
@@ -247,16 +222,22 @@ body {
     <div class="header">
         <a href="wallet.html">← Back to Wallet</a>
         <h2>Receive from Bank</h2>
-        <p>Receive money directly into your JIBAD account.</p>
+        <p>Receive Nigerian Naira into your JIBAD wallet.</p>
     </div>
+
+    <!-- ================================= -->
+    <!-- AUTOMATIC MONNIFY ACCOUNT -->
+    <!-- ================================= -->
 
     <div class="card">
 
-        <div class="section-title">Your JIBAD Bank Details</div>
+        <div class="method-label">AUTOMATIC BANK DEPOSIT</div>
+
+        <div class="section-title">Your JIBAD Virtual Account</div>
 
         <div class="account-card">
 
-            <div class="small">YOUR JIBAD VIRTUAL ACCOUNT</div>
+            <div class="small">YOUR PERSONAL VIRTUAL ACCOUNT</div>
 
             <div class="account-number" id="accountNumber">
                 NOT ISSUED YET
@@ -271,90 +252,205 @@ body {
             <div class="small" style="margin-top:15px;">Bank</div>
 
             <div class="bank-name" id="bankName">
-                Awaiting bank integration
+                Awaiting account details
             </div>
 
-            <button class="copy-button" onclick="copyAccount()">
+            <button class="copy-button" onclick="copyMonnifyAccount()">
                 Copy Account Number
             </button>
 
         </div>
 
-        <button class="button share-button" onclick="shareDetails()">
-            Share Bank Details
+        <button class="button share-button" onclick="shareMonnifyDetails()">
+            Share Virtual Account
         </button>
 
+        <div id="monnifyMessage" class="message"></div>
+
+        <div id="createAccountCard" class="hidden">
+
+            <div class="section-title" style="margin-top:22px">
+                Create Your Virtual Account
+            </div>
+
+            <p class="info">
+                Complete your identification details to request a
+                dedicated JIBAD virtual account.
+            </p>
+
+            <div class="input-group">
+                <label for="identificationType">Identification Type</label>
+
+                <select id="identificationType">
+                    <option value="BVN">BVN</option>
+                    <option value="NIN">NIN</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="identificationNumber">
+                    Identification Number
+                </label>
+
+                <input
+                    type="password"
+                    id="identificationNumber"
+                    placeholder="Enter your 11-digit BVN or NIN"
+                    maxlength="11"
+                    inputmode="numeric"
+                    autocomplete="off"
+                >
+            </div>
+
+            <button class="button" id="createButton"
+                onclick="createBankAccount()">
+                Create Virtual Account
+            </button>
+
+        </div>
+
         <p class="info">
-            Share these details with anyone who wants to send money to your
-            JIBAD account.
+            Transfers to your personal virtual account are handled
+            through the existing Monnify integration.
         </p>
 
     </div>
 
-    <div class="card hidden" id="createAccountCard">
 
-        <div class="section-title">Create Your JIBAD Bank Account</div>
+    <!-- ================================= -->
+    <!-- MANUAL BANK DEPOSIT -->
+    <!-- ================================= -->
 
-        <p class="info" style="margin-top:0;">
-            Complete your identification details to create your dedicated
-            JIBAD virtual bank account.
+    <div class="card">
+
+        <div class="method-label">MANUAL BANK DEPOSIT</div>
+
+        <div class="section-title">Deposit to JIBAD Manually</div>
+
+        <p class="info" style="margin-top:0">
+            Transfer money to the official JIBAD receiving account below.
+            Then submit your transfer information and receipt for verification.
         </p>
 
-        <div class="input-group">
+        <div id="manualBankLoading" class="message loading">
+            Loading JIBAD receiving bank details...
+        </div>
 
-            <label for="identificationType">
-                Identification Type
-            </label>
+        <div id="manualBankUnavailable" class="warning hidden">
+            Manual bank deposits are currently unavailable.
+            Please try again later.
+        </div>
 
-            <select id="identificationType">
-                <option value="BVN">BVN</option>
-                <option value="NIN">NIN</option>
-            </select>
+        <div id="manualBankDetails" class="manual-account hidden">
+
+            <div class="label">BANK NAME</div>
+            <div class="value" id="manualBankName">—</div>
+
+            <div class="label">ACCOUNT NAME</div>
+            <div class="value" id="manualAccountName">—</div>
+
+            <div class="label">ACCOUNT NUMBER</div>
+            <div class="value" id="manualAccountNumber">—</div>
+
+            <button class="button" onclick="copyManualAccount()">
+                Copy Account Number
+            </button>
+
+            <div class="label">TRANSFER INSTRUCTIONS</div>
+            <div class="value" id="manualInstructions"
+                style="font-size:13px;font-weight:normal;line-height:1.6">
+                Follow the instructions provided by JIBAD.
+            </div>
 
         </div>
 
-        <div class="input-group">
+        <div id="manualDepositForm" class="hidden">
 
-            <label for="identificationNumber">
-                Identification Number
-            </label>
+            <div class="section-title" style="margin-top:24px">
+                Submit Your Transfer
+            </div>
 
-            <input
-                type="password"
-                id="identificationNumber"
-                placeholder="Enter your 11-digit BVN or NIN"
-                maxlength="11"
-                inputmode="numeric"
-                autocomplete="off"
+            <div class="input-group">
+                <label for="depositAmount">Amount Transferred (₦)</label>
+
+                <input
+                    type="number"
+                    id="depositAmount"
+                    min="1"
+                    step="0.01"
+                    placeholder="Enter amount transferred"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="senderAccountName">
+                    Sender's Bank Account Name
+                </label>
+
+                <input
+                    type="text"
+                    id="senderAccountName"
+                    maxlength="150"
+                    placeholder="Name on the sending bank account"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="transferReference">
+                    Transfer Reference (Optional)
+                </label>
+
+                <input
+                    type="text"
+                    id="transferReference"
+                    maxlength="150"
+                    placeholder="Enter your bank transaction reference"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="receiptFile">Upload Transfer Receipt</label>
+
+                <input
+                    type="file"
+                    id="receiptFile"
+                    accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                >
+
+                <p class="file-note">
+                    Accepted formats: JPG, PNG, WEBP and PDF.
+                    Maximum file size: 5 MB.
+                </p>
+            </div>
+
+            <button
+                class="button"
+                id="submitDepositButton"
+                onclick="submitManualDeposit()"
             >
+                Submit Deposit for Verification
+            </button>
+
+            <div id="manualDepositMessage" class="message"></div>
+
+            <div class="warning" style="margin-top:15px">
+                Your wallet will not be credited immediately after
+                submission. JIBAD must verify the actual bank payment
+                before approving your deposit.
+            </div>
 
         </div>
 
-        <button
-            class="button"
-            id="createButton"
-            onclick="createBankAccount()"
-        >
-            Create Virtual Account
-        </button>
-
-        <div id="accountMessage" class="message"></div>
-
-        <p class="info">
-            Your identification details are submitted securely through
-            the JIBAD backend for virtual account creation.
-        </p>
-
     </div>
+
+
+    <!-- ================================= -->
+    <!-- ACCOUNT INFORMATION -->
+    <!-- ================================= -->
 
     <div class="card">
 
         <div class="section-title">Account Information</div>
-
-        <div class="detail-row">
-            <span>Account Type</span>
-            <span>Virtual Account</span>
-        </div>
 
         <div class="detail-row">
             <span>Currency</span>
@@ -367,49 +463,54 @@ body {
         </div>
 
         <div class="detail-row">
-            <span>Account Status</span>
-            <span class="status" id="accountStatus">Not Issued</span>
+            <span>Automatic Deposit</span>
+            <span>Monnify</span>
         </div>
 
         <div class="detail-row">
-            <span>Transfer Fee</span>
-            <span>To be determined</span>
+            <span>Manual Deposit</span>
+            <span>Admin Verification</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Wallet Credit</span>
+            <span>After Confirmation</span>
         </div>
 
     </div>
 
+
+    <!-- ================================= -->
+    <!-- HOW IT WORKS -->
+    <!-- ================================= -->
+
     <div class="card">
 
-        <div class="section-title">How to Receive Money</div>
+        <div class="section-title">How Manual Deposit Works</div>
 
         <div class="detail-row">
             <span>01.</span>
-            <span>Copy your JIBAD bank account details.</span>
+            <span>Copy JIBAD's official receiving account.</span>
         </div>
 
         <div class="detail-row">
             <span>02.</span>
-            <span>Open your banking application.</span>
+            <span>Transfer money from your bank application.</span>
         </div>
 
         <div class="detail-row">
             <span>03.</span>
-            <span>Transfer money to your JIBAD account.</span>
+            <span>Enter the transfer details and upload your receipt.</span>
         </div>
 
         <div class="detail-row">
             <span>04.</span>
-            <span>Wait for payment confirmation and account credit.</span>
+            <span>JIBAD verifies the payment.</span>
         </div>
 
-    </div>
-
-    <div class="card">
-
-        <div class="warning" id="accountWarning">
-            Your dedicated bank account has not been issued yet.
-            Do not send money until your virtual account details
-            have been successfully issued.
+        <div class="detail-row">
+            <span>05.</span>
+            <span>Your NGN wallet is credited after approval.</span>
         </div>
 
     </div>
@@ -419,6 +520,7 @@ body {
     </div>
 
 </div>
+
 
 <script>
 
@@ -437,12 +539,9 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_PUBLISHABLE_KEY
 );
 
+let manualSettings = null;
 
-// ======================================
-// ACCOUNT DETAILS
-// ======================================
-
-const accountDetails = {
+let monnifyDetails = {
     accountNumber: "",
     accountName: "",
     bankName: ""
@@ -450,85 +549,7 @@ const accountDetails = {
 
 
 // ======================================
-// MESSAGE DISPLAY
-// ======================================
-
-function showMessage(message, type) {
-
-    const box = document.getElementById("accountMessage");
-
-    box.textContent = message;
-    box.className = "message " + type;
-
-}
-
-
-function clearMessage() {
-
-    const box = document.getElementById("accountMessage");
-
-    box.textContent = "";
-    box.className = "message";
-
-}
-
-
-// ======================================
-// DISPLAY BANK ACCOUNT
-// ======================================
-
-function updateAccount(account) {
-
-    if (!account) {
-        return false;
-    }
-
-    accountDetails.accountNumber =
-        account.account_number ||
-        account.accountNumber ||
-        "";
-
-    accountDetails.accountName =
-        account.account_name ||
-        account.accountName ||
-        "";
-
-    accountDetails.bankName =
-        account.bank_name ||
-        account.bankName ||
-        "";
-
-    if (!accountDetails.accountNumber) {
-        return false;
-    }
-
-    document.getElementById("accountNumber").textContent =
-        accountDetails.accountNumber;
-
-    document.getElementById("accountName").textContent =
-        accountDetails.accountName || "JIBAD Account Holder";
-
-    document.getElementById("bankName").textContent =
-        accountDetails.bankName || "Bank details available";
-
-    const status = document.getElementById("accountStatus");
-
-    status.textContent = "Issued";
-    status.style.color = "#245D3D";
-    status.style.background = "#E5F6E9";
-
-    document.getElementById("accountWarning").textContent =
-        "Your JIBAD virtual bank account has been issued. You can now share your bank details with people who want to send you money.";
-
-    document.getElementById("createAccountCard").classList.add("hidden");
-
-    return true;
-
-}
-
-
-// ======================================
-// GET LOGGED-IN USER SESSION
+// AUTHENTICATION
 // ======================================
 
 async function getUserSession() {
@@ -536,26 +557,21 @@ async function getUserSession() {
     const { data, error } =
         await supabaseClient.auth.getSession();
 
-    if (error) {
-        throw error;
-    }
+    if (error) throw error;
 
-    if (!data.session || !data.session.access_token) {
-        throw new Error(
-            "Please log in to your JIBAD account."
-        );
+    if (!data.session?.access_token) {
+        throw new Error("Please log in to your JIBAD account.");
     }
 
     return data.session;
-
 }
 
 
 // ======================================
-// CALL JIBAD BANK API
+// BANK API REQUEST
 // ======================================
 
-async function callBankAPI(session, payload) {
+async function callBankAPI(session, payload = {}) {
 
     const response = await fetch("/api/bank", {
 
@@ -566,7 +582,7 @@ async function callBankAPI(session, payload) {
             "Authorization": "Bearer " + session.access_token
         },
 
-        body: JSON.stringify(payload || {})
+        body: JSON.stringify(payload)
 
     });
 
@@ -575,56 +591,104 @@ async function callBankAPI(session, payload) {
     try {
         result = await response.json();
     } catch {
-        throw new Error(
-            "The bank server returned an invalid response."
-        );
+        throw new Error("Invalid response from JIBAD bank server.");
     }
 
     if (!response.ok || result.success !== true) {
-
         throw new Error(
-            result.message ||
-            "Unable to process your bank account request."
+            result.message || "Unable to complete bank request."
         );
-
     }
 
     return result;
+}
+
+
+// ======================================
+// MESSAGE DISPLAY
+// ======================================
+
+function displayMessage(elementId, message, type) {
+
+    const box = document.getElementById(elementId);
+
+    box.textContent = message;
+    box.className = "message " + type;
+
+}
+
+function clearMessage(elementId) {
+
+    const box = document.getElementById(elementId);
+
+    box.textContent = "";
+    box.className = "message";
 
 }
 
 
 // ======================================
-// CHECK EXISTING ACCOUNT ON PAGE LOAD
+// MONNIFY ACCOUNT DISPLAY
 // ======================================
 
-async function loadExistingAccount() {
+function updateMonnifyAccount(account) {
+
+    if (!account) return false;
+
+    monnifyDetails.accountNumber =
+        account.account_number ||
+        account.accountNumber ||
+        "";
+
+    monnifyDetails.accountName =
+        account.account_name ||
+        account.accountName ||
+        "";
+
+    monnifyDetails.bankName =
+        account.bank_name ||
+        account.bankName ||
+        "";
+
+    if (!monnifyDetails.accountNumber) return false;
+
+    document.getElementById("accountNumber").textContent =
+        monnifyDetails.accountNumber;
+
+    document.getElementById("accountName").textContent =
+        monnifyDetails.accountName || "JIBAD Account Holder";
+
+    document.getElementById("bankName").textContent =
+        monnifyDetails.bankName || "Bank details available";
+
+    document.getElementById("createAccountCard")
+        .classList.add("hidden");
+
+    return true;
+}
+
+
+// ======================================
+// LOAD EXISTING MONNIFY ACCOUNT
+// ======================================
+
+async function loadMonnifyAccount() {
 
     try {
 
         const session = await getUserSession();
 
-        // The backend checks for an existing account
-        // before validating the BVN/NIN request.
-
-        const result = await callBankAPI(session, {});
+        const result = await callBankAPI(session, {
+            action: "create_account"
+        });
 
         if (result.account) {
-
-            const loaded = updateAccount(result.account);
-
-            if (loaded) {
-                return;
-            }
-
+            updateMonnifyAccount(result.account);
         }
-
-        document.getElementById("createAccountCard")
-            .classList.remove("hidden");
 
     } catch (error) {
 
-        console.log("Bank account check:", error.message);
+        console.log("Monnify account:", error.message);
 
         document.getElementById("createAccountCard")
             .classList.remove("hidden");
@@ -635,57 +699,41 @@ async function loadExistingAccount() {
 
 
 // ======================================
-// CREATE VIRTUAL BANK ACCOUNT
+// CREATE MONNIFY ACCOUNT
 // ======================================
 
 async function createBankAccount() {
 
-    clearMessage();
+    clearMessage("monnifyMessage");
 
     const identificationType =
         document.getElementById("identificationType").value;
 
     const identificationNumber =
         document.getElementById("identificationNumber")
-        .value.trim()
-        .replace(/\s/g, "");
+        .value.trim().replace(/\s/g, "");
 
-    const button =
-        document.getElementById("createButton");
-
-
-    if (!["BVN", "NIN"].includes(identificationType)) {
-
-        showMessage(
-            "Please select BVN or NIN.",
-            "error"
-        );
-
-        return;
-
-    }
-
+    const button = document.getElementById("createButton");
 
     if (!/^\d{11}$/.test(identificationNumber)) {
 
-        showMessage(
+        displayMessage(
+            "monnifyMessage",
             "Your BVN or NIN must contain exactly 11 digits.",
             "error"
         );
 
         return;
-
     }
-
 
     button.disabled = true;
     button.textContent = "Creating Account...";
 
-    showMessage(
-        "Please wait. JIBAD is requesting your virtual account from Monnify.",
+    displayMessage(
+        "monnifyMessage",
+        "Please wait while Monnify processes your request.",
         "loading"
     );
-
 
     try {
 
@@ -693,49 +741,29 @@ async function createBankAccount() {
 
         const result = await callBankAPI(session, {
 
-            identificationType: identificationType,
-
-            identificationNumber: identificationNumber
+            action: "create_account",
+            identificationType,
+            identificationNumber
 
         });
 
-
-        if (!result.account) {
-
-            throw new Error(
-                "The bank server did not return account details."
-            );
-
+        if (!updateMonnifyAccount(result.account)) {
+            throw new Error("No valid bank account was returned.");
         }
-
-
-        const accountCreated = updateAccount(result.account);
-
-        if (!accountCreated) {
-
-            throw new Error(
-                "The server did not return a valid account number."
-            );
-
-        }
-
 
         document.getElementById("identificationNumber").value = "";
 
-        showMessage(
-            result.message ||
-            "Your JIBAD virtual bank account has been created successfully.",
+        displayMessage(
+            "monnifyMessage",
+            result.message || "Virtual account created successfully.",
             "success"
         );
 
-
     } catch (error) {
 
-        console.error("JIBAD bank account error:", error);
-
-        showMessage(
-            error.message ||
-            "Unable to create your bank account. Please try again.",
+        displayMessage(
+            "monnifyMessage",
+            error.message,
             "error"
         );
 
@@ -750,32 +778,64 @@ async function createBankAccount() {
 
 
 // ======================================
-// COPY ACCOUNT NUMBER
+// LOAD MANUAL RECEIVING BANK SETTINGS
 // ======================================
 
-async function copyAccount() {
+async function loadManualSettings() {
 
-    if (!accountDetails.accountNumber) {
+    const loading =
+        document.getElementById("manualBankLoading");
 
-        alert(
-            "Your JIBAD virtual account has not been issued yet."
-        );
-
-        return;
-
-    }
+    const unavailable =
+        document.getElementById("manualBankUnavailable");
 
     try {
 
-        await navigator.clipboard.writeText(
-            accountDetails.accountNumber
-        );
+        const session = await getUserSession();
 
-        alert("Account number copied!");
+        const result = await callBankAPI(session, {
+            action: "get_settings"
+        });
+
+        manualSettings = result.settings;
+
+        loading.classList.remove("loading");
+        loading.classList.add("hidden");
+
+        if (
+            !manualSettings ||
+            !manualSettings.is_active ||
+            !manualSettings.account_number
+        ) {
+            unavailable.classList.remove("hidden");
+            return;
+        }
+
+        document.getElementById("manualBankName").textContent =
+            manualSettings.bank_name;
+
+        document.getElementById("manualAccountName").textContent =
+            manualSettings.account_name;
+
+        document.getElementById("manualAccountNumber").textContent =
+            manualSettings.account_number;
+
+        document.getElementById("manualInstructions").textContent =
+            manualSettings.instructions ||
+            "Transfer the money and submit your receipt below.";
+
+        document.getElementById("manualBankDetails")
+            .classList.remove("hidden");
+
+        document.getElementById("manualDepositForm")
+            .classList.remove("hidden");
 
     } catch (error) {
 
-        alert("Unable to copy account number.");
+        loading.classList.add("hidden");
+        unavailable.classList.remove("hidden");
+
+        console.error("Manual bank settings:", error);
 
     }
 
@@ -783,62 +843,343 @@ async function copyAccount() {
 
 
 // ======================================
-// SHARE BANK DETAILS
+// COPY MANUAL ACCOUNT
 // ======================================
 
-async function shareDetails() {
+async function copyManualAccount() {
 
-    if (!accountDetails.accountNumber) {
-
-        alert(
-            "Your JIBAD bank account has not been issued yet."
-        );
-
+    if (!manualSettings?.account_number) {
+        alert("Receiving account is unavailable.");
         return;
-
     }
 
+    try {
+
+        await navigator.clipboard.writeText(
+            manualSettings.account_number
+        );
+
+        alert("JIBAD receiving account number copied!");
+
+    } catch {
+        alert("Unable to copy account number.");
+    }
+
+}
+
+
+// ======================================
+// COPY MONNIFY ACCOUNT
+// ======================================
+
+async function copyMonnifyAccount() {
+
+    if (!monnifyDetails.accountNumber) {
+        alert("Your virtual account has not been issued yet.");
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(
+            monnifyDetails.accountNumber
+        );
+
+        alert("Account number copied!");
+
+    } catch {
+        alert("Unable to copy account number.");
+    }
+
+}
+
+
+// ======================================
+// SHARE MONNIFY DETAILS
+// ======================================
+
+async function shareMonnifyDetails() {
+
+    if (!monnifyDetails.accountNumber) {
+        alert("Your virtual account has not been issued yet.");
+        return;
+    }
 
     const details =
-        "My JIBAD Bank Details\n" +
-        "Account Name: " + accountDetails.accountName + "\n" +
-        "Account Number: " + accountDetails.accountNumber + "\n" +
-        "Bank: " + accountDetails.bankName;
-
+        "My JIBAD Virtual Bank Account\n" +
+        "Account Name: " + monnifyDetails.accountName + "\n" +
+        "Account Number: " + monnifyDetails.accountNumber + "\n" +
+        "Bank: " + monnifyDetails.bankName;
 
     if (navigator.share) {
 
         try {
-
             await navigator.share({
-
-                title: "JIBAD Receiving Details",
-
+                title: "JIBAD Virtual Bank Details",
                 text: details
-
             });
-
         } catch (error) {
-
             if (error.name !== "AbortError") {
-                alert("Unable to share bank details.");
+                alert("Unable to share details.");
             }
-
         }
 
     } else {
 
         try {
-
             await navigator.clipboard.writeText(details);
-
             alert("Bank details copied!");
-
-        } catch (error) {
-
+        } catch {
             alert("Unable to share details.");
-
         }
+
+    }
+
+}
+
+
+// ======================================
+// UPLOAD RECEIPT TO PRIVATE SUPABASE BUCKET
+// ======================================
+
+async function uploadReceipt(session, file) {
+
+    const uploadInfo = await callBankAPI(session, {
+
+        action: "create_upload",
+        file_name: file.name,
+        mime_type: file.type
+
+    });
+
+    if (!uploadInfo.token || !uploadInfo.path) {
+        throw new Error("Unable to prepare secure receipt upload.");
+    }
+
+    const encodedPath = uploadInfo.path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+
+    const uploadURL =
+        SUPABASE_URL +
+        "/storage/v1/object/upload/sign/" +
+        uploadInfo.bucket +
+        "/" +
+        encodedPath +
+        "?token=" +
+        encodeURIComponent(uploadInfo.token);
+
+    const response = await fetch(uploadURL, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": file.type,
+            "x-upsert": "false"
+        },
+
+        body: file
+
+    });
+
+    if (!response.ok) {
+
+        let errorText = "";
+
+        try {
+            errorText = await response.text();
+        } catch {}
+
+        console.error("Receipt upload error:", errorText);
+
+        throw new Error(
+            "Receipt upload failed. Please try again."
+        );
+
+    }
+
+    return {
+        path: uploadInfo.path,
+        mime_type: file.type
+    };
+
+}
+
+
+// ======================================
+// SUBMIT MANUAL BANK DEPOSIT
+// ======================================
+
+async function submitManualDeposit() {
+
+    clearMessage("manualDepositMessage");
+
+    const amount = Number(
+        document.getElementById("depositAmount").value
+    );
+
+    const senderName =
+        document.getElementById("senderAccountName")
+        .value.trim();
+
+    const transferReference =
+        document.getElementById("transferReference")
+        .value.trim();
+
+    const file =
+        document.getElementById("receiptFile").files[0];
+
+    const button =
+        document.getElementById("submitDepositButton");
+
+
+    if (!manualSettings?.is_active) {
+
+        displayMessage(
+            "manualDepositMessage",
+            "Manual deposits are currently unavailable.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+
+        displayMessage(
+            "manualDepositMessage",
+            "Enter a valid transfer amount.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (!senderName) {
+
+        displayMessage(
+            "manualDepositMessage",
+            "Enter the sender's bank account name.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (!file) {
+
+        displayMessage(
+            "manualDepositMessage",
+            "Please upload your transfer receipt.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/pdf"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        displayMessage(
+            "manualDepositMessage",
+            "Only JPG, PNG, WEBP and PDF receipts are accepted.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        displayMessage(
+            "manualDepositMessage",
+            "Your receipt must not exceed 5 MB.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    button.disabled = true;
+    button.textContent = "Submitting Deposit...";
+
+
+    try {
+
+        const session = await getUserSession();
+
+        displayMessage(
+            "manualDepositMessage",
+            "Uploading your receipt securely...",
+            "loading"
+        );
+
+        const uploaded = await uploadReceipt(session, file);
+
+        displayMessage(
+            "manualDepositMessage",
+            "Receipt uploaded. Submitting your deposit...",
+            "loading"
+        );
+
+        const result = await callBankAPI(session, {
+
+            action: "submit_deposit",
+
+            amount,
+
+            sender_account_name: senderName,
+
+            sender_transfer_reference: transferReference,
+
+            receipt_path: uploaded.path,
+
+            receipt_mime_type: uploaded.mime_type
+
+        });
+
+
+        displayMessage(
+            "manualDepositMessage",
+            result.message ||
+            "Your deposit has been submitted for verification.",
+            "success"
+        );
+
+
+        document.getElementById("depositAmount").value = "";
+        document.getElementById("senderAccountName").value = "";
+        document.getElementById("transferReference").value = "";
+        document.getElementById("receiptFile").value = "";
+
+        button.textContent = "Deposit Submitted";
+
+    } catch (error) {
+
+        console.error("Manual deposit submission:", error);
+
+        displayMessage(
+            "manualDepositMessage",
+            error.message ||
+            "Unable to submit your deposit.",
+            "error"
+        );
+
+        button.disabled = false;
+        button.textContent = "Submit Deposit for Verification";
 
     }
 
@@ -849,9 +1190,12 @@ async function shareDetails() {
 // INITIALIZE PAGE
 // ======================================
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", async function() {
 
-    loadExistingAccount();
+    await Promise.all([
+        loadMonnifyAccount(),
+        loadManualSettings()
+    ]);
 
 });
 
