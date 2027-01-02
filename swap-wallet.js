@@ -1014,16 +1014,21 @@ async function executeQuote(
         // ==================================
 
         const tokenAddress =
-            estimate.fromToken?.address;
+    estimate.fromToken?.address ||
+    quote.action?.fromToken?.address;
 
-        const approvalAddress =
-            estimate.approvalAddress;
+const approvalAddress =
+    estimate.approvalAddress;
 
-        const isNativeToken =
-            !tokenAddress ||
-            tokenAddress.toLowerCase() === ZERO_ADDRESS.toLowerCase() ||
-            tokenAddress.toLowerCase() === NATIVE_TOKEN.toLowerCase();
+if (!tokenAddress || !isAddress(tokenAddress)) {
+    throw new Error(
+        "Unable to identify the source token from the LI.FI quote."
+    );
+}
 
+const isNativeToken =
+    tokenAddress.toLowerCase() === ZERO_ADDRESS.toLowerCase() ||
+    tokenAddress.toLowerCase() === NATIVE_TOKEN.toLowerCase();
         // ==================================
         // ERC20 APPROVAL
         // ==================================
