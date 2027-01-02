@@ -3478,19 +3478,9 @@ async function executeTransaction(type) {
             );
         }
 
-        const confirmed = confirm(
-
-            "You are about to execute a real blockchain transaction.\n\n" +
-
-            "Network: " +
-            (getChain(sourceChain)?.name || sourceChain) +
-
-            "\nType: " + type.toUpperCase() +
-
-            "\n\nCheck the transaction carefully in your wallet.\n\nContinue?"
-
-        );
-
+        setStatus(
+    "Preparing transaction. Your wallet will request approval..."
+);
         if (!confirmed) {
 
             throw new Error(
