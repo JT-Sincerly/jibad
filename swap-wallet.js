@@ -131,6 +131,8 @@ let chainId = null;
 let walletProvider = null;
 let attachedProvider = null;
 
+let executionInProgress = false;
+
 function emit(name, detail = {}) {
     window.dispatchEvent(
         new CustomEvent(name, { detail })
@@ -146,7 +148,7 @@ function getNetworkName(id) {
 }
 
 // ======================================
-// EXTRACT BLOCKCHAIN ERROR
+// ERROR HANDLING
 // ======================================
 
 function extractRevertData(error) {
@@ -163,7 +165,10 @@ function extractRevertData(error) {
 
     for (const item of candidates) {
 
-        if (typeof item === "string" && item.startsWith("0x")) {
+        if (
+            typeof item === "string" &&
+            item.startsWith("0x")
+        ) {
             return item;
         }
 
@@ -202,13 +207,60 @@ function extractErrorMessage(error) {
     );
 }
 
+function normalizeWalletError(error, stage) {
+
+    const code =
+        error?.code ??
+        error?.info?.error?.code ??
+        error?.error?.code ??
+        error?.cause?.code ??
+        null;
+
+    let message = extractErrorMessage(error);
+
+    if (
+        code === 4001 ||
+        code === "ACTION_REJECTED" ||
+        error?.name === "UserRejectedRequestError"
+    ) {
+        message = "You rejected the transaction in your wallet.";
+    }
+
+    if (code === 4900 || code === 4901) {
+        message = "Your wallet disconnected from the blockchain.";
+    }
+
+    const result = new Error(
+        `${stage}: ${message}`
+    );
+
+    result.code = code;
+    result.originalError = error;
+    result.revertData = extractRevertData(error);
+
+    console.error("JIBAD EXECUTION ERROR", {
+        stage,
+        message,
+        code,
+        originalError: error,
+        revertData: result.revertData
+    });
+
+    emit("jibadExecutionError", {
+        stage,
+        message,
+        code,
+        revertData: result.revertData
+    });
+
+    return result;
+}
+
 // ======================================
 // GET ACTIVE WALLET PROVIDER
 // ======================================
 
 async function getActiveWalletProvider() {
-
-    // Try Reown AppKit first.
 
     try {
 
@@ -237,8 +289,6 @@ async function getActiveWalletProvider() {
             error
         );
     }
-
-    // Try injected wallet.
 
     if (window.ethereum) {
 
@@ -341,10 +391,6 @@ async function connect() {
     await appKit.open({
         view: "Connect"
     });
-
-    await new Promise(resolve =>
-        setTimeout(resolve, 1000)
-    );
 
     let activeProvider =
         await getActiveWalletProvider();
@@ -614,7 +660,10 @@ async function switchNetwork(targetChainId) {
             );
         }
 
-        throw error;
+        throw normalizeWalletError(
+            error,
+            "Network switching failed"
+        );
     }
 
     await new Promise(resolve =>
@@ -656,177 +705,30 @@ function validateTransaction(transaction) {
         );
     }
 
+    if (
+        transaction.from &&
+        account &&
+        transaction.from.toLowerCase() !== account.toLowerCase()
+    ) {
+        throw new Error(
+            "The quote belongs to a different wallet address. Request a new quote."
+        );
+    }
+
     return true;
 }
 
 // ======================================
-// EXECUTE LI.FI SWAP OR BRIDGE
+// BUILD TRANSACTION
 // ======================================
 
-async function executeQuote(quote, expectedChainId) {
-
-    if (!quote || !quote.transactionRequest) {
-        throw new Error(
-            "This quote does not contain an executable transaction."
-        );
-    }
-
-    const targetChain =
-        Number(expectedChainId);
-
-    if (
-        !Number.isInteger(targetChain) ||
-        targetChain <= 0
-    ) {
-        throw new Error(
-            "Invalid transaction network."
-        );
-    }
-
-    // Refresh wallet.
-
-    await requireWallet();
-
-    if (chainId !== targetChain) {
-        await switchNetwork(targetChain);
-    }
-
-    await refreshProvider();
-
-    if (chainId !== targetChain) {
-        throw new Error(
-            "Your wallet is connected to the wrong network."
-        );
-    }
-
-    const transaction =
-        quote.transactionRequest;
-
-    const estimate =
-        quote.estimate;
-
-    validateTransaction(transaction);
-
-    if (!estimate || !estimate.fromAmount) {
-        throw new Error(
-            "The quote is missing its source amount."
-        );
-    }
-
-    const fromAmount =
-        BigInt(estimate.fromAmount);
-
-    if (fromAmount <= 0n) {
-        throw new Error(
-            "Invalid transaction amount."
-        );
-    }
-
-    const tokenAddress =
-        estimate.fromToken?.address;
-
-    const approvalAddress =
-        estimate.approvalAddress;
-
-    const isNativeToken =
-        !tokenAddress ||
-        tokenAddress.toLowerCase() ===
-            ZERO_ADDRESS.toLowerCase() ||
-        tokenAddress.toLowerCase() ===
-            NATIVE_TOKEN.toLowerCase();
-
-    // ==================================
-    // ERC20 APPROVAL
-    // ==================================
-
-    if (!isNativeToken) {
-
-        if (!isAddress(tokenAddress)) {
-            throw new Error(
-                "Invalid source token address."
-            );
-        }
-
-        if (
-            !approvalAddress ||
-            !isAddress(approvalAddress)
-        ) {
-            throw new Error(
-                "LI.FI did not provide a valid approval address."
-            );
-        }
-
-        const token = new Contract(
-            tokenAddress,
-            ERC20_ABI,
-            signer
-        );
-
-        const allowance =
-            await token.allowance(
-                account,
-                approvalAddress
-            );
-
-        if (allowance < fromAmount) {
-
-            status(
-                "Waiting for token approval in your wallet..."
-            );
-
-            const approval =
-                await token.approve(
-                    approvalAddress,
-                    fromAmount
-                );
-
-            status(
-                "Approval submitted. Waiting for confirmation..."
-            );
-
-            const approvalReceipt =
-                await approval.wait(1);
-
-            if (
-                !approvalReceipt ||
-                Number(approvalReceipt.status) !== 1
-            ) {
-                throw new Error(
-                    "Token approval failed."
-                );
-            }
-
-            status(
-                "Token approved successfully."
-            );
-        }
-    }
-
-    // ==================================
-    // VERIFY NETWORK
-    // ==================================
-
-    const currentNetwork =
-        await provider.getNetwork();
-
-    if (
-        Number(currentNetwork.chainId) !==
-        targetChain
-    ) {
-        throw new Error(
-            "Wallet network changed. Request a new quote."
-        );
-    }
-
-    // ==================================
-    // BUILD TRANSACTION
-    // ==================================
+function buildTransactionRequest(transaction) {
 
     const txRequest = {
         from: account,
         to: transaction.to,
         data: transaction.data,
-        value: transaction.value || "0"
+        value: BigInt(transaction.value || "0")
     };
 
     if (transaction.gasLimit) {
@@ -834,127 +736,689 @@ async function executeQuote(quote, expectedChainId) {
             BigInt(transaction.gasLimit);
     }
 
-    if (transaction.gasPrice) {
+    // EIP-1559 and legacy gas pricing
+    // must not be mixed.
+
+    if (
+        transaction.maxFeePerGas &&
+        transaction.maxPriorityFeePerGas
+    ) {
+
+        txRequest.maxFeePerGas =
+            BigInt(transaction.maxFeePerGas);
+
+        txRequest.maxPriorityFeePerGas =
+            BigInt(transaction.maxPriorityFeePerGas);
+
+    } else if (transaction.gasPrice) {
+
         txRequest.gasPrice =
             BigInt(transaction.gasPrice);
     }
 
-    if (transaction.maxFeePerGas) {
-        txRequest.maxFeePerGas =
-            BigInt(transaction.maxFeePerGas);
+    return txRequest;
+}
+
+// ======================================
+// ERC20 APPROVAL
+// ======================================
+
+async function ensureTokenApproval(
+    tokenAddress,
+    approvalAddress,
+    amount
+) {
+
+    if (!isAddress(tokenAddress)) {
+        throw new Error(
+            "Invalid source token address."
+        );
     }
 
-    if (transaction.maxPriorityFeePerGas) {
-        txRequest.maxPriorityFeePerGas =
-            BigInt(transaction.maxPriorityFeePerGas);
+    if (!isAddress(approvalAddress)) {
+        throw new Error(
+            "LI.FI returned an invalid approval address."
+        );
     }
 
-    // ==================================
-    // SIMULATE TRANSACTION
-    // ==================================
+    const token = new Contract(
+        tokenAddress,
+        ERC20_ABI,
+        signer
+    );
 
     status(
-        "Checking transaction before wallet confirmation..."
+        "Checking token allowance..."
     );
+
+    let allowance;
 
     try {
 
-        await provider.call(txRequest);
+        allowance = await token.allowance(
+            account,
+            approvalAddress
+        );
 
     } catch (error) {
 
-        const revertData =
-            extractRevertData(error);
-
-        const reason =
-            extractErrorMessage(error);
-
-        console.error(
-            "========== JIBAD SIMULATION ERROR =========="
-        );
-
-        console.error("Message:", reason);
-        console.error("Revert data:", revertData);
-        console.error("Full error:", error);
-        console.error("Transaction:", txRequest);
-        console.error("Wallet:", account);
-        console.error("Chain ID:", chainId);
-        console.error("Quote:", quote);
-
-        console.error(
-            "============================================="
-        );
-
-        const diagnostic = {
-            message: reason,
-            revertData: revertData || "No revert data returned",
-            chainId,
-            wallet: account,
-            transactionTo: transaction.to
-        };
-
-        emit(
-            "jibadSimulationFailed",
-            diagnostic
-        );
-
-        throw new Error(
-            "JIBAD SIMULATION FAILED: " +
-            reason +
-            " | Revert data: " +
-            (revertData || "Not provided by RPC")
+        throw normalizeWalletError(
+            error,
+            "Token allowance check failed"
         );
     }
 
-    // ==================================
-    // SEND TRANSACTION
-    // ==================================
+    if (allowance >= amount) {
+
+        status(
+            "Token approval already available."
+        );
+
+        return {
+            approved: true,
+            alreadyApproved: true
+        };
+    }
 
     status(
-        "Simulation passed. Waiting for your wallet confirmation..."
+        "Waiting for token approval in your wallet..."
     );
 
-    const submitted =
-        await signer.sendTransaction(txRequest);
+    let approval;
 
-    emit("jibadTransactionSubmitted", {
-        hash: submitted.hash,
-        chainId: targetChain
+    try {
+
+        approval = await token.approve(
+            approvalAddress,
+            amount
+        );
+
+    } catch (error) {
+
+        throw normalizeWalletError(
+            error,
+            "Token approval was not submitted"
+        );
+    }
+
+    emit("jibadApprovalSubmitted", {
+        hash: approval.hash,
+        tokenAddress,
+        approvalAddress
     });
 
     status(
-        "Transaction submitted. Waiting for blockchain confirmation..."
+        "Approval submitted. Waiting for confirmation..."
     );
 
-    // ==================================
-    // WAIT FOR SOURCE CHAIN
-    // ==================================
+    let receipt;
 
-    const receipt =
-        await submitted.wait(1);
+    try {
+
+        receipt = await approval.wait(1);
+
+    } catch (error) {
+
+        throw normalizeWalletError(
+            error,
+            "Token approval confirmation failed"
+        );
+    }
 
     if (
         !receipt ||
         Number(receipt.status) !== 1
     ) {
         throw new Error(
-            "The blockchain transaction failed."
+            "Token approval transaction failed on the blockchain."
         );
     }
 
-    emit("jibadTransactionConfirmed", {
-        hash: submitted.hash,
-        chainId: targetChain,
+    status(
+        "Token approved successfully."
+    );
+
+    emit("jibadApprovalConfirmed", {
+        hash: approval.hash,
         blockNumber: receipt.blockNumber
     });
 
     return {
-        hash: submitted.hash,
-        chainId: targetChain,
-        blockNumber: receipt.blockNumber,
-        status: "confirmed",
-        receipt
+        approved: true,
+        alreadyApproved: false,
+        hash: approval.hash
     };
+}
+
+// ======================================
+// EXECUTE LI.FI SWAP OR BRIDGE
+// ======================================
+
+async function executeQuote(
+    quote,
+    expectedChainId
+) {
+
+    if (executionInProgress) {
+        throw new Error(
+            "Another JIBAD transaction is already in progress."
+        );
+    }
+
+    executionInProgress = true;
+
+    let executionStage = "Initializing transaction";
+
+    try {
+
+        // ==================================
+        // VALIDATE QUOTE
+        // ==================================
+
+        if (
+            !quote ||
+            !quote.transactionRequest
+        ) {
+            throw new Error(
+                "This quote does not contain an executable transaction."
+            );
+        }
+
+        const targetChain =
+            Number(expectedChainId);
+
+        if (
+            !Number.isInteger(targetChain) ||
+            targetChain <= 0
+        ) {
+            throw new Error(
+                "Invalid transaction network."
+            );
+        }
+
+        if (
+            quote.action?.fromChainId &&
+            Number(quote.action.fromChainId) !== targetChain
+        ) {
+            throw new Error(
+                "The quote source network does not match the selected network."
+            );
+        }
+
+        executionStage =
+            "Connecting wallet";
+
+        await requireWallet();
+
+        // ==================================
+        // CHECK WALLET NETWORK
+        // ==================================
+
+        if (chainId !== targetChain) {
+
+            executionStage =
+                "Switching wallet network";
+
+            await switchNetwork(targetChain);
+        }
+
+        await refreshProvider();
+
+        if (chainId !== targetChain) {
+            throw new Error(
+                "Your wallet is connected to the wrong network."
+            );
+        }
+
+        // ==================================
+        // CHECK QUOTE SENDER
+        // ==================================
+
+        const transaction =
+            quote.transactionRequest;
+
+        if (
+            transaction.from &&
+            transaction.from.toLowerCase() !== account.toLowerCase()
+        ) {
+            throw new Error(
+                "This quote was generated for another wallet. Request a fresh quote."
+            );
+        }
+
+        validateTransaction(transaction);
+
+        const estimate =
+            quote.estimate;
+
+        if (
+            !estimate ||
+            !estimate.fromAmount
+        ) {
+            throw new Error(
+                "The quote is missing its source amount."
+            );
+        }
+
+        const fromAmount =
+            BigInt(estimate.fromAmount);
+
+        if (fromAmount <= 0n) {
+            throw new Error(
+                "Invalid transaction amount."
+            );
+        }
+
+        // ==================================
+        // CHECK QUOTE SOURCE TOKEN
+        // ==================================
+
+        const tokenAddress =
+            estimate.fromToken?.address;
+
+        const approvalAddress =
+            estimate.approvalAddress;
+
+        const isNativeToken =
+            !tokenAddress ||
+            tokenAddress.toLowerCase() === ZERO_ADDRESS.toLowerCase() ||
+            tokenAddress.toLowerCase() === NATIVE_TOKEN.toLowerCase();
+
+        // ==================================
+        // ERC20 APPROVAL
+        // ==================================
+
+        if (!isNativeToken) {
+
+            executionStage =
+                "Checking token approval";
+
+            if (
+                !approvalAddress ||
+                !isAddress(approvalAddress)
+            ) {
+                throw new Error(
+                    "LI.FI did not provide a valid approval address."
+                );
+            }
+
+            await ensureTokenApproval(
+                tokenAddress,
+                approvalAddress,
+                fromAmount
+            );
+        }
+
+        // ==================================
+        // VERIFY NETWORK AGAIN
+        // ==================================
+
+        executionStage =
+            "Verifying blockchain network";
+
+        const currentNetwork =
+            await provider.getNetwork();
+
+        if (
+            Number(currentNetwork.chainId) !== targetChain
+        ) {
+            throw new Error(
+                "Wallet network changed. Request a new quote."
+            );
+        }
+
+        // ==================================
+        // BUILD TRANSACTION
+        // ==================================
+
+        executionStage =
+            "Preparing blockchain transaction";
+
+        const txRequest =
+            buildTransactionRequest(transaction);
+
+        console.log(
+            "========== JIBAD TRANSACTION CHECK =========="
+        );
+
+        console.log("Wallet:", account);
+        console.log("Chain ID:", chainId);
+        console.log("Destination:", txRequest.to);
+        console.log("Value:", txRequest.value.toString());
+        console.log("Gas Limit:", txRequest.gasLimit?.toString());
+        console.log("Gas Price:", txRequest.gasPrice?.toString());
+        console.log("Quote:", quote);
+
+        console.log(
+            "=============================================="
+        );
+
+        // ==================================
+        // SIMULATE TRANSACTION
+        // ==================================
+
+        executionStage =
+            "Simulating blockchain transaction";
+
+        status(
+            "Checking transaction before wallet confirmation..."
+        );
+
+        try {
+
+            await provider.call(txRequest);
+
+            console.log(
+                "JIBAD SIMULATION PASSED"
+            );
+
+        } catch (error) {
+
+            const revertData =
+                extractRevertData(error);
+
+            const reason =
+                extractErrorMessage(error);
+
+            console.error(
+                "========== JIBAD SIMULATION ERROR =========="
+            );
+
+            console.error("Message:", reason);
+            console.error("Code:", error?.code);
+            console.error("Revert data:", revertData);
+            console.error("Full error:", error);
+            console.error("Transaction:", txRequest);
+            console.error("Wallet:", account);
+            console.error("Chain ID:", chainId);
+            console.error("Quote:", quote);
+
+            console.error(
+                "============================================="
+            );
+
+            emit(
+                "jibadSimulationFailed",
+                {
+                    message: reason,
+                    code: error?.code || null,
+                    revertData: revertData || null,
+                    chainId,
+                    wallet: account,
+                    transactionTo: transaction.to
+                }
+            );
+
+            throw new Error(
+                "JIBAD SIMULATION FAILED: " +
+                reason +
+                " | Revert data: " +
+                (revertData || "Not provided by RPC")
+            );
+        }
+
+        // ==================================
+        // FINAL WALLET CHECK
+        // ==================================
+
+        executionStage =
+            "Checking wallet before submission";
+
+        await refreshProvider();
+
+        if (
+            chainId !== targetChain
+        ) {
+            throw new Error(
+                "Your wallet network changed before submission."
+            );
+        }
+
+        if (
+            !account ||
+            !isAddress(account)
+        ) {
+            throw new Error(
+                "Wallet account is no longer available."
+            );
+        }
+
+        txRequest.from = account;
+
+        // ==================================
+        // SUBMIT TRANSACTION
+        // ==================================
+
+        executionStage =
+            "Submitting transaction to wallet";
+
+        status(
+            "Simulation passed. Waiting for your wallet confirmation..."
+        );
+
+        console.log(
+            "JIBAD: Sending transaction to wallet..."
+        );
+
+        let submitted;
+
+        try {
+
+            submitted =
+                await signer.sendTransaction(txRequest);
+
+        } catch (error) {
+
+            console.error(
+                "JIBAD WALLET SUBMISSION ERROR:",
+                error
+            );
+
+            throw normalizeWalletError(
+                error,
+                "Wallet transaction submission failed"
+            );
+        }
+
+        // ==================================
+        // TRANSACTION SUBMITTED
+        // ==================================
+
+        console.log(
+            "JIBAD TRANSACTION SUBMITTED:",
+            submitted.hash
+        );
+
+        emit(
+            "jibadTransactionSubmitted",
+            {
+                hash: submitted.hash,
+                chainId: targetChain,
+                from: account,
+                to: transaction.to
+            }
+        );
+
+        status(
+            "Transaction submitted. Waiting for blockchain confirmation..."
+        );
+
+        // ==================================
+        // WAIT FOR BLOCKCHAIN
+        // ==================================
+
+        executionStage =
+            "Waiting for blockchain confirmation";
+
+        let receipt;
+
+        try {
+
+            receipt =
+                await submitted.wait(1);
+
+        } catch (error) {
+
+            console.error(
+                "JIBAD TRANSACTION CONFIRMATION ERROR:",
+                error
+            );
+
+            // ethers can report replacement transactions.
+            // Preserve the replacement hash if one exists.
+
+            if (
+                error?.code === "TRANSACTION_REPLACED" &&
+                error?.receipt
+            ) {
+
+                if (
+                    Number(error.receipt.status) === 1
+                ) {
+
+                    receipt = error.receipt;
+
+                } else {
+
+                    throw new Error(
+                        "The replacement transaction was mined but failed."
+                    );
+                }
+
+            } else {
+
+                // The transaction may still exist on-chain.
+                // Preserve its hash instead of reporting cancellation.
+
+                const confirmationError =
+                    normalizeWalletError(
+                        error,
+                        "Blockchain confirmation failed"
+                    );
+
+                confirmationError.transactionHash =
+                    submitted.hash;
+
+                throw confirmationError;
+            }
+        }
+
+        // ==================================
+        // VERIFY RECEIPT
+        // ==================================
+
+        if (!receipt) {
+
+            const error = new Error(
+                "No blockchain receipt was returned."
+            );
+
+            error.transactionHash =
+                submitted.hash;
+
+            throw error;
+        }
+
+        if (
+            Number(receipt.status) !== 1
+        ) {
+
+            const error = new Error(
+                "The blockchain transaction was mined but failed."
+            );
+
+            error.transactionHash =
+                submitted.hash;
+
+            error.blockNumber =
+                receipt.blockNumber;
+
+            throw error;
+        }
+
+        // ==================================
+        // SUCCESS
+        // ==================================
+
+        executionStage =
+            "Transaction confirmed";
+
+        console.log(
+            "JIBAD TRANSACTION CONFIRMED:",
+            submitted.hash
+        );
+
+        emit(
+            "jibadTransactionConfirmed",
+            {
+                hash: submitted.hash,
+                chainId: targetChain,
+                blockNumber: receipt.blockNumber
+            }
+        );
+
+        status(
+            "Transaction successfully confirmed!"
+        );
+
+        return {
+            hash: submitted.hash,
+            chainId: targetChain,
+            blockNumber: receipt.blockNumber,
+            status: "confirmed",
+            receipt
+        };
+
+    } catch (error) {
+
+        console.error(
+            "========== JIBAD EXECUTION FAILED =========="
+        );
+
+        console.error(
+            "Execution stage:",
+            executionStage
+        );
+
+        console.error(
+            "Error:",
+            error
+        );
+
+        console.error(
+            "Error message:",
+            error?.message
+        );
+
+        console.error(
+            "Error code:",
+            error?.code
+        );
+
+        console.error(
+            "============================================="
+        );
+
+        emit(
+            "jibadExecutionError",
+            {
+                stage: executionStage,
+                message: error?.message || "Unknown error",
+                code: error?.code || null,
+                transactionHash: error?.transactionHash || null
+            }
+        );
+
+        status(
+            error?.message || "Transaction execution failed."
+        );
+
+        throw error;
+
+    } finally {
+
+        executionInProgress = false;
+    }
 }
 
 // ======================================
