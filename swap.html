@@ -1020,16 +1020,6 @@ const tokenPickerConfig = {
     }
 };
 
-/*
- IMPORTANT FIX:
-
- The original version used container.innerHTML = "".
- That deleted the original SELECT element.
-
- This corrected version preserves the SELECT and only
- creates the searchable button beside it.
-*/
-
 function createTokenPicker(selectId) {
 
     const config = tokenPickerConfig[selectId];
@@ -1049,10 +1039,8 @@ function createTokenPicker(selectId) {
         return;
     }
 
-    // Preserve the original select element.
     select.style.display = "none";
 
-    // Prevent duplicate buttons.
     let button = $(selectId + "Trigger");
 
     if (button) {
@@ -2350,7 +2338,6 @@ async function loadTokens(networkSelect,fromSelect,toSelect=null) {
             }
         }
 
-        // Refresh the visible token buttons after loading.
         updateTokenTrigger(fromSelect);
 
         if (toSelect) {
@@ -3478,15 +3465,12 @@ async function executeTransaction(type) {
             );
         }
 
-        setStatus(
-    "Preparing transaction. Your wallet will request approval..."
-);
-        if (!confirmed) {
-
-            throw new Error(
-                "Transaction cancelled."
-            );
-        }
+        /*
+         * FIXED:
+         * Removed the undefined "confirmed" variable.
+         * The old code threw "Transaction cancelled"
+         * before the wallet execution function was called.
+         */
 
         setStatus(
             "Preparing transaction. Follow the approval requests in your wallet..."
@@ -3506,6 +3490,7 @@ async function executeTransaction(type) {
             );
         }
 
+        // Request wallet execution and approval.
         const result = await wallet.executeQuote(
             activeQuote,
             sourceChain
